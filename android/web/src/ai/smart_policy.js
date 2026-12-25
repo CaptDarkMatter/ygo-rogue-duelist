@@ -162,6 +162,8 @@ const BARRIER_PARTNERS = {
   "Spirit Barrier": "Astral Barrier",
   "Astral Barrier": "Spirit Barrier",
 };
+// Royal Decree's score when it negates more of their Traps than ours (or a live Trap link of theirs in a chain).
+const ROYAL_DECREE_SCORE = 65;
 // Cards the CPU uses to keep a face-up Armed Dragon LV3 alive until its Standby Phase level-up.
 const LV3_GUARDS = ["Level Up!", "Waboku", "Mirror Force", "Shrink"];
 // Final Countdown: its 2000 LP cost, and the draws we still make before it wins (it wins at the end of the 20th turn,
@@ -8200,11 +8202,17 @@ export function smartContext(e, p, L, prompt = null) {
       )
       .sort((a, b) => targetValue(b) - targetValue(a));
     const attacker = e.player !== p && legal.find((x) => same(x, e.attackCard));
+    // review Dec 25b (flag db1e46cf): on resolution our attacked monster is already Tributed, so its zone is empty; the
+    // attack is still replayed, and destroying the attacker left a 3400 Blue-Eyes to attack directly.
+    const attackedOurs =
+      own.some((x) => same(x, e.attackTarget) && face(x) && normalMonster(x)) ||
+      (e.attackTarget?.controller === p &&
+        !own.some((x) => same(x, e.attackTarget)));
     if (
       attacker &&
       legal[0] &&
       targetValue(legal[0]) > targetValue(attacker) + 500 &&
-      own.some((x) => same(x, e.attackTarget) && face(x) && normalMonster(x))
+      attackedOurs
     )
       return legal[0];
     return attacker || legal[0] || null;
@@ -16943,6 +16951,17 @@ export function smartContext(e, p, L, prompt = null) {
         enemy.some((x) => known(x) && (e.cards.get(x.code)?.level || 0) >= 4)
         ? 75
         : -1;
+    // review Dec 25b (flag 09145921): chained to their Spell, it negated our own Waboku. In a chain it now answers only a
+    // live Trap link of theirs, and never while a Trap link of ours is on the chain.
+    if (cardName === "Royal Decree" && chain) {
+      const trapLinks = (e.activeChain || []).filter(
+        (x) => !x.inactive && (e.data[x.code]?.type || 0) & TYPE_TRAP,
+      );
+      return trapLinks.some((x) => x.player !== p) &&
+        !trapLinks.some((x) => x.player === p)
+        ? ROYAL_DECREE_SCORE
+        : -1;
+    }
     // Royal Decree clears the way for a lethal attack into set cards, unless we hold a set trap worth more.
     if (
       cardName === "Royal Decree" &&
@@ -16952,7 +16971,7 @@ export function smartContext(e, p, L, prompt = null) {
     )
       return 100;
     if (cardName === "Royal Decree")
-      return theirBack.length > back.length ? 65 : -1;
+      return theirBack.length > back.length ? ROYAL_DECREE_SCORE : -1;
     if (cardName === "Infinite Cards") {
       const sliferInHand = hand.some(
         (x) => name(x) === "Slifer the Sky Dragon",
@@ -19388,6 +19407,8 @@ export function smartContext(e, p, L, prompt = null) {
   function preferSet(c) {
     const cardName = name(c);
     if (wanghuDestroys(c)) return true;
+    // review Dec 25b (flags 893e9d86, e7d32db3): under Barbarian's Rage a Normal Summoned 2200 had to attack a 4350 monster.
+    if (forcedLoserFromHand(c)) return true;
     if (riryokuSummon(c)) return false;
     if (cpuDecksDec24FaceUp(c, cardName)) return false;
     // cpu-decks forum review Dec 24 (g10, Xaddgx's notes). Invader of the Throne and Spear Cretin: "always set, never Normal
@@ -22898,20 +22919,7 @@ export function smartContext(e, p, L, prompt = null) {
     }
     // Under Gaia's Bulwark or Barbarian's Rage a monster summoned in our Main Phase 1 would have to attack this turn: when that
     // attack loses, Defense Position (forcedBattle below).
-    if (
-      forcedAttacks() &&
-      e.player === p &&
-      e.phase === PHASE_MAIN1 &&
-      c.location === L.HAND &&
-      !openingTurn &&
-      forcedCost(
-        { ...c, controller: p, position: POS_FACEUP_ATTACK },
-        projectedAttack(c, {
-          equips: false,
-        }) /* review Dec 21 (4bac8a42): an Equip Spell in hand may never be played (Axe of Despair stayed in hand, The Forgiving Maiden had to attack at 850) */,
-      ) > 0
-    )
-      return false;
+    if (forcedLoserFromHand(c)) return false;
     // A monster that cannot be attacked loses nothing in Attack Position (Discord 2026-11-25: A Legendary Ocean put The Legendary
     // Fisherman in Defense against a stronger monster although Umi kept it safe).
     if (attackLocked({ ...c, position: POS_FACEUP_ATTACK }, true)) return true;
@@ -22969,13 +22977,30 @@ export function smartContext(e, p, L, prompt = null) {
   // Gaia's Bulwark and Barbarian's Rage (user, 2026-12-10: "also teach the cpu to play around the new relics"). With either
   // relic on the player's side our Attack Position monsters must attack, if able, and with Gaia's Bulwark the player may turn 1
   // of our Defense Position monsters to face-up Attack Position at the start of our Battle Phase, which then must attack too.
-  // The Battle Phase itself is not forced, so: weak attackers go to Defense first, and we skip the Battle Phase when what the
-  // forced attacks (and that switch) cost is more than what our attacks win.
+  // Weak attackers go to Defense first (a Normal Summon becomes a Set: preferSet), and we skip the Battle Phase when what the
+  // forced attacks (and that switch) cost is more than what our attacks win. review Dec 25b: while an Attack Position monster of
+  // ours must attack, the core offers no End Phase in Main Phase 1, so that skip only works without one.
   function forcedAttacks() {
     return (
       relic(1 - p, "gaias_bulwark") ||
       relic(0, "cursed_barbarians_rage") ||
       relic(1, "cursed_barbarians_rage")
+    );
+  }
+  // A monster in our hand that, summoned face-up in our Main Phase 1, would have to attack this turn and lose (forcedCost).
+  function forcedLoserFromHand(c) {
+    return (
+      forcedAttacks() &&
+      e.player === p &&
+      e.phase === PHASE_MAIN1 &&
+      c.location === L.HAND &&
+      !openingTurn &&
+      forcedCost(
+        { ...c, controller: p, position: POS_FACEUP_ATTACK },
+        projectedAttack(c, {
+          equips: false,
+        }) /* review Dec 21 (4bac8a42): an Equip Spell in hand may never be played (Axe of Despair stayed in hand, The Forgiving Maiden had to attack at 850) */,
+      ) > 0
     );
   }
   // The least a forced attack by x costs us: 0 when it destroys something, trades evenly or attacks directly (or a Set monster

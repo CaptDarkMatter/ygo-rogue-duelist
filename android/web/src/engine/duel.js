@@ -438,6 +438,8 @@ export class MobileDuel extends DuelEngine {
     this.attackTarget = null;
     this.inDamageStep = false;
     this.lastSummoned = [];
+    this.summonGroups = [];
+    this.summonGroupOpen = false;
     this.revealedHands = [{}, {}];
     this.resolutionSource = 0;
     // Secret (time-wizard-growth.js): only for human seats (humanSeats) holding a Time Wizard; recorded with the duel.
@@ -1487,6 +1489,7 @@ export class MobileDuel extends DuelEngine {
     // Which monster is being Summoned right now, and by whom (used to ignore a negated Summon).
     if ([M.NEW_TURN, M.NEW_PHASE, M.CHAIN_END].includes(m.type))
       this.lastSummoned = [];
+    this.trackSummon(m);
     if ([M.SUMMONING, M.SPSUMMONING, M.FLIPSUMMONING].includes(m.type))
       this.summoningPlayer = m.controller;
     if (
@@ -2450,6 +2453,42 @@ export class MobileDuel extends DuelEngine {
         ),
       )
     );
+  }
+  // review Dec 25b (flag d3d749ac): every Summon since the last chain, each with all the monsters it brought at once
+  // (summonGroups). The core offers one Bottomless Trap Hole per Summon, in this order (chainSummonGroup).
+  trackSummon(m) {
+    if ([M.NEW_TURN, M.NEW_PHASE, M.CHAIN_END].includes(m.type)) {
+      this.summonGroups = [];
+      this.summonGroupOpen = false;
+    }
+    if ([M.SUMMONING, M.SPSUMMONING, M.FLIPSUMMONING].includes(m.type)) {
+      const card = {
+        controller: m.controller,
+        location: m.location,
+        sequence: m.sequence,
+      };
+      this.summonGroups ??= [];
+      if (this.summonGroupOpen) this.summonGroups.at(-1).push(card);
+      else this.summonGroups.push([card]);
+      this.summonGroupOpen = true;
+    }
+    if ([M.SUMMONED, M.SPSUMMONED, M.FLIPSUMMONED].includes(m.type))
+      this.summonGroupOpen = false;
+  }
+  // review Dec 25b (flag d3d749ac): when one card is offered several times in a chain window, once per Summon (Bottomless
+  // Trap Hole after a Normal Summon and a relic's Special Summon), the monsters of the Summon option `index` answers, or
+  // null. The offers come in Summon order, so the k-th copy answers the k-th of the last summonGroups.
+  chainSummonGroup(selects, index) {
+    const option = selects[index],
+      copies = selects.filter(
+        (x) =>
+          x.code === option.code &&
+          x.location === option.location &&
+          x.sequence === option.sequence,
+      ),
+      groups = this.summonGroups || [];
+    if (copies.length < 2 || groups.length < copies.length) return null;
+    return groups[groups.length - copies.length + copies.indexOf(option)];
   }
   effectYesRepeats(m) {
     return (
@@ -5780,7 +5819,12 @@ export class MobileDuel extends DuelEngine {
       const choices = m.selects
         .map((option, index) => {
           const name = this.name(option.code);
+          // The same Trap offered once per Summon is scored against that Summon's monsters (chainSummonGroup).
+          const group = this.chainSummonGroup(m.selects, index),
+            summoned = this.lastSummoned;
+          if (group) this.lastSummoned = group;
           let score = smart.activation(option, true);
+          this.lastSummoned = summoned;
           if (score === null) {
             score = -1;
             if (
