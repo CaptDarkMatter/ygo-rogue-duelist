@@ -40,6 +40,10 @@ export { M, R, I, B, L, P };
 // Prompts a relic's own code can open (MobileDuel.trackPromptRelic). Turn flow and chain prompts are never a relic's.
 // Player relics that negate the CPU's first negatable activation once per Duel (negateShieldUp).
 const NEGATE_SHIELDS = new Set(["solemn_relic", "royal_guard"]);
+// negateBaitFirst: a bait must cost this much less to lose than the card it goes before, or (in a chain window, where two
+// Set Traps cost the same to lose) the policy must want it this much less.
+const NEGATE_BAIT_COST_MARGIN = 200;
+const NEGATE_BAIT_SCORE_MARGIN = 20;
 // EDOPro card type bits (TYPE_* in constant.lua).
 const TYPE_TOKEN = 0x4000;
 const TYPE_FIELD = 0x80000; // a Field Spell
@@ -3043,8 +3047,9 @@ export class MobileDuel extends DuelEngine {
       if (m?.type === M.SELECT_IDLECMD)
         decision = this.potOfGreedFirst(m, decision);
       if (
-        m?.type === M.SELECT_IDLECMD &&
-        decision?.action === I.SELECT_ACTIVATE
+        (m?.type === M.SELECT_IDLECMD &&
+          decision?.action === I.SELECT_ACTIVATE) ||
+        (m?.type === M.SELECT_CHAIN && decision?.index != null)
       )
         decision = this.negateBaitFirst(m, decision);
       // flag Dec 12 (8f64fc8e): the CPU never takes back a card it picked. Kaiser Sea Horse alone pays both Tributes for
@@ -3100,7 +3105,9 @@ export class MobileDuel extends DuelEngine {
   // Solemn Relic and Royal Guard (player relics): once per Duel, the CPU's first negatable activation is negated. While one
   // is unspent, lead with the cheapest activation the policy already wants, so the stronger card resolves after it
   // (user, 2026-12-14: "make the existing AI more relic aware"; the case the duelist-ai fork showed: Red Medicine before
-  // Raigeki). Nothing is held back when no cheaper activation is offered.
+  // Raigeki). Nothing is held back when no cheaper activation is offered. review Dec 25b (Discord, user: "yes teach it to
+  // play around it"): in a chain window too. The relic negates on activation, so the chain goes on and the stronger card
+  // still gets its chance after the bait.
   negateShieldUp(p) {
     if (p !== 1) return false;
     const shields = (this.aiModifiers?.activeRelics?.[0] || []).filter((k) =>
@@ -3115,7 +3122,9 @@ export class MobileDuel extends DuelEngine {
   }
   negateBaitFirst(m, r) {
     if (!this.negateShieldUp(m.player)) return r;
-    const main = m.activates[r.index];
+    const chain = m.type === M.SELECT_CHAIN,
+      offered = (chain ? m.selects : m.activates) || [],
+      main = offered[r.index];
     if (!main) return r;
     const smart = smartContext(this, m.player, L, m);
     // What negating it costs us: a Spell/Trap or a card activated from the hand is lost; a monster on the field or in the GY
@@ -3125,19 +3134,38 @@ export class MobileDuel extends DuelEngine {
       return type & 6 || c.location === L.HAND ? smart.handLoss(c) : 300;
     };
     const mainCost = lost(main),
+      mainScore = chain ? smart.activation(main, true) : null,
       mainName = this.name(main.code);
     let best = null;
-    m.activates.forEach((c, index) => {
+    offered.forEach((c, index) => {
       if (index === r.index || this.name(c.code) === mainName) return;
-      const score = smart.activation(c, false);
+      // A relic trigger (no card) is not negated by it.
+      if (!Number(c?.code)) return;
+      const score = smart.activation(c, chain);
       if (score === null || score < 0) return;
-      const cost = lost(c);
-      if (cost + 200 >= mainCost) return;
-      if (!best || cost < best.cost) best = { index, cost };
+      const cost = lost(c),
+        cheaper = cost + NEGATE_BAIT_COST_MARGIN < mainCost,
+        lesser =
+          chain &&
+          mainScore !== null &&
+          cost <= mainCost &&
+          score + NEGATE_BAIT_SCORE_MARGIN <= mainScore;
+      if (!cheaper && !lesser) return;
+      if (
+        !best ||
+        cost < best.cost ||
+        (cost === best.cost && score < best.score)
+      )
+        best = { index, cost, score };
     });
-    return best
-      ? { type: R.SELECT_IDLECMD, action: I.SELECT_ACTIVATE, index: best.index }
-      : r;
+    if (!best) return r;
+    return chain
+      ? { type: R.SELECT_CHAIN, index: best.index }
+      : {
+          type: R.SELECT_IDLECMD,
+          action: I.SELECT_ACTIVATE,
+          index: best.index,
+        };
   }
   // Dice Jar flips when attacked: not Set or summoned while its roll is likelier to finish us than them. Set at 2800 LP
   // against 7200 beside a monster, it was attacked and dealt us 6000 (Lamp deck review, 2026-11-22). An empty field takes
