@@ -39766,5 +39766,299 @@
   "en": "The mod is not on GitHub.",
   "kind": "exact",
   "ctx": "Dec 25, Mods window status area (mod-status.js)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, at the start of your End Phase: You take 300 damage.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, at the start of your Standby Phase: Gain 600 LP.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, at the start of your Standby Phase: Inflict 400 damage to your opponent.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Monsters you control can make 1 more attack during each Battle Phase than they otherwise could.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Battle damage your opponent would take is inflicted as effect damage instead.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Halve that damage (rounded down). Effects that change damage into LP gain do not apply to that damage.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of your opponent's End Phase: They send the top 2 cards of their Deck to the GY.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of your End Phase: Send the top 2 cards of your Deck to the GY.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase: You take 500 damage.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "You can Normal Summon/Set any number of times per turn.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "You must pay 600 LP to Normal Summon or Set a monster.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Ritual Summon a monster this Duel.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Fusion Summon a monster this Duel.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Control at least 5 monsters at once this Duel.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Activate at least 11 cards or effects this Duel.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Control a monster with over 3,000 ATK this Duel.",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Reward: +{0} coins",
+  "kind": "pattern",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Level Up Chain",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "relic",
+  "en": "Fusion Rescue",
+  "kind": "exact",
+  "ctx": "relic (shadow relic halves, Bounty List)"
+ },
+ {
+  "group": "ui",
+  "en": "Same Card Marks for Every Character",
+  "kind": "exact",
+  "ctx": "Settings, Gameplay tab, and a character's settings window"
+ },
+ {
+  "group": "ui",
+  "en": "★ and ✕ you set during a run are saved, and every new run starts with them, whichever character you play.",
+  "kind": "exact",
+  "ctx": "Settings, Gameplay tab, and a character's settings window"
+ },
+ {
+  "group": "ui",
+  "en": "Every new run starts with these marks. You can still change them during the run.",
+  "kind": "exact",
+  "ctx": "Settings, Gameplay tab, and a character's settings window"
+ },
+ {
+  "group": "ui",
+  "en": "Every character",
+  "kind": "exact",
+  "ctx": "Settings, Gameplay tab, and a character's settings window"
+ },
+ {
+  "group": "ui",
+  "en": "Prepare your deck",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "No relics in this duel.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Each player uses the relics they drafted.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Both players use every relic of the team.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Main Deck:",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Your opponent is ready.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "The duel starts when both players are ready.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Ready to duel",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "You are ready · tapping a card cancels it",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Remove the extra copies, then press Ready to duel.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Automatic Updates",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Downloads new versions in the background. Off, the game only looks for updates when you press Check for Updates. An update that is already downloaded still installs. Online play needs the latest version.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Could not save this setting. Try again later.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Free mod storage",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Free mod storage…",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "The game's storage on this device is full, so mods cannot be read or saved. Choose Free mod storage… in the Mods window.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "The storage for mods is nearly full or cannot be read.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Card pictures only",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Deletes the card pictures downloaded for mods. They are downloaded again when needed.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "All mods",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Deletes every installed mod with its files, the downloaded card pictures and the mods' update notes. Install a mod again to play it.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Your saves, save copies, separate mod saves and replays stay. This cannot be undone, and the game restarts.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Delete card pictures",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Delete all mods",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "The card pictures could not be deleted. Restart the game and try again.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "The mods could not be removed. Restart the game and try again.",
+  "kind": "exact",
+  "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
  }
 ]

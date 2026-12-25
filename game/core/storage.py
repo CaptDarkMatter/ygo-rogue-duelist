@@ -207,6 +207,10 @@ def record_run_start(run: Run) -> None:
         write(ROOT / "profile.json", player_profile)
 
 
+# The characterSettings row with every character's shared marks (the same name in src/campaign/character-settings.js).
+SHARED_MARKS = "all"
+
+
 # Character settings (itch.io request, user 2026-11-18): per character, saved card marks ({card id: 1 or -1}) that every
 # new run of that character starts with, and whether marks set during a run are saved back here (keepRunMarks).
 def character_settings(raw):
@@ -215,11 +219,13 @@ def character_settings(raw):
     if not isinstance(raw, dict):
         return out
     for key, row in list(raw.items())[:200]:
+        # SHARED_MARKS: one list of marks for every character, used while settings.sharedMarks is on (Discord, Dec 25).
+        shared = key == SHARED_MARKS
         # "<character>@<loadout>": that loadout's own saved marks, when the character keeps marks per loadout (perLoadout;
         # Dean, Discord Dec 18; user, Dec 19: "make the separate card markings optional with a toggle").
         base, _, loadout = str(key).partition("@")
         try:
-            index = int(base)
+            index = 0 if shared else int(base)
             loadout = int(loadout) if loadout else 0
         except (TypeError, ValueError):
             continue
@@ -236,6 +242,9 @@ def character_settings(raw):
                 continue
             if 0 < cid < 2**31 and mark in (-1, 1):
                 marks[str(cid)] = mark
+        if shared:
+            out[SHARED_MARKS] = {"marks": marks}
+            continue
         if loadout:
             if marks:
                 out[f"{index}@{loadout}"] = {"marks": marks}
@@ -292,7 +301,10 @@ def hotkeys_setting(raw):
 
 def saved_marks(character, variant=0):
     """The card marks ({card id: 1 or -1}) every new run of this duelist starts with."""
-    rows = settings().get("characterSettings", {})
+    saved = settings()
+    rows = saved.get("characterSettings", {})
+    if saved.get("sharedMarks"):
+        return dict(rows.get(SHARED_MARKS, {}).get("marks") or {})
     row = rows.get(str(character), {})
     if row.get("perLoadout") and variant:
         return dict(rows.get(f"{character}@{int(variant)}", {}).get("marks") or {})
@@ -365,6 +377,7 @@ def settings():
     return dict(
         pauseWhenHidden=bool(saved.get("pauseWhenHidden", True)),
         holdToRead=bool(saved.get("holdToRead", True)),
+        sharedMarks=bool(saved.get("sharedMarks", False)),
         doubleClickPlay=bool(saved.get("doubleClickPlay", False)),
         performanceMode=bool(saved.get("performanceMode", False)),
         fasterAnimations=bool(saved.get("fasterAnimations", False)),

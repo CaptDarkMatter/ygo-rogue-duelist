@@ -366,6 +366,7 @@ export class TagSession {
       profile: this.profile,
       version: PROTOCOL,
       build: replayVersion,
+      finaleDecks: true, // knows the final duel's deck step (tag-finale.js); older games start that duel at once
       contentHash: await this.contentHash,
       modHash: modsInfo().hash,
       mods: modsInfo().mods.map((mod) => `${mod.name} v${mod.version}`),
@@ -508,6 +509,7 @@ export class TagSession {
       return;
     }
     if (message.kind === "hello") {
+      this.partnerFinaleDecks = message.finaleDecks === true;
       // The partner's card sleeve (sleeves.js), checked against the profile they sent; a cosmetic, never stored.
       this.partnerSleeve = partnerSleeve(this.content, message);
       // Their shiny cards (shiny-cards.js) from the same profile; shiny-cards.js cleans the list before use.
@@ -1024,7 +1026,11 @@ export class TagSession {
     }
     // A guest outbox saved by an older page. Duel answers now travel in the log.
     if (request.action === "duel-response") return { ok: true, stale: true };
-    const result = await this.backend("tag-command", { seat, request });
+    // The final duel's deck step needs both games to know it (tag_campaign.start_finale_decks).
+    const result = await this.backend("tag-command", {
+      seat,
+      request: { ...request, finaleDecks: !!this.partnerFinaleDecks },
+    });
     await this.broadcast();
     // A shared purchase runs when the second player presses Buy, so it opens both players' packs.
     const event = result.result;

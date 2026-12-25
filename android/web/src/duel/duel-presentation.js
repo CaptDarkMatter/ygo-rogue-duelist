@@ -145,6 +145,38 @@ export function endPhaseHint(script) {
   }
   return false;
 }
+// Traps that equip themselves to a monster. They answer a battle or something the opponent does; in your own Main Phase
+// you can activate them from the field whenever you like, so your own Summons and effects are no reason to ask (Dec 25).
+const EQUIP_TRAPS = new Set([
+  "Blast with Chain",
+  "Kunai with Chain",
+  "Metalmorph",
+  "Plant Food Chain",
+]);
+// True when the window offers only equip Traps and answers only your own moves, outside the Battle Phase. A link that
+// targets the Set Trap itself (your Mystical Space Typhoon on your Blast with Chain) does ask: not chained, it is lost.
+function onlyOwnMove(prompt, activeChain, context) {
+  if (
+    context.turnPlayer !== prompt.player ||
+    Number(context.phase || 0) & BATTLE_PHASE_STEPS ||
+    !prompt.selects.every((choice) =>
+      EQUIP_TRAPS.has(context.card?.(choice.code)?.name),
+    )
+  )
+    return false;
+  const hits = (target) =>
+    prompt.selects.some(
+      (choice) =>
+        target.controller === prompt.player &&
+        target.location === choice.location &&
+        target.sequence === choice.sequence,
+    );
+  return activeChain.every(
+    (link) =>
+      (link.controller ?? link.player) === prompt.player &&
+      !link.targets?.some(hits),
+  );
+}
 // Should this chain window be shown to the player? mode is the Chain setting: 'always', 'never' or 'sometimes'.
 // Forced windows always show. `context` supplies card(code), script(code), phase, turnPlayer and attackers.
 export function chainWindowAllowed(
@@ -161,12 +193,30 @@ export function chainWindowAllowed(
   // sometimes: Blast with Chain's "if destroyed while equipped" trigger fell under its battle-only rule and was passed).
   if (prompt?.spe_count === OPTIONAL_TRIGGERS && prompt.selects?.length)
     return true;
+  // Dec 25 (BarriaKarl, Discord: "equip traps constant 'do you wanna activate this'"): each card answers for itself, and the
+  // window asks if any of them would ask alone. Together, Kunai with Chain and Blast with Chain missed each other's "every
+  // card" rules below, so the general wording rule ("if ... destroyed") asked in the Draw, Standby and every other step.
+  if (mode === "sometimes" && prompt?.selects?.length > 1)
+    return prompt.selects.some((choice) =>
+      chainWindowAllowed(
+        { ...prompt, selects: [choice] },
+        mode,
+        activeChain,
+        context,
+      ),
+    );
   // A mod card's own moments (Mod Maker, user 2026-12-10: "modify when the game asks to chain on chain sometimes to your
   // custom cards ... Allow players to choose multiple"). Cards without "chain_ask" keep the rules below.
   if (mode === "sometimes" && prompt?.selects?.length) {
     const own = ownChainMoments(prompt, activeChain, context);
     if (own !== null) return own;
   }
+  if (
+    mode === "sometimes" &&
+    prompt?.selects?.length &&
+    onlyOwnMove(prompt, activeChain, context)
+  )
+    return false;
   // These effects have important optional timing windows which the core's
   // Sometimes mask does not expose consistently across platforms. The core
   // still supplies only currently legal choices, so honoring these cards here
