@@ -828,27 +828,11 @@ dialog:has(.victory-receipt)[open] {
     height: 40px;
   }
 }
-/* Only the shortest landscape pack stage needs smaller gaps/cards. */
-@media (orientation: landscape) and (max-height: 380px) {
-  .pack-stage {
-    padding: 6px 12px;
-  }
-  .pack-pulls {
-    gap: 6px;
-  }
-  .pack-pull {
-    padding: 3px;
-  }
-  .pack-pull img {
-    max-height: 21dvh;
-  }
-  .pack-pull span {
-    margin-top: 2px;
-    font-size: 10px;
-  }
+/* A phone held sideways: a slimmer header and footer leave the height to the cards. */
+@media (orientation: landscape) and (max-height: 500px) {
   .pack-theatre header,
   .pack-theatre footer {
-    padding: 8px 12px;
+    padding: 4px 12px;
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {
