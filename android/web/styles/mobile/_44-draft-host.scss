@@ -320,7 +320,8 @@
 }
 
 /* Card lookup (user, Dec 19; card-lookup.js): a side panel in landscape, a sheet from the bottom in portrait.
-   Pastel blue accents, never gold (basic UI rule). Rows are plain flex boxes; pack thumbnails are small lazy images. */
+   Pastel blue accents, never gold (basic UI rule). The cards are a grid of tiles with large art; art and pack
+   thumbnails are lazy images. */
 dialog.card-lookup {
   position: fixed;
   inset: 0 0 0 auto;
@@ -392,6 +393,9 @@ dialog.card-lookup::backdrop {
   margin: 0;
 }
 .card-lookup .lookup-filter-row select {
+  flex: 1 1 74px;
+  min-width: 0;
+  padding-inline: 4px 2px;
   min-height: 32px;
   max-width: 9.5em;
 }
@@ -404,21 +408,27 @@ dialog.card-lookup::backdrop {
 }
 .card-lookup .lookup-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+/* Phones held sideways: one more card per row, so more than one row is in view. */
+@media (max-height: 500px) {
+  .card-lookup .lookup-list {
+    grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  }
 }
 .card-lookup .lookup-row {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 6px 8px;
-  text-align: start;
-  background: #183f507d;
-  border: 1px solid #537e8b;
-  border-radius: 10px;
-  color: inherit;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
   min-height: 0;
+  padding: 5px;
+  text-align: center;
+  background: #183f507d;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: inherit;
 }
 .card-lookup .lookup-row:hover,
 .card-lookup .lookup-row:focus-visible,
@@ -426,61 +436,76 @@ dialog.card-lookup::backdrop {
   border-color: #bcdff6;
   background: #1e4d61;
 }
-.card-lookup .lookup-row.not-owned .lookup-art {
-  filter: saturate(0.55) brightness(0.85);
+.card-lookup .lookup-picture {
+  position: relative;
+  display: block;
+  width: 100%;
 }
 .card-lookup .lookup-art {
-  width: 52px;
+  display: block;
+  width: 100%;
   aspect-ratio: 59/86;
   object-fit: cover;
   border-radius: 3px;
-  flex: none;
 }
 .card-lookup .lookup-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
-  flex: 1;
 }
+/* Two lines at most, so a long name does not stretch its whole row. */
 .card-lookup .lookup-name {
-  font-weight: 700;
-  font-size: 14px;
-  line-height: 1.2;
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.card-lookup .lookup-owned {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 700;
   font-size: 12px;
-  opacity: 0.85;
+  line-height: 1.2;
 }
+/* Copies in the deck / owned, on the art's corner. */
+.card-lookup .lookup-owned {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #bcdff6;
+  color: #0b2230;
+  font-size: 12px;
+  font-weight: 700;
+}
+/* The packs lie over the card's text box, which is too small to read here. */
 .card-lookup .lookup-packs {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 2px;
+  border-radius: 0 0 3px 3px;
+  background: #0b2230d9;
 }
 .card-lookup .lookup-pack {
-  width: 24px;
-  height: 36px;
+  width: 17px;
+  height: 26px;
   object-fit: cover;
   border-radius: 2px;
-  border: 1px solid #0008;
 }
 .card-lookup .lookup-pack.in-shop {
-  border: 2px solid #bcdff6;
-  box-shadow: 0 0 6px #bcdff6aa;
+  outline: 2px solid #bcdff6;
 }
 .card-lookup .lookup-more,
 .card-lookup .lookup-none {
   font-size: 12px;
-  opacity: 0.75;
 }
 .card-lookup .lookup-shop {
-  font-size: 12px;
+  font-size: 11px;
   color: #bcdff6;
-  margin-inline-start: 4px;
 }
 .card-lookup .lookup-empty {
   padding: 16px;
@@ -562,6 +587,9 @@ dialog.card-lookup::backdrop {
 :root[data-duel-theme="paper"] .card-lookup .lookup-row {
   background: #fff6;
   border-color: #0005;
+}
+:root[data-duel-theme="paper"] .card-lookup .lookup-packs {
+  background: #fffd;
 }
 /* Paper: the header sits on the paper too, and the small print ("2144 cards", "Not owned", "+7") is black, not pale blue (Discord Dec 20: white on white in Paper & Ink). */
 :root[data-duel-theme="paper"] .card-lookup .lookup-head {
