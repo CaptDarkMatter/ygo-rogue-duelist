@@ -6747,9 +6747,7 @@
  "X-Ray Glasses": "نظارة الأشعة السينية",
  "You can see the exact cards inside the booster packs on sale before you purchase them.": "يمكنك رؤية البطاقات الموجودة بالضبط داخل حزم التعزيز المعروضة للبيع قبل شرائها.",
  "Send in the Clowns": "أدخِلوا المهرجين",
- "Monsters you control with \"Clown\" in their original names gain 500 ATK/DEF.": "تكسب الوحوش التي تتحكم فيها والتي يحتوي اسمها الأصلي على \"مهرج\" 500 هجوم/دفاع.",
  "Safety Net": "شبكة الأمان",
- "Once per turn, if a monster you control with \"Clown\" in its original name would be destroyed by battle, it is not destroyed.": "مرة واحدة في كل دور، إذا كان سيتم تدمير وحش تتحكم فيه يحتوي اسمه الأصلي على \"مهرج\" في المعركة، فلا يتم تدميره.",
  "Bloodletting": "إراقة الدماء",
  "You can Normal Summon/Set any number of times per turn. You must pay 600 LP to Normal Summon or Set a monster.": "يمكنك الاستدعاء العادي أو التعيين أي عدد من المرات في كل دور. يجب أن تدفع 600 من نقاط الحياة لاستدعاء وحش استدعاءً عاديًا أو تعيينه.",
  "Mystery Party": "حفلة الغموض",
@@ -6757,7 +6755,6 @@
  "Pot of Biblical Greed": "وعاء الطمع الأعظم",
  "Each time you draw a card(s): Draw 1 additional card, then lose LP equal to the total number of cards you drew x 200.": "في كل مرة تسحب فيها بطاقة أو أكثر: اسحب بطاقة إضافية واحدة، ثم تفقد نقاط حياة مساوية لإجمالي عدد البطاقات التي سحبتها x 200.",
  "Clown Party": "حفلة المهرجين",
- "Monsters you control with \"Clown\" in their original names gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a monster with \"Clown\" in its original name in your Deck: Add up to 3 of them to your hand at random.": "تكسب الوحوش التي تتحكم فيها والتي يحتوي اسمها الأصلي على \"مهرج\" 600 هجوم/دفاع. مرة واحدة في كل دور، إذا كان سيتم تدمير أحد تلك الوحوش في المعركة أو بتأثير بطاقة، فلا يتم تدميره. مرة واحدة في كل مبارزة، أثناء مرحلة الاستعداد الخاصة بك، إذا كان لديك وحش يحتوي اسمه الأصلي على \"مهرج\" في مجموعتك: أضف ما يصل إلى 3 منها عشوائيًا إلى يدك.",
  "Your shop stocks no other booster packs.": "لا يعرض متجرك أي حزم تعزيز أخرى.",
  "Each time you draw a card(s): Draw 1 additional card.": "في كل مرة تسحب فيها بطاقة أو أكثر: اسحب بطاقة إضافية واحدة.",
  "Then lose LP equal to the total number of cards you drew x 200.": "ثم تفقد نقاط حياة مساوية لإجمالي عدد البطاقات التي سحبتها x 200.",
@@ -7117,5 +7114,8 @@
  "Card Style": "نمط البطاقات",
  "Standard cards": "بطاقات عادية",
  "Anime style cards": "بطاقات بأسلوب الأنمي",
- "Anime frames by MOMMOS": "إطارات الأنمي من تصميم MOMMOS"
+ "Anime frames by MOMMOS": "إطارات الأنمي من تصميم MOMMOS",
+ "\"Clown\" monsters you control gain 500 ATK/DEF.": "تكسب وحوش \"مهرج\" التي تتحكم فيها 500 هجوم/دفاع.",
+ "Once per turn, if a \"Clown\" monster you control would be destroyed by battle, it is not destroyed.": "مرة واحدة في كل دور، إذا كان سيتم تدمير وحش \"مهرج\" تتحكم فيه في المعركة، فلا يتم تدميره.",
+ "\"Clown\" monsters you control gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a \"Clown\" monster in your Deck: Add up to 3 of them to your hand at random.": "تكسب وحوش \"مهرج\" التي تتحكم فيها 600 هجوم/دفاع. مرة واحدة في كل دور، إذا كان سيتم تدمير أحد تلك الوحوش في المعركة أو بتأثير بطاقة، فلا يتم تدميره. مرة واحدة في كل مبارزة، أثناء مرحلة الاستعداد الخاصة بك، إذا كان لديك وحش \"مهرج\" في مجموعتك: أضف ما يصل إلى 3 منها عشوائيًا إلى يدك."
 }

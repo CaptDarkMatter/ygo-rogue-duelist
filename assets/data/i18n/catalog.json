@@ -38449,19 +38449,7 @@
  },
  {
   "group": "relic",
-  "en": "Monsters you control with \"Clown\" in their original names gain 500 ATK/DEF.",
-  "kind": "exact",
-  "ctx": "relic (relics_dec24)"
- },
- {
-  "group": "relic",
   "en": "Safety Net",
-  "kind": "exact",
-  "ctx": "relic (relics_dec24)"
- },
- {
-  "group": "relic",
-  "en": "Once per turn, if a monster you control with \"Clown\" in its original name would be destroyed by battle, it is not destroyed.",
   "kind": "exact",
   "ctx": "relic (relics_dec24)"
  },
@@ -38504,12 +38492,6 @@
  {
   "group": "relic",
   "en": "Clown Party",
-  "kind": "exact",
-  "ctx": "relic (relics_dec24)"
- },
- {
-  "group": "relic",
-  "en": "Monsters you control with \"Clown\" in their original names gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a monster with \"Clown\" in its original name in your Deck: Add up to 3 of them to your hand at random.",
   "kind": "exact",
   "ctx": "relic (relics_dec24)"
  },
@@ -40678,5 +40660,23 @@
   "en": "Anime frames by MOMMOS",
   "kind": "exact",
   "ctx": "Dec 25, Cosmetics › Card Style: standard or anime style card pictures"
+ },
+ {
+  "group": "relic",
+  "en": "\"Clown\" monsters you control gain 500 ATK/DEF.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, if a \"Clown\" monster you control would be destroyed by battle, it is not destroyed.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "\"Clown\" monsters you control gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a \"Clown\" monster in your Deck: Add up to 3 of them to your hand at random.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec24)"
  }
 ]

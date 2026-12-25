@@ -7247,9 +7247,7 @@
  "X-Ray Glasses": "Occhiali a raggi X",
  "You can see the exact cards inside the booster packs on sale before you purchase them.": "Puoi vedere le carte esatte contenute nelle buste in vendita prima di acquistarle.",
  "Send in the Clowns": "Entrino i clown",
- "Monsters you control with \"Clown\" in their original names gain 500 ATK/DEF.": "I mostri che controlli con \"Clown\" nel loro nome originale guadagnano 500 ATK/DEF.",
  "Safety Net": "Rete di sicurezza",
- "Once per turn, if a monster you control with \"Clown\" in its original name would be destroyed by battle, it is not destroyed.": "Una volta per turno, se un mostro che controlli con \"Clown\" nel suo nome originale verrebbe distrutto in battaglia, non viene distrutto.",
  "Bloodletting": "Salasso",
  "You can Normal Summon/Set any number of times per turn. You must pay 600 LP to Normal Summon or Set a monster.": "Puoi Evocare Normalmente o Posizionare un numero qualsiasi di volte per turno. Devi pagare 600 LP per Evocare Normalmente o Posizionare un mostro.",
  "Mystery Party": "Festa a sorpresa",
@@ -7257,7 +7255,6 @@
  "Pot of Biblical Greed": "Anfora dell'Avidità Biblica",
  "Each time you draw a card(s): Draw 1 additional card, then lose LP equal to the total number of cards you drew x 200.": "Ogni volta che peschi una o più carte: pesca 1 carta aggiuntiva, poi perdi LP pari al numero totale di carte pescate x 200.",
  "Clown Party": "Festa dei clown",
- "Monsters you control with \"Clown\" in their original names gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a monster with \"Clown\" in its original name in your Deck: Add up to 3 of them to your hand at random.": "I mostri che controlli con \"Clown\" nel loro nome originale guadagnano 600 ATK/DEF. Una volta per turno, se uno di quei mostri verrebbe distrutto in battaglia o da un effetto di carta, non viene distrutto. Una volta per Duello, durante la tua Standby Phase, se hai un mostro con \"Clown\" nel suo nome originale nel tuo Deck: aggiungine fino a 3 a caso alla tua mano.",
  "Your shop stocks no other booster packs.": "Il tuo negozio non vende altre buste.",
  "Each time you draw a card(s): Draw 1 additional card.": "Ogni volta che peschi una o più carte: pesca 1 carta aggiuntiva.",
  "Then lose LP equal to the total number of cards you drew x 200.": "Poi perdi LP pari al numero totale di carte pescate x 200.",
@@ -7613,5 +7610,8 @@
  "Card Style": "Stile delle carte",
  "Standard cards": "Carte standard",
  "Anime style cards": "Carte in stile anime",
- "Anime frames by MOMMOS": "Cornici anime di MOMMOS"
+ "Anime frames by MOMMOS": "Cornici anime di MOMMOS",
+ "\"Clown\" monsters you control gain 500 ATK/DEF.": "I mostri \"Clown\" che controlli guadagnano 500 ATK/DEF.",
+ "Once per turn, if a \"Clown\" monster you control would be destroyed by battle, it is not destroyed.": "Una volta per turno, se un mostro \"Clown\" che controlli verrebbe distrutto in battaglia, non viene distrutto.",
+ "\"Clown\" monsters you control gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a \"Clown\" monster in your Deck: Add up to 3 of them to your hand at random.": "I mostri \"Clown\" che controlli guadagnano 600 ATK/DEF. Una volta per turno, se uno di quei mostri verrebbe distrutto in battaglia o da un effetto di carta, non viene distrutto. Una volta per Duello, durante la tua Standby Phase, se hai un mostro \"Clown\" nel tuo Deck: aggiungine fino a 3 a caso alla tua mano."
 }

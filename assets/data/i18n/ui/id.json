@@ -7227,9 +7227,7 @@
  "X-Ray Glasses": "X-Ray Glasses",
  "You can see the exact cards inside the booster packs on sale before you purchase them.": "Kamu dapat melihat kartu yang pasti ada di dalam Booster Pack yang dijual sebelum membelinya.",
  "Send in the Clowns": "Send in the Clowns",
- "Monsters you control with \"Clown\" in their original names gain 500 ATK/DEF.": "Monster yang kamu kontrol dengan \"Clown\" di nama aslinya mendapatkan 500 ATK/DEF.",
  "Safety Net": "Safety Net",
- "Once per turn, if a monster you control with \"Clown\" in its original name would be destroyed by battle, it is not destroyed.": "Sekali per giliran, jika monster yang kamu kontrol dengan \"Clown\" di nama aslinya akan dihancurkan oleh battle, monster itu tidak dihancurkan.",
  "Bloodletting": "Bloodletting",
  "You can Normal Summon/Set any number of times per turn. You must pay 600 LP to Normal Summon or Set a monster.": "Kamu dapat me-Normal Summon atau men-Set berapa kali pun setiap giliran. Kamu harus membayar 600 LP untuk me-Normal Summon atau men-Set monster.",
  "Mystery Party": "Mystery Party",
@@ -7237,7 +7235,6 @@
  "Pot of Biblical Greed": "Pot of Biblical Greed",
  "Each time you draw a card(s): Draw 1 additional card, then lose LP equal to the total number of cards you drew x 200.": "Setiap kali kamu draw kartu: Draw 1 kartu tambahan, lalu kehilangan LP sebesar jumlah total kartu yang kamu draw x 200.",
  "Clown Party": "Clown Party",
- "Monsters you control with \"Clown\" in their original names gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a monster with \"Clown\" in its original name in your Deck: Add up to 3 of them to your hand at random.": "Monster yang kamu kontrol dengan \"Clown\" di nama aslinya mendapatkan 600 ATK/DEF. Sekali per giliran, jika salah satu monster itu akan dihancurkan oleh battle atau efek kartu, monster itu tidak dihancurkan. Sekali per Duel, selama Standby Phase-mu, jika kamu punya monster dengan \"Clown\" di nama aslinya di Deck-mu: Tambahkan hingga 3 di antaranya ke tanganmu secara acak.",
  "Your shop stocks no other booster packs.": "Tokomu tidak menjual Booster Pack lain.",
  "Each time you draw a card(s): Draw 1 additional card.": "Setiap kali kamu draw kartu: Draw 1 kartu tambahan.",
  "Then lose LP equal to the total number of cards you drew x 200.": "Lalu kehilangan LP sebesar jumlah total kartu yang kamu draw x 200.",
@@ -7594,5 +7591,8 @@
  "Card Style": "Gaya Kartu",
  "Standard cards": "Kartu standar",
  "Anime style cards": "Kartu gaya anime",
- "Anime frames by MOMMOS": "Bingkai anime oleh MOMMOS"
+ "Anime frames by MOMMOS": "Bingkai anime oleh MOMMOS",
+ "\"Clown\" monsters you control gain 500 ATK/DEF.": "Monster \"Clown\" yang kamu kontrol mendapatkan 500 ATK/DEF.",
+ "Once per turn, if a \"Clown\" monster you control would be destroyed by battle, it is not destroyed.": "Sekali per giliran, jika monster \"Clown\" yang kamu kontrol akan dihancurkan oleh battle, monster itu tidak dihancurkan.",
+ "\"Clown\" monsters you control gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a \"Clown\" monster in your Deck: Add up to 3 of them to your hand at random.": "Monster \"Clown\" yang kamu kontrol mendapatkan 600 ATK/DEF. Sekali per giliran, jika salah satu monster itu akan dihancurkan oleh battle atau efek kartu, monster itu tidak dihancurkan. Sekali per Duel, selama Standby Phase-mu, jika kamu punya monster \"Clown\" di Deck-mu: Tambahkan hingga 3 di antaranya ke tanganmu secara acak."
 }

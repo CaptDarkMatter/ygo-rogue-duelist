@@ -7304,9 +7304,7 @@
  "X-Ray Glasses": "X光眼镜",
  "You can see the exact cards inside the booster packs on sale before you purchase them.": "购买前可以看到商店出售的补充包中具体包含的卡。",
  "Send in the Clowns": "小丑登场",
- "Monsters you control with \"Clown\" in their original names gain 500 ATK/DEF.": "自己场上的原本卡名含有「小丑」的怪兽的攻击力·守备力上升500。",
  "Safety Net": "安全网",
- "Once per turn, if a monster you control with \"Clown\" in its original name would be destroyed by battle, it is not destroyed.": "每回合1次，自己场上的原本卡名含有「小丑」的怪兽要被战斗破坏的场合，那只怪兽不会被破坏。",
  "Bloodletting": "放血",
  "You can Normal Summon/Set any number of times per turn. You must pay 600 LP to Normal Summon or Set a monster.": "自己每回合可以进行任意次数的怪兽的通常召唤或盖放。自己通常召唤或盖放怪兽时必须支付600基本分。",
  "Mystery Party": "神秘派对",
@@ -7314,7 +7312,6 @@
  "Pot of Biblical Greed": "圣典强欲之壶",
  "Each time you draw a card(s): Draw 1 additional card, then lose LP equal to the total number of cards you drew x 200.": "每次自己抽卡：再多抽1张，然后失去抽到的卡的总数×200的基本分。",
  "Clown Party": "小丑派对",
- "Monsters you control with \"Clown\" in their original names gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a monster with \"Clown\" in its original name in your Deck: Add up to 3 of them to your hand at random.": "自己场上的原本卡名含有「小丑」的怪兽的攻击力·守备力上升600。每回合1次，那些怪兽要被战斗或者卡的效果破坏的场合，那只怪兽不会被破坏。每场决斗1次，自己的准备阶段，自己卡组有原本卡名含有「小丑」的怪兽的场合，从中随机把最多3张加入手卡。",
  "Your shop stocks no other booster packs.": "自己商店不会出售其他补充包。",
  "Each time you draw a card(s): Draw 1 additional card.": "每次自己抽卡：再多抽1张。",
  "Then lose LP equal to the total number of cards you drew x 200.": "然后失去抽到的卡的总数×200的基本分。",
@@ -7670,5 +7667,8 @@
  "Card Style": "卡片样式",
  "Standard cards": "标准卡片",
  "Anime style cards": "动画风格卡片",
- "Anime frames by MOMMOS": "动画卡框制作：MOMMOS"
+ "Anime frames by MOMMOS": "动画卡框制作：MOMMOS",
+ "\"Clown\" monsters you control gain 500 ATK/DEF.": "自己场上的「小丑」怪兽的攻击力·守备力上升500。",
+ "Once per turn, if a \"Clown\" monster you control would be destroyed by battle, it is not destroyed.": "每回合1次，自己场上的「小丑」怪兽要被战斗破坏的场合，那只怪兽不会被破坏。",
+ "\"Clown\" monsters you control gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a \"Clown\" monster in your Deck: Add up to 3 of them to your hand at random.": "自己场上的「小丑」怪兽的攻击力·守备力上升600。每回合1次，那些怪兽要被战斗或者卡的效果破坏的场合，那只怪兽不会被破坏。每场决斗1次，自己的准备阶段，自己卡组有「小丑」怪兽的场合，从中随机把最多3张加入手卡。"
 }

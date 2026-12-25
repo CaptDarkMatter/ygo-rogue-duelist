@@ -7225,9 +7225,7 @@
  "X-Ray Glasses": "Röntgen Gözlüğü",
  "You can see the exact cards inside the booster packs on sale before you purchase them.": "Satıştaki takviye paketlerinin içindeki kartları satın almadan önce tam olarak görebilirsin.",
  "Send in the Clowns": "Palyaçolar Sahneye",
- "Monsters you control with \"Clown\" in their original names gain 500 ATK/DEF.": "Kontrol ettiğin, orijinal adında \"Palyaço\" geçen canavarlar 500 SLD/SVN kazanır.",
  "Safety Net": "Güvenlik Ağı",
- "Once per turn, if a monster you control with \"Clown\" in its original name would be destroyed by battle, it is not destroyed.": "Turda bir kez, kontrol ettiğin ve orijinal adında \"Palyaço\" geçen bir canavar savaşla yok edilecek olduğunda yok edilmez.",
  "Bloodletting": "Kan Akıtma",
  "You can Normal Summon/Set any number of times per turn. You must pay 600 LP to Normal Summon or Set a monster.": "Her tur istediğin kadar Normal Çağırabilir veya kapalı koyabilirsin. Bir canavarı Normal Çağırmak veya kapalı koymak için 600 CP ödemelisin.",
  "Mystery Party": "Sürpriz Parti",
@@ -7235,7 +7233,6 @@
  "Pot of Biblical Greed": "Kutsal Açgözlülük Potu",
  "Each time you draw a card(s): Draw 1 additional card, then lose LP equal to the total number of cards you drew x 200.": "Her kart çektiğinde: Fazladan 1 kart çek, ardından çektiğin toplam kart sayısı x 200 kadar CP kaybet.",
  "Clown Party": "Palyaço Partisi",
- "Monsters you control with \"Clown\" in their original names gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a monster with \"Clown\" in its original name in your Deck: Add up to 3 of them to your hand at random.": "Kontrol ettiğin, orijinal adında \"Palyaço\" geçen canavarlar 600 SLD/SVN kazanır. Turda bir kez, bu canavarlardan biri savaşla veya kart efektiyle yok edilecek olduğunda yok edilmez. Düello başına bir kez, Bekleme Aşaman sırasında, Destende orijinal adında \"Palyaço\" geçen bir canavar varsa: Rastgele en fazla 3 tanesini eline ekle.",
  "Your shop stocks no other booster packs.": "Dükkânın başka takviye paketi satmaz.",
  "Each time you draw a card(s): Draw 1 additional card.": "Her kart çektiğinde: Fazladan 1 kart çek.",
  "Then lose LP equal to the total number of cards you drew x 200.": "Ardından çektiğin toplam kart sayısı x 200 kadar CP kaybet.",
@@ -7592,5 +7589,8 @@
  "Card Style": "Kart Stili",
  "Standard cards": "Standart kartlar",
  "Anime style cards": "Anime tarzı kartlar",
- "Anime frames by MOMMOS": "Anime çerçeveleri: MOMMOS"
+ "Anime frames by MOMMOS": "Anime çerçeveleri: MOMMOS",
+ "\"Clown\" monsters you control gain 500 ATK/DEF.": "Kontrol ettiğin \"Palyaço\" canavarlar 500 SLD/SVN kazanır.",
+ "Once per turn, if a \"Clown\" monster you control would be destroyed by battle, it is not destroyed.": "Turda bir kez, kontrol ettiğin bir \"Palyaço\" canavar savaşla yok edilecek olduğunda yok edilmez.",
+ "\"Clown\" monsters you control gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a \"Clown\" monster in your Deck: Add up to 3 of them to your hand at random.": "Kontrol ettiğin \"Palyaço\" canavarlar 600 SLD/SVN kazanır. Turda bir kez, bu canavarlardan biri savaşla veya kart efektiyle yok edilecek olduğunda yok edilmez. Düello başına bir kez, Bekleme Aşaman sırasında, Destende bir \"Palyaço\" canavar varsa: Rastgele en fazla 3 tanesini eline ekle."
 }

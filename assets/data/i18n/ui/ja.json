@@ -7302,9 +7302,7 @@
  "X-Ray Glasses": "X線メガネ",
  "You can see the exact cards inside the booster packs on sale before you purchase them.": "販売中のブースターパックに入っているカードを、購入する前に正確に見ることができる。",
  "Send in the Clowns": "道化師を呼べ",
- "Monsters you control with \"Clown\" in their original names gain 500 ATK/DEF.": "元々のカード名に「道化師」を含む自分フィールドのモンスターの攻撃力・守備力は５００アップする。",
  "Safety Net": "セーフティネット",
- "Once per turn, if a monster you control with \"Clown\" in its original name would be destroyed by battle, it is not destroyed.": "１ターンに１度、元々のカード名に「道化師」を含む自分フィールドのモンスターが戦闘で破壊される場合、破壊されない。",
  "Bloodletting": "瀉血",
  "You can Normal Summon/Set any number of times per turn. You must pay 600 LP to Normal Summon or Set a monster.": "自分は１ターンに何度でもモンスターを通常召喚・セットできる。自分がモンスターを通常召喚・セットするには、６００ＬＰを払わなければならない。",
  "Mystery Party": "ミステリーパーティー",
@@ -7312,7 +7310,6 @@
  "Pot of Biblical Greed": "聖典の強欲な壺",
  "Each time you draw a card(s): Draw 1 additional card, then lose LP equal to the total number of cards you drew x 200.": "自分がカードをドローする度に、追加で１枚ドローし、その後、ドローしたカードの合計枚数×２００ＬＰを失う。",
  "Clown Party": "道化師パーティー",
- "Monsters you control with \"Clown\" in their original names gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a monster with \"Clown\" in its original name in your Deck: Add up to 3 of them to your hand at random.": "元々のカード名に「道化師」を含む自分フィールドのモンスターの攻撃力・守備力は６００アップする。１ターンに１度、それらのモンスターが戦闘・カードの効果で破壊される場合、破壊されない。デュエル中に１度、自分スタンバイフェイズに、元々のカード名に「道化師」を含むモンスターが自分のデッキにある場合、その中からランダムに３枚まで手札に加える。",
  "Your shop stocks no other booster packs.": "自分のショップには他のブースターパックが並ばない。",
  "Each time you draw a card(s): Draw 1 additional card.": "自分がカードをドローする度に、追加で１枚ドローする。",
  "Then lose LP equal to the total number of cards you drew x 200.": "その後、ドローしたカードの合計枚数×２００ＬＰを失う。",
@@ -7668,5 +7665,8 @@
  "Card Style": "カードスタイル",
  "Standard cards": "通常のカード",
  "Anime style cards": "アニメ風のカード",
- "Anime frames by MOMMOS": "アニメ風フレーム制作：MOMMOS"
+ "Anime frames by MOMMOS": "アニメ風フレーム制作：MOMMOS",
+ "\"Clown\" monsters you control gain 500 ATK/DEF.": "自分フィールドの「道化師」モンスターの攻撃力・守備力は５００アップする。",
+ "Once per turn, if a \"Clown\" monster you control would be destroyed by battle, it is not destroyed.": "１ターンに１度、自分フィールドの「道化師」モンスターが戦闘で破壊される場合、破壊されない。",
+ "\"Clown\" monsters you control gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a \"Clown\" monster in your Deck: Add up to 3 of them to your hand at random.": "自分フィールドの「道化師」モンスターの攻撃力・守備力は６００アップする。１ターンに１度、それらのモンスターが戦闘・カードの効果で破壊される場合、破壊されない。デュエル中に１度、自分スタンバイフェイズに、「道化師」モンスターが自分のデッキにある場合、その中からランダムに３枚まで手札に加える。"
 }

@@ -7266,9 +7266,7 @@
  "X-Ray Glasses": "Gafas de rayos X",
  "You can see the exact cards inside the booster packs on sale before you purchase them.": "Puedes ver las cartas exactas que contienen los sobres a la venta antes de comprarlos.",
  "Send in the Clowns": "Que entren los payasos",
- "Monsters you control with \"Clown\" in their original names gain 500 ATK/DEF.": "Los monstruos que controlas con \"Payaso\" en su nombre original ganan 500 ATK/DEF.",
  "Safety Net": "Red de seguridad",
- "Once per turn, if a monster you control with \"Clown\" in its original name would be destroyed by battle, it is not destroyed.": "Una vez por turno, si un monstruo que controlas con \"Payaso\" en su nombre original fuera a ser destruido en batalla, no es destruido.",
  "Bloodletting": "Sangría",
  "You can Normal Summon/Set any number of times per turn. You must pay 600 LP to Normal Summon or Set a monster.": "Puedes Invocar de Modo Normal o Colocar cualquier número de veces por turno. Debes pagar 600 LP para Invocar de Modo Normal o Colocar un monstruo.",
  "Mystery Party": "Fiesta sorpresa",
@@ -7276,7 +7274,6 @@
  "Pot of Biblical Greed": "Olla de la Codicia Bíblica",
  "Each time you draw a card(s): Draw 1 additional card, then lose LP equal to the total number of cards you drew x 200.": "Cada vez que robes una o más cartas: roba 1 carta adicional y, después, pierde LP iguales al número total de cartas que robaste x 200.",
  "Clown Party": "Fiesta de payasos",
- "Monsters you control with \"Clown\" in their original names gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a monster with \"Clown\" in its original name in your Deck: Add up to 3 of them to your hand at random.": "Los monstruos que controlas con \"Payaso\" en su nombre original ganan 600 ATK/DEF. Una vez por turno, si uno de esos monstruos fuera a ser destruido en batalla o por un efecto de carta, no es destruido. Una vez por Duelo, durante tu Standby Phase, si tienes un monstruo con \"Payaso\" en su nombre original en tu Deck: añade hasta 3 de ellos al azar a tu mano.",
  "Your shop stocks no other booster packs.": "Tu tienda no vende ningún otro sobre.",
  "Each time you draw a card(s): Draw 1 additional card.": "Cada vez que robes una o más cartas: roba 1 carta adicional.",
  "Then lose LP equal to the total number of cards you drew x 200.": "Después, pierde LP iguales al número total de cartas que robaste x 200.",
@@ -7632,5 +7629,8 @@
  "Card Style": "Estilo de cartas",
  "Standard cards": "Cartas estándar",
  "Anime style cards": "Cartas estilo anime",
- "Anime frames by MOMMOS": "Marcos de anime por MOMMOS"
+ "Anime frames by MOMMOS": "Marcos de anime por MOMMOS",
+ "\"Clown\" monsters you control gain 500 ATK/DEF.": "Los monstruos \"Payaso\" que controlas ganan 500 ATK/DEF.",
+ "Once per turn, if a \"Clown\" monster you control would be destroyed by battle, it is not destroyed.": "Una vez por turno, si un monstruo \"Payaso\" que controlas fuera a ser destruido en batalla, no es destruido.",
+ "\"Clown\" monsters you control gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a \"Clown\" monster in your Deck: Add up to 3 of them to your hand at random.": "Los monstruos \"Payaso\" que controlas ganan 600 ATK/DEF. Una vez por turno, si uno de esos monstruos fuera a ser destruido en batalla o por un efecto de carta, no es destruido. Una vez por Duelo, durante tu Standby Phase, si tienes un monstruo \"Payaso\" en tu Deck: añade hasta 3 de ellos al azar a tu mano."
 }

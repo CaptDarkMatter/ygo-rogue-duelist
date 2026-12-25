@@ -7246,9 +7246,7 @@
  "X-Ray Glasses": "Óculos de Raio X",
  "You can see the exact cards inside the booster packs on sale before you purchase them.": "Você pode ver os cards exatos dentro dos pacotes à venda antes de comprá-los.",
  "Send in the Clowns": "Mandem os Palhaços",
- "Monsters you control with \"Clown\" in their original names gain 500 ATK/DEF.": "Os monstros que você controla com \"Palhaço\" no nome original ganham 500 de ATK/DEF.",
  "Safety Net": "Rede de Segurança",
- "Once per turn, if a monster you control with \"Clown\" in its original name would be destroyed by battle, it is not destroyed.": "Uma vez por turno, se um monstro que você controla com \"Palhaço\" no nome original seria destruído em batalha, ele não é destruído.",
  "Bloodletting": "Sangria",
  "You can Normal Summon/Set any number of times per turn. You must pay 600 LP to Normal Summon or Set a monster.": "Você pode Invocar por Invocação-Normal ou Baixar qualquer número de vezes por turno. Você deve pagar 600 PV para Invocar por Invocação-Normal ou Baixar um monstro.",
  "Mystery Party": "Festa Surpresa",
@@ -7256,7 +7254,6 @@
  "Pot of Biblical Greed": "Pote da Ganância Bíblica",
  "Each time you draw a card(s): Draw 1 additional card, then lose LP equal to the total number of cards you drew x 200.": "Sempre que você comprar um ou mais cards: compre 1 card adicional e, depois, perca PV iguais ao número total de cards que você comprou x 200.",
  "Clown Party": "Festa dos Palhaços",
- "Monsters you control with \"Clown\" in their original names gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a monster with \"Clown\" in its original name in your Deck: Add up to 3 of them to your hand at random.": "Os monstros que você controla com \"Palhaço\" no nome original ganham 600 de ATK/DEF. Uma vez por turno, se um desses monstros seria destruído em batalha ou por efeito de card, ele não é destruído. Uma vez por Duelo, durante sua Fase de Apoio, se você tiver um monstro com \"Palhaço\" no nome original no seu Deck: adicione até 3 deles aleatoriamente à sua mão.",
  "Your shop stocks no other booster packs.": "Sua loja não vende nenhum outro pacote.",
  "Each time you draw a card(s): Draw 1 additional card.": "Sempre que você comprar um ou mais cards: compre 1 card adicional.",
  "Then lose LP equal to the total number of cards you drew x 200.": "Depois, perca PV iguais ao número total de cards que você comprou x 200.",
@@ -7612,5 +7609,8 @@
  "Card Style": "Estilo das cartas",
  "Standard cards": "Cartas padrão",
  "Anime style cards": "Cartas estilo anime",
- "Anime frames by MOMMOS": "Molduras de anime por MOMMOS"
+ "Anime frames by MOMMOS": "Molduras de anime por MOMMOS",
+ "\"Clown\" monsters you control gain 500 ATK/DEF.": "Os monstros \"Palhaço\" que você controla ganham 500 de ATK/DEF.",
+ "Once per turn, if a \"Clown\" monster you control would be destroyed by battle, it is not destroyed.": "Uma vez por turno, se um monstro \"Palhaço\" que você controla seria destruído em batalha, ele não é destruído.",
+ "\"Clown\" monsters you control gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a \"Clown\" monster in your Deck: Add up to 3 of them to your hand at random.": "Os monstros \"Palhaço\" que você controla ganham 600 de ATK/DEF. Uma vez por turno, se um desses monstros seria destruído em batalha ou por efeito de card, ele não é destruído. Uma vez por Duelo, durante sua Fase de Apoio, se você tiver um monstro \"Palhaço\" no seu Deck: adicione até 3 deles aleatoriamente à sua mão."
 }
