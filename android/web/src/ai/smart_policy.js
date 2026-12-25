@@ -29,7 +29,13 @@ import { acceptedReplayRules } from "./replay-rules.js";
 import { deckPolicy, GADGETS } from "./deck_policy.js";
 import { cpuHints, hasCpuHints } from "./cpu-hints.js";
 import { STAT_CAP } from "../engine/stat-cap.js";
-import { humanRule, ruleFired, humanTimingHold } from "./human-rules.js";
+import {
+  humanRule,
+  ruleFired,
+  humanTimingHold,
+  trunadeHold,
+  heartHold,
+} from "./human-rules.js";
 // Shared vintage policy. Adapted decision principles from the supplied Classic2004SmartExecutor
 // and WindBot DefaultExecutor; see data/ai-source for attribution and the original source.
 // Pool cards whose stat-changing activation is legal in the Damage Step.
@@ -6282,6 +6288,19 @@ export function smartContext(e, p, L, prompt = null) {
     return bonuses.slice(0, slots).reduce((sum, value) => sum + value, 0);
   }
 
+  // Players cast Swords of Revealing Light in Main Phase 1 (last 10,000 replays): it turns Set monsters face-up before our
+  // attacks. True in our Main Phase 1 against any monster.
+  function swordsNow() {
+    if (
+      !enemy.length ||
+      e.player !== p ||
+      e.phase !== PHASE_MAIN1 ||
+      !humanRule(e, p, "swordsFirst")
+    )
+      return false;
+    ruleFired(e, "swordsFirst", p);
+    return true;
+  }
   // Only expose a defender when a visible, favourable attack is available.
   // True when a monster of ours (with `bonus` extra ATK) would have a visible, favourable attack this turn.
   function attackOpportunity(c, bonus = 0) {
@@ -7950,6 +7969,7 @@ export function smartContext(e, p, L, prompt = null) {
     if (babel === p && !remedy && !babelEscape(c)) return -1;
     // Human-replay timing rules (Dec 14, human-rules.js): some Set cards wait for the window players use.
     if (humanTimingHold(e, p, c, name(c), face(c), L)) return -1;
+    if (name(c) === "Giant Trunade" && trunadeHold(e, p, L)) return -1;
     // review Dec 21 (c30e3339): their Sacred Phoenix of Nephthys destroyed in the Draw Phase comes back in that same turn's
     // Standby Phase and destroys every Spell/Trap. Crush Card Virus waits for the Standby Phase (it then rises a turn later).
     if (
@@ -11881,7 +11901,17 @@ export function smartContext(e, p, L, prompt = null) {
       return -1;
     // Change of Heart / Brain Control: only when some monster of theirs is worth taking (temporaryControlValue).
     if (["Change of Heart", "Brain Control"].includes(cardName))
-      return enemy.some((x) => temporaryControlValue(x, cardName) >= 0)
+      return enemy.some((x) => temporaryControlValue(x, cardName) >= 0) &&
+        !(
+          cardName === "Change of Heart" &&
+          heartHold(
+            e,
+            p,
+            own,
+            hand.some((x) => tributeNeed(x) === own.length + 1) ||
+              (enemy.length === 1 && atk(enemy[0]) >= e.lp[1 - p]),
+          )
+        )
         ? 110
         : -1;
     // Lava Golem deck review, 2026-11-30: three cards of Yarashi Kaminato's Gateway Lava Return had no rule.
@@ -15384,6 +15414,7 @@ export function smartContext(e, p, L, prompt = null) {
     // Swords buys three turns: cast it in our Main Phase 2 against any board, or when behind, not only once in danger.
     if (cardName === "Swords of Revealing Light")
       return ((enemy.length && danger) ||
+        swordsNow() ||
         (e.player === p &&
           e.phase === PHASE_MAIN2 &&
           (enemy.length || e.lp[p] < e.lp[1 - p]))) &&
@@ -16659,6 +16690,21 @@ export function smartContext(e, p, L, prompt = null) {
         return -1;
       const rest = hand.filter((x) => !same(x, c));
       if (rest.length < 2 || myDeck < rest.length + 8) return -1;
+      // Last 10,000 replays: players also redraw a hand without a monster they could Normal Summon this turn, then summon
+      // the one they drew.
+      if (
+        humanRule(e, p, "reloadStuckHand") &&
+        e.normalSummonTurn?.[p] !== e.turn &&
+        !rest.some(
+          (x) =>
+            data(x).type & TYPE_MONSTER &&
+            !(data(x).type & TYPE_RITUAL) &&
+            tributeNeed(x) <= own.length,
+        )
+      ) {
+        ruleFired(e, "reloadStuckHand", p);
+        return 70;
+      }
       return rest.filter((x) => handLoss(x) <= 400).length * 2 >= rest.length
         ? 70
         : -1;

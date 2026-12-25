@@ -9,6 +9,7 @@ import { dnaSurgeryRace } from "../ai/dna-surgery-policy.js";
 import { warlordsKeep } from "../ai/warlords-policy.js";
 import { effectMessageCue, effectChoiceCue } from "../duel/effect-feedback.js";
 import { planBattle } from "../ai/battle-planner.js";
+import { drawbackLast, probeOrderPick } from "../ai/human-rules.js";
 import { FieldKnowledge } from "../ai/field-knowledge.js";
 import { MaskedMonsters, maskedChance } from "../duel/masked-monsters.js";
 import {
@@ -4387,7 +4388,7 @@ export class MobileDuel extends DuelEngine {
             smart.effectsEnabled(p) &&
             smart.incomingDamage(c, false) < this.lp[p],
         );
-      const summon = ranked(m.summons)
+      const summonable = ranked(m.summons)
         .filter(
           (x) =>
             (!(stat(x.c).type & TYPE_FLIP) ||
@@ -4400,15 +4401,18 @@ export class MobileDuel extends DuelEngine {
           (a, b) =>
             smart.summonScore(b.c) - smart.summonScore(a.c) ||
             atk(b.c) - atk(a.c),
-        )
-        .find(
-          (x) =>
-            (usefulAttacker(x.c) ||
-              smart.summonUtility(x.c) ||
-              smart.lockedWall?.(x.c) /* flag Dec 20b (780a1f8c) */ ||
-              (smart.saferPosition(x.c) === true && !flipAnswer)) &&
-            worthwhile(x.c),
         );
+      const worthSummoning = (x) =>
+        (usefulAttacker(x.c) ||
+          smart.summonUtility(x.c) ||
+          smart.lockedWall?.(x.c) /* flag Dec 20b (780a1f8c) */ ||
+          (smart.saferPosition(x.c) === true && !flipAnswer)) &&
+        worthwhile(x.c);
+      const summon = drawbackLast(this, p, smart, {
+        options: () => summonable.filter(worthSummoning),
+        chosen: summonable.find(worthSummoning),
+        threat,
+      });
       // True when the summoned monster alone attacks for lethal this turn (no monsters or battle protection on their
       // side).
       const summonIsLethal = (x) =>
@@ -5111,6 +5115,25 @@ export class MobileDuel extends DuelEngine {
               (a.rank === 3 ? b.power - a.power : a.power - b.power),
           );
         best = forced[0] || null;
+      }
+      if (best && !enemy.length && best.score < LETHAL_BONUS) {
+        const probe = probeOrderPick(this, p, {
+          attackers: m.attacks
+            .map((c, i) => ({
+              i,
+              c: own.find((x) => x.sequence === c.sequence) || c,
+            }))
+            .filter(
+              (x) =>
+                smart.attackAllowed(x.c, true) &&
+                !this.attackWasCancelled(p, m.attacks[x.i]),
+            )
+            .map((x) => ({ i: x.i, power: smart.combatPower(x.c) }))
+            .filter((x) => x.power > 0),
+          theirBack: this.query(1 - p, L.SZONE),
+          chosen: best.i,
+        });
+        if (probe >= 0) best = { i: probe };
       }
       return best
         ? { type: R.SELECT_BATTLECMD, action: B.SELECT_BATTLE, index: best.i }
