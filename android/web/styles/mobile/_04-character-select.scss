@@ -410,6 +410,118 @@
   }
 }
 
+/* New Run's filter row over the roster (campaign/roster-filter.js): the duelists it does not ask for are dimmed a little. */
+.roster-filters {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.character-select-page .roster-filters > button {
+  flex: none;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 19px;
+  font-size: 13px;
+}
+.roster-filters small {
+  margin-left: 4px;
+  opacity: 0.8;
+}
+.character-select-page .roster-filters > button[aria-pressed="true"] {
+  background: var(--ui-accent);
+  border-color: transparent;
+  color: #0b2230;
+}
+.roster-filters > button[aria-pressed="true"] small {
+  color: inherit;
+}
+.roster .portrait[data-standing] {
+  transition: opacity 0.15s;
+}
+.roster[data-filter="open"] .portrait:not([data-standing="open"]),
+.roster[data-filter="cleared"] .portrait:not([data-standing="cleared"]),
+.roster[data-filter="locked"] .portrait:not([data-standing="locked"]) {
+  opacity: 0.55;
+}
+/* Asked for, a locked duelist is easier to make out than usual. */
+.roster[data-filter="locked"] .portrait.locked img {
+  opacity: 0.75;
+}
+@media (orientation: landscape) {
+  .character-select-page .has-roster-filters {
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  .has-roster-filters > .roster {
+    grid-row: 2;
+  }
+  .has-roster-filters > .duelist-selection {
+    grid-row: 1 / -1;
+    grid-column: 2;
+  }
+}
+/* A phone held sideways has no height to spare: the filters stand beside the roster, where it has empty space. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .character-select-page .has-roster-filters {
+    grid-template-rows: minmax(0, 1fr);
+    /* The details keep the third of the screen they have without the filters: the title above them has that width too. */
+    grid-template-columns: 84px minmax(0, 1fr) max(260px, (100% - 10px) / 3);
+  }
+  .has-roster-filters > .roster-filters {
+    grid-column: 1;
+    flex-direction: column;
+  }
+  .has-roster-filters > .roster-filters > button {
+    min-height: 44px;
+    padding: 4px 6px;
+    border-radius: 10px;
+    font-size: 12px;
+    white-space: normal;
+  }
+  .has-roster-filters > .roster-filters small {
+    display: block;
+    margin: 0;
+  }
+  .has-roster-filters > .roster {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .has-roster-filters > .duelist-selection {
+    grid-column: 3;
+  }
+}
+/* On a phone held upright flatter portraits and a lower picture make room for the filters, so the details still fit. */
+@media (max-width: 650px) and (orientation: portrait) {
+  .roster-filters {
+    gap: 6px;
+  }
+  .character-select-page .roster-filters > button {
+    padding: 6px 11px;
+  }
+  .has-roster-filters > .roster > .portrait {
+    aspect-ratio: 3/2;
+  }
+  .character-select-page:not(.draft-character-select):not(.tag-offline-select)
+    .has-roster-filters
+    > .roster {
+    flex-basis: auto;
+  }
+  .character-select-page:not(.draft-character-select):not(.tag-offline-select)
+    .has-roster-filters
+    .duelist-hero {
+    height: clamp(110px, 14.7dvh, 150px);
+  }
+}
+@media (max-width: 380px) and (orientation: portrait) {
+  .character-select-page .roster-filters > button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}
+
 /* Deck selection guidance and progression sit above the card list. */
 .draft-summary {
   display: flex;

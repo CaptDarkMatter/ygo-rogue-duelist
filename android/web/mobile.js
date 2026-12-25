@@ -408,6 +408,11 @@ import {
 } from "./src/multiplayer/online-status.js";
 import { mountRunProgress } from "./src/campaign/run-progress.js";
 import { runSlotsMarkup } from "./src/campaign/run-slots.js";
+import {
+  applyRosterFilter,
+  duelistStanding,
+  rosterFilterMarkup,
+} from "./src/campaign/roster-filter.js";
 // A mod's run timeline (timeline.json, run_timeline.py): the run's length, bosses, duel names and closed shops.
 import {
   runLength,
@@ -5252,10 +5257,10 @@ function renderCharacters() {
         .join("")
     : `<img src="assets/card-back.jpg" style="--n:1" alt="${duelist.copycat ? "Borrowed deck" : duelist.engine_deck ? "Victory deck choices" : "Random boosters"}"><span>${duelist.copycat ? "Borrowed deck" : duelist.engine_deck ? "Victory deck choices" : "4 random packs"}</span>`;
 
-  const markup = `<div class="char-layout"><div class="roster${content.playable.length > 36 ? " roster-many" : ""}" style="--roster-rows:${Math.min(6, Math.ceil(content.playable.length / 6))}">${content.playable
+  const markup = `<div class="char-layout has-roster-filters">${rosterFilterMarkup(state.profile, content.playable)}<div class="roster${content.playable.length > 36 ? " roster-many" : ""}" style="--roster-rows:${Math.min(6, Math.ceil(content.playable.length / 6))}">${content.playable
     .map((i) => {
       const x = content.characters[i];
-      return `<button class="portrait ${i === selected ? "selected" : ""} ${(state.profile.character_levels?.[i] ?? -1) >= 5 ? "golden-complete" : ""} ${state.profile.unlocked.includes(i) ? "" : "locked"}" data-character="${i}" data-completed-level="${Math.min(6, state.profile.character_levels?.[i] ?? -1)}" aria-label="${esc(x.name)}${(state.profile.character_levels?.[i] ?? -1) >= 5 ? " — Level " + state.profile.character_levels[i] + " completed" : ""}"><img loading="lazy" src="assets/${x.sprite}" alt="">${hasReliclessClear(state.profile, i) ? '<i class="relicless-clear-star" role="img" aria-label="Challenge Level -1 completed" title="Challenge Level -1 completed">&#9733;</i>' : ""}${hasEasyClear(state.profile, i) ? '<i class="easy-clear-flower" role="img" aria-label="Completed in Easy mode" title="Completed in Easy mode"></i>' : ""}<span>${esc(x.name)}</span></button>`;
+      return `<button class="portrait ${i === selected ? "selected" : ""} ${(state.profile.character_levels?.[i] ?? -1) >= 5 ? "golden-complete" : ""} ${state.profile.unlocked.includes(i) ? "" : "locked"}" data-character="${i}" data-standing="${duelistStanding(state.profile, i)}" data-completed-level="${Math.min(6, state.profile.character_levels?.[i] ?? -1)}" aria-label="${esc(x.name)}${(state.profile.character_levels?.[i] ?? -1) >= 5 ? " — Level " + state.profile.character_levels[i] + " completed" : ""}"><img loading="lazy" src="assets/${x.sprite}" alt="">${hasReliclessClear(state.profile, i) ? '<i class="relicless-clear-star" role="img" aria-label="Challenge Level -1 completed" title="Challenge Level -1 completed">&#9733;</i>' : ""}${hasEasyClear(state.profile, i) ? '<i class="easy-clear-flower" role="img" aria-label="Completed in Easy mode" title="Completed in Easy mode"></i>' : ""}<span>${esc(x.name)}</span></button>`;
     })
     .join(
       "",
@@ -16646,6 +16651,10 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "choose-variant") {
     selectedVariants[selected] = +el.dataset.variant;
     renderCharacters();
+    return;
+  }
+  if (a === "roster-filter") {
+    applyRosterFilter(el);
     return;
   }
   // Opens the challenge level list.
