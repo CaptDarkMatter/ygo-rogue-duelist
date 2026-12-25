@@ -8042,6 +8042,9 @@ R.Aura={
 	your_stat_mod_aura=function(e,p)
 		e:SetType(EFFECT_TYPE_FIELD)
 		e:SetCode(p.stat=='DEF' and EFFECT_UPDATE_DEFENSE or EFFECT_UPDATE_ATTACK)
+		--Dec 25 (Discord): its text always says "during the Battle Phase", so it checks that itself; it relied on a
+		--separately dealt battle_phase condition and applied in every phase without one.
+		e:SetCondition(function() return Duel.IsBattlePhase() end)
 		e:SetTargetRange(LOCATION_MZONE,0)
 		e:SetTarget(function(se,c) return real_sel(c,p) end)
 		e:SetValue(p.sign=='minus' and -p.n or p.n)
@@ -19717,7 +19720,8 @@ R.Rule.arcana_knight_joker={reg=function(c)
 		Duel.DiscardHand(tp,filter,1,1,REASON_COST|REASON_DISCARD,nil)
 	end)
 	negate:SetTarget(function(_,tp,eg,ep,ev,re,r,rp,chk)
-		if chk==1 then Duel.SetOperationInfo(0,CATEGORY_DISABLE,eg,1,0,0) end
+		if chk==0 then return true end -- Dec 25: nil here meant "cannot activate"
+		Duel.SetOperationInfo(0,CATEGORY_DISABLE,eg,1,0,0)
 	end)
 	negate:SetOperation(function(_,_,_,_,ev) Duel.NegateEffect(ev) end)
 	c:RegisterEffect(negate)
@@ -20295,6 +20299,7 @@ R.Rule.cyber_jar={reg=function(c)
 	effect:SetCategory(CATEGORY_DESTROY+CATEGORY_SPECIAL_SUMMON+CATEGORY_TOHAND)
 	effect:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_FLIP)
 	effect:SetTarget(function(_,tp,eg,ep,ev,re,r,rp,chk)
+		if chk==0 then return true end -- Dec 25: nil here meant "cannot activate"
 		if chk==1 then
 			local g=Duel.GetFieldGroup(tp,LOCATION_MZONE,LOCATION_MZONE)
 			Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,#g,0,0)
@@ -20335,47 +20340,58 @@ R.Rule.cyber_jar={reg=function(c)
 end}
 
 R.Rule.morphing_jar_two={reg=function(c)
+	-- Dec 25 (flag 0a0fb13e, Discord): written after the official Morphing Jar #2 (c79106360). The target answered
+	-- nothing to chk==0, so the FLIP never activated, and the excavation reread the same top card (endless on a Spell).
 	local effect=Effect.CreateEffect(c)
 	effect:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_TODECK+CATEGORY_TOGRAVE)
 	effect:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_FLIP)
 	effect:SetTarget(function(_,tp,eg,ep,ev,re,r,rp,chk)
-		if chk==1 then Duel.SetPossibleOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,0,PLAYER_ALL,LOCATION_DECK) end
+		if chk==0 then return true end
+		Duel.SetOperationInfo(0,CATEGORY_TODECK,nil,1,PLAYER_ALL,LOCATION_MZONE)
+		Duel.SetPossibleOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,0,PLAYER_ALL,LOCATION_DECK)
 	end)
-	effect:SetOperation(function(e,tp)
-		local onfield=Duel.GetFieldGroup(tp,LOCATION_MZONE,LOCATION_MZONE)
-		if #onfield==0 then return end
-		Duel.SendtoDeck(onfield,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
-		local shuffled=Duel.GetOperatedGroup()
-		local counts={shuffled:FilterCount(function(tc,p) return tc:IsMonster() and tc:GetOwner()==p end,nil,tp),shuffled:FilterCount(function(tc,p) return tc:IsMonster() and tc:GetOwner()==p end,nil,1-tp)}
-		for _,p in ipairs({tp,1-tp}) do
-			local need=counts[p==tp and 1 or 2]
-			if need>0 then
-				local excavated=Group.CreateGroup()
-				local found=0
-				while found<need and Duel.GetFieldGroupCount(p,LOCATION_DECK,0)>0 do
-					Duel.ConfirmDecktop(p,1)
-					local top=Duel.GetDecktopGroup(p,1)
-					local tc=top:GetFirst()
-					if not tc then break end
-					excavated:AddCard(tc)
-					if tc:IsMonster() then found=found+1 end
-				end
-				local summonable=excavated:Filter(function(tc,se,player) return tc:IsMonster() and tc:IsLevelBelow(4) and tc:IsCanBeSpecialSummoned(se,0,player,false,false,POS_FACEDOWN_DEFENSE) end,nil,e,p)
-				local ft=Duel.GetLocationCount(p,LOCATION_MZONE)
-				local chosen=summonable
-				if #chosen>ft then
-					Duel.Hint(HINT_SELECTMSG,p,HINTMSG_SPSUMMON)
-					chosen=summonable:Select(p,ft,ft,nil)
-				end
-				local remain=excavated:Clone(); remain:Sub(chosen)
-				for tc in chosen:Iter() do
-					Duel.DisableShuffleCheck()
-					Duel.SpecialSummonStep(tc,0,p,p,false,false,POS_FACEDOWN_DEFENSE)
-				end
-				if #remain>0 then Duel.SendtoGrave(remain,REASON_EFFECT|REASON_EXCAVATE) end
-			end
+	-- Excavate p's Deck from the top until `need` monsters are revealed; Set the Level 4 or lower ones, send the rest to the GY.
+	local function excavate(e,p,need)
+		local deck=Duel.GetFieldGroup(p,LOCATION_DECK,0)
+		local size=#deck
+		if size==0 then return nil end
+		local by_seq={}
+		for tc in deck:Iter() do if tc:IsMonster() then by_seq[tc:GetSequence()]=tc end end
+		local found=Group.CreateGroup()
+		local last=nil
+		local seq=size-1
+		while #found<need and seq>=0 do
+			if by_seq[seq] then found:AddCard(by_seq[seq]); last=by_seq[seq] end
+			seq=seq-1
 		end
+		local revealed=last and size-last:GetSequence() or size
+		Duel.ConfirmDecktop(p,revealed)
+		local chosen=found:Filter(function(tc,se,player) return tc:IsLevelBelow(4) and tc:IsCanBeSpecialSummoned(se,0,player,false,false,POS_FACEDOWN_DEFENSE) end,nil,e,p)
+		local ft=Duel.GetLocationCount(p,LOCATION_MZONE)
+		if #chosen>ft then
+			Duel.Hint(HINT_SELECTMSG,p,HINTMSG_SPSUMMON)
+			chosen=chosen:Select(p,ft,ft,nil)
+		end
+		for tc in chosen:Iter() do
+			Duel.DisableShuffleCheck()
+			Duel.SpecialSummonStep(tc,0,p,p,false,false,POS_FACEDOWN_DEFENSE)
+		end
+		if revealed-#chosen>0 then Duel.DiscardDeck(p,revealed-#chosen,REASON_EFFECT|REASON_EXCAVATE) end
+		return chosen
+	end
+	effect:SetOperation(function(e,tp)
+		local onfield=Duel.GetMatchingGroup(function(tc) return not tc:IsStatus(STATUS_BATTLE_DESTROYED) and tc:IsAbleToDeck() end,tp,LOCATION_MZONE,LOCATION_MZONE,nil)
+		if #onfield==0 then return end
+		Duel.SendtoDeck(onfield,nil,SEQ_DECKTOP,REASON_EFFECT)
+		-- Only monsters that went back to a Main Deck count; Extra Deck monsters return to the Extra Deck.
+		local returned=Duel.GetOperatedGroup():Match(function(tc) return tc:IsLocation(LOCATION_DECK) and tc:IsMonster() end,nil)
+		local counts={[tp]=returned:FilterCount(Card.IsControler,nil,tp),[1-tp]=returned:FilterCount(Card.IsControler,nil,1-tp)}
+		for _,p in ipairs({tp,1-tp}) do if counts[p]>0 then Duel.ShuffleDeck(p) end end
+		Duel.BreakEffect()
+		local set={}
+		for _,p in ipairs({tp,1-tp}) do if counts[p]>0 then set[p]=excavate(e,p,counts[p]) end end
 		Duel.SpecialSummonComplete()
+		for _,p in ipairs({tp,1-tp}) do if set[p] and #set[p]>0 then Duel.ShuffleSetCard(set[p]) end end
 	end)
 	c:RegisterEffect(effect)
 end}

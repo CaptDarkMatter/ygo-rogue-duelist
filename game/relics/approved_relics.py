@@ -1242,9 +1242,11 @@ def eligible(run: Run, key: str) -> bool:
     from content import CHARACTERS, copies_deck, fixed_deck
 
     character = CHARACTERS[run.get("character", 0)]
+    # Set It Up picks a card of a deck Copycat replaces every Duel (Discord Dec 25: buying it locked the game).
     if (copies_deck(run) or character.get("engine_deck")) and key in {
         "cursed_cursed_refund",
         "cursed_black_market_seal",
+        "cursed_set_it_up",
     }:
         return False
     # Mystery Party (relics_dec24) changes the shop's packs: not for decks that never buy packs or already buy only Random

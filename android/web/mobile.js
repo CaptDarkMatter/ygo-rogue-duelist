@@ -3454,6 +3454,11 @@ async function offerRelicChoices() {
 let pickSearchTimer = 0;
 
 // Opens whichever pending choice the run has (type choice, relic, card pick, golden card ...) one at a time.
+// The Set It Up / Lucky Loot choice the backend last refused (cardChoiceKey), so it is not offered again and again.
+let refusedCardChoice = null;
+const cardChoiceKey = (choice) =>
+  choice && `${choice.kind}:${choice.left}:${choice.cards.join(",")}`;
+
 async function offerGoldenCards() {
   const run = state.run;
   if (!run || run.challenge_level === -1) return;
@@ -3481,7 +3486,7 @@ async function offerGoldenCards() {
 
   // Set It Up and Lucky Loot (relics_dec9b, 2026-12-09): pick 1 card, like the Golden Card Sleeve.
   const cardChoice = pendingCardChoice(run);
-  if (cardChoice) {
+  if (cardChoice && cardChoiceKey(cardChoice) !== refusedCardChoice) {
     if (modal.open) {
       await new Promise((resolve) =>
         modal.addEventListener("close", resolve, { once: true }),
@@ -17870,11 +17875,19 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "relic-card") {
     if (!el.dataset.code) return;
     const value = { kind: el.dataset.kind, card: +el.dataset.code };
-    if (tagUI) await tagUI.session.request("relic-card", value);
-    else await command("relic-card", value);
-    delete modal.dataset.goldenRequired;
-    modal.close();
-    render();
+    // Dec 25 (Discord): the window has no Close button, so a refused pick closed nothing and the game stayed locked
+    // until a restart. A refusal now shows its reason and the window closes all the same.
+    try {
+      if (tagUI) await tagUI.session.request("relic-card", value);
+      else await command("relic-card", value);
+    } catch (error) {
+      refusedCardChoice = cardChoiceKey(pendingCardChoice(state.run));
+      toast(error?.message || String(error));
+    } finally {
+      delete modal.dataset.goldenRequired;
+      modal.close();
+      render();
+    }
     return;
   }
   // Picks the card that becomes golden.
