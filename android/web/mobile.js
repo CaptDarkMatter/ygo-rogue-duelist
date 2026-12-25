@@ -996,6 +996,7 @@ import {
   relatedCards,
   relatedCount,
   mountRelated,
+  mountRelatedStrip,
 } from "./src/cards/related-cards.js";
 import {
   Lesson,
@@ -3857,6 +3858,16 @@ function setupInspectTabs(id, withSources) {
         error: (e) => toast(e.message),
       });
   };
+
+  mountRelatedStrip(details.lastElementChild, related, {
+    card,
+    image,
+    inspect,
+    showAll: () => {
+      select(panels.indexOf(relatedPanel));
+      buttons[panels.indexOf(relatedPanel)].focus();
+    },
+  });
 
   const last = buttons.length - 1;
   buttons.forEach((button, i) => {

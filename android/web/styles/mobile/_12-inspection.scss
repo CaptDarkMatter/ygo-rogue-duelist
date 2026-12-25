@@ -293,32 +293,36 @@
     overflow: visible;
   }
 }
-/* Keep inspection height explicit and viewport-bounded across rotation and long-press. */
+/* Keep inspection size explicit and viewport-bounded across rotation and long-press. It opens in the middle of the
+   visible part of the page in every window shape (user, 2026-12-25). */
 #modal.card-inspect-modal[open] {
-  height: min(
-    720px,
-    calc(
-      var(--modal-viewport-height, 100dvh) - max(12px, var(--safe-top)) - max(
-          12px,
-          var(--safe-bottom)
-        )
-    )
-  );
-  box-sizing: border-box;
-  inset: auto;
-  top: calc(var(--modal-top, 0px) + max(12px, var(--safe-top)));
-  left: calc(var(--modal-left, 0px) + 12px);
-  right: auto;
-  bottom: auto;
-  margin: 0;
-  width: calc(var(--modal-viewport-width, 100vw) - 24px);
-  max-width: 850px;
-  max-height: calc(
+  /* The free size inside a 12 px margin (or the notch), then the window's own size in it. */
+  --inspect-room-x: calc(var(--modal-viewport-width, 100vw) - 24px);
+  --inspect-room-y: calc(
     var(--modal-viewport-height, 100dvh) - max(12px, var(--safe-top)) - max(
         12px,
         var(--safe-bottom)
       )
   );
+  --inspect-width: min(850px, var(--inspect-room-x));
+  --inspect-height: min(720px, var(--inspect-room-y));
+  height: var(--inspect-height);
+  box-sizing: border-box;
+  inset: auto;
+  top: calc(
+    var(--modal-top, 0px) + max(12px, var(--safe-top)) +
+      (var(--inspect-room-y) - var(--inspect-height)) / 2
+  );
+  left: calc(
+    var(--modal-left, 0px) + 12px +
+      (var(--inspect-room-x) - var(--inspect-width)) / 2
+  );
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  width: var(--inspect-width);
+  max-width: none;
+  max-height: none;
   min-width: 0;
   min-height: 0;
   transform: none;
