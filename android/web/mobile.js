@@ -620,6 +620,11 @@ import {
   characterSettings,
   setSavedMark,
   setKeepRunMarks,
+  setSharedMarks,
+  keepsRunMarks,
+  SHARED_MARKS,
+  SHARED_MARKS_LABEL,
+  SHARED_MARKS_NOTE,
   setPerLoadout,
   marksKey,
   marksBar,
@@ -882,6 +887,12 @@ import {
 import { promptContext } from "./src/engine/prompt-context.js";
 
 import { TagUI } from "./src/multiplayer/tag-ui.js";
+import {
+  autoUpdateSetting,
+  changeAutoUpdate,
+  fillAutoUpdate,
+} from "./src/platform/desktop-auto-update.js";
+import { tagDeckEditable } from "./src/multiplayer/tag-finale.js";
 import {
   FreeTagDuel,
   freeTagTeams,
@@ -3611,7 +3622,7 @@ function inspectDeck() {
     screen === "tag" &&
     tagUI.tab === "deck" &&
     view?.run &&
-    ["draft", "shop"].includes(view.phase) &&
+    tagDeckEditable(view) &&
     !fixedDeck(view.run, content.characters[view.run.character])
   )
     return {
@@ -3857,7 +3868,7 @@ function relatedDeck() {
       run: view.run,
       editable:
         tagUI.tab === "deck" &&
-        ["draft", "shop"].includes(view.phase) &&
+        tagDeckEditable(view) &&
         !fixedDeck(view.run, content.characters[view.run.character]),
       toggle: (i) => tagUI.action("card", { dataset: { index: String(i) } }),
     };
@@ -5966,10 +5977,10 @@ async function markShownDraft(mark, { outside = false } = {}) {
     playUISound("deck-select");
     if (
       Number.isInteger(run.character) &&
-      characterSettings(state.settings, run.character).keepRunMarks
+      keepsRunMarks(state.settings, run.character)
     ) {
-      for (const id of ids)
-        setSavedMark(state.settings, run.character, id, mark);
+      const key = marksKey(state.settings, run.character, run.variant || 0);
+      for (const id of ids) setSavedMark(state.settings, key, id, mark);
       void saveCharacterSettings();
     }
     render();
@@ -8245,6 +8256,12 @@ function gameplaySettings() {
       state.settings.holdToRead !== false,
     ) +
     settingToggle(
+      SHARED_MARKS_LABEL,
+      SHARED_MARKS_NOTE,
+      "data-shared-marks",
+      !!state.settings.sharedMarks,
+    ) +
+    settingToggle(
       "Double-Click to Play",
       "Double-click a card of yours to Summon, Set or attack with it.",
       "data-double-play",
@@ -8449,11 +8466,7 @@ async function saveCharacterSettings() {
 }
 // A mark set during a run, saved for the character too when its "Save marks from runs" switch is on.
 function keepRunMark(index, id, mark) {
-  if (
-    !Number.isInteger(index) ||
-    !characterSettings(state.settings, index).keepRunMarks
-  )
-    return;
+  if (!Number.isInteger(index) || !keepsRunMarks(state.settings, index)) return;
   setSavedMark(
     state.settings,
     marksKey(state.settings, index, state.run?.variant || 0),
@@ -8478,7 +8491,10 @@ function sendSavedTagMarks(view) {
   )
     return;
   const key = code + ":" + view.seat,
-    marks = characterSettings(state.settings, run.character).marks;
+    marks = characterSettings(
+      state.settings,
+      state.settings.sharedMarks ? SHARED_MARKS : run.character,
+    ).marks;
   if (tagMarksSent.has(key) || !Object.keys(marks).length) return;
   tagMarksSent.add(key);
   void tagUI.session.request("marks", marks).catch((error) => {
@@ -8561,15 +8577,16 @@ function fillMarksEditor() {
   charEditor.page = grid.page;
   body.innerHTML = grid.html;
 }
-// index: a character, or "<character>@<loadout>" for a loadout's own marks (setPerLoadout).
-function openMarksEditor(index) {
+// index: a character, "<character>@<loadout>" for a loadout's own marks (setPerLoadout), or SHARED_MARKS, opened from the
+// settings of character `owner`.
+function openMarksEditor(index, owner = Number(String(index).split("@")[0])) {
   const from =
       modal.dataset.characterFrom || (screen === "duel" ? "duel" : "select"),
-    base = Number(String(index).split("@")[0]),
     loadout = Number(String(index).split("@")[1] || 0),
-    c = content.characters[base];
+    c = content.characters[owner];
   charEditor = {
     index,
+    owner,
     query: "",
     filter: "all",
     source: "all",
@@ -8586,7 +8603,9 @@ function openMarksEditor(index) {
     },
   });
   dialog(
-    `${c?.name || "Character"}${loadout && c?.alternate ? ` · ${c.alternate.name}` : ""} · Card marks`,
+    index === SHARED_MARKS
+      ? "Every character · Card marks"
+      : `${c?.name || "Character"}${loadout && c?.alternate ? ` · ${c.alternate.name}` : ""} · Card marks`,
     editorMarkup(index, charEditor, packSources(c, content.packs)),
   );
   fillMarksEditor();
@@ -8624,6 +8643,13 @@ document.addEventListener("change", (e) => {
       keepMarks.checked,
     );
     void saveCharacterSettings();
+  }
+  // The same switch on the Gameplay tab of Settings and in every character's settings (Dec 25).
+  if (e.target.closest?.("[data-shared-marks]")) {
+    setSharedMarks(state.settings, e.target.checked);
+    void saveCharacterSettings();
+    const pane = e.target.closest(".character-settings");
+    if (pane) refreshCharacterPanes(+pane.dataset.charIndex);
   }
   const pl = e.target.closest?.("[data-char-per-loadout]");
   if (pl) {
@@ -8722,6 +8748,9 @@ document.addEventListener("change", (e) => {
   if (e.target.matches("[data-usage-stats]")) setStatsEnabled(e.target.checked);
   if (e.target.matches("[data-local-replays]"))
     setLocalReplays(e.target.checked); // Dec 23b
+  void changeAutoUpdate(e.target, () =>
+    toast("Could not save this setting. Try again later."),
+  );
 });
 
 // Duel Look radio buttons (and the deck columns slider) save the settings.
@@ -8782,7 +8811,7 @@ function renderSettings() {
     display: `<h2>Display</h2><div class="set-row settings-language"><span class="set-text"><b>Language</b></span><button class="settings-language-button" data-do="language" aria-label="Language" title="Language">${flagSvg(currentLanguage())}<span>${esc(LANGUAGES.find(([code]) => code === currentLanguage())?.[1] || "English")}</span></button></div>${dualScreenSetting()}${displaySettings()}${duelBackgroundSetting()}${window.ShadowNative ? "" : settingToggle("Preload Game Assets", "Loads music and artwork at startup.", "data-preload-visuals", preloadVisualPreference() === "all")}`,
     // Saved Data lives in the Devices & App tab (2026-11-06).
     saves: `<h3 class="saved-data-head">Saved Data</h3><p class="muted">Your progress is always saved on this device, and updating the app keeps it.</p><div class="set-group">${cloudSettingsMarkup({ enabled: deviceBackup.isEnabled(), ...deviceBackup.status() }, btn, esc)}</div><details class="set-group"><summary>Other recovery options</summary><label class="set-file">Import a save file <input id="device-recovery-file" type="file" accept=".json,application/json"></label><p class="muted">A save backup exported from the browser version, or a recovery file from the admin.</p>${damagedCopyKept() ? `<p class="muted">A damaged save is kept on this device.</p><div class="settings-actions"><button type="button" data-damaged-save>${window.ShadowNative ? "Copy the damaged save" : "Download the damaged save"}</button></div>` : ""}</details><details class="set-group settings-danger"><summary>Reset Progress</summary><p>Remove all saved progress on this device.</p>${btn("Delete All Progress", "reset-progress", "", "danger")}${deviceBackup.status().code ? `<p>Remove your cloud save from the server. Progress on this device stays.</p>${btn("Delete My Cloud Save", "cloud-delete", "", "danger")}` : ""}</details>`,
-    devices: `<h2>Devices &amp; App</h2><p class="muted">Link Devices shares unlocks, achievements, card sleeves and challenge levels between your devices.</p><div class="settings-actions">${window.ShadowNative?.openUpdate ? btn("Check for Updates", "android-update") : window.ShadowDesktop?.checkForUpdates ? btn("Check for Updates", "desktop-update") : ""}${btn("Link Devices", "device-sync-open")}</div>${dataFolderSection()}`,
+    devices: `<h2>Devices &amp; App</h2><p class="muted">Link Devices shares unlocks, achievements, card sleeves and challenge levels between your devices.</p><div class="settings-actions">${window.ShadowNative?.openUpdate ? btn("Check for Updates", "android-update") : window.ShadowDesktop?.checkForUpdates ? btn("Check for Updates", "desktop-update") : ""}${btn("Link Devices", "device-sync-open")}</div>${autoUpdateSetting(settingToggle)}${dataFolderSection()}`,
     replays: `<h2>Replays &amp; Stats</h2><div class="set-row"><span class="set-text"><b>Duel Replays</b><small>Your last 100 duels. Uploading them helps improve the CPU; no account details are sent.</small></span>${btn("Upload Replays", "upload-replays")}</div><p id="replay-status" role="status" aria-live="polite"></p>${settingToggle("Save Replays on This Device", "Keeps your last 100 duels for Run History and uploading. Off, new duels are not saved; the ones already saved stay.", "data-local-replays", localReplaysOn())}<p class="muted">${esc("Replays are kept in the game's own storage on this device. The Windows, Linux and Android apps also save each duel as a file in their Replays folder. Clearing the game's data deletes the replays kept in the game. They are only uploaded when you press Upload Replays or send a flag.")}</p>${settingToggle("Share Global Statistics", "Anonymous totals only.", "data-usage-stats", statsEnabled())}`,
     about: `<h2>About and Tutorial</h2><div class="settings-actions">${btn("Tutorial Duel", "lesson-start")}${btn("How to Play", "tutorial")}${btn("Credits", "credits")}</div><p class="notice settings-about">Yu-Gi-Oh: Rogue Duelist · A private fan experiment.<br>Card and character artwork © Konami. Duel rules: Project Ignis / ocgcore-wasm.</p><details class="set-group settings-advanced"><summary>Advanced</summary><label for="cheat-code">Testing Code</label><div class="settings-code"><input id="cheat-code" placeholder="Enter code">${btn("Apply", "cheat")}</div></details>`,
   };
@@ -8815,7 +8844,10 @@ function renderSettings() {
   );
   const rail = app.querySelector(".settings-tabs");
   if (rail) [rail.scrollLeft, rail.scrollTop] = tabScroll;
-  if (settingsTab === "devices") void fillDataFolder();
+  if (settingsTab === "devices") {
+    void fillDataFolder();
+    void fillAutoUpdate();
+  }
 }
 
 let shadowVictoryKey = null,
@@ -10247,7 +10279,7 @@ function attackReason(player, loc, seq) {
             ...(snapshot.players[p]?.monsters || []),
             ...(snapshot.players[p]?.spells || []),
           ])
-          .filter((x) => x && x.position & 5)
+          .filter((x) => x && x.position & 5 && !x.masked)
           .map((x) => card(x.code))
           .filter((c) => c && ATTACK_BLOCK_TEXT.test(c.desc || ""))
           .map((c) => c.name),
@@ -12306,8 +12338,10 @@ async function playDuelCue(
     return true;
   }
   if (cue.kind === "flip-reveal") {
-    const entry = cue.card,
-      zone = cueZone(entry),
+    const entry = cue.card;
+    // Blindfold (masked-monsters.js): the cue has no code, and reading it from the field would show the monster (Dec 25).
+    if (engine.maskedMonsters?.isMasked(entry, L)) return true;
+    const zone = cueZone(entry),
       live =
         entry &&
         engine.query(entry.controller, entry.location)?.[entry.sequence],
@@ -13752,7 +13786,10 @@ function promptMarkup(pending) {
         ) || 0
       : 0);
 
-  const panel = `<section class="prompt">${btn("View field", "view-field", "", "view-field-button")}${relicTag(pending)}<h3>${wizardCall ? "Call heads or tails" : summonWayChoice(pending) ? `Choose how to ${engine.summonAsk?.set ? "Set" : "Summon"}` : names[pending.type] || "Resolve effect"}</h3>${[M.SELECT_CHAIN, M.SELECT_EFFECTYN].includes(pending.type) ? `<p class="prompt-context">${esc(promptContext(engine, pending))}</p>` : ""}${subject && !confirmation ? `<img class="prompt-card" data-preview="${subject}" src="${image(subject)}" alt="${esc(card(subject)?.name || "Card")}">` : ""}<p class="notice">${esc(promptNotice(pending))}</p>${body}</section>`;
+  // Dec 25 (Mana, Discord): the window to pick a die result covered the opponent's monsters, whose Levels decide the pick.
+  // A number prompt sits over the hand instead (.number-prompt), so the whole field stays visible.
+  const place = pending.type === M.ANNOUNCE_NUMBER ? " number-prompt" : "";
+  const panel = `<section class="prompt${place}">${btn("View field", "view-field", "", "view-field-button")}${relicTag(pending)}<h3>${wizardCall ? "Call heads or tails" : summonWayChoice(pending) ? `Choose how to ${engine.summonAsk?.set ? "Set" : "Summon"}` : names[pending.type] || "Resolve effect"}</h3>${[M.SELECT_CHAIN, M.SELECT_EFFECTYN].includes(pending.type) ? `<p class="prompt-context">${esc(promptContext(engine, pending))}</p>` : ""}${subject && !confirmation ? `<img class="prompt-card" data-preview="${subject}" src="${image(subject)}" alt="${esc(card(subject)?.name || "Card")}">` : ""}<p class="notice">${esc(promptNotice(pending))}</p>${body}</section>`;
 
   return controls
     ? `<div class="selection-dialog">${panel}<div class="selection-actions">${controls}</div></div>`
@@ -16249,15 +16286,18 @@ async function action(a, el = { dataset: {} }, silent = false) {
   }
   // Opens the card marks editor.
   if (a === "char-marks-edit") {
-    const k = el.dataset.charIndex;
-    openMarksEditor(k.includes("@") ? k : +k);
+    const k = el.dataset.charIndex,
+      owner = el.closest(".character-settings")?.dataset.charIndex;
+    openMarksEditor(
+      k === SHARED_MARKS || k.includes("@") ? k : +k,
+      owner === undefined ? undefined : +owner,
+    );
     return;
   }
   // Clears the duelist's saved card marks.
   if (a === "char-marks-clear") {
-    const i = +el.dataset.charIndex;
-    clearSavedMarks(state.settings, i);
-    refreshCharacterPanes(i);
+    clearSavedMarks(state.settings, el.dataset.charIndex);
+    refreshCharacterPanes(+el.closest(".character-settings").dataset.charIndex);
     void saveCharacterSettings();
     return;
   }
@@ -16283,7 +16323,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
   }
   // Leaves the marks editor back to the character settings.
   if (a === "char-marks-back") {
-    const i = Number(String(el.dataset.charIndex).split("@")[0]),
+    const i =
+        charEditor?.owner ?? Number(String(el.dataset.charIndex).split("@")[0]),
       from = charEditor?.from;
     charEditor = null;
     if (from === "duel") {
@@ -20888,6 +20929,7 @@ function liveCardDetails(code) {
       if (
         !monster ||
         monster.code !== code ||
+        monster.masked || // Blindfold: your copy of the card must not tell you what they have (Dec 25)
         (player === 1 && !(monster.position & POS_FACEUP))
       )
         return;
@@ -23684,7 +23726,7 @@ function readDualSnapshot(full = false) {
         ...(own.spells || []),
         ...(own.grave || []),
         ...[...(enemy.monsters || []), ...(enemy.spells || [])].filter(
-          (x) => x && x.position & 5,
+          (x) => x && x.position & 5 && !x.masked,
         ),
         ...(enemy.grave || []),
       ];

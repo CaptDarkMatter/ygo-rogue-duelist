@@ -2229,7 +2229,12 @@ export class MobileDuel extends DuelEngine {
         controller = m.controller ?? m.player;
       this.fusionMaterialCandidates = [];
       this.fusionMaterialCandidateKeys.clear();
-      if (code && this.signatureCards?.has(code))
+      // Not for a monster Blindfold shows you face-down: its glow would tell it is one of your signature cards (Dec 25).
+      if (
+        code &&
+        this.signatureCards?.has(code) &&
+        !this.maskedMonsters?.isMasked(m, L)
+      )
         this.visuals.push({
           kind: "signature-summon",
           code,

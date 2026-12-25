@@ -1303,6 +1303,8 @@ class TagCampaign:
             "finale-skip",
             "loop-vote",
             "finale-mode",
+            "finale-ready",
+            "finale-unready",
             "trade-vote",
             "trade-send",
             "trade-request",
@@ -1326,6 +1328,9 @@ class TagCampaign:
             raise ValueError("State changed. Refresh before trying again.")
 
         before = self.checkpoint()
+
+        # The host's room says whether both games know the deck step before the final duel (tag-session.js, Dec 25).
+        self.finale_decks = bool(request.get("finaleDecks"))
 
         try:
             result = self.apply(seat, request["action"], request.get("value"))
@@ -1574,7 +1579,19 @@ class TagCampaign:
             finale["turn"] = 1 - seat
 
             if not finale["remaining"]:
-                self.prepare_finale()
+                self.start_finale_decks()
+
+            return
+
+        if action in ("finale-ready", "finale-unready"):
+            if self.phase != "complete" or self.finale["status"] != "decks":
+                raise ValueError("Deck editing is not available now.")
+
+            if action == "finale-ready":
+                self.lock_finale_deck(seat, value)
+
+            elif not content.fixed_deck(run):
+                self.finale["ready"][seat] = False
 
             return
 
@@ -1868,15 +1885,7 @@ class TagCampaign:
             if content.fixed_deck(run):
                 raise ValueError("This character uses a fixed deck.")
 
-            if (
-                not isinstance(value, list)
-                or len(value) > MAX_DECK_INDICES
-                or len(value) != len(set(value))
-                or any(type(i) != int or not 0 <= i < len(run["pool"]) for i in value)
-            ):
-                raise ValueError("Invalid deck selection.")
-
-            run["selected"] = value[:]
+            run["selected"] = self.checked_deck(run, value)
             return
 
         if self.phase != "draft":
@@ -1898,15 +1907,7 @@ class TagCampaign:
             if content.fixed_deck(run):
                 raise ValueError("This character uses a fixed deck.")
 
-            if (
-                not isinstance(value, list)
-                or len(value) > MAX_DECK_INDICES
-                or len(value) != len(set(value))
-                or any(type(i) != int or not 0 <= i < len(run["pool"]) for i in value)
-            ):
-                raise ValueError("Invalid deck selection.")
-
-            run["selected"] = value[:]
+            run["selected"] = self.checked_deck(run, value)
             return
 
         if action == "choose":
@@ -1962,6 +1963,19 @@ class TagCampaign:
             return
 
         raise ValueError("Unknown tag action.")
+
+    @staticmethod
+    def checked_deck(run, selected):
+        """A copy of a player's deck choice (indices into their pool), or ValueError when it is not one."""
+        if (
+            not isinstance(selected, list)
+            or len(selected) > MAX_DECK_INDICES
+            or len(selected) != len(set(selected))
+            or any(type(i) != int or not 0 <= i < len(run["pool"]) for i in selected)
+        ):
+            raise ValueError("Invalid deck selection.")
+
+        return selected[:]
 
     def prepare(self):
 
@@ -2076,6 +2090,35 @@ class TagCampaign:
         else:
             self.finale["picks"] = [pool[:], pool[:]] if mode == "all" else [[], []]
 
+            self.start_finale_decks()
+
+    def start_finale_decks(self) -> None:
+        """Before the final duel both players may change their deck, now that they know its relics (Kietkat on itch.io,
+        user 2026-12-25). A fixed deck is ready at once; with two of them, or a game too old for this step, the duel starts.
+        """
+        ready = [content.fixed_deck(run) for run in self.players]
+
+        if all(ready) or not getattr(self, "finale_decks", False):
+            self.prepare_finale()
+
+        else:
+            self.finale.update(status="decks", ready=ready)
+
+    def lock_finale_deck(self, seat, selected) -> None:
+        """Takes one player's deck for the final duel (pool indices; None keeps the current one). The second one starts it."""
+        run = self.players[seat]
+
+        if selected is not None and not content.fixed_deck(run):
+            run["selected"] = self.checked_deck(run, selected)
+
+        error = None if content.fixed_deck(run) else game.validate(run)
+
+        if error:
+            raise ValueError(error)
+
+        self.finale["ready"][seat] = True
+
+        if all(self.finale["ready"]):
             self.prepare_finale()
 
     def next_loop(self) -> None:

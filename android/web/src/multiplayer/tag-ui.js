@@ -134,6 +134,14 @@ import { pendingRelicChoice } from "../relics/choice-relics-ui.js";
 
 import { TagSession } from "./tag-session.js";
 import {
+  deckDraftKey,
+  deckLocked,
+  finaleDecksMarkup,
+  finaleDecksOpen,
+  finaleInSetup,
+  tagDeckEditable,
+} from "./tag-finale.js";
+import {
   listingFields,
   listingBody,
   RoomBrowser,
@@ -221,8 +229,8 @@ const esc = (value) =>
 // Title and body of the 'too many copies' pop-up; `over` is the list of cards over their limit, each with its own `limit`.
 const copyLimitTitle = (over) =>
   over[0].limit === 1 ? "Only 1 copy of each card" : "Too many copies";
-const copyLimitBody = (over) =>
-  `<p>${over.some((entry) => entry.limit !== over[0].limit) || over[0].limit === 0 || over[0].limit === 2 ? "Your Deck rules allow fewer copies of these cards." : over[0].limit === 1 ? "Singleton Pact: your Deck can contain only 1 copy of each card." : `Your Deck can contain at most ${over[0].limit} copies of a card.`}</p><ul class="copy-limit-list">${over.map((entry) => `<li><b>${entry.count} ×</b> ${esc(entry.name)}${entry.limit !== 3 ? ` (at most ${entry.limit})` : ""}</li>`).join("")}</ul><p>Remove the extra copies, then press the swords again.</p>`;
+const copyLimitBody = (over, again = "press the swords again") =>
+  `<p>${over.some((entry) => entry.limit !== over[0].limit) || over[0].limit === 0 || over[0].limit === 2 ? "Your Deck rules allow fewer copies of these cards." : over[0].limit === 1 ? "Singleton Pact: your Deck can contain only 1 copy of each card." : `Your Deck can contain at most ${over[0].limit} copies of a card.`}</p><ul class="copy-limit-list">${over.map((entry) => `<li><b>${entry.count} ×</b> ${esc(entry.name)}${entry.limit !== 3 ? ` (at most ${entry.limit})` : ""}</li>`).join("")}</ul><p>Remove the extra copies, then ${again}.</p>`;
 
 // An unexpected Python failure leads with its last line and the deepest place it happened (Discord, Nov 15: a
 // screenshot showed only the top of a long traceback, so the cause stayed unknown), then the full trace.
@@ -708,6 +716,32 @@ export class TagUI {
     );
   }
 
+  // This player's Main Deck count and whether it can duel: {count, minimum, legal, fixed}.
+  deckSize() {
+    const run = this.view.run,
+      characterInfo = this.content.characters[run.character],
+      fixed = fixedDeck(run, characterInfo),
+      minimum = deckMinimum(run, characterInfo),
+      count = run.selected.filter(
+        (i) => !isExtraDeckCard(this.cardById(run.pool[i])),
+      ).length;
+    return {
+      count,
+      minimum,
+      fixed,
+      legal:
+        fixed || (count >= minimum && count <= deckMaximum(run, characterInfo)),
+    };
+  }
+  // The final duel's deck step (tag-finale.js): Edit deck, and Ready when both decks may duel.
+  renderFinaleDecks() {
+    const disabled =
+      this.working || this.view.paused || !this.session.connected;
+    this.root.innerHTML = this.header(
+      `<section class="tag-ending finale-setup">${finaleDecksMarkup(this.view, this.deckSize(), { button, disabled })}</section>`,
+    );
+  }
+
   // Chooses what to draw for the current phase of the view (lobby, draft, shop, trade, duel results ...).
   renderContent(skipTrade = false) {
     if (!this.view || this.view.phase === "lobby") {
@@ -727,7 +761,10 @@ export class TagUI {
       return;
     }
 
-    if (["complete", "gameover"].includes(view.phase)) {
+    // The final duel's deck step opens the same deck editor as the draft and the shop, drawn below.
+    const inFinale = finaleDecksOpen(view),
+      finaleEditor = inFinale && this.tab === "deck" && !characterInfo.copycat;
+    if (["complete", "gameover"].includes(view.phase) && !finaleEditor) {
       const finale = view.finale || {},
         available = view.phase === "complete" && finale.status === "available",
         voted = finale.votes?.[view.seat];
@@ -741,8 +778,12 @@ export class TagUI {
         ? `<div class="tag-finale-offer tag-loop-offer"><h2>Start loop ${(view.loop || 0) + 2}?</h2><p>Keep your decks, relics and coins and face nine new duels. Both players must agree.</p><p>${loopVoted ? "You are ready. Waiting for your partner…" : loopOther ? "Your partner wants to keep going!" : "Or exit to end the run here."}</p><div>${button(loopVoted ? "Cancel readiness" : "Start next loop", "loop-vote", `class="primary" ${this.working || waiting ? "disabled" : ""}`)}</div></div>`
         : "";
 
-      if (["choosing", "resolving", "drafting"].includes(finale.status)) {
+      if (finaleInSetup(view) && !inFinale) {
         this.renderFinale();
+        return;
+      }
+      if (inFinale) {
+        this.renderFinaleDecks();
         return;
       }
 
@@ -779,18 +820,8 @@ export class TagUI {
 
     if (characterInfo.copycat) this.tab = "opponents";
 
-    const locked = view.ready[view.seat],
-      fixed = fixedDeck(run, characterInfo);
-
-    const mainCount = run.selected.filter(
-        (i) => !isExtraDeckCard(this.cardById(run.pool[i])),
-      ).length,
-      validSize =
-        fixed ||
-        (mainCount >=
-          deckMinimum(run, this.content.characters[run.character]) &&
-          mainCount <=
-            deckMaximum(run, this.content.characters[run.character]));
+    const locked = deckLocked(view),
+      { count: mainCount, legal: validSize, fixed } = this.deckSize();
 
     const lockedCount = view.ready.filter(Boolean).length;
 
@@ -804,7 +835,7 @@ export class TagUI {
 
     const ready =
       this.tab === "deck"
-        ? `<button class="tag-choose-opponent deck-count-arrow" data-tag="opponents" ${!validSize && !inShop ? "disabled" : ""} aria-label="${mainCount}/${minimum}+ main deck cards — ${inShop ? "Back to shop" : "Next duel"}"><span><span class="tag-next-label"><strong>${mainCount}/${minimum}+</strong></span></span></button>`
+        ? `<button class="tag-choose-opponent deck-count-arrow" data-tag="opponents" ${!validSize && !inShop && !inFinale ? "disabled" : ""} aria-label="${mainCount}/${minimum}+ main deck cards — ${inShop ? "Back to shop" : inFinale ? "Back" : "Next duel"}"><span><span class="tag-next-label"><strong>${mainCount}/${minimum}+</strong></span></span></button>`
         : `<footer class="tag-lock-in">${chatSlot("portrait")}${characterInfo.copycat ? "" : button(fixed ? "View deck" : "Edit deck", "deck", 'class="tag-edit-deck"')}<span role="status" aria-live="polite">${lockedCount}/2 players locked in</span>${mine !== null ? button("Unlock", "unready", `class="primary" ${waiting || this.working ? "disabled" : ""}`) : ""}<small>${waiting ? "Waiting for connection to your teammate." : !validSize && mine === null ? `${mainCount} main cards; you need ${minimum}–60. Edit your deck first.` : mine !== null ? (theirs !== null ? "Both players are locked in." : `Locked in · waiting for ${partnerName}. Editing your deck unlocks your pick.`) : `Press ${swordsIcon("inline-swords")} on ${boss ? "a boss" : "an opponent"} to lock in your deck and pick.`}</small></footer>`;
 
     const tools = `<span>${esc(characterInfo.name)} · ${run.lp.toLocaleString()} LP</span>`;
@@ -854,7 +885,7 @@ export class TagUI {
     const bossCost = bossRerollPrice(run),
       known = (i) =>
         boss || hasSpyglass(run) || (run.revealed_opponents || []).includes(i);
-    const opponents = run.routes
+    const opponents = (inFinale ? [] : run.routes)
       .map((i) => {
         const opponent = this.content.characters[i],
           reward = run.route_rewards[i],
@@ -899,12 +930,15 @@ export class TagUI {
                 .map((i) => lookup(run.pool[i]))
                 .filter((c) => c && !isExtraDeckCard(c))
                 .map((c) => Number(c.data.type)),
-            )} · ${extraDeckMarkup(run.selected.length - main)}${/* The default copy limit is not stated (user, Dec 15) */ run.artifacts.includes("broken_limiter") ? " · No copy limit (Broken Limiter)." : ""}${/* 50K survey, Dec 10: Attribute/Type counts as in solo */ deckTraitsLine(run.selected.map((i) => lookup(run.pool[i])).filter((card) => card && !isExtraDeckCard(card)))}</p><p class="draft-inspect-help">${fixed ? "Fixed deck is read-only." : locked ? "Locked in · tapping a card unlocks your pick" : ""}</p></div>${ready}</div>${bountyBanner(run)}${deckToolbar(this, { searchKey: "tag-deck", sorts: TAG_DECK_SORTS, idPrefix: "tag", action: (label, name, attrs) => button(label, name, attrs) })}${cards}</div>`
+            )} · ${extraDeckMarkup(run.selected.length - main)}${/* The default copy limit is not stated (user, Dec 15) */ run.artifacts.includes("broken_limiter") ? " · No copy limit (Broken Limiter)." : ""}${/* 50K survey, Dec 10: Attribute/Type counts as in solo */ deckTraitsLine(run.selected.map((i) => lookup(run.pool[i])).filter((card) => card && !isExtraDeckCard(card)))}</p><p class="draft-inspect-help">${fixed ? "Fixed deck is read-only." : !locked ? "" : inFinale ? "You are ready · tapping a card cancels it" : "Locked in · tapping a card unlocks your pick"}</p></div>${ready}</div>${bountyBanner(run)}${deckToolbar(this, { searchKey: "tag-deck", sorts: TAG_DECK_SORTS, idPrefix: "tag", action: (label, name, attrs) => button(label, name, attrs) })}${cards}</div>`
           : `${boss ? bossBanner(run) + wallet : ""}<div class="tag-draft-controls" role="status" aria-live="polite">${pickLine}${coinsLine}</div><div class="routes tag-routes">${opponents}</div>`;
 
     // The shop's deck editor trades too (user, 2026-11-23; AngelSad on Discord looked for it there on 2026-11-22).
     const tradeVote =
-      this.tab === "deck" && run.round > 0 && view.trade?.available !== false
+      this.tab === "deck" &&
+      !inFinale &&
+      run.round > 0 &&
+      view.trade?.available !== false
         ? button(
             view.trade?.status === "received"
               ? "Cards received"
@@ -2306,6 +2340,31 @@ export class TagUI {
       return;
     }
 
+    if (action === "finale-ready" || action === "finale-unready") {
+      const over =
+        action === "finale-ready" && !this.deckSize().fixed
+          ? overCopyLimit(this.view.run, (id) => this.cardById(id))
+          : [];
+      if (over.length) {
+        this.dialog(
+          copyLimitTitle(over),
+          copyLimitBody(over, "press Ready to duel"),
+        );
+        return;
+      }
+      this.working = true;
+      try {
+        await this.session.request(
+          action,
+          action === "finale-ready" ? [...this.view.run.selected] : null,
+        );
+      } finally {
+        this.working = false;
+        this.render();
+      }
+      return;
+    }
+
     if (action === "loop-vote") {
       this.working = true;
       try {
@@ -2792,12 +2851,11 @@ export class TagUI {
       if (
         !slot ||
         fixedDeck(run, this.content.characters[run.character]) ||
-        !["draft", "shop"].includes(view.phase)
+        !tagDeckEditable(view)
       )
         return;
       document.querySelector("#modal")?.close();
-      if (view.phase === "draft" && view.ready[view.seat])
-        await this.unlockForEdit();
+      if (deckLocked(view)) await this.unlockForEdit();
       this.editDeck(deckFromSlot(run.pool, slot));
       playUISound("deck-select");
       this.render();
@@ -2816,8 +2874,7 @@ export class TagUI {
       document.querySelector("#modal")?.close();
       const characterInfo = this.content.characters[this.view.run.character];
       if (fixedDeck(this.view.run, characterInfo)) return;
-      if (this.view.phase === "draft" && this.view.ready[this.view.seat])
-        await this.unlockForEdit();
+      if (deckLocked(this.view)) await this.unlockForEdit();
       this.editDeck([]);
       this.render();
       return;
@@ -2829,7 +2886,7 @@ export class TagUI {
           this.view.run,
           this.content.characters[this.view.run.character],
         ) ||
-        !["draft", "shop"].includes(this.view.phase)
+        !tagDeckEditable(this.view)
       )
         return;
 
@@ -2838,8 +2895,7 @@ export class TagUI {
       const tap = steadyTap(this.view.run, tapIntent(el, "index"));
 
       // Editing a locked-in deck unlocks the pick first; press the swords again when it's done.
-      if (this.view.phase === "draft" && this.view.ready[this.view.seat])
-        await this.unlockForEdit();
+      if (deckLocked(this.view)) await this.unlockForEdit();
 
       // The copy limit stops the add, as in solo (TheLarvi, Discord 2026-12-19: Tag let a 4th copy in and only warned at the
       // swords). tapLimit: 3, 1 with Singleton Pact, none with Broken Limiter, or a mod's per-card list.
@@ -2978,7 +3034,7 @@ export class TagUI {
       this.marking ||
       view.paused ||
       !this.session?.connected ||
-      !["draft", "shop"].includes(view.phase)
+      !tagDeckEditable(view)
     )
       return;
     const id = Number(el.dataset.cardMark),
@@ -3019,7 +3075,9 @@ export class TagUI {
   async unlockForEdit() {
     this.working = true;
     try {
-      await this.session.request("unready");
+      await this.session.request(
+        finaleDecksOpen(this.view) ? "finale-unready" : "unready",
+      );
     } finally {
       this.working = false;
     }
@@ -3027,7 +3085,11 @@ export class TagUI {
 
   // Keeps the draft deck choice in localStorage (draftKey) so a reload does not lose it.
   saveDraft() {
-    if (!this.draftKey || this.view?.phase !== "draft") return;
+    if (
+      !this.draftKey ||
+      (this.view?.phase !== "draft" && !finaleDecksOpen(this.view))
+    )
+      return;
 
     this.localDraft = {
       selected: [...this.view.run.selected],
@@ -3041,10 +3103,18 @@ export class TagUI {
   update(view) {
     const room = savedRoom();
     if (room && room.code === this.session?.code) {
-      if (["complete", "gameover"].includes(view.phase)) forgetRoom();
-      else if (view.phase !== "lobby" && !room.started)
+      if (
+        ["complete", "gameover"].includes(view.phase) &&
+        !finaleInSetup(view)
+      ) {
+        this.endedRoom = room;
+        forgetRoom();
+      } else if (view.phase !== "lobby" && !room.started)
         rememberRoom({ ...room, started: true });
     }
+    // The run's end forgot the room; a final duel being prepared can be rejoined after a reload again.
+    else if (finaleInSetup(view) && this.endedRoom?.code === this.session?.code)
+      rememberRoom({ ...this.endedRoom, started: true });
 
     if (
       /That choice is stale|Wait for your teammate\.|No active duel\.|The carts changed|already picked that item|That boss has already changed|State changed/.test(
@@ -3072,16 +3142,8 @@ export class TagUI {
         .catch((error) => this.error(error));
     }
 
-    if (view.phase === "draft") {
-      const key =
-        "tag-draft:" +
-        this.session.code +
-        ":" +
-        view.seat +
-        ":" +
-        view.run.round +
-        ":" +
-        JSON.stringify(view.run.pool);
+    if (view.phase === "draft" || finaleDecksOpen(view)) {
+      const key = deckDraftKey(view, this.session.code);
 
       if (this.draftKey !== key) {
         this.draftKey = key;
@@ -3105,11 +3167,12 @@ export class TagUI {
         this.shopDeck = null;
       }
 
-      if (this.localDraft && !view.ready[view.seat]) {
+      if (this.localDraft && !deckLocked(view)) {
         view.run.selected = [...this.localDraft.selected];
-        view.run.opponent = view.run.routes.includes(this.localDraft.opponent)
-          ? this.localDraft.opponent
-          : null;
+        if (view.phase === "draft")
+          view.run.opponent = view.run.routes.includes(this.localDraft.opponent)
+            ? this.localDraft.opponent
+            : null;
       }
     } else if (this.draftKey) {
       localStorage.removeItem(this.draftKey);
@@ -3184,6 +3247,9 @@ export class TagUI {
       this.resetDeckFilters(false);
     // After a duel the shop shows first; after the shop, opponent select. A deck editor that is open stays open.
     if (before === "duel" && view.phase === "shop") this.tab = "opponents";
+    // The final duel's deck step opens on its overview, not in the editor.
+    if (finaleDecksOpen(view) && !finaleDecksOpen(this.view))
+      this.tab = "opponents";
     this.view = view;
     if (view.phase !== "shop") keeperTalk.hush();
     this.updateRoomBadge();

@@ -1471,6 +1471,8 @@ button.fusion-hint:focus-visible b {
   font-size: 14px;
   line-height: 1.35;
   pointer-events: none;
+  /* A card taller than the window is scaled down from its top left corner (place() in route-relic-hover.js). */
+  transform-origin: 0 0;
 }
 .route-relic-hover[hidden] {
   display: none;

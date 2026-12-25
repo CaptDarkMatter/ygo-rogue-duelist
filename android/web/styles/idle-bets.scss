@@ -4666,6 +4666,11 @@
   height: 100dvh;
   box-sizing: border-box;
 }
+/* Simple Backgrounds and Performance Mode make this screen the backdrop's host, whose position: relative
+   (vector-backgrounds.scss) moved it down by the notch and cut its bottom off (Farn Magi, Discord Dec 25). */
+section.duel-bets.game-vector-host {
+  position: fixed;
+}
 .db-body {
   flex: 1 1 auto;
   min-height: 0;

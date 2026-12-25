@@ -9,6 +9,7 @@
 // Imported by mobile.js and the screens and mod-*.js modules that ask about the loaded mods (modsInfo, modFiles,
 // modAssetURL ...).
 import { listMods, getMod, updateMod } from "./mod-store.js";
+import { readableError } from "./mod-storage.js";
 import { loadOrder, readJSON, looksOnly } from "./mod-format.js";
 import {
   patchCampaign as patchCampaignFiles,
@@ -290,7 +291,11 @@ async function loadMods() {
   const late = (ms, value) =>
     new Promise((resolve) => setTimeout(() => resolve(value), ms));
   const installed = await Promise.race([
-    listMods().catch(() => []),
+    // A full storage is named in the Mods window, which can free it (mod-storage.js).
+    listMods().catch((error) => {
+      state.problems.push(readableError(error).message);
+      return [];
+    }),
     late(10000, null),
   ]);
   if (!installed) {

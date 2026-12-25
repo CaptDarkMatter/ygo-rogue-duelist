@@ -10,6 +10,7 @@
 //     the next start (finishRemovals), and one that stopped it twice offers to remove every mod instead.
 //   - The "Start with mods?" window and the start after a crashed one offer "Remove all mods…" (mod-loader.js).
 import { deleteMod } from "./mod-store.js";
+import { MODS_DB, PICTURES_DB, dropModDatabase } from "./mod-storage.js";
 
 const REMOVING = "ygo-mods-removing-v1";
 // What the mods leave besides their database: update offers, "what's new" notes, the crash mark, the mods folder marks
@@ -94,7 +95,8 @@ export async function finishRemovals({ remove = deleteMod } = {}) {
   return { removed, stuck: left && left.tries >= 2 ? [...left.names] : [] };
 }
 
-// Every mod gone: the database is dropped whole (no mod is read), the mods folder's ZIPs are kept out, the leftovers go.
+// Every mod gone: the databases are dropped whole (no mod is read, so this also works when the storage is full), the mods
+// folder's ZIPs are kept out, the leftovers go.
 // Resolves {ok, problem}. The game's files and the saves are not touched.
 export async function removeAllMods({ clearMark = null } = {}) {
   try {
@@ -103,20 +105,9 @@ export async function removeAllMods({ clearMark = null } = {}) {
   } catch (error) {
     console.warn("Mods folder", error);
   }
-  const dropped = await Promise.race([
-    new Promise((resolve) => {
-      try {
-        const request = globalThis.indexedDB.deleteDatabase("ygo-mods");
-        request.onsuccess = () => resolve("ok");
-        request.onerror = () => resolve("error");
-        // Another tab still has the game open: the drop waits for it.
-        request.onblocked = () => resolve("blocked");
-      } catch {
-        resolve("error");
-      }
-    }),
-    late(20000, "late"),
-  ]);
+  // "blocked": another tab still has the game open. The downloaded card pictures belong to the mods, so they go too.
+  const dropped = await dropModDatabase(MODS_DB);
+  await dropModDatabase(PICTURES_DB);
   for (const key of [...LEFTOVERS, REMOVING])
     try {
       localStorage.removeItem(key);

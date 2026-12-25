@@ -9,6 +9,7 @@ export const SETTINGS_RESET_KEYS = {
     "deckStacks",
     "pauseWhenHidden",
     "holdToRead",
+    "sharedMarks",
     "doubleClickPlay",
     "fasterAnimations",
     "skipPackAnimations",
