@@ -1,7 +1,8 @@
 {
  "_comment": [
   "Stall opponents appear half as often (Thronior, Discord 2026-12-15; user, Dec 15: \"put a 0.5x weight on the stall decks so they only appear half as often\").",
-  "A stall deck wins by locking, burning, decking out or an alternate win rather than by attacking. A duelist's deck changes by tier, so each row names the tiers whose deck stalls (4 = later loops). Read by stall_weights.py."
+  "A stall deck wins by locking, burning, decking out or an alternate win rather than by attacking. A duelist's deck changes by tier, so each row names the tiers whose deck stalls (4 = later loops). Read by stall_weights.py.",
+  "Dec 25: the cpu-decks forum stall decks are tagged too, at the same weight (user, 2026-12-25: \"make sure to tag stall decks as stall decks and make them appear less often\")."
  ],
  "weight": 0.5,
  "decks": [
@@ -246,6 +247,78 @@
     4
    ],
    "why": "Fire Princess life gain burn with Cure Mermaid and Spellbinding Circle"
+  },
+  {
+   "opponent": 333,
+   "name": "A Peculiar Trio",
+   "tiers": [
+    2
+   ],
+   "why": "Spirit Barrier and The Dark Door hold off attacks behind a low-Level swarm (the creator asked for the stall tag)"
+  },
+  {
+   "opponent": 357,
+   "name": "Nightmare Horse",
+   "tiers": [
+    1
+   ],
+   "why": "Nightmare's Steelcage, Nightmare Wheel and Dark Room of Nightmare lock and burn (the creator asked for the stall tag)"
+  },
+  {
+   "opponent": 337,
+   "name": "Darknite",
+   "tiers": [
+    3
+   ],
+   "why": "Gravity Bind, Messenger of Peace and Swords of Revealing Light lock while Destiny Board and Final Countdown win"
+  },
+  {
+   "opponent": 351,
+   "name": "Mage Soldier",
+   "tiers": [
+    3
+   ],
+   "why": "Messenger of Peace, Level Limit - Area B, Nightmare's Steelcage and Stumbling lock with Wave-Motion Cannon, Final Countdown and Poison of the Old Man"
+  },
+  {
+   "opponent": 356,
+   "name": "Neku",
+   "tiers": [
+    1
+   ],
+   "why": "Gravity Bind, Negate Attack and Draining Shield lock with Secret Barrel, Just Desserts and Cemetary Bomb burn"
+  },
+  {
+   "opponent": 369,
+   "name": "Villager 1",
+   "tiers": [
+    3
+   ],
+   "why": "Gravity Bind and Level Limit - Area B lock behind Kuriboh and Scapegoat"
+  },
+  {
+   "opponent": 394,
+   "name": "Continuous Bomber",
+   "tiers": [
+    1
+   ],
+   "why": "Wall of Revealing Light and Waboku hold the field until Self-Destruct Button ends the duel"
+  },
+  {
+   "opponent": 404,
+   "name": "Kokorano",
+   "tiers": [
+    3
+   ],
+   "why": "Final Countdown behind Marshmallon, Wall of Revealing Light and Solemn Wishes"
+  },
+  {
+   "opponent": 405,
+   "name": "Kurijada",
+   "tiers": [
+    2
+   ],
+   "why": "Needle Worm decks out behind Gravity Bind and Level Limit - Area B"
   }
  ]
 }
