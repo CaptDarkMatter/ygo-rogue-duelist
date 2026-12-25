@@ -51,6 +51,7 @@ import random_cards
 import relic_fusions
 import relics_dec24
 import relics_dec24b
+import relics_dec25
 import storage
 import unlocks
 from content import *
@@ -1906,6 +1907,9 @@ def install(g) -> None:
         lp, enemy_lp, hand0, hand1 = mod_hooks.duel_setup(
             run, lp, enemy_lp, hand0, hand1, rng
         )
+        # Spin to Win's Reel 3: 1 more card in one opening hand; the shop's price change ends with the shop.
+        hand0, hand1 = relics_dec25.opening_hands(run, hand0, hand1)
+        relics_dec25.start_duel(run)
         # The duel is set up as an EDOPro puzzle script: Debug.SetPlayerInfo(player, LP, starting hand size, cards drawn per
         # turn) and Debug.AddCard(code, owner, controller, location, sequence, position). MR1 = Master Rule 1 rules.
         lua = [
@@ -2045,13 +2049,15 @@ def install(g) -> None:
             tally.pop("Victory minimum", None)
         # Only the duel feats are capped (user, 2026-12-10: "remove the payout caps from relic payouts, only keep the cap for
         # duel feats payouts"): the lines from duel_rewards.score pay at most 400 together; relic coins add on top uncapped.
+        # Spin to Win (relics_dec25): the slot coins replace the duel feat lines.
+        relics_dec25.pay_spin(run, tally, feat_lines)
         feats = sum(v for k, v in tally.items() if k in feat_lines)
         if feats > 400:
             tally["Payout cap"] = 400 - feats
         total = sum(tally.values())
         # How the multiplying lines were worked out, shown beside them on the payout card (Discord 2026-11-23: "+1704" from a
         # mirrored Glass Shard looked wrong without its x9). label: [multiplier text, relic that added to it].
-        notes = run["last_reward_notes"] = {}
+        notes = run["last_reward_notes"] = relics_dec25.spin_notes(run)
         if owns(run, "glass_shard"):
             # Tripled since 2026-11-16 (balance picks); a Magic Mirror copy multiplies again.
             factor = int(ART_INFO["glass_shard"].get("parameters", {}).get("coins", 3))
@@ -2378,6 +2384,7 @@ def install(g) -> None:
                 set(run.get("defeated_opponents", [])) | {run["opponent"]}
             )
             coins_before_rewards = run["gold"]
+            relics_dec25.roll_spin(run, rng)  # Spin to Win's reels, paid by rewards
             run["last_rewards"], gold = rewards(
                 run, result.get("events", []), int(result.get("reason", 0) or 0)
             )
@@ -2490,6 +2497,15 @@ def install(g) -> None:
             for _pack in run["free_packs"]:
                 _pack["misprints"] = roll_misprints(run, _pack["cards"], _base, rng)
                 _base += len(_pack["cards"])
+            # Spin to Win's Reel 3, once the duel's coins, healing and reward cards are in.
+            relics_dec25.apply_spin(
+                run,
+                rng,
+                cap,
+                not (
+                    copies_deck(run) or CHARACTERS[run["character"]].get("engine_deck")
+                ),
+            )
             if run.get("encore_active"):
                 run.update(encore_active=False, encore_won=True)
             run["stage"] = (
@@ -2498,6 +2514,7 @@ def install(g) -> None:
                 or run.get("secret_challenge")
                 else "shop"
             )
+            relics_dec25.end_run_if_lost(run)  # Spin to Win's "lose the run"
             # A run timeline's next duel stop may heal (or take) LP before it ("heal"; run_timeline.stop_heal).
             if run["stage"] == "shop" and not run.get("encore_active"):
                 healed = run_timeline.stop_heal(run)
@@ -3441,7 +3458,11 @@ def install(g) -> None:
     def reroll_price(run: Run):
         """Coins for the next shop reroll: free with Dice Jar once per encounter or with free Cursed Restock rerolls, else
         10, 20, 40, 60, 100, 150, then 200 and +50 each."""
-        if ar.free_use(run, "dice_jar", "shop") or ar.restock_free_left(run) > 0:
+        if (
+            ar.free_use(run, "dice_jar", "shop")
+            or ar.restock_free_left(run) > 0
+            or relics_dec25.free_reroll(run)
+        ):
             return 0
         count = max(0, int(run.get("shop_rerolls", 0) or 0))
         import mod_shop_items
@@ -3508,6 +3529,8 @@ def install(g) -> None:
         )  # every reroll, free or paid (restock's backrow_boost)
         if price == 0 and ar.free_use(run, "dice_jar", "shop"):
             ar.use_free(run, "shop")
+        elif price == 0 and relics_dec25.free_reroll(run):
+            relics_dec25.use_free_reroll(run)
         elif price == 0:
             ar.use_restock_free(run)
         else:
@@ -3532,8 +3555,16 @@ def install(g) -> None:
                     "Remove extra copies from your deck before selling Broken Limiter."
                 )
         price = ARTIFACTS[key][1] // 2
-        run["artifacts"].remove(key)
+        drop_relic(run, key)
         run["gold"] += price
+        stats = run.setdefault("stats", {})
+        stats["coins_earned"] = stats.get("coins_earned", 0) + price
+        save(run)
+        return dict(relic=key, coins=price, gold=run["gold"])
+
+    def drop_relic(run: Run, key: str):
+        """Take one copy of an owned relic away (sold, or lost to Spin to Win) and undo what it set up for the run."""
+        run["artifacts"].remove(key)
         if key == "bounty_list":
             run.pop("bounty_objective", None)
         if key == "dna_rewrite" and key not in run["artifacts"]:
@@ -3544,13 +3575,9 @@ def install(g) -> None:
             import choice_relics
 
             choice_relics.clear_weight(run, key)
-        stats = run.setdefault("stats", {})
-        stats["coins_earned"] = stats.get("coins_earned", 0) + price
         settle_lp_refunds(
             run
         )  # a sold Golden Receipt no longer takes its refund off Blood Toll's LP prices
-        save(run)
-        return dict(relic=key, coins=price, gold=run["gold"])
 
     def shackles_stock(run: Run, cards):
         # Returns the card list the Legendary Shackles relic stocks (see the rule below).
@@ -3998,6 +4025,7 @@ def install(g) -> None:
         "banish_relic",
         "shop_relic_pool",
         "sell_relic",
+        "drop_relic",
         "buy",
         "buy_many",
         "xray_pack",

@@ -66,6 +66,7 @@ NOT_IN_DUEL = frozenset(
         "deal_with_the_devil",  # shop relics (relics_dec24b)
         "take_it_steady",  # victory coins (relics_dec24b)
         "gun",  # an instant win has no place in a PvP Draft (relics_dec24b)
+        "cursed_spin_to_win",  # victory coins (relics_dec25)
     }
 )
 

@@ -40072,5 +40072,257 @@
   "en": "The duel starts in {0} s.",
   "kind": "pattern",
   "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "relic",
+  "en": "You're Getting Triggered",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time a card or effect resolves, apply its effect twice in a row. Costs are paid only once, and the second application uses the same targets. This applies to both players' cards and effects.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Spin to Win",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "You no longer gain coins from duel feats. Instead, after each Duel you win, spin a slot machine with 3 reels: gain Reel 1 × Reel 2 coins, then apply Reel 3's effect.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Mass Confusion",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "During each player's End Phase: Each face-up monster on the field changes control to a randomly chosen player (it can stay where it is).",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Kamikaze Attack",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "When a monster you control declares an attack: Tribute that monster, and if you do, inflict damage to your opponent equal to the ATK it had on the field. (This effect is mandatory.)",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Each time a card or effect you control resolves, apply its effect twice in a row (costs are paid only once).",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Your opponent's cards and effects are applied twice too.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "After each Duel you win, spin a slot machine with 3 reels: gain Reel 1 × Reel 2 coins, then apply Reel 3's effect.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "You no longer gain coins from duel feats.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "During each End Phase, each face-up monster on the field goes to a random player, so you can take your opponent's monsters.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Your own monsters can go to your opponent too.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "When a monster you control declares an attack: Inflict damage to your opponent equal to its ATK.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "That monster is Tributed instead of attacking (mandatory).",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "ui",
+  "en": "Spin to Win loss",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "The Spin to Win slot machine took your run.",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "relic",
+  "en": "Your opponent's monsters lose 200 ATK.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Your opponent's monsters lose 300 DEF.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Your opponent's monsters lose 100 ATK and 200 DEF.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "At the end of each of your opponent's turns: They take 200 damage.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Your opponent must pay 300 LP to activate a Spell Card.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Your opponent must pay 300 LP to activate a Trap Card.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "relic",
+  "en": "Your opponent must pay 300 LP to activate a monster effect.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec25)"
+ },
+ {
+  "group": "ui",
+  "en": "Nothing",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "+{0}% coins",
+  "kind": "pattern",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "Heal {0} LP",
+  "kind": "pattern",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "Lose {0} LP",
+  "kind": "pattern",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "A Deck card turns shiny",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "Curse your next opponent",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "1 free shop reroll",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "+1 copy of a Deck card",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "Lose {0} coins",
+  "kind": "pattern",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "Lose {0}% of your coins",
+  "kind": "pattern",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "+1 card in your next opening hand",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "+1 card in your next opponent's opening hand",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "Gain a random relic",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "Lose a random relic",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "Lose the run",
+  "kind": "exact",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "Shop {0}% cheaper",
+  "kind": "pattern",
+  "ctx": "spin to win"
+ },
+ {
+  "group": "ui",
+  "en": "Shop {0}% more expensive",
+  "kind": "pattern",
+  "ctx": "spin to win"
  }
 ]

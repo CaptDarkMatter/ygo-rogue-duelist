@@ -835,6 +835,11 @@ from relics_dec24 import CURSED as _DEC24_CURSED
 from relics_dec24 import CURSED_PARTS as _DEC24_PARTS
 
 CURSED += _DEC24_CURSED
+# The 150K + Christmas poll's wish shadow relics the user picked on 2026-12-25 (relics_dec25.py).
+from relics_dec25 import CURSED as _DEC25_CURSED
+from relics_dec25 import CURSED_PARTS as _DEC25_PARTS
+
+CURSED += _DEC25_CURSED
 # Keys of all shadow relics.
 CURSED_IDS = tuple("cursed_" + r[1] for r in CURSED)
 # How the shadow relic screen splits a relic into its upside and drawback, where the rules text alone does not
@@ -901,6 +906,7 @@ CURSED_PARTS = {
     # "One item per reroll" read as "only after you reroll" (crimsonvarkid on itch, 2026-12-07): the first stock counts too.
     **_DEC9B_PARTS,
     **_DEC24_PARTS,
+    **_DEC25_PARTS,
     "cursed_cursed_restock": (
         "You get 2 free rerolls per shop.",
         "You can only buy 1 item from each shop stock: the first stock, and each new stock after a reroll.",
@@ -1195,10 +1201,13 @@ BLACK_MARKET_SEAL_PACK_PRICE = 1.4
 
 def price_mult(run: Run):
     """The shop-wide price multiplier from relics (discounts below 1, markups above 1)."""
+    import relics_dec25
+
     return (
         (WOUNDED_MERCHANT_PRICE ** copies(run, "cursed_wounded_merchant"))
         * (RUSTED_COMPASS_PRICE ** copies(run, "cursed_rusted_compass"))
         * (GRAND_BAZAAR_PRICE ** copies(run, "grand_bazaar"))
+        * relics_dec25.price_factor(run)  # Spin to Win's Reel 3, this shop only
     )
 
 
