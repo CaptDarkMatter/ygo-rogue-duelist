@@ -907,6 +907,7 @@ import {
   freeTagTeams,
   freeTagActive,
 } from "./src/modes/free-tag-duel.js";
+import { howToPlayMarkup, showCurrentTopic } from "./src/modes/how-to-play.js";
 import { hotseatEngine } from "./src/modes/hotseat-duel.js";
 import { setTestDuelStarter } from "./src/mods/mod-test.js";
 import { SpectateUI } from "./src/multiplayer/spectate-ui.js";
@@ -7490,19 +7491,16 @@ function renderCollection() {
 let tutorialPage = 0,
   tutorialReturn = "title";
 
-// Draws the How to Play pages from content.tutorial, page tutorialPage.
+// Draws the How to Play page from content.tutorial, topic tutorialPage (modes/how-to-play.js).
 function renderTutorial() {
-  const pages = content.tutorial,
-    page = pages[tutorialPage] || pages[0];
-  // One block of a tutorial page: its text and screenshots (tap to enlarge).
-  const section = (b) =>
-    `<p>${esc(b.text)}</p>${(b.images || [b.image]).map((src) => `<figure><button class="tutorial-shot" data-do="tutorial-image" data-src="${esc(src)}" data-label="${esc(b.title)}" aria-label="Enlarge screenshot: ${esc(b.title)}"><img loading="lazy" decoding="async" src="assets/${esc(src)}" alt="${esc(b.title)} — example game screen"></button><figcaption>Example screen · Tap to enlarge</figcaption></figure>`).join("")}`;
+  const unlocked = new Set(sandboxUnlocked() ? ["sandbox"] : []);
   shell(
     "How to play",
-    `<div class="tutorial-layout"><nav aria-label="Tutorial categories">${pages.map((page, i) => btn(`${i + 1}. ${esc(page.title)}`, "tutorial-page", `data-index="${i}" aria-current="${i === tutorialPage ? "page" : "false"}"`, i === tutorialPage ? "primary" : "")).join("")}</nav><article class="panel"><h2>${esc(page.title)}</h2>${page.video ? `<a class="tutorial-video" href="${esc(page.video)}" target="_blank" rel="noopener noreferrer">▶ Watch the Yu-Gi-Oh! beginner video</a>` : (page.sections || []).map((b) => (page.collapsible ? `<details class="tutorial-mode"><summary>${esc(b.title)}</summary>${section(b)}</details>` : `<section class="tutorial-section"><h3>${esc(b.title)}</h3>${section(b)}</section>`)).join("")}</article></div><footer class="settings-footer">${btn("Back", "tutorial-back")}</footer>`,
+    howToPlayMarkup(content.tutorial, tutorialPage, { btn, esc, unlocked }),
     "",
     "tutorial-page",
   );
+  showCurrentTopic(app);
 }
 
 // Original Japanese Names (user, 2026-11-23): display only, through i18n.js; cards keep their names.

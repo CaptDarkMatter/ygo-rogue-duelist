@@ -120,16 +120,7 @@
 .run-timeline .lost {
   border-color: #ff838a;
 }
-/* Tutorial video; encounter information on route cards; opponent curse list. */
-.tutorial-video {
-  display: inline-block;
-  background: #8f3045;
-  border: 1px solid #db8393;
-  border-radius: 8px;
-  padding: 12px 18px;
-  color: white;
-  text-decoration: none;
-}
+/* Encounter information on route cards; opponent curse list. */
 .opponent .encounter-information {
   display: grid;
   grid-template-columns: 1fr 1fr;
