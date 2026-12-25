@@ -7567,5 +7567,6 @@
  "Delete card pictures": "删除卡片图片",
  "Delete all mods": "删除所有模组",
  "The card pictures could not be deleted. Restart the game and try again.": "无法删除卡片图片。请重启游戏后再试。",
- "The mods could not be removed. Restart the game and try again.": "无法移除模组。请重启游戏后再试。"
+ "The mods could not be removed. Restart the game and try again.": "无法移除模组。请重启游戏后再试。",
+ "Right-click or long-press one to see what it does.": "右键单击或长按即可查看效果。"
 }

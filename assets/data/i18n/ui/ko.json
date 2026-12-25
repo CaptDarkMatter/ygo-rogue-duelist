@@ -7567,5 +7567,6 @@
  "Delete card pictures": "카드 이미지 삭제",
  "Delete all mods": "모든 모드 삭제",
  "The card pictures could not be deleted. Restart the game and try again.": "카드 이미지를 삭제할 수 없습니다. 게임을 다시 시작한 뒤 시도하세요.",
- "The mods could not be removed. Restart the game and try again.": "모드를 제거할 수 없습니다. 게임을 다시 시작한 뒤 시도하세요."
+ "The mods could not be removed. Restart the game and try again.": "모드를 제거할 수 없습니다. 게임을 다시 시작한 뒤 시도하세요.",
+ "Right-click or long-press one to see what it does.": "우클릭하거나 길게 눌러 효과를 확인하세요."
 }

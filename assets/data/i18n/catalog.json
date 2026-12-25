@@ -40060,5 +40060,11 @@
   "en": "The mods could not be removed. Restart the game and try again.",
   "kind": "exact",
   "ctx": "Dec 25, Tag final duel decks, Automatic Updates, mod storage"
+ },
+ {
+  "group": "ui",
+  "en": "Right-click or long-press one to see what it does.",
+  "kind": "exact",
+  "ctx": "Dec 25, 150K poll: hint above the relic and curse grids"
  }
 ]

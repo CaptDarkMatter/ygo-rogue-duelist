@@ -7529,5 +7529,6 @@
  "Delete card pictures": "Borrar imágenes de cartas",
  "Delete all mods": "Borrar todos los mods",
  "The card pictures could not be deleted. Restart the game and try again.": "No se pudieron borrar las imágenes de cartas. Reinicia el juego e inténtalo de nuevo.",
- "The mods could not be removed. Restart the game and try again.": "No se pudieron quitar los mods. Reinicia el juego e inténtalo de nuevo."
+ "The mods could not be removed. Restart the game and try again.": "No se pudieron quitar los mods. Reinicia el juego e inténtalo de nuevo.",
+ "Right-click or long-press one to see what it does.": "Haz clic derecho o mantén pulsado para ver qué hace."
 }
