@@ -1591,7 +1591,7 @@ class TagCampaign:
             if action == "finale-ready":
                 self.lock_finale_deck(seat, value)
 
-            elif not content.fixed_deck(run):
+            else:
                 self.finale["ready"][seat] = False
 
             return
@@ -2102,15 +2102,16 @@ class TagCampaign:
 
     def start_finale_decks(self) -> None:
         """Before the final duel both players may change their deck, now that they know its relics (Kietkat on itch.io,
-        user 2026-12-25). A fixed deck is ready at once; with two of them, or a game too old for this step, the duel starts.
+        user 2026-12-25). With two fixed decks, or a game too old for this step, the duel starts. A player with one fixed
+        deck presses Ready too, so the time limit never starts by itself.
         """
-        ready = [content.fixed_deck(run) for run in self.players]
+        fixed = all(content.fixed_deck(run) for run in self.players)
 
-        if all(ready) or not getattr(self, "finale_decks", False):
+        if fixed or not getattr(self, "finale_decks", False):
             self.prepare_finale()
 
         else:
-            self.finale.update(status="decks", ready=ready)
+            self.finale.update(status="decks", ready=[False, False])
 
     def lock_finale_deck(self, seat, selected) -> None:
         """Takes one player's deck for the final duel (pool indices; None keeps the current one). The second one starts it."""

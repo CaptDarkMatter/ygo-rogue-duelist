@@ -100,12 +100,10 @@ export function finaleDecksMarkup(
     : partnerReady
       ? "Your opponent is ready."
       : "The duel starts when both players are ready.";
-  const readyButton = deck.fixed
-    ? ""
-    : button(
-        ready ? "Cancel readiness" : "Ready to duel",
-        ready ? "finale-unready" : "finale-ready",
-        `class="primary" ${disabled || (!ready && !deck.legal) ? "disabled" : ""}`,
-      );
+  const readyButton = button(
+    ready ? "Cancel readiness" : "Ready to duel",
+    ready ? "finale-unready" : "finale-ready",
+    `class="primary" ${disabled || (!ready && !deck.legal) ? "disabled" : ""}`,
+  );
   return `<h1>Prepare your deck</h1><p>${MODE_LINES[view.finale.mode] || ""}</p><p>8,000 LP each</p><div class="tag-finale-offer"><p>Main Deck: <strong>${deck.count}/${deck.minimum}+</strong></p><p role="status">${state}</p>${clockMarkup(seconds)}<div>${button(deck.fixed ? "View deck" : "Edit deck", "deck")}${readyButton}</div></div>`;
 }

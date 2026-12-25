@@ -84,9 +84,10 @@ describe("A1. deck step before the final duel", () => {
     expect(markup(view({}, { ready: [false, true] }))).toContain(
       'data-tag="finale-unready"',
     );
-    expect(markup(view(), { ...deck, fixed: true })).not.toContain(
-      "finale-ready",
-    );
+    // A fixed deck (Copycat) presses Ready too, so the time limit never starts by itself.
+    expect(
+      markup(view(), { ...deck, fixed: true }).match(ready)[1],
+    ).toBeUndefined();
   });
 });
 

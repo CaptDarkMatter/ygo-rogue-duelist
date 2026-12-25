@@ -155,12 +155,25 @@ def test_a_partner_on_an_older_game_goes_straight_to_the_duel():
     assert tag.phase == "duel"
 
 
-def test_a_fixed_deck_is_ready_at_once():
+def test_a_player_with_a_fixed_deck_presses_ready_too():
     tag = ended_run()
     tag.players[1]["character"] = COPYCAT
     choose(tag)
-    assert tag.finale["ready"] == [False, True]
+    assert tag.finale["ready"] == [False, False]
+    send(tag, 1, "finale-ready")
+    send(tag, 1, "finale-unready")
+    assert tag.finale["ready"] == [False, False]
+    send(tag, 1, "finale-ready")
     send(tag, 0, "finale-ready")
+    assert tag.phase == "duel"
+
+
+def test_time_up_starts_the_duel_for_a_fixed_deck():
+    tag = ended_run()
+    tag.players[1]["character"] = COPYCAT
+    choose(tag)
+    send(tag, 0, "finale-ready")
+    send(tag, 1, "finale-time-up")
     assert tag.phase == "duel"
 
 
