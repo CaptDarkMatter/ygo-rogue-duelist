@@ -1,5 +1,5 @@
 // The Display settings applied to the page: Reduce Motion, Text Size, UI Scale, deck grid columns, duel theme (Look),
-// FPS cap and notch space. Imported by mobile.js (applyDisplayOptions on every settings change) and mod-cosmetics-ui.js
+// card style, FPS cap and notch space. Imported by mobile.js (applyDisplayOptions on every settings change) and mod-cosmetics-ui.js
 // (registers mod Looks); index.html loads it early because it replaces window.matchMedia on import.
 import { setPixelArt } from "../cosmetics/pixel-art.js";
 import { screenSizeClasses } from "./screen-size.js";
@@ -302,8 +302,14 @@ export function applyDisplayOptions({
   duelTheme = "",
   fpsCap = 120,
   notchSpace = true,
+  cardStyle = "standard",
 } = {}) {
   globalThis.frameCap?.set(fpsCap);
+  // Cosmetics › Card Style: anime-cards.js draws the anime pictures while <html> has this class.
+  document.documentElement.classList.toggle(
+    "anime-cards",
+    cardStyle === "anime",
+  );
   // Notch Space off (Discord 2026-11-29, Hambone): mobile.css reads the safe-area insets through --safe-*, which this zeroes.
   document.documentElement.classList.toggle(
     "no-notch-space",

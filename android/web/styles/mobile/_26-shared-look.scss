@@ -1084,6 +1084,20 @@ body.reward-text-stage-on .floating-chain-control {
   max-height: none;
   overflow: visible;
 }
+
+/* Card Style (2026-12-25, anime-cards.js): Standard and Anime as two upright cards, the preview card in each style. */
+.cosmetics .card-styles {
+  grid-template-columns: repeat(2, minmax(0, 130px));
+}
+
+.set-card-style .card-style-credit {
+  display: block;
+  margin: 2px 0 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #cfe0e6;
+  font-style: italic;
+}
 /* The Rainbow sleeve (every duelist beat Level 6) rolls like the Level 6 roster portraits: its picture is three sleeves
    wide (tools/generate_card_sleeves.cjs) and slides by one repeat across the card. Leaves filter and transform to the card's own styles;
    still in Reduce Motion, Performance and Compatibility modes. */
@@ -1189,6 +1203,13 @@ html.compatibility-mode img[src$="sleeves/cards/rainbow.jpg"] {
   padding: 0;
   max-width: none;
   height: auto;
+}
+
+.settings-v2 .card-style img {
+  box-sizing: border-box;
+  aspect-ratio: 0.686;
+  padding: 6px;
+  object-fit: contain;
 }
 .settings-v2 .duel-look > span {
   position: static;

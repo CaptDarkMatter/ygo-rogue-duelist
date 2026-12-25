@@ -25133,6 +25133,20 @@ body.reward-text-stage-on .floating-chain-control {
   overflow: visible;
 }
 
+/* Card Style (2026-12-25, anime-cards.js): Standard and Anime as two upright cards, the preview card in each style. */
+.cosmetics .card-styles {
+  grid-template-columns: repeat(2, minmax(0, 130px));
+}
+
+.set-card-style .card-style-credit {
+  display: block;
+  margin: 2px 0 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #cfe0e6;
+  font-style: italic;
+}
+
 /* The Rainbow sleeve (every duelist beat Level 6) rolls like the Level 6 roster portraits: its picture is three sleeves
    wide (tools/generate_card_sleeves.cjs) and slides by one repeat across the card. Leaves filter and transform to the card's own styles;
    still in Reduce Motion, Performance and Compatibility modes. */
@@ -25230,6 +25244,13 @@ html.compatibility-mode img[src$="sleeves/cards/rainbow.jpg"] {
   padding: 0;
   max-width: none;
   height: auto;
+}
+
+.settings-v2 .card-style img {
+  box-sizing: border-box;
+  aspect-ratio: 0.686;
+  padding: 6px;
+  object-fit: contain;
 }
 
 .settings-v2 .duel-look > span {
@@ -29672,6 +29693,11 @@ textarea) {
     margin: auto;
     filter: none;
     padding: calc(var(--th) * 0.0274) calc(var(--th) * 0.0274) calc(var(--th) * 0.3031);
+  }
+  /* Anime style cards (anime-cards.js) put the art in a nearly square window at the top: x 2.3-97.7%, y 1.5-67.3%,
+    trimmed at the sides to the same .94 aspect. */
+  :root.anime-cards[data-duel-theme=pixel-art] .duel :is(.zone, .hand > button)[data-frame] > img {
+    object-view-box: inset(1.5% 4.9% 32.7% 4.9%);
   }
   /* Randomized cards keep a rainbow edge: four solid colours round the frame (their ? marker sits in the art box). */
   :root[data-duel-theme=pixel-art] .duel [data-frame~=random] > img {

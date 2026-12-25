@@ -505,6 +505,8 @@ def settings():
         cpuDelay=bounded("cpuDelay", 0, 0, 1000),
         sleeve=sleeve_setting(saved.get("sleeve")),
         sleeveUnlockedFirst=bool(saved.get("sleeveUnlockedFirst", False)),
+        # Cosmetics › Card Style (2026-12-25): "standard" or "anime".
+        cardStyle="anime" if saved.get("cardStyle") == "anime" else "standard",
         characterSettings=character_settings(saved.get("characterSettings")),
         hotkeys=hotkeys_setting(saved.get("hotkeys")),
     )
