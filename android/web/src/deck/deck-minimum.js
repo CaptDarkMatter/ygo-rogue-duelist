@@ -11,17 +11,24 @@ const IMPOSSIBLE_SHUFFLE_MAX = 500; // Impossible Shuffle's Main Deck maximum (r
 const DEFAULT_EXTRA_MAX = 15;
 const DEFAULT_COPY_LIMIT = 3;
 // How many copies of relic `key` the run holds (a Mirror copy counts as one more; none in Challenge LVL -1).
+// A relic whose effect a mod replaced counts for nothing here, as in Python (approved_relics.REPLACED).
 const copies = (run, key) =>
-  run.challenge_level === -1
+  run.challenge_level === -1 || modRules(run).replaced?.includes(key)
     ? 0
     : (run.artifacts || []).filter((artifact) => artifact === key).length +
       (run.mirror_copy === key ? 1 : 0);
+// Copycat's second loadout builds its own deck from randomized cards (content.randomized_run). `character` may be the
+// base record, which still says copycat, so the minimum stayed 20 while Python asked for 30 or 40 (Discord, Dec 25).
+const randomizedRun = (run, character) =>
+  run?.variant === 1 && !!character.alternate?.randomized;
 // Keep in step with content.fixed_deck: the Deck Assembler variant edits his own deck.
 export function fixedDeck(run, character = {}) {
-  return !!(character.copycat || (character.engine_deck && !run?.variant));
+  if (character.copycat) return !randomizedRun(run, character);
+  return !!character.engine_deck && !run?.variant;
 }
 // Mods' deck rules (mod_deck_rules.py, deck-rules.json): Python puts the rules in force into run.deck_rules
-// ({min, max, extra, copies (null = no limit), banlist, cards: {id: copies allowed}, listed}); only the keys a mod sets.
+// ({min, max, extra, copies (null = no limit), banlist, cards: {id: copies allowed}, listed, replaced: [relic keys]}); only
+// the keys a mod sets.
 const modRules = (run) => run?.deck_rules || {};
 // Smallest legal Main Deck size: 20, plus 10 for every 3 rounds played (up to 40, or 40 after the first loop). A mod's
 // min replaces that. Collector's Burden adds 10 per copy, Deck Thinning takes 10 per copy, and Singleton Pact drops
