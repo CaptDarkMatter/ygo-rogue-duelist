@@ -3,9 +3,11 @@
 //  A2. The desktop apps' automatic updates can be turned off in Settings (desktop-auto-update.js).
 //  A5. A full mod storage says so and can be freed without touching saves (mod-storage.js, mod-recovery.js).
 //  B8. Shadow Betting is not cut off with Simple Backgrounds or Performance Mode (idle-bets.scss).
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as sass from "sass";
 import {
+  FinaleClock,
+  READY_SECONDS,
   deckDraftKey,
   deckLocked,
   finaleDecksMarkup,
@@ -85,6 +87,73 @@ describe("A1. deck step before the final duel", () => {
     expect(markup(view(), { ...deck, fixed: true })).not.toContain(
       "finale-ready",
     );
+  });
+});
+
+describe("A1: time to get ready once the other player is", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const TIME = READY_SECONDS * 1000;
+  const clock = () =>
+    new FinaleClock({
+      show: vi.fn(),
+      timeUp: vi.fn(),
+      partnerLate: vi.fn(),
+    });
+  const firstReady = view({ seat: 1 }, { ready: [true, false] });
+  it("starts with the first Ready, not before, and stops when both are", () => {
+    const time = clock();
+    time.update(view(), true);
+    expect(time.left).toBeNull();
+    time.update(firstReady, true);
+    expect(time.left).toBe(60);
+    vi.advanceTimersByTime(20000);
+    time.update(firstReady, true); // a new view does not start it over
+    expect(time.left).toBe(40);
+    time.update(view({ phase: "duel" }), true);
+    vi.advanceTimersByTime(TIME);
+    expect(time.timeUp).not.toHaveBeenCalled();
+  });
+  it("sends the late player's deck when the time is up, again if it failed", () => {
+    const time = clock();
+    time.update(firstReady, true);
+    vi.advanceTimersByTime(TIME - 1000);
+    expect(time.timeUp).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    expect(time.show).toHaveBeenLastCalledWith(0);
+    expect(time.timeUp).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1000);
+    expect(time.timeUp).toHaveBeenCalledTimes(2);
+    time.stop();
+  });
+  it("lets only the host answer for a partner whose game stays silent", () => {
+    const host = clock(),
+      guest = clock();
+    host.update(view({ seat: 0 }, { ready: [true, false] }), true);
+    guest.update(view({ seat: 1 }, { ready: [false, true] }), true);
+    vi.advanceTimersByTime(TIME + 4000);
+    expect(host.partnerLate).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    expect(host.partnerLate).toHaveBeenCalledTimes(1);
+    expect(guest.partnerLate).not.toHaveBeenCalled();
+    expect(host.timeUp).not.toHaveBeenCalled();
+    host.stop();
+    guest.stop();
+  });
+  it("starts over after a cancelled Ready or a lost connection", () => {
+    const time = clock();
+    for (const [stopped, connected] of [
+      [view(), true],
+      [firstReady, false],
+    ]) {
+      time.update(firstReady, true);
+      vi.advanceTimersByTime(30000);
+      time.update(stopped, connected);
+      expect(time.left).toBeNull();
+      time.update(firstReady, true);
+      expect(time.left).toBe(60);
+    }
+    time.stop();
   });
 });
 

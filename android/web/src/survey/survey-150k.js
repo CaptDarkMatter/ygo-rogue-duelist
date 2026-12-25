@@ -17,7 +17,8 @@ import { servers } from "../core/servers.js";
 import { assetURL } from "../core/startup-assets.js";
 import { relicImage } from "../cosmetics/ui-art.js";
 import { allSleeves, sleeveImage, sleeveName } from "../cosmetics/sleeves.js";
-import { curseIconFile } from "../packs/experience-ui.js";
+import { curseIconFile, curseDescription } from "../packs/experience-ui.js";
+import { relicCard } from "../relics/relic-inspect.js";
 import { loadoutList } from "../campaign/loadouts.js";
 import { COLLECTOR_MENU_CARD } from "../collector/collector-roster.js";
 import {
@@ -78,6 +79,7 @@ export function initSurvey150k(dialog, content, { unmodded } = {}) {
     modal = document.querySelector("#modal");
     modal?.addEventListener("click", onClick);
     modal?.addEventListener("input", onInput);
+    modal?.addEventListener("contextmenu", onInfo);
     modal?.addEventListener("close", onClose);
     void flush();
   }
@@ -235,6 +237,7 @@ function questions() {
     key,
     name: content.artifacts[key][0],
     src: relicImage(content.artifactInfo[key]?.art),
+    info: "relic",
   });
   const keys = Object.keys(content.artifacts).filter(
     (key) => !retired.has(key) && content.artifactInfo[key],
@@ -246,7 +249,12 @@ function questions() {
   const shadow = relicsWhere((key) => key.startsWith("cursed_"));
   const fusedList = relicsWhere((key) => fused.has(key));
   const curses = Object.entries(content.curses || {})
-    .map(([key, [name]]) => ({ key, name, src: curseIconFile(key) }))
+    .map(([key, [name]]) => ({
+      key,
+      name,
+      src: curseIconFile(key),
+      info: "curse",
+    }))
     .sort(byName);
   const sleeves = uniqueNames(
     allSleeves(content).map((key) => ({
@@ -384,9 +392,30 @@ function footer({
 }
 const counter = (number) =>
   `<p class="survey-count">Question ${number} of ${questionTotal()}</p>`;
-// One grid tile; `sub` is a second line (a loadout's name under its character).
+// One grid tile; `sub` is a second line (a loadout's name under its character). A relic or curse tile (`info`) opens its
+// details on a right-click or long press, and a curse keeps its icon's colour from the curse rows (.curse-tint).
 const tile = (item, picked) =>
-  `<button class="survey-tile ${item.face ? "face" : ""} ${item.tall ? "tall" : ""} ${item.key === picked ? "picked" : ""}" data-survey="pick" data-key="${esc(item.key)}" aria-pressed="${item.key === picked}"><img loading="lazy" decoding="async" src="${esc(item.src)}" alt=""><span>${esc(item.title || item.name)}${item.sub ? `<small>${esc(item.sub)}</small>` : ""}</span></button>`;
+  `<button class="survey-tile ${item.face ? "face" : ""} ${item.tall ? "tall" : ""} ${item.key === picked ? "picked" : ""}${item.info === "curse" ? ` curse-tint curse-${esc(item.key)}` : ""}" data-survey="pick" data-key="${esc(item.key)}"${item.info ? ` data-info="${item.info}"` : ""} aria-pressed="${item.key === picked}"><img loading="lazy" decoding="async" src="${esc(item.src)}" alt=""><span>${esc(item.title || item.name)}${item.sub ? `<small>${esc(item.sub)}</small>` : ""}</span></button>`;
+
+// ---- What a relic or curse does (user, 2026-12-25: "make it possible to right click or long press on the relics and
+// curses in the poll to see what they do") ----
+// The details show inside the poll window: opening the game's relic window would replace the poll in the shared modal.
+const INFO_HINT =
+  '<p class="muted poll-info-hint">Right-click or long-press one to see what it does.</p><div class="poll-info" hidden></div>';
+// Android sends a long press as contextmenu too, so one listener covers mouse and touch; a tap still picks the tile.
+function onInfo(e) {
+  const item = e.target.closest?.(".survey-150k [data-info]");
+  const box = modal.querySelector(".survey-150k .poll-info");
+  if (!item || !box) return;
+  e.preventDefault();
+  const key = item.dataset.key,
+    content = contentRef;
+  box.innerHTML =
+    item.dataset.info === "relic"
+      ? relicCard(content, key)
+      : `<article class="relic-card"><h3>${esc(content.curses[key]?.[0] || key)}</h3><div class="relic-card-text"><p>${esc(curseDescription(content, key))}</p></div></article>`;
+  box.hidden = false;
+}
 
 // ---- The card picker of the wish relic ----
 // The game's cards (no Tokens), with a folded name for search: built once per content.
@@ -459,7 +488,7 @@ function render() {
   } else if (step < wishStep()) {
     const question = questions()[step - FIRST_GRID],
       picked = state.answers[question.id]?.key;
-    body = `<div class="survey survey-150k">${counter(step - 1)}<h3>${esc(question.q)}</h3>${question.search ? '<input class="survey-search survey-grid-search" type="search" placeholder="Search" aria-label="Search">' : ""}<div class="survey-grid ${question.wide ? "wide" : ""}">${question.items.map((item) => tile(item, picked)).join("")}</div>${footer({ nextOn: !!picked })}</div>`;
+    body = `<div class="survey survey-150k">${counter(step - 1)}<h3>${esc(question.q)}</h3>${question.search ? '<input class="survey-search survey-grid-search" type="search" placeholder="Search" aria-label="Search">' : ""}${question.items[0]?.info ? INFO_HINT : ""}<div class="survey-grid ${question.wide ? "wide" : ""}">${question.items.map((item) => tile(item, picked)).join("")}</div>${footer({ nextOn: !!picked })}</div>`;
   } else if (step === wishStep()) {
     body = wishMarkup();
   } else {
@@ -524,6 +553,12 @@ function bindThumbFallback() {
 }
 // One delegated handler for every data-survey button and tile.
 function onClick(e) {
+  // A tap on the relic or curse details closes them.
+  const info = e.target.closest?.(".survey-150k .poll-info");
+  if (info) {
+    info.hidden = true;
+    return;
+  }
   const button = e.target.closest?.("[data-survey]");
   if (!button || !modal.contains(button)) return;
   const action = button.dataset.survey;

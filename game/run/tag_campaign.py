@@ -1305,6 +1305,7 @@ class TagCampaign:
             "finale-mode",
             "finale-ready",
             "finale-unready",
+            "finale-time-up",
             "trade-vote",
             "trade-send",
             "trade-request",
@@ -1593,6 +1594,13 @@ class TagCampaign:
             elif not content.fixed_deck(run):
                 self.finale["ready"][seat] = False
 
+            return
+
+        if action == "finale-time-up":
+            if self.phase != "complete" or self.finale["status"] != "decks":
+                raise ValueError("Deck editing is not available now.")
+
+            self.time_up_finale_deck(seat, value)
             return
 
         if self.phase == "lobby":
@@ -2120,6 +2128,26 @@ class TagCampaign:
 
         if all(self.finale["ready"]):
             self.prepare_finale()
+
+    def time_up_finale_deck(self, seat, selected) -> None:
+        """This player's time after the other one's Ready ran out (tag-finale.js FinaleClock, user 2026-12-25): the duel
+        starts with the deck on their screen, else the last legal one, else a built one.
+        """
+        if self.finale["ready"][seat]:
+            return
+
+        run = self.players[seat]
+        last = run["selected"]
+
+        for deck in (selected, last):
+            try:
+                self.lock_finale_deck(seat, deck)
+                return
+            except ValueError:
+                run["selected"] = last
+
+        game.auto_deck(run)
+        self.lock_finale_deck(seat, None)
 
     def next_loop(self) -> None:
         """Both players voted to loop: the same team run continues at duel 1 of the next loop (endless.next_loop's rules,

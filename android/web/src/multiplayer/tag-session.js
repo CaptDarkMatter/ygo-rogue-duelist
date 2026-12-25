@@ -1053,6 +1053,17 @@ export class TagSession {
       }
     return result.result;
   }
+  // Host: the partner's time to get ready for the final duel ran out and their game sent no deck (tag-finale.js).
+  finishPartnerDeck() {
+    return this.enqueue(() =>
+      this.perform(1, {
+        id: crypto.randomUUID(),
+        revision: this.view.revision,
+        action: "finale-time-up",
+        value: null,
+      }),
+    );
+  }
   // Random Packs in Tag (2026-11-16): the host's views carry each player's pack seeds (view.randomBoosters); both
   // devices build the same cards from them before a view, a pack opening or a duel needs them.
   ensureRandom(seeds) {

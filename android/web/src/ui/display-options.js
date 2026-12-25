@@ -2,6 +2,7 @@
 // FPS cap and notch space. Imported by mobile.js (applyDisplayOptions on every settings change) and mod-cosmetics-ui.js
 // (registers mod Looks); index.html loads it early because it replaces window.matchMedia on import.
 import { setPixelArt } from "../cosmetics/pixel-art.js";
+import { screenSizeClasses } from "./screen-size.js";
 // Settings → Display. Must load before any module that asks about reduced motion.
 // Reduce Motion stands in for the device setting, so the existing motion checks in code and CSS need no second path.
 // Only the game's own Reduce Motion setting counts (user, 2026-11-21): many players had a Windows or phone animation
@@ -233,6 +234,11 @@ function zoomStretchesViewport() {
   probe.remove();
   return (zoomsViewport = plain > 0 && zoomed > plain * 1.5);
 }
+function markScreenSize() {
+  const sizes = screenSizeClasses(innerWidth, innerHeight, appliedScale);
+  for (const [name, on] of Object.entries(sizes))
+    document.documentElement.classList.toggle(name, on);
+}
 // Sets --ui-scale and the CSS zoom. 0 means Auto, which also follows window resizes.
 function applyUiScale(setting) {
   const value = uiScaleValue(setting);
@@ -247,9 +253,11 @@ function applyUiScale(setting) {
     appliedScale = scale;
     dispatchEvent(new Event("ygo-ui-scale"));
   }
+  markScreenSize();
 }
 addEventListener("resize", () => {
   if (uiAuto) applyUiScale(0);
+  else markScreenSize();
 });
 // Deck grid column range; below the minimum the automatic grid is used.
 export const DECK_COLUMNS_MIN = 3,

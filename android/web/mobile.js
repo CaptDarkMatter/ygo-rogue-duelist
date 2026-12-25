@@ -465,6 +465,7 @@ import {
   rewardMarkup,
   mountRewardSlots,
 } from "./src/rewards/reward-slots.js?v=reward-persistent-1";
+import { spinToWinMarkup, playSpinToWin } from "./src/rewards/spin-to-win.js";
 
 import { duelLogMarkup } from "./src/duel/duel-log-ui.js";
 
@@ -14834,10 +14835,12 @@ function showVictoryReceipt() {
 
   dialog(
     "",
-    `<section class="reward-tally">${deckMinimumNotice(state.run)}<strong class="reward-tally-total">+${Number(state.run.last_gold || 0).toLocaleString()} <img class="earned-coin" src="assets/ui/coins.png" alt="coins"></strong>${(state.run.personal_bests || []).map((x) => `<p class="reward-best">${esc(x)}</p>`).join("")}<div class="reward-tally-lines">${victoryRewardsMarkup(state.run.last_rewards, content.battleBonusLabels, secretCoinLabels(), state.run.last_reward_notes)}</div><button class="primary" data-do="reward-slots">Continue</button></section>`,
+    `<section class="reward-tally">${deckMinimumNotice(state.run)}${spinToWinMarkup(state.run, { content, esc, curseIconFile, cardName: (id) => card(id)?.name || "" })}<strong class="reward-tally-total">+${Number(state.run.last_gold || 0).toLocaleString()} <img class="earned-coin" src="assets/ui/coins.png" alt="coins"></strong>${(state.run.personal_bests || []).map((x) => `<p class="reward-best">${esc(x)}</p>`).join("")}<div class="reward-tally-lines">${victoryRewardsMarkup(state.run.last_rewards, content.battleBonusLabels, secretCoinLabels(), state.run.last_reward_notes)}</div><button class="primary" data-do="reward-slots">Continue</button></section>`,
     false,
   );
 
+  // Spin to Win's reels (relics_dec25) roll before the total counts up.
+  playSpinToWin(modal.querySelector(".spin-to-win"));
   // The total counts up and the window celebrates by tier (juice.js), all inside the window.
   requestAnimationFrame(() =>
     juice.coinTally(
@@ -20674,8 +20677,7 @@ async function inspectPack(pid, filter = "") {
       auto = autoMore(more, { closeOn: modal });
     let shown = 80,
       sorted = [],
-      query = "",
-      searchTimer = 0;
+      query = "";
 
     // The card grid: filtered by the summary link, sorted, the first `shown` cards; More adds 80.
     const draw = () => {
