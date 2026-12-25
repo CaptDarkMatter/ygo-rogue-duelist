@@ -96,7 +96,6 @@ import {
   shopCategoryAttrs,
   shopCategoryHint,
   hasSpyglass,
-  bossBanner,
   bossRerollPrice,
   playEncounterReveal,
   playPortraitReveal,
@@ -961,7 +960,8 @@ export class TagUI {
         return `<section data-encounter="${i}" class="opponent tag-opponent ${picked ? "selected" : ""} ${taken ? "teammate-pick" : ""}">${encounterPortrait(this.content, run, i, { revealAttr: "data-id", disabled: waiting, tag: true })}${badges}<small>${run.challenge_level >= 1 ? "Challenge LVL " + run.challenge_level + " · 8,000 LP" : run.round === 0 ? "Practice duel · 3,000 LP" : "Duel " + (run.round + 1)}</small><div class="reward shop-category${reward?.relic ? " has-relic-chip" : ""}"${shopCategoryAttrs(reward)}><img class="boost-icon" src="${rewardIcon(reward?.key)}" alt=""><span>SHOP BOOST<br><b>${esc(reward?.label || "")}</b>${shopCategoryHint(reward)}</span>${routeRelicChip(this.content, reward)}</div>${pack ? `<div class="reward"><img data-tag="pack" data-pack="${pack.id}" src="assets/packs/${pack.id}.jpg" alt="${esc(pack.name)}"><span>GUARANTEED PACK<br>${esc(pack.name)}${isFavouritePack(pack.id) ? ' <span class="pack-fav-mark" title="Favourite pack" aria-label="Favourite pack">★</span>' : ""}${packStarMark(this.content.packs, run, pack.id)}</span></div>` : ""}${curseIcons(this.content, run.route_curses?.[i] || [], true)}${known(i) ? button("View deck", "peek-deck", `data-id="${i}"`) : ""}${reroll}${swords}</section>`;
       })
       .join("");
-    const wallet = `<div class="boss-economy"><div class="boss-wallet" aria-label="${coinLabel(run.gold)} coins"><img src="assets/ui/coins.png" alt=""><div><small>TEAM COINS</small><strong>${coinLabel(run.gold)}</strong></div></div></div>`;
+    // Every opponent pick shows the team's coins, not only the boss pick: Reveal costs coins (Discord 2026-11-29, Nori).
+    const coins = `<span class="tag-coins" aria-label="${coinLabel(run.gold)} coins"><img src="assets/ui/coins.png" alt=""><b>${coinLabel(run.gold)}</b><small>TEAM COINS</small></span>`;
     const pickLine =
       mine !== null && theirs !== null
         ? "Both players are locked in"
@@ -972,8 +972,6 @@ export class TagUI {
             : boss
               ? "Both bosses are on both screens · each player locks in one"
               : "Choose your next opponent";
-    // Every opponent pick shows the team's coins, not only the boss pick: Reveal costs coins (Discord 2026-11-29, Nori).
-    const coinsLine = `<span class="tag-boss-coins"> · Team coins ${coinLabel(run.gold)}</span>`;
 
     const body =
       this.tab === "deck" && characterInfo.copycat
@@ -985,7 +983,7 @@ export class TagUI {
                 .filter((c) => c && !isExtraDeckCard(c))
                 .map((c) => Number(c.data.type)),
             )} · ${extraDeckMarkup(run.selected.length - main)}${/* The default copy limit is not stated (user, Dec 15) */ run.artifacts.includes("broken_limiter") ? " · No copy limit (Broken Limiter)." : ""}${/* 50K survey, Dec 10: Attribute/Type counts as in solo */ deckTraitsLine(run.selected.map((i) => lookup(run.pool[i])).filter((card) => card && !isExtraDeckCard(card)))}</p><p class="draft-inspect-help">${fixed ? "Fixed deck is read-only." : !locked ? "" : inFinale ? "You are ready · tapping a card cancels it" : "Locked in · tapping a card unlocks your pick"}${inFinale ? ` ${clockMarkup(this.finaleClock.left)}` : ""}</p></div>${ready}</div>${bountyBanner(run)}${deckToolbar(this, { searchKey: "tag-deck", sorts: TAG_DECK_SORTS, idPrefix: "tag", action: (label, name, attrs) => button(label, name, attrs) })}${cards}</div>`
-          : `${boss ? bossBanner(run) + wallet : ""}<div class="tag-draft-controls" role="status" aria-live="polite">${pickLine}${coinsLine}</div><div class="routes tag-routes">${opponents}</div>`;
+          : `<div class="tag-pick-bar">${boss ? "<h2>Boss Duel</h2>" : ""}${coins}<div class="tag-draft-controls" role="status" aria-live="polite">${pickLine}</div></div><div class="routes tag-routes">${opponents}</div>`;
 
     // The shop's deck editor trades too (user, 2026-11-23; AngelSad on Discord looked for it there on 2026-11-22).
     const tradeVote =
@@ -1027,11 +1025,17 @@ export class TagUI {
           : ""),
       "tag-offline-draft" + (boss && this.tab !== "deck" ? " boss" : ""),
     );
-    if (this.tab !== "deck")
-      mountRunProgress(this.root.querySelector(".tag-page"), run, {
+    if (this.tab !== "deck") {
+      const page = this.root.querySelector(".tag-page");
+      mountRunProgress(page, run, {
         content: this.content,
         dialog: (title, html) => this.dialog(title, html),
       });
+      // The victories strip shares its row with the coins where the screen is wide enough (_29-languages.scss).
+      page
+        .querySelector(".tag-pick-bar")
+        ?.prepend(page.querySelector(".run-strip"));
+    }
 
     // Both bosses spin together; after a reroll only the new boss spins.
     if (boss && this.tab !== "deck" && !inShop) {
