@@ -80,7 +80,8 @@ def _rows():
 
 def test_each_new_opponent_has_its_name_tiers_and_credit():
     rows = _rows()
-    assert len(content.CHARACTERS) == 374
+    # Releases add Fallen Collectors after them, so the total is not fixed.
+    assert len(content.CHARACTERS) > max(NEW)
     for cid, (name, creator, tiers) in NEW.items():
         row, character = rows[cid], content.CHARACTERS[cid]
         assert character["name"] == name and character.get("opponent_only"), cid
