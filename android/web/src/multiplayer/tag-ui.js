@@ -148,7 +148,7 @@ import {
   listingFields,
   listingBody,
   RoomBrowser,
-  LIST_REFRESH,
+  afterListRefresh,
 } from "./room-list.js";
 import { replayVersion } from "../generated/replay-version.js";
 import { roomVersion } from "../mods/mod-loader.js";
@@ -1255,10 +1255,10 @@ export class TagUI {
     }
     if (this.screen !== "join" || this.session) return;
     this.redrawRooms();
-    this.roomsTimer = setTimeout(() => {
+    this.roomsTimer = afterListRefresh(() => {
       if (this.screen === "join" && !this.session && this.root.isConnected)
         this.loadRooms();
-    }, LIST_REFRESH);
+    });
   }
   // The rooms server address from multiplayer-config.json (read fresh each time).
   async endpoint() {

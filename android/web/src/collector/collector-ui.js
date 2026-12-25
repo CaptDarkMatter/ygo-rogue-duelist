@@ -98,7 +98,7 @@ import {
   listingFields,
   listingBody,
   RoomBrowser,
-  LIST_REFRESH,
+  afterListRefresh,
 } from "../multiplayer/room-list.js";
 import { noteRoomResults } from "../multiplayer/online-record.js";
 import { QuickMatch } from "../multiplayer/quick-match.js";
@@ -410,9 +410,9 @@ export class CollectorUI {
     }
     if (!this.alive || this.mode !== "join") return;
     this.redrawRooms();
-    this.roomsTimer = setTimeout(() => {
+    this.roomsTimer = afterListRefresh(() => {
       if (this.alive && this.mode === "join") this.loadRooms();
-    }, LIST_REFRESH);
+    });
   }
   // Stores the service's record of this duelist in the save and refreshes this.duelist.
   async sync(result) {

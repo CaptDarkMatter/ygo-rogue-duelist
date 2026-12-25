@@ -1651,6 +1651,19 @@ const SAVE_FAILED =
 // and the next save tries again (lastPersistedData only moves on a successful write). A rules error from Python is
 // thrown before persist and still reaches the caller.
 const DUEL_SAVE_ACTIONS = new Set(["response", "duel-checkpoint", "finish"]);
+// Cloud save checkpoints (user, 2026-12-25, to cut the Cloudflare bill): these commands upload the save at once (a duel
+// ends, the player leaves the shop for the next duel, a run starts). Other changes wait for the next checkpoint, the page
+// being hidden or closed, or device-backup.js BACKSTOP_GAP.
+const CLOUD_CHECKPOINT_ACTIONS = new Set([
+  "finish",
+  "begin",
+  "new",
+  "restart-run",
+  "secret-champion",
+  "secret-relicless",
+  "champion",
+  "next-loop",
+]);
 let duelSaveWarned = null;
 // Warns the player once per duel when the duel's autosave fails (storage full or blocked).
 function duelSaveFailed(error) {
@@ -1816,12 +1829,13 @@ async function executeCommand(payload) {
   }
   loadActiveFavourites();
   noteDeviceSyncChange(statsRequest.action);
+  const cloudCheckpoint = CLOUD_CHECKPOINT_ACTIONS.has(statsRequest.action);
   if (result.persist !== false && statsRequest.action !== "device-sync-read") {
     if (DUEL_SAVE_ACTIONS.has(statsRequest.action))
-      await persist(statsRequest.action === "finish").catch(duelSaveFailed);
-    else await persist(statsRequest.action === "finish");
+      await persist(cloudCheckpoint).catch(duelSaveFailed);
+    else await persist(cloudCheckpoint);
   }
-  if (statsRequest.action === "finish") void deviceBackup.saveNow();
+  if (cloudCheckpoint) void deviceBackup.saveNow();
   if (
     ["new", "secret-champion", "secret-relicless"].includes(statsRequest.action)
   )
@@ -20253,9 +20267,17 @@ function duelBetsAudio() {
     },
   };
 }
-// Every minute in Shadow Betting: the game's cloud save, which carries the minigame's save (device-backup.js EXTRAS).
-// Nothing is sent when nothing changed (the backup client compares fingerprints) or when cloud save is off.
+// Every minute in Shadow Betting the game saves; every SB_CLOUD_EVERY_MINUTES it also uploads the cloud save, which carries
+// the minigame's save (device-backup.js EXTRAS), and syncs linked devices (user, 2026-12-25, to cut the Cloudflare bill;
+// was every minute). Leaving Shadow Betting or hiding the page uploads too. Nothing is sent when nothing changed (the
+// backup client compares fingerprints) or when cloud save is off.
+const SB_CLOUD_EVERY_MINUTES = 10;
+let duelBetsMinutes = 0;
 function duelBetsCloud() {
+  if (++duelBetsMinutes % SB_CLOUD_EVERY_MINUTES) {
+    void persist().catch(() => {});
+    return;
+  }
   void persist(true)
     .then(() => deviceBackup.saveNow())
     .catch(() => {});
@@ -20367,6 +20389,9 @@ async function openDuelBets(extra = {}) {
           duelBets = null;
           clearTimeout(duelBetsFrenzyStop);
           duelBetsFrenzy = false;
+          void persist(true)
+            .then(() => deviceBackup.saveNow())
+            .catch(() => {});
           void sbLinkSync({ adopt: null });
           go("title");
         },
@@ -22340,7 +22365,7 @@ function showDefeatedCollector(index) {
 }
 
 // Shadow Betting progress follows linked devices (user, 2026-11-30): idle-bets-link.js, loaded on linked devices only, after every
-// unlock sync, every minute in Shadow Betting (upload only), on leaving it and before opening it. This device's save is replaced
+// unlock sync, every SB_CLOUD_EVERY_MINUTES in Shadow Betting (upload only), on leaving it and before opening it. This device's save is replaced
 // only while Shadow Betting is closed, never during one of its Destiny Duels in the Free Duel screen.
 let sbLink = null;
 // True when no Shadow Betting screen or Destiny Duel is open (the link sync may then replace its save).

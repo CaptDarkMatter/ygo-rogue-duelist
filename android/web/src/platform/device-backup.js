@@ -11,6 +11,10 @@ import {
 } from "../core/quota-pause.js";
 // The Worker refuses a second save of one code within 20 seconds, so 21 s is the shortest gap used after an upload.
 const SERVER_GAP = 21000;
+// Longest a changed save waits for its upload when no checkpoint comes first (user, 2026-12-25: cut the Cloudflare bill;
+// was one upload a minute, which was most of the rooms Worker's requests and rows written). Checkpoints (a duel ends or
+// starts, a run starts, the page is hidden or closed) upload at once with saveNow or pageHidden.
+export const BACKSTOP_GAP = 600000;
 // localStorage key; 'true' once the player has turned cloud saves on.
 const OPT_IN = "ygo-cloud-saves-enabled";
 // True when the profile holds progress a player would miss (an unlocked id other than 0 and 1, a completed challenge
@@ -630,9 +634,8 @@ export function createBackupClient({
     const response = await post("forget", { code: old.code, token: old.token });
     if (response.ok || response.status === 404) storage.removeItem(LEGACY);
   }
-  const GAP = 60000; // at most one cloud upload a minute (user, 2026-12-08)
   // Queues the next upload in `delay` ms, unless one is queued, cloud save is off or a sync choice is still open.
-  function schedule(delay = GAP) {
+  function schedule(delay = BACKSTOP_GAP) {
     if (
       !enabled ||
       !optedIn() ||
@@ -867,15 +870,15 @@ export function createBackupClient({
       return;
     }
     const elapsed = now() - last;
-    if (last && elapsed < GAP) {
-      schedule(GAP - elapsed);
+    if (last && elapsed < BACKSTOP_GAP) {
+      schedule(BACKSTOP_GAP - elapsed);
       return;
     }
     busy = true;
     return (uploading = upload());
   }
   // One upload: waits for the session's sync check, skips a save the cloud already has, encrypts and sends it, then
-  // schedules the next try (back-off after failures, SERVER_GAP after a rate limit, otherwise a minute).
+  // schedules the next try (back-off after failures, SERVER_GAP after a rate limit, otherwise BACKSTOP_GAP).
   async function upload() {
     const queued = latest;
     try {
@@ -960,7 +963,7 @@ export function createBackupClient({
             ? SERVER_GAP
             : failures
               ? Math.min(300000, 30000 * 2 ** Math.min(failures, 4))
-              : 60000,
+              : BACKSTOP_GAP,
         );
       rateLimited = false;
     }
@@ -1057,14 +1060,14 @@ export function createBackupClient({
       slotInfo = typeof fn === "function" ? fn : () => null;
     },
     // Every local save queues an upload since Discord 2026-12-08 (Stylish Alastor; before, only finished duels did): a
-    // change goes up 2 seconds after the session's first upload chance, then at most once every 60 seconds (user,
-    // 2026-12-08; was 30), and only when the save's content differs from the last upload. While an upload is already
-    // waiting, the save is not parsed again.
+    // change goes up 2 seconds after the session's first upload chance, then at the next checkpoint (saveNow, pageHidden)
+    // or after BACKSTOP_GAP at the latest, and only when the save's content differs from the last upload. While an upload
+    // is already waiting, the save is not parsed again.
     queue(text) {
       if (!optedIn()) return;
       if (latest === null && !worthSaving(JSON.parse(text))) return;
       latest = text;
-      schedule(last ? GAP : 2000);
+      schedule(last ? BACKSTOP_GAP : 2000);
     },
     wake() {
       clearTimer(timer);

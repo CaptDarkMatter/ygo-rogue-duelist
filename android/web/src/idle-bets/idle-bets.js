@@ -147,6 +147,9 @@ const AUTO_START = 10000,
 // The upgrades button and its tutorial row use the main game's coin icon (user, 2026-11-30).
 // How often (ms) unsaved changes are written to this device's save.
 const SAVE_EVERY = 5000;
+// Standalone cloud save: one upload per this much play time (ms), never on a timer while the page is hidden, plus one when
+// the page is hidden or closed (user, 2026-12-25, to cut the Cloudflare bill; was every minute, hidden tabs included).
+export const CLOUD_UPLOAD_EVERY = 600000;
 const MONEY_ICON = () =>
   `<img class="db-coin-icon" src="${assetURL("assets/ui/coins.png")}" alt="" draggable="false">`;
 const SHOP_OPEN_KEY = "sb-shop-open";
@@ -178,7 +181,7 @@ export class DuelBets {
   // audio: {get(kind), set(kind, value)} for 'music', 'sound' (0-100) and 'mute' (true/false); adds the Volume settings.
   // volume() is the sound-effect level (0-1); a muted game plays nothing (user, 2026-11-29: sound settings on all versions).
   // language: the current language code (update notes). notesPopup (standalone): new update notes pop up once.
-  // onMinute: called after every minute the minigame runs (the main game uploads its cloud save then).
+  // onMinute: called after every minute the minigame runs (the main game saves, and uploads its cloud save every 10th).
   // cloud (standalone only, idle-bets-cloud.js): its own cloud save, with a Cloud save section in Settings and one opt-in question.
   // links (standalone): Discord, app download, updates. languages (standalone): {list,current,set}. onFrenzy: the frenzy music.
   // saveInfo (full game): () => ({cloud, linked}), what Settings › Cloud and devices says about where the save goes.
@@ -354,7 +357,10 @@ export class DuelBets {
     };
     root.addEventListener("error", this.onError, true);
     this.onVisible = () => {
-      if (document.hidden) this.save();
+      if (document.hidden) {
+        this.save();
+        this.cloud?.upload().catch(() => {});
+      }
       this.last = performance.now();
     };
     root.addEventListener("click", this.onClick);
@@ -364,6 +370,7 @@ export class DuelBets {
       for (const board of this.boards) board.refund();
       for (const bracket of this.brackets) bracket.refund();
       this.save();
+      this.cloud?.upload().catch(() => {});
     };
     addEventListener("pagehide", this.onHide);
     if (M.DEV_TOOLS) globalThis.duelBetsDebug = this;
@@ -2775,19 +2782,27 @@ export class DuelBets {
       hidden ? 1000 : watching ? 100 : 250,
     );
   }
-  // One game step (dt ms of game time): the cheer bar, the minute save, notes and cloud prompts, tips, Destiny Duel milestones, then every board and bracket.
+  // One game step (dt ms of game time): the cheer bar, the minute save, the cloud save, notes and cloud prompts, tips, Destiny Duel milestones, then every board and bracket.
   step(dt) {
     if (dt > 0) this.cheerStep(dt);
-    // Every minute of play: save, then the cloud save (user, 2026-11-29: "make it save after every minute of runtime").
-    // Nothing is uploaded when the save has not changed since the last upload.
+    // Every minute of play: save (user, 2026-11-29: "make it save after every minute of runtime").
     if (dt > 0 && (this.minuteTick = (this.minuteTick || 0) + dt) >= 60000) {
       this.minuteTick -= 60000;
       this.save();
       try {
         this.onMinute?.();
       } catch {}
-      this.cloud?.upload().catch(() => {});
       this.lifetimeRetry = false;
+    }
+    // The cloud save every CLOUD_UPLOAD_EVERY of visible play; a hidden page waits (onVisible uploaded when it hid).
+    // Nothing is uploaded when the save has not changed since the last upload.
+    if (dt > 0) this.cloudUploadTick = (this.cloudUploadTick || 0) + dt;
+    if (
+      this.cloudUploadTick >= CLOUD_UPLOAD_EVERY &&
+      !globalThis.document?.hidden
+    ) {
+      this.cloudUploadTick = 0;
+      this.cloud?.upload().catch(() => {});
     }
     if (this.onLifetime && this.lifetimeDue()) this.reportLifetime();
     // Standalone: new update notes pop up once, when nothing else is open (before the cloud save question).
@@ -3575,7 +3590,7 @@ export class DuelBets {
     const when = status.updatedAt
       ? `Last cloud save: ${new Date(status.updatedAt).toLocaleString()}`
       : "Not saved to the cloud yet";
-    return `<label class="db-set"><input type="checkbox" data-cloud ${status.on ? "checked" : ""}> Save to the cloud every minute</label>${status.on ? `<p class="db-cloud">Your code: ${secretCodeMarkup(status.code, { tag: "b", cls: "db-cloud-code", buttonClass: "db-link" })} <button class="db-link" data-cloud-copy>Copy</button><br><small>${esc(status.error || when)}</small><br><small>Keep this code: it restores your progress on any device.</small></p>` : ""}<p class="db-cloud">Restore from a code<br><input class="db-cloud-in" data-cloud-in placeholder="K7QXM-4TB9R" maxlength="11" autocomplete="off" spellcheck="false" data-no-i18n> <button class="db-link" data-cloud-load>Restore</button></p><p class="db-cloud-msg" role="status"></p>`;
+    return `<label class="db-set"><input type="checkbox" data-cloud ${status.on ? "checked" : ""}> Save to the cloud every 10 minutes</label>${status.on ? `<p class="db-cloud">Your code: ${secretCodeMarkup(status.code, { tag: "b", cls: "db-cloud-code", buttonClass: "db-link" })} <button class="db-link" data-cloud-copy>Copy</button><br><small>${esc(status.error || when)}</small><br><small>Keep this code: it restores your progress on any device.</small></p>` : ""}<p class="db-cloud">Restore from a code<br><input class="db-cloud-in" data-cloud-in placeholder="K7QXM-4TB9R" maxlength="11" autocomplete="off" spellcheck="false" data-no-i18n> <button class="db-link" data-cloud-load>Restore</button></p><p class="db-cloud-msg" role="status"></p>`;
   }
   // Clicks inside the Cloud save section of Settings: the on / off box and the upload / restore buttons.
   cloudClick(e, dialog) {
@@ -3703,7 +3718,7 @@ export class DuelBets {
     cloud.markAsked();
     this.modal(
       "Cloud save",
-      '<p>Save your progress online? It uploads once a minute while you play, and a code lets you restore it on any device.</p><div class="db-links"><button class="db-link on" data-cloud-yes>Turn on</button><button class="db-link" data-close>Not now</button></div>',
+      '<p>Save your progress online? It uploads every 10 minutes while you play and when you close the game, and a code lets you restore it on any device.</p><div class="db-links"><button class="db-link on" data-cloud-yes>Turn on</button><button class="db-link" data-close>Not now</button></div>',
       (e, dialog) => {
         if (!e.target.closest("[data-cloud-yes]")) return;
         cloud.setEnabled(true);

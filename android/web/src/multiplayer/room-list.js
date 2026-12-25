@@ -3,7 +3,8 @@
 // version. Tag, Draft Duels and Ultimate Collector share this. Listed is the default (user, 2026-12-07: a live test
 // showed the list works but stays empty because few hosts ticked the box); unticking it, which is remembered, makes a
 // private room: code only.
-// The list is fetched when a Join screen opens, on Refresh, and every LIST_REFRESH while that screen stays open.
+// The list is fetched when a Join screen opens, on Refresh, and every LIST_REFRESH while that screen stays open and the
+// page is visible (afterListRefresh; user, 2026-12-25, to cut the Cloudflare bill: was every 20 s, hidden tabs included).
 // Layout (user, 2026-11-27): a 3×3 grid, PAGE_SIZE rooms per page with page buttons, sorted by connection quality. The
 // rooms Worker estimates each room's ping from distance (registry.mjs estimatePing); a room keeps the estimate it had
 // when this search first saw it, so the order never jumps between refreshes. Players see signal bars, never a number.
@@ -15,8 +16,24 @@
 const KEY = "ygo-room-listing",
   NAME_MAX = 24;
 // Refresh interval in ms and rooms per page (the 3x3 grid).
-export const LIST_REFRESH = 20000,
+export const LIST_REFRESH = 60000,
   PAGE_SIZE = 9;
+// Calls refresh after LIST_REFRESH, or, when the page is hidden by then, as soon as it is visible again, so a hidden tab
+// asks for no lists. Returns the timer id (callers clear it with clearTimeout before a manual refresh).
+export function afterListRefresh(refresh) {
+  return setTimeout(() => {
+    if (!globalThis.document?.hidden) {
+      refresh();
+      return;
+    }
+    const shown = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", shown);
+      refresh();
+    };
+    document.addEventListener("visibilitychange", shown);
+  }, LIST_REFRESH);
+}
 // Escapes text for HTML.
 const esc = (text) =>
   String(text ?? "").replace(
