@@ -205,13 +205,15 @@ export function parseRelicStats(lines) {
 export function loadDuelResources() {
   return Promise.all([loadEngineData(), loadScripts()]);
 }
+const LOG_LINES = 70; // the text log keeps this many of the newest lines
 // One duel. Use: new DuelEngine(cards).init(resources), start(...) to begin, respond(answer) to continue.
 // Fields: pending = the prompt waiting for an answer (an EDOPro SELECT_*/ANNOUNCE_* message), finished = the WIN message,
-// logs = newest-first text log (70 lines), lp = [mine, theirs]. Subclasses/callers hook onMessage(m) and the static onScriptError.
+// logs = newest-first text log (LOG_LINES lines), logCodes = per line the codes of its cards when one is randomized, lp = [mine, theirs]. Subclasses/callers hook onMessage(m) and the static onScriptError.
 export class DuelEngine {
   constructor(cards) {
     this.cards = new Map(cards.map((card) => [card.id, card]));
     this.logs = [];
+    this.logCodes = [];
     this.errors = [];
     this.turn = 0;
     this.phase = 0;
@@ -287,6 +289,7 @@ export class DuelEngine {
     this.relicFx = String(passives || "").includes("ShadowRelicFx");
     this.lp = [lp, enemyLP];
     this.logs = [];
+    this.logCodes = [];
     this.errors = [];
     this.finished = null;
     this.turn = 0;
@@ -369,6 +372,16 @@ export class DuelEngine {
     this.core.loadScript(this.h, "shadow-stat-cap.lua", statCapRules);
     return this.advance();
   }
+  // Adds a line to the text log. A randomized card shares its name with a real card, so a line that names one also keeps
+  // its code (logCodes): the Duel log window shows that card's picture (Discord, Dec 25).
+  addLog(text, codes = []) {
+    const random = codes.filter(
+      (code) =>
+        this.cards.get(code)?.randomized && text.includes(this.name(code)),
+    );
+    this.logs.unshift(text);
+    this.logCodes.unshift(random.length ? random : null);
+  }
   // Card name for a code (a placeholder if the card is unknown).
   name(code) {
     return this.cards.get(code)?.name || "Card " + code;
@@ -435,20 +448,20 @@ export class DuelEngine {
         if (m.type === M.NEW_TURN) {
           this.turn++;
           this.player = m.player;
-          this.logs.unshift(
+          this.addLog(
             `Turn ${this.turn} · ${m.player === 0 ? "Your turn" : "Opponent’s turn"}`,
           );
         }
         if (m.type === M.NEW_PHASE) this.phase = m.phase;
         if (m.type === M.DAMAGE || m.type === M.PAY_LPCOST) {
           this.lp[m.player] = Math.max(0, this.lp[m.player] - m.amount);
-          this.logs.unshift(
+          this.addLog(
             `${m.player === 0 ? "You" : "Opponent"} ${m.type === M.DAMAGE ? "take" : "pay"}${m.player === 0 ? "" : "s"} ${statText(m.amount)} LP.`,
           );
         }
         if (m.type === M.RECOVER) {
           this.lp[m.player] += m.amount;
-          this.logs.unshift(
+          this.addLog(
             `${m.player === 0 ? "You recover" : "Opponent recovers"} ${m.amount} LP.`,
           );
         }
@@ -477,12 +490,14 @@ export class DuelEngine {
                   ? "Tribute"
                   : "Normal";
           this.summonTributes = 0;
-          this.logs.unshift(
-            `${m.controller === 0 ? `You ${kind} Summon` : `Opponent ${kind} Summons`} ${this.maskedMonsters?.isMasked(m, L) ? "a monster" : this.name(m.code)}.`,
+          const masked = this.maskedMonsters?.isMasked(m, L);
+          this.addLog(
+            `${m.controller === 0 ? `You ${kind} Summon` : `Opponent ${kind} Summons`} ${masked ? "a monster" : this.name(m.code)}.`,
+            masked ? [] : [m.code],
           );
         }
         if (m.type === M.CHAINING)
-          this.logs.unshift(`${this.name(m.code)} activates.`);
+          this.addLog(`${this.name(m.code)} activates.`, [m.code]);
         // Dec 23b: a win by a card effect carries the cards that won and the animation the script named (win-source.js).
         if (m.type === M.WIN) {
           const w = this.winSource;
@@ -502,7 +517,8 @@ export class DuelEngine {
         )
           this.pending = m;
       }
-      this.logs = this.logs.slice(0, 70);
+      this.logs = this.logs.slice(0, LOG_LINES);
+      this.logCodes = this.logCodes.slice(0, LOG_LINES);
       this.winSource = null; // Dec 23b: a Duel.Win that EFFECT_CANNOT_LOSE_EFFECT stopped names nothing later
       if (this.finished || status === 0) return this.snapshot();
       if (status === 1) {

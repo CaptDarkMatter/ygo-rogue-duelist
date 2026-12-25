@@ -3603,7 +3603,7 @@ function inspect(id, poolIndex = null) {
   const deckStep = inspectDeck();
   dialog(
     cardInfo.name,
-    `<div class="inspect${deckStep ? " has-deck-step" : ""}"><img src="${image(id)}">${shinyFoil(id, inspectOwner())}${deckStep ? `<span class="inspect-step inspect-deck-actions" data-inspect-deck="${id}" data-pool-index="${poolIndex ?? ""}"></span>` : ""}<div>${cardFacts(cardInfo)}<p class="copy-count"${deckStep ? " hidden" : ""}>${(inspectDeckRun()?.pool || []).filter((x) => x === Number(id)).length} owned · ${(inspectDeckRun()?.selected || []).filter((i) => inspectDeckRun().pool[i] === Number(id)).length} in deck</p>${liveCardDetails(Number(id))}${mod ? '<p class="badges">Faulty Printer: this copy has modified stats, Type, or Attribute.</p>' : ""}<h4>Effect / card text</h4><p class="inspect-effect" data-no-i18n>${cardTextHtml(displayCardText(cardInfo.desc), content, !!cardLinkSearchKey())}</p>${(screen === "draft" || tagUI?.view?.phase === "draft") && state.run?.artifacts.filter((x) => x === "golden_sleeve").length > (state.run.golden_cards || [state.run.golden_card].filter(Boolean)).length && !(state.run.golden_cards || [state.run.golden_card].filter(Boolean)).includes(Number(id)) && state.run.selected.some((i) => state.run.pool[i] === Number(id)) ? btn("Permanently designate golden card", "golden-card", `data-code="${id}"`) : ""}</div></div>`,
+    `<div class="inspect${deckStep ? " has-deck-step" : ""}"><img src="${image(id)}">${shinyFoil(id, inspectOwner())}${deckStep ? `<span class="inspect-step inspect-deck-actions" data-inspect-deck="${id}" data-pool-index="${poolIndex ?? ""}"></span>` : ""}<div>${cardFacts(cardInfo)}<p class="copy-count"${deckStep ? " hidden" : ""}>${(inspectDeckRun()?.pool || []).filter((x) => x === Number(id)).length} owned · ${(inspectDeckRun()?.selected || []).filter((i) => inspectDeckRun().pool[i] === Number(id)).length} in deck</p>${liveCardDetails(Number(id))}${declaredCardLine()}${mod ? '<p class="badges">Faulty Printer: this copy has modified stats, Type, or Attribute.</p>' : ""}<h4>Effect / card text</h4><p class="inspect-effect" data-no-i18n>${cardTextHtml(displayCardText(cardInfo.desc), content, !!cardLinkSearchKey())}</p>${(screen === "draft" || tagUI?.view?.phase === "draft") && state.run?.artifacts.filter((x) => x === "golden_sleeve").length > (state.run.golden_cards || [state.run.golden_card].filter(Boolean)).length && !(state.run.golden_cards || [state.run.golden_card].filter(Boolean)).includes(Number(id)) && state.run.selected.some((i) => state.run.pool[i] === Number(id)) ? btn("Permanently designate golden card", "golden-card", `data-code="${id}"`) : ""}</div></div>`,
   );
   inspectParent = previous;
   fillInspectDeck();
@@ -4001,6 +4001,22 @@ function pileLocation(element) {
   return seq < 0 ? null : [+player, loc, seq];
 }
 
+// The card name a face-up card on the field declared (Prohibition; duel.js declaredCards), for the panel and the card window.
+function declaredCardLine() {
+  if (screen !== "duel" || !previewLocation) return "";
+  const [player, loc, seq] = previewLocation,
+    live =
+      loc === L.SZONE
+        ? snapshot?.players[player]?.spells[seq]
+        : loc === L.MZONE
+          ? snapshot?.players[player]?.monsters[seq]
+          : null,
+    declared = live?.position & POS_FACEUP ? card(live.declaredCard) : null;
+  return declared
+    ? `<p class="declared-card"><span>Declared card:</span> <b>${esc(declared.name)}</b></p>`
+    : "";
+}
+
 // Markup of the card preview panel: card text plus live board facts (current ATK/DEF, counters, effects).
 function previewMarkup() {
   let cardInfo = card(preview);
@@ -4043,7 +4059,7 @@ function previewMarkup() {
 
   if (!cardInfo)
     return "<p>Tap a card to inspect it. Tap it again or choose an action to play.</p>";
-  return `<img src="${image(cardInfo.id)}">${shinyFoil(cardInfo.id, inspectOwner())}<h3>${esc(cardInfo.name)}</h3><div class="badges">${cardBadges(cardInfo)}</div>${cardInfo.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${cardInfo.level}<br>ATK ${cardInfo.atk < 0 ? "?" : statText(cardInfo.atk)} / DEF ${cardInfo.defense < 0 ? "?" : statText(cardInfo.defense)}${cardInfo.summoned && (cardInfo.summoned.atk !== cardInfo.atk || cardInfo.summoned.defense !== cardInfo.defense) ? `<br><span class="summoned-stats">${cardInfo.summoned.faceUp ? `Face-up: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}` : `On the field: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}`}</span>` : ""}${cardInfo.activeEffects || ""}</div>` : ""}${genreIcons(cardInfo)}<div class="card-text">${esc(displayCardText(cardInfo.desc))}</div>`;
+  return `<img src="${image(cardInfo.id)}">${shinyFoil(cardInfo.id, inspectOwner())}<h3>${esc(cardInfo.name)}</h3><div class="badges">${cardBadges(cardInfo)}</div>${cardInfo.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${cardInfo.level}<br>ATK ${cardInfo.atk < 0 ? "?" : statText(cardInfo.atk)} / DEF ${cardInfo.defense < 0 ? "?" : statText(cardInfo.defense)}${cardInfo.summoned && (cardInfo.summoned.atk !== cardInfo.atk || cardInfo.summoned.defense !== cardInfo.defense) ? `<br><span class="summoned-stats">${cardInfo.summoned.faceUp ? `Face-up: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}` : `On the field: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}`}</span>` : ""}${cardInfo.activeEffects || ""}</div>` : ""}${genreIcons(cardInfo)}${declaredCardLine()}<div class="card-text">${esc(displayCardText(cardInfo.desc))}</div>`;
 }
 
 // Relic and Field Spell bonuses apply only on the field, so a monster in hand also shows the stats it would be summoned with.
@@ -11589,7 +11605,7 @@ function renderDuel() {
   app.querySelectorAll(".hand-temp").forEach((node) => node.remove());
   renderDuelDOM(
     app,
-    `<div class="duel"><aside class="inspection">${/* Bounty List: the current Bounty above the card details (real birb on Discord, Dec 16; user, Dec 19) */ bountyBanner(run).replace('class="bounty-banner"', 'class="bounty-banner duel-bounty"')}${previewMarkup()}</aside><div class="portrait-relics">${duelRelicRail()}</div><section class="duel-main"><div class="duel-particles" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 37 + 7) % 100}%;--y:${(i * 19 + 3) % 100}%;--delay:-${(i * 1.7).toFixed(2)}s;--duration:${10 + (i % 6)}s;--mote-steps:${2 * (10 + (i % 6))}"></i>`).join("")}</div><div class="lpbar"><div class="life"><strong>${lpText(board.lp[0])}</strong><span>${esc(own.name)}</span></div><div class="turn">TURN<b>${displayTurn}</b>${tagUI?.room?.turnLimit ? `<small class="turn-limit" title="Turn limit">/${tagUI.room.turnLimit}</small>` : ""}</div>${finalCountdownChips()}<div class="life enemy"><span>${run.encore_active && !angryGrandpa(run) ? "World Champion" : esc(opponent.name)}</span><strong>${lpText(board.lp[1])}</strong></div></div><div class="field-wrap"><div class="enemy-hand">${board.players[1].hand.map((entry) => (engine.handRevealed?.(0, entry) ? `<button data-inspect="${entry.code}" aria-label="Inspect revealed card"><img src="${image(entry.code)}" alt="${esc(engine.name(entry.code))}"></button>` : `<img src="${enemyBack}" alt="Hidden card">`)).join("")}</div><img class="field-character" src="assets/${opponent.sprite}">${run.fallen_routes?.[run.opponent] ? '<span class="uc-opponent-tag uc-field-tag" title="Ultimate Collector opponent">UC</span>' : ""}<img class="field-character own" data-do="duel-emotes" role="button" tabindex="0" aria-label="Send an emote" src="assets/${own.sprite}"><div class="mat">${rows.join("")}</div></div>${promptMarkup(pending)}<div class="hand"${handStyle}>${board.players[0].hand
+    `<div class="duel"><aside class="inspection">${/* Bounty List: the current Bounty above the card details (real birb on Discord, Dec 16; user, Dec 19) */ bountyBanner(run).replace('class="bounty-banner"', 'class="bounty-banner duel-bounty"')}${previewMarkup()}</aside><div class="portrait-relics">${duelRelicRail()}</div><section class="duel-main"><div class="duel-particles" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 37 + 7) % 100}%;--y:${(i * 19 + 3) % 100}%;--delay:-${(i * 1.7).toFixed(2)}s;--duration:${10 + (i % 6)}s;--mote-steps:${2 * (10 + (i % 6))}"></i>`).join("")}</div><div class="lpbar"><div class="life"><strong>${lpText(board.lp[0])}</strong><span>${esc(own.name)}</span></div><div class="turn">TURN<b>${displayTurn}</b>${tagUI?.room?.turnLimit ? `<small class="turn-limit" title="Turn limit">/${tagUI.room.turnLimit}</small>` : ""}</div>${finalCountdownChips()}<div class="life enemy"><span>${run.encore_active && !angryGrandpa(run) ? "World Champion" : esc(opponent.name)}</span><strong>${lpText(board.lp[1])}</strong></div></div><div class="field-wrap"><div class="enemy-hand">${board.players[1].hand.map((entry, i) => (engine.handRevealed?.(0, entry) ? `<button data-inspect="${entry.code}" data-preview="${entry.code}" data-location="1,${L.HAND},${i}" aria-label="Inspect revealed card"><img src="${image(entry.code)}" alt="${esc(engine.name(entry.code))}"></button>` : `<img src="${enemyBack}" alt="Hidden card">`)).join("")}</div><img class="field-character" src="assets/${opponent.sprite}">${run.fallen_routes?.[run.opponent] ? '<span class="uc-opponent-tag uc-field-tag" title="Ultimate Collector opponent">UC</span>' : ""}<img class="field-character own" data-do="duel-emotes" role="button" tabindex="0" aria-label="Send an emote" src="assets/${own.sprite}"><div class="mat">${rows.join("")}</div></div>${promptMarkup(pending)}<div class="hand"${handStyle}>${board.players[0].hand
       .map((entry, i) => {
         if (!entry) return "";
         if (!entry.code)
@@ -16034,7 +16050,13 @@ async function action(a, el = { dataset: {} }, silent = false) {
           : "";
     dialog(
       "Duel log",
-      songLine + duelLogMarkup(engine?.logs || [], content.cards, image),
+      songLine +
+        duelLogMarkup(
+          engine?.logs || [],
+          content.cards,
+          image,
+          engine?.logCodes,
+        ),
     );
     return;
   }

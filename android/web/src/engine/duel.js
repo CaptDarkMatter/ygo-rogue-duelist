@@ -94,6 +94,7 @@ const FOLLOW_UPS = new Set([
   M.SELECT_DISFIELD,
   M.SELECT_POSITION,
 ]);
+const CHINT_CARD = 2; // CARD_HINT card_hint: the card's effect declared a card name
 // One duel: the engine bridge (engine.js) plus everything the client and the CPU need to know about it. onMessage reads
 // every engine message to update the memory the CPU and the screens use (what is on the field, which cards were seen,
 // effect cues), snapshot() builds the state a screen draws, respond() sends an answer, and chooseDecision() is the
@@ -408,6 +409,7 @@ export class MobileDuel extends DuelEngine {
     this.disabledField = 0;
     this.trapMonsterZones = [new Map(), new Map()];
     this.declaredRaces = new Map();
+    this.declaredCards = new Map();
     this.rebornMonsters = new Map();
     this.summonedMonsters = new Map();
     this.specialMonsters = new Map();
@@ -804,8 +806,9 @@ export class MobileDuel extends DuelEngine {
         )
         .map((d) => Number(d.code));
       if (shown.length)
-        this.logs.unshift(
+        this.addLog(
           who(m.player) + "Drew " + list(shown) + " (revealed)",
+          shown,
         );
     }
     if (
@@ -822,11 +825,12 @@ export class MobileDuel extends DuelEngine {
           ? open(at)
           : hand.some((c) => c?.code === code && open(c))
       )
-        this.logs.unshift(
+        this.addLog(
           who(m.to.controller) +
             "Added " +
             this.name(code) +
             " to the hand (revealed)",
+          [code],
         );
     }
     if (
@@ -847,7 +851,7 @@ export class MobileDuel extends DuelEngine {
             )
             .map((c) => c.code);
         if (shown.length)
-          this.logs.unshift(who(side) + "Revealed " + list(shown));
+          this.addLog(who(side) + "Revealed " + list(shown), shown);
       }
     }
   }
@@ -1142,12 +1146,13 @@ export class MobileDuel extends DuelEngine {
     const feedback = effectMessageCue(this, m, M, L);
     if (feedback) {
       this.visuals.push(feedback);
-      this.logs.unshift(
+      this.addLog(
         (feedback.player === 0
           ? "You · "
           : feedback.player === 1
             ? "Opponent · "
             : "") + feedback.text,
+        (feedback.cards || []).map((c) => c.code),
       );
     }
     // Per-turn memories start fresh each turn.
@@ -1320,12 +1325,22 @@ export class MobileDuel extends DuelEngine {
           source.sequence === m.from.sequence
         )
           this.attackLocks.delete(target);
-    // CARD_HINT card_hint 1 = turn counter shown on a card (CHINT_TURN), 3 = a declared Type (CHINT_RACE, a bit mask).
+    // CARD_HINT card_hint 1 = turn counter shown on a card (CHINT_TURN), 2 = a declared card (CHINT_CARD, its code),
+    // 3 = a declared Type (CHINT_RACE, a bit mask).
     // Position masks: & 5 = face-up (POS_FACEUP), & 10 = face-down (POS_FACEDOWN).
     // Read the core's public turn-counter hints rather than guessing elapsed turns.
     this.cardTurnCounts ??= new Map();
     const counterKey = (c) => `${c.controller}:${c.location}:${c.sequence}`;
     this.declaredRaces ??= new Map();
+    this.declaredCards ??= new Map();
+    if (m.type === M.CARD_HINT && m.card_hint === CHINT_CARD)
+      this.declaredCards.set(counterKey(m), Number(m.description));
+    // The card left, was replaced or turned face-down: what it declared is over.
+    if (m.type === M.MOVE)
+      for (const place of [m.from, m.to])
+        this.declaredCards.delete(counterKey(place));
+    if (m.type === M.POS_CHANGE && (m.position ?? m.current_position) & 10)
+      this.declaredCards.delete(counterKey(m));
     if (m.type === M.CARD_HINT && m.card_hint === 3)
       this.declaredRaces.set(counterKey(m), BigInt(m.description));
     if (m.type === M.MOVE) {
@@ -1425,8 +1440,12 @@ export class MobileDuel extends DuelEngine {
         const source = this.name(this.resolvingChain || this.effect?.code);
         const text =
           (source ? source + " — " : "") + "Excavated cards (top first)";
-        this.logs.unshift(
+        this.addLog(
           text + ": " + cards.map((c) => this.name(c.code)).join(", "),
+          [
+            this.resolvingChain || this.effect?.code,
+            ...cards.map((c) => c.code),
+          ],
         );
         this.visuals.push({
           kind: "reveal",
@@ -1450,7 +1469,10 @@ export class MobileDuel extends DuelEngine {
       if (ordeal && cards.length) {
         const text =
           "Ordeal revealed " + cards.map((c) => this.name(c.code)).join(", ");
-        this.logs.unshift(text);
+        this.addLog(
+          text,
+          cards.map((c) => c.code),
+        );
         this.visuals.push({
           kind: "reveal",
           cards: cards.map((c) => ({ ...c })),
@@ -1956,11 +1978,12 @@ export class MobileDuel extends DuelEngine {
         coin ? (r ? "Heads" : "Tails") : String(r),
       );
       if (results.length)
-        this.logs.unshift(
+        this.addLog(
           (m.player === 1 ? "Opponent · " : "You · ") +
             (source ? source + " · " : "") +
             (coin ? "Coin toss: " : "Dice roll: ") +
             results.join(" · "),
+          [by],
         );
     }
     if (m.type === M.TOSS_COIN)
@@ -2402,15 +2425,18 @@ export class MobileDuel extends DuelEngine {
         cards: changedCards,
         statChange: true,
       });
-      this.logs.unshift(changes.join(" · "));
+      this.addLog(
+        changes.join(" · "),
+        changedCards.map((c) => c.code),
+      );
     }
     for (const side of state.players)
       for (const card of [...side.monsters, ...side.spells])
-        if (card)
+        if (card) {
+          const place = `${card.controller}:${card.location}:${card.sequence}`;
+          card.declaredCard = this.declaredCards?.get(place);
           card.turnCount =
-            this.cardTurnCounts?.get(
-              `${card.controller}:${card.location}:${card.sequence}`,
-            ) ??
+            this.cardTurnCounts?.get(place) ??
             (card.location === L.SZONE &&
             card.position & 5 &&
             [
@@ -2420,6 +2446,7 @@ export class MobileDuel extends DuelEngine {
             ].includes(this.name(card.code))
               ? 0
               : undefined);
+        }
     const own = state.players[0].monsters.filter(
       (monster) => monster && monster.position & 5,
     );
@@ -2586,8 +2613,9 @@ export class MobileDuel extends DuelEngine {
       const feedback = effectChoiceCue(this, m, response, M);
       if (feedback) {
         this.visuals.push(feedback);
-        this.logs.unshift(
+        this.addLog(
           (m.player === 0 ? "You · " : "Opponent · ") + feedback.text,
+          (feedback.cards || []).map((c) => c.code),
         );
       }
     }
@@ -2618,7 +2646,7 @@ export class MobileDuel extends DuelEngine {
         " guessed " +
         (["Monster", "Spell", "Trap"][response.index] ||
           this.description(m.options[response.index]));
-      this.logs.unshift(text);
+      this.addLog(text);
       this.visuals.push({ kind: "announcement", text });
     }
     // The core's question of how to Normal Summon or Set (its procedures, an extra Normal Summon: prompt-sources.js rule 3)
@@ -5933,6 +5961,19 @@ export class MobileDuel extends DuelEngine {
           : (other[Math.floor(hash / 10) % other.length]?.i ??
             Math.max(0, four));
       return { type: R.ANNOUNCE_NUMBER, value: index };
+    }
+    // Dec 25 (Discord, Dingosig): Roulette Barrel kept the lower die whatever it hit; it takes the result that destroys the
+    // most (smart.dieLevelValue). A randomized card with its effect asks the same way.
+    if (
+      m.type === M.ANNOUNCE_NUMBER &&
+      m.options?.length &&
+      smart.destroysByDieLevel(this.resolvingChain || this.effect?.code)
+    ) {
+      const worth = m.options.map((v) => smart.dieLevelValue(Number(v)));
+      return {
+        type: R.ANNOUNCE_NUMBER,
+        value: worth.indexOf(Math.max(...worth)),
+      };
     }
     // cpu-decks forum review Dec 24 (g4, Kurijada): Sixth Sense declares the two highest numbers (6, then 5): a hit draws
     // that many. It declared 1 before (the first option).

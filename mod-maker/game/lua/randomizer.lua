@@ -6629,6 +6629,18 @@ R.Act.taunt_force_attack_target={cat=0,target=true,loc1=LOCATION_MZONE,loc2=0,
 		eff:SetLabel(tc:GetRealFieldID())
 		eff:SetReset(RESET_PHASE|PHASE_END)
 		Duel.RegisterEffect(eff,tp)
+		--review Dec 25c (Discord): the text says they must attack. Taunt itself only limits which monster an attack may
+		--choose, so an opponent that did not want to attack simply did not. Only while the target is still there.
+		local must=Effect.CreateEffect(e:GetHandler())
+		must:SetType(EFFECT_TYPE_FIELD)
+		must:SetCode(EFFECT_MUST_ATTACK)
+		must:SetTargetRange(0,LOCATION_MZONE)
+		must:SetLabel(tc:GetRealFieldID())
+		must:SetCondition(function(e)
+			return Duel.IsExistingMatchingCard(function(c) return c:GetRealFieldID()==e:GetLabel() end,e:GetOwnerPlayer(),LOCATION_MZONE,0,1,nil)
+		end)
+		must:SetReset(RESET_PHASE|PHASE_END)
+		Duel.RegisterEffect(must,tp)
 	end}
 R.Act.staunch_defender_attack_target={cat=0,target=true,loc1=LOCATION_MZONE,loc2=0,
 	filter=function(c) return c:IsFaceup() end,
@@ -14447,7 +14459,9 @@ local function activated(c,id,rand)
 	end
 	local range=home(slot)
 	for _,p in ipairs(rand.acts) do
-		if R.Act[p.k].hand then range=LOCATION_HAND|LOCATION_DECK end
+		--review Dec 25c (Discord): from the hand only, as these effects' texts say. With the Deck here too, a trigger such
+		--as "Special Summon this card from your hand" activated in the Deck and then did nothing.
+		if R.Act[p.k].hand then range=LOCATION_HAND end
 		if R.Act[p.k].grave then range=LOCATION_GRAVE end
 		if R.Act[p.k].banished then range=LOCATION_REMOVED end
 	end
