@@ -647,7 +647,6 @@ import {
   openPatchNotes,
   maybeShowNewPatchNotes,
 } from "./src/core/patch-notes.js";
-import { initSurvey50k } from "./src/survey/survey-50k.js";
 import { initSurvey150k } from "./src/survey/survey-150k.js";
 import {
   savedDeckSort,
@@ -2199,12 +2198,9 @@ document.addEventListener("visibilitychange", () => {
 let musicContext = "",
   previousTrack = {};
 
-// The 50K survey results (survey-50k-results.js) play their own track over the main menu while open.
-let surveyTrack = null;
 // Decides which track belongs to the current screen (previews, gallery, duel, boss, title ...).
 function screenMusic() {
   if (musicPreview) return musicPreview;
-  if (screen === "title" && surveyTrack) return surveyTrack;
   if (screen === "mod-page") return currentPage()?.music || "title";
   if (screen === "gallery" && galleryTrack) return galleryTrack;
   if (screen === "duel-bets") return duelBetsMusic();
@@ -4406,12 +4402,6 @@ function renderTitle() {
     },
   );
   fitMenuTitles();
-  initSurvey50k(dialog, content, {
-    music: (id) => {
-      surveyTrack = id;
-      track(screenMusic());
-    },
-  });
   initSurvey150k(dialog, content, { unmodded: resultsAllowed });
   void maybeShowNewPatchNotes(dialog, () => screen === "title" && !modal.open);
 }

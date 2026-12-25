@@ -1,4 +1,4 @@
-// The Ultimate Collector 3x3 roster of save slots. Imported by collector-ui.js, mobile.js, survey-50k.js and
+// The Ultimate Collector 3x3 roster of save slots. Imported by collector-ui.js, mobile.js and
 // survey-results.js.
 import { rankFor } from "./collector-rules.js";
 export const COLLECTOR_SLOT_COUNT = 9;
