@@ -23,6 +23,7 @@ const TIKI_PEACE_STAT = 1800;
 const TIKI_PEACE_COST = 800;
 // targetScore: never pick this card.
 const NEVER_TARGET = -100000;
+const MAGICAL_DIMENSION = 28553439; // its card code
 // The three Gadgets Stronghold the Moving Fortress counts (cpu-decks forum review Dec 24, g10).
 export const GADGETS = ["Green Gadget", "Red Gadget", "Yellow Gadget"];
 export function deckPolicy(x) {
@@ -62,6 +63,7 @@ export function deckPolicy(x) {
     planLethal = () => false,
     freeSummon = () => [],
     reservedForRemoval = () => false,
+    grantedBattleProof = () => false,
     battleProof = (c) =>
       /cannot be destroyed by battle/i.test(e.cards.get(c.code)?.desc || ""),
   } = x;
@@ -83,15 +85,16 @@ export function deckPolicy(x) {
     free = 5 - own.length;
   // Cards that survive attacks or removal: a few named cards, or anything with "cannot be destroyed by battle".
   const resilient = (card) =>
-    !card.is_disabled &&
-    effectsEnabled(card.controller ?? 1 - p) &&
-    ([
-      "Marshmallon",
-      "Spirit Reaper",
-      "Relinquished",
-      "Thousand-Eyes Restrict",
-    ].includes(name(card)) ||
-      battleProof(card));
+    grantedBattleProof(card) ||
+    (!card.is_disabled &&
+      effectsEnabled(card.controller ?? 1 - p) &&
+      ([
+        "Marshmallon",
+        "Spirit Reaper",
+        "Relinquished",
+        "Thousand-Eyes Restrict",
+      ].includes(name(card)) ||
+        battleProof(card)));
   // True when the hand still holds n other cards that may be discarded (Exodia pieces are never offered).
   const handCost = (source, n, filter = () => true) =>
     hand.filter(
@@ -289,6 +292,17 @@ export function deckPolicy(x) {
       );
     });
   const faceMonsters = (a) => a.filter((c) => monster(c) && face(c));
+  // True when Magical Dimension's destroy effect (no target) works on this monster.
+  const dimensionDestroys = (c) =>
+    removalAffects(
+      { code: MAGICAL_DIMENSION, controller: p },
+      c,
+      "Magical Dimension",
+      {
+        destroy: true,
+        targeting: false,
+      },
+    );
   const diceRollers = new Set([
     "Blind Destruction",
     "Needle Wall",
@@ -305,12 +319,20 @@ export function deckPolicy(x) {
   // flag Dec 20 (4dd108ce, 5d1d7083): Dice Re-Roll only lasts this turn, so a die roll must really be coming: a dice
   // effect on the chain now, or our own turn (up to Main Phase 1) with a dice card we can use. It went off in the player's
   // Draw Phase and on their summon, while Needle Wall rolls only in our Standby Phase and Roulette Barrel only on our turn.
+  // Dec 25 (a1254361): it was also chained to Needle Wall's own activation in Main Phase 1. These cards roll only in our Standby
+  // Phase, so their activation or their place on the field promises no roll after it.
+  const standbyRollers = new Set([
+    "Blind Destruction",
+    "Needle Wall",
+    "Dangerous Machine Type-6",
+  ]);
+  const rollsThisPhase = (cardName) =>
+    diceRollers.has(cardName) &&
+    cardName !== "Dice Re-Roll" &&
+    (!standbyRollers.has(cardName) || (e.player === p && e.phase <= 2));
   const diceRollComing = (source) =>
     (e.activeChain || []).some(
-      (l) =>
-        !l.inactive &&
-        diceRollers.has(e.name(l.code)) &&
-        e.name(l.code) !== "Dice Re-Roll",
+      (l) => !l.inactive && rollsThisPhase(e.name(l.code)),
     ) ||
     (e.player === p &&
       e.phase <= 4 &&
@@ -320,12 +342,7 @@ export function deckPolicy(x) {
         ...back,
         ...(e.pending?.activates || []),
         ...(e.pending?.chains || []),
-      ].some(
-        (c) =>
-          !same(c, source) &&
-          diceRollers.has(name(c)) &&
-          name(c) !== "Dice Re-Roll",
-      ));
+      ].some((c) => !same(c, source) && rollsThisPhase(name(c))));
   const dangerousMachineValue = (source) => {
     const remainingOwn = hand.filter(
       (c) => !same(c, source) && !exodiaPieces.has(c.code),
@@ -2252,7 +2269,10 @@ export function deckPolicy(x) {
         ? 65
         : -1;
     if (cardName === "Spiritual Energy Settle Machine")
+      // Dec 25 (b4e4ef69): not while a Spirit we gave them with Creature Swap returns to our hand at the End Phase. The Machine
+      // stopped that, so they kept our Great Long Nose.
       return handCost(card, 1) &&
+        !enemy.some((t) => t.owner === p && e.spiritReturns?.(t)) &&
         live(own).some((t) => spirit(t) && atk(t) >= 1700)
         ? 55
         : -1;
@@ -3131,7 +3151,9 @@ export function deckPolicy(x) {
       // Dark Magician Girl with nothing worth destroying (deck trace, 2026-11-06). Breaking even is enough, so the
       // card stays a removal spell (user, 2026-11-06).
       // With nothing to destroy the summon itself must be an upgrade: Dark Magician Girl for Dark Magician Girl only spends cards.
-      const removal = best(enemy) >= 1000 ? best(enemy) : 0;
+      // Dec 25 (86c52125): only a monster it can destroy (Tenacity of the Weak kept their Dragon Zombie).
+      const prey = best(enemy.filter((x) => dimensionDestroys(x))),
+        removal = prey >= 1000 ? prey : 0;
       // flag Dec 20 (0abc407f, 73ea5452): with nothing to destroy, only for a caster that needs a Tribute to come out (Level 5+);
       // a Level 4 Skilled Dark Magician can just be Normal Summoned another turn, so the card is kept for a target.
       return (
@@ -4632,7 +4654,7 @@ export function deckPolicy(x) {
           : NEVER_TARGET
         : ownCard
           ? NEVER_TARGET
-          : 30000 + value(card);
+          : (dimensionDestroys(card) ? 30000 : 0) + value(card);
     }
     if (effectName === "The Agent of Creation - Venus")
       return ownCard &&

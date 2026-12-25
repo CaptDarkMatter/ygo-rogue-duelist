@@ -48,6 +48,8 @@ const RELIC_HINT_END = 1870000000;
 const RELIC_HINT_BAND = 10000000;
 // smart.attackScore at or below this: never make that attack.
 const ATTACK_VETO = -99999;
+// What the ATK of a Defense Position target counts less than an Attack Position one's: beating it deals no damage.
+const DEFENSE_KILL_DISCOUNT = 500;
 // Added to an attack or target score that wins the duel, so it outranks every other score.
 const LETHAL_BONUS = 100000000;
 // Kuriboh is summoned as a Crush Card Virus Tribute only above this LP (cpu-decks forum review Dec 24, g2).
@@ -1358,6 +1360,14 @@ export class MobileDuel extends DuelEngine {
       if (firstRace !== undefined) this.declaredRaces.set(secondKey, firstRace);
       if (secondRace !== undefined)
         this.declaredRaces.set(firstKey, secondRace);
+      // Dec 25 (b4e4ef69): a Spirit that changes sides still returns to its owner's hand at this End Phase.
+      const zone = (card) => `${card.controller}:${card.sequence}`,
+        firstSpirit = this.spiritUpTurn?.get(zone(m.card1)),
+        secondSpirit = this.spiritUpTurn?.get(zone(m.card2));
+      this.spiritUpTurn?.delete(zone(m.card1));
+      this.spiritUpTurn?.delete(zone(m.card2));
+      if (firstSpirit) this.spiritUpTurn.set(zone(m.card2), firstSpirit);
+      if (secondSpirit) this.spiritUpTurn.set(zone(m.card1), secondSpirit);
     }
     if (m.type === M.CARD_HINT && m.card_hint === 1)
       this.cardTurnCounts.set(counterKey(m), Number(m.description));
@@ -3698,12 +3708,16 @@ export class MobileDuel extends DuelEngine {
     // flag Dec 11 (503b1087): Horn of Heaven's Tribute the same way; it paid a Set Botanical Lion beside two Lamb Tokens.
     // flag Dec 14 (22c2d24d): Hand of Nephthys's other Tribute too; it paid Sacred Phoenix of Nephthys (Tributed, so it
     // never revives) beside a Dark Cat with White Tail.
+    // Dec 25 (630a0661): Tribute Doll too; it paid a 2500 ATK monster beside a Set one of 1000.
     if (
       m.type === M.SELECT_UNSELECT_CARD &&
       m.player === p &&
-      ["Monster Gate", "Horn of Heaven", "Hand of Nephthys"].includes(
-        this.name(this.effect?.code),
-      )
+      [
+        "Monster Gate",
+        "Horn of Heaven",
+        "Hand of Nephthys",
+        "Tribute Doll",
+      ].includes(this.name(this.effect?.code))
     ) {
       if (m.can_finish) return { type: R.SELECT_UNSELECT_CARD, index: null };
       // Type bit 0x4000 is TYPE_TOKEN: a Token is paid first.
@@ -4212,6 +4226,12 @@ export class MobileDuel extends DuelEngine {
         );
       });
       if (cyberJarFlip >= 0) return idle(I.SELECT_POS_CHANGE, cyberJarFlip);
+      // Dec 25 (e206f1cd): a position change that removes a monster (Dream Clown) comes before the summons and attacks.
+      const removalSwitch = m.pos_changes.findIndex((c) => {
+        const field = this.query(p, L.MZONE)[c.sequence];
+        return !!field && smart.positionRemovalNow({ ...c, ...field });
+      });
+      if (removalSwitch >= 0) return idle(I.SELECT_POS_CHANGE, removalSwitch);
       const specialCandidates = ranked(m.special_summons).filter(
         (x) => smart.specialOk(x.c) !== false,
       );
@@ -5412,7 +5432,11 @@ export class MobileDuel extends DuelEngine {
               fDef < attacker.attack
                 ? 20000 + fAtk
                 : opposing < attacker.attack
-                  ? 10000 + opposing
+                  ? /* Dec 25 (1534e63a): a Defense Position monster we beat also counts by its ATK, less what an attack for no damage gives up: Enemy Controller turned Sky Scout (1800/600), then the attack went to an 1100 ATK monster. */
+                    10000 +
+                    ((visible(field) || seen) && !(field.position & 1)
+                      ? Math.max(opposing, fAtk - DEFENSE_KILL_DISCOUNT)
+                      : opposing)
                   : -opposing;
           candidate.score =
             base +
@@ -6023,10 +6047,20 @@ export class MobileDuel extends DuelEngine {
     )
       return { type: R.SELECT_YESNO, yes: false };
     // Magical Dimension's optional destroy hits any monster: with no opposing monster it could only take ours (flag, 2026-11-05).
+    // Dec 25 (86c52125): nor when it cannot destroy any of theirs (Tenacity of the Weak kept their Dragon Zombie).
     if (
       m.type === M.SELECT_YESNO &&
       this.name(this.effect?.code) === "Magical Dimension" &&
-      !this.query(1 - p, L.MZONE).some(Boolean)
+      !this.query(1 - p, L.MZONE).some(
+        (c) =>
+          c &&
+          smart.removalAffects(
+            { code: this.effect.code, controller: p },
+            c,
+            "Magical Dimension",
+            { destroy: true, targeting: false },
+          ),
+      )
     )
       return { type: R.SELECT_YESNO, yes: false };
     // Standby Phase upkeep: never pay the last of our LP to keep a card (the core allows paying down to 0).
