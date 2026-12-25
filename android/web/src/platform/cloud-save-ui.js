@@ -124,7 +124,7 @@ export function cloudSyncMarkup(found, esc) {
 
 // The first-start offer to turn on cloud save.
 export function cloudFirstBootMarkup(btn) {
-  return `<p>Turn on cloud save to keep a copy of your progress online. You get a code to save on your PC, and that code brings your save back on any device or browser.</p><p class="muted">Your save is encrypted on this device, so nobody without your code can read it. You can change this later in Settings.</p><div class="settings-actions">${btn("Turn on cloud save", "cloud-first-on")}${btn("I have a code", "cloud-restore-open")}${btn("Not now", "cloud-first-later")}</div>`;
+  return `<p>Turn on cloud save to keep a copy of your progress online. You get a code to save on your PC, and that code brings your save back on any device or browser.</p><p class="muted">Your save is encrypted on this device, so nobody without your code can read it. You can change this later in Settings.</p><div class="settings-actions cloud-first-actions">${btn("Turn on cloud save", "cloud-first-on", "", "main-action")}${btn("I have a code", "cloud-restore-open")}${btn("Not now", "cloud-first-later")}</div>`;
 }
 
 // Copies the code to the clipboard; returns the message to show.

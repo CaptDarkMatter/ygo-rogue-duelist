@@ -467,6 +467,21 @@
 .cloud-sync-actions button {
   flex: 1 1 180px;
 }
+/* The question on the first start: the recommended answer fills a row, the other two share the next one. */
+.cloud-first-actions {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+.cloud-first-actions > button {
+  min-height: 44px;
+  margin: 0;
+}
+.cloud-first-actions > .main-action {
+  grid-column: 1 / -1;
+  min-height: 56px;
+  font-size: 18px;
+}
 .cloud-restore-field {
   display: grid;
   gap: 6px;
