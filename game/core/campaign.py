@@ -32,11 +32,19 @@ MAX_COPIES = 3  # the usual copy limit of one card name
 # Largest Main and Extra Deck of a fixed player deck (legal_fixed_cards).
 FIXED_MAIN_MAX = 60
 FIXED_EXTRA_MAX = 15
-# auto_score: Extra Deck cards are never auto-picked; Normal-Summonable starters come first (stronger first), then
-# Spells and Traps, then other monsters (their ATK minus the Spell/Trap score).
+# auto_score, about the ATK a card is worth: a starter counts its ATK (or DEF_SHARE of its DEF), a Spell or Trap
+# SPELL_TRAP_SCORE, a monster that needs Tributes its ATK minus TRIBUTE_COST for each, and one that cannot be Normal
+# Summoned its ATK minus SPECIAL_ONLY_COST. Every price tier above or below the usual one (single_prices.py) moves it by
+# TIER_STEP. Extra Deck cards are never auto-picked.
 EXTRA_DECK_SCORE = -10000
-STARTER_SCORE = 3000
-SPELL_TRAP_SCORE = 2500
+SPELL_TRAP_SCORE = 1500
+DEF_SHARE = 0.6
+TRIBUTE_COST = 900
+SPECIAL_ONLY_COST = 3000
+USUAL_TIER = 2
+TIER_STEP = 250
+# auto_order puts this share of the Main Deck's minimum in starters first, so the deck can always play a monster.
+STARTER_SHARE = 0.4
 
 
 def deck(run: Run):
@@ -150,9 +158,8 @@ def auto_deck(run: Run) -> None:
         list(range(len(run["guaranteed"]))),
         Counter(limit_identity(cid) for cid in run["guaranteed"]),
     )
-    options = list(range(len(chosen), len(run["pool"])))
-    score = lambda i: auto_score(run, i)
-    for i in sorted(options, key=score, reverse=True):
+    options = range(len(chosen), len(run["pool"]))
+    for i in auto_order(run, chosen, options):
         cid = run["pool"][i]
         limit = __import__("approved_relics").card_limit(run, cid)
         if (limit is None or counts[limit_identity(cid)] < limit) and not is_extra(cid):
@@ -165,18 +172,39 @@ def auto_deck(run: Run) -> None:
     run["selected"] = sorted(chosen)
 
 
-# A playable draft needs enough low-level monsters, then useful spells/traps.
 def auto_score(run: Run, i):
+    """What the card at pool index i is worth to an auto-built deck (the constants above)."""
+    from single_prices import tier
+
     card = BY_ID[run["pool"][i]]
     if is_extra(card["id"]):
         return EXTRA_DECK_SCORE
-    if card["data"]["type"] & TYPE_MONSTER:
-        return (
-            STARTER_SCORE + max(card["atk"], card["defense"])
-            if normal_starter(card["id"])
-            else card["atk"] - SPELL_TRAP_SCORE
-        )
-    return SPELL_TRAP_SCORE
+    bonus = (tier(card["id"]) - USUAL_TIER) * TIER_STEP
+    if not card["data"]["type"] & TYPE_MONSTER:
+        return SPELL_TRAP_SCORE + bonus
+    if normal_starter(card["id"]):
+        return max(card["atk"], card["defense"] * DEF_SHARE) + bonus
+    if (
+        card["data"]["type"] & NOT_STARTER_TYPES
+        or "cannot be normal summoned" in card.get("desc", "").lower()
+    ):
+        return card["atk"] - SPECIAL_ONLY_COST + bonus
+    tributes = 1 if card["level"] <= 6 else 2
+    return card["atk"] - TRIBUTE_COST * tributes + bonus
+
+
+def auto_order(run: Run, chosen, options):
+    """The pool indices `options`, best first for a deck that already holds `chosen`: the strongest starters until the
+    deck has its share of them, then everything by auto_score (Discord, Dec 25: a 400 ATK monster went in before any
+    Spell or Trap)."""
+    from approved_relics import minimum
+
+    ranked = sorted(options, key=lambda i: auto_score(run, i), reverse=True)
+    starters = [i for i in ranked if normal_starter(run["pool"][i])]
+    held = sum(normal_starter(run["pool"][i]) for i in chosen)
+    first = starters[: max(0, round(minimum(run) * STARTER_SHARE) - held)]
+    taken = set(first)
+    return first + [i for i in ranked if i not in taken]
 
 
 # Auto-fill (user, 2026-11-23): the pool indices that bring the Main Deck up to its minimum, best first by auto_deck's
@@ -191,11 +219,8 @@ def fill_picks(run: Run):
     counts = Counter(limit_identity(run["pool"][i]) for i in chosen)
     need = minimum(run) - sum(not is_extra(run["pool"][i]) for i in chosen)
     picks = []
-    for i in sorted(
-        (i for i in range(len(run["pool"])) if i not in chosen),
-        key=lambda i: auto_score(run, i),
-        reverse=True,
-    ):
+    options = [i for i in range(len(run["pool"])) if i not in chosen]
+    for i in auto_order(run, chosen, options):
         if need <= 0:
             break
         cid = run["pool"][i]
