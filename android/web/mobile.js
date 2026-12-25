@@ -616,6 +616,7 @@ import { pagedGrid, redrawKeepingImages } from "./src/deck/deck-paging.js";
 import { autoMore } from "./src/ui/auto-more.js";
 import { holdButton, installHoldButtons } from "./src/ui/hold-button.js";
 import { jumpBar, watchJumpBar } from "./src/ui/jump-bar.js";
+import { languageListMarkup } from "./src/ui/language-list.js";
 import {
   MARKS,
   cardMark,
@@ -17215,10 +17216,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
 
   // Language picker (title screen flag): native names are never translated; the screen redraws in the new language.
   if (a === "language") {
-    dialog(
-      "Language",
-      `<div class="language-list">${LANGUAGES.map(([code, name]) => `<button data-do="set-language" data-lang="${code}" class="${code === currentLanguage() ? "active" : ""}" data-no-i18n>${flagSvg(code)}<span>${name}</span></button>`).join("")}</div>`,
-    );
+    dialog("Language", languageListMarkup());
     return;
   }
   // Applies the chosen language.

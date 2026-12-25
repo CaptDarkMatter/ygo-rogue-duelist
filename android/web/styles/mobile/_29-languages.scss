@@ -55,9 +55,14 @@
   width: 36px;
   flex: none;
 }
-.language-list button.active {
-  border-color: var(--ui-accent);
-  box-shadow: 0 0 0 1px var(--ui-accent);
+.language-list button.active small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+.language-tick {
+  margin-left: auto;
+  font-size: 20px;
 }
 /* Tag shared screens (2026-11-08): who picked what, and two-player lock-ins. Static styles only: no looping animation. */
 .tag-routes .tag-opponent {
