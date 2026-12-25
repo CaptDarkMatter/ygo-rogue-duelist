@@ -407,6 +407,7 @@ import {
   explainNetworkError,
 } from "./src/multiplayer/online-status.js";
 import { mountRunProgress } from "./src/campaign/run-progress.js";
+import { runSlotsMarkup } from "./src/campaign/run-slots.js";
 // A mod's run timeline (timeline.json, run_timeline.py): the run's length, bosses, duel names and closed shops.
 import {
   runLength,
@@ -814,7 +815,6 @@ import { installShopGestures } from "./src/shop/shop-gestures.js";
 
 import {
   victoryRewardsMarkup,
-  lastPlayed,
   packSummary,
   cursedMarkup,
   curseIcons,
@@ -5303,16 +5303,7 @@ function showRunSlots(
   newRun = false,
   title = newRun ? "Choose a save slot" : "Resume a saved run",
 ) {
-  dialog(
-    title,
-    `<div class="save-slot-grid">${state.slots
-      .map((slot) => {
-        const run = slot.run,
-          duelist = run ? content.characters[run.character] : null;
-        return `<button class="save-slot" data-do="${newRun ? "new-slot" : "load-slot"}" data-slot="${slot.slot}" ${!newRun && !run ? "disabled" : ""}><span class="slot-number">Slot ${slot.slot}${duelist ? " · " + esc(duelist.name) : ""}</span><span class="slot-portrait">${duelist ? `<img src="assets/${duelist.sprite}" alt="${esc(duelist.name)}">` : ""}</span><span class="slot-detail">${run ? `Loop ${(run.loop || 0) + 1} · Duel ${Math.min(runLength(run), (run.round || 0) + 1)}/${runLength(run)}<br>${Number(run.lp || 0).toLocaleString()} LP<br><small>Last played: ${esc(lastPlayed(run.last_played_at))}</small>` : "Empty"}</span><b class="slot-action">${newRun ? (run ? "Replace this run" : "Start here") : run ? "Resume" : "Empty"}</b></button>`;
-      })
-      .join("")}</div>`,
-  );
+  dialog(title, runSlotsMarkup(state.slots, { content, newRun }));
 }
 
 // Difficulty before the save slot (user's pick 2026-11-24, option D): Normal is the main choice on the right; Easy
@@ -5324,7 +5315,7 @@ async function newRun() {
   const level = selectedLevels[selected] || 0;
   dialog(
     "New run",
-    `<div class="difficulty-choice">${easyRowMarkup(content)}${modeRowsMarkup(content)}<div class="difficulty-or" role="separator">or</div><div class="difficulty-normal-row"><button class="difficulty-level" data-do="difficulty-level" title="Choose challenge level" aria-label="Choose challenge level">${levelBadge(level, { colored: true })}<small>Challenge level</small></button><button class="difficulty-normal primary" data-do="difficulty" data-easy="0">Start a normal run</button></div></div>`,
+    `<div class="difficulty-choice">${easyRowMarkup(content)}${modeRowsMarkup(content)}<div class="difficulty-or" role="separator">or</div><div class="difficulty-normal-row"><button class="difficulty-level" data-do="difficulty-level" title="Choose challenge level" aria-label="Choose challenge level">${levelBadge(level)}<small>Challenge level</small></button><button class="difficulty-normal primary" data-do="difficulty" data-easy="0">Start a normal run</button></div></div>`,
   );
 }
 // Warns that Easy mode disables unlocks and achievements before starting the run.
