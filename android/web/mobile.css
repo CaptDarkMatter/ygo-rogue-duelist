@@ -41512,8 +41512,9 @@ textarea) {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  min-width: min(520px, 86vw);
-  max-width: 94vw;
+  /* Never wider than the dialog's inside: it is at most 90vw (_01-base.scss), less 44px of padding and border and 16px
+     for a scrollbar. */
+  min-width: min(520px, 90vw - 60px);
 }
 
 .draft-host-window h3 {
@@ -41701,6 +41702,13 @@ textarea) {
 @media (max-width: 560px) {
   .draft-host-row {
     grid-template-columns: 1fr;
+  }
+  /* A long "Show in room list" (French, Italian) puts the room name on its own line instead of squeezing it. */
+  .draft-host-choices .room-listing {
+    flex-wrap: wrap;
+  }
+  .draft-host-choices .room-name-input {
+    flex: 1 1 110px;
   }
 }
 /* Shiny cards (user, 2026-12-19; shiny-cards.js): look A from the foil demo. A red glow off the top-left and a blue glow
