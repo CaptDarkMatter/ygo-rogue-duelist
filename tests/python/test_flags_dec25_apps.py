@@ -90,6 +90,41 @@ def test_ready_can_be_cancelled_and_an_illegal_deck_is_refused():
     assert tag.finale["ready"] == [False, False]
 
 
+def waiting_for_the_second_player():
+    tag = ended_run()
+    choose(tag)
+    send(tag, 0, "finale-ready")
+    return tag, list(tag.players[1]["selected"])
+
+
+def test_time_up_starts_the_duel_with_the_late_players_deck():
+    tag, last = waiting_for_the_second_player()
+    for sent in (
+        last,
+        None,
+        [0],
+        "deck",
+    ):  # the last legal deck replaces an illegal one
+        trial = TagCampaign.restore(tag.checkpoint())
+        send(trial, 1, "finale-time-up", sent)
+        assert trial.phase == "duel", sent
+        assert trial.players[1]["selected"] == last, sent
+
+
+def test_time_up_builds_a_deck_when_none_is_legal():
+    tag, _ = waiting_for_the_second_player()
+    tag.players[1]["selected"] = [0]
+    send(tag, 1, "finale-time-up", [0])
+    assert tag.phase == "duel"
+    assert g.validate(tag.players[1]) is None
+
+
+def test_time_up_does_nothing_for_a_player_who_is_ready():
+    tag, _ = waiting_for_the_second_player()
+    send(tag, 0, "finale-time-up", [0])
+    assert tag.phase == "complete" and tag.finale["ready"] == [True, False]
+
+
 def test_the_deck_step_survives_a_drop_and_a_host_reload():
     tag = ended_run()
     choose(tag)

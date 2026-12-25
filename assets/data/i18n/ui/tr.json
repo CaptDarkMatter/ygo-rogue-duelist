@@ -7490,5 +7490,6 @@
  "Delete all mods": "Tüm modları sil",
  "The card pictures could not be deleted. Restart the game and try again.": "Kart resimleri silinemedi. Oyunu yeniden başlatıp tekrar dene.",
  "The mods could not be removed. Restart the game and try again.": "Modlar kaldırılamadı. Oyunu yeniden başlatıp tekrar dene.",
- "Right-click or long-press one to see what it does.": "Ne yaptığını görmek için sağ tıklayın veya basılı tutun."
+ "Right-click or long-press one to see what it does.": "Ne yaptığını görmek için sağ tıklayın veya basılı tutun.",
+ "The duel starts in {0} s.": "Düello {0} sn içinde başlıyor."
 }

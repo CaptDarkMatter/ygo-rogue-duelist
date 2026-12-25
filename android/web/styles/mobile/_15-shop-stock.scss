@@ -75,9 +75,16 @@
     overflow-wrap: anywhere;
   }
   .routes .opponent .reward {
-    font-size: clamp(10px, 1.1vw, 13px);
+    font-size: clamp(10px, 1.1vw / var(--ui-scale, 1), 13px);
     gap: 5px;
     overflow-wrap: anywhere;
+  }
+  /* Narrow Tag columns: the relic moves under the words instead of breaking them (UI Scale 200%, user 2026-12-25). */
+  .tag-routes .opponent .reward {
+    flex-wrap: wrap;
+  }
+  .tag-routes .opponent .reward > span {
+    flex: 1 1 7.5em;
   }
   .routes .opponent .reward img {
     width: 24px;

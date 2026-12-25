@@ -7510,5 +7510,6 @@
  "Delete all mods": "Apagar todos os mods",
  "The card pictures could not be deleted. Restart the game and try again.": "Não foi possível apagar as imagens de cartas. Reinicie o jogo e tente de novo.",
  "The mods could not be removed. Restart the game and try again.": "Não foi possível remover os mods. Reinicie o jogo e tente de novo.",
- "Right-click or long-press one to see what it does.": "Clique com o botão direito ou mantenha pressionado para ver o que faz."
+ "Right-click or long-press one to see what it does.": "Clique com o botão direito ou mantenha pressionado para ver o que faz.",
+ "The duel starts in {0} s.": "O duelo começa em {0} s."
 }

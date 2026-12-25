@@ -7566,5 +7566,6 @@
  "Delete all mods": "すべてのModを削除",
  "The card pictures could not be deleted. Restart the game and try again.": "カード画像を削除できませんでした。ゲームを再起動してもう一度お試しください。",
  "The mods could not be removed. Restart the game and try again.": "Modを削除できませんでした。ゲームを再起動してもう一度お試しください。",
- "Right-click or long-press one to see what it does.": "右クリックまたは長押しで効果を確認できます。"
+ "Right-click or long-press one to see what it does.": "右クリックまたは長押しで効果を確認できます。",
+ "The duel starts in {0} s.": "あと{0}秒でデュエルが始まります。"
 }

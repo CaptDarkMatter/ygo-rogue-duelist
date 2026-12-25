@@ -7675,5 +7675,6 @@
  "Delete all mods": "刪除所有模組",
  "The card pictures could not be deleted. Restart the game and try again.": "無法刪除卡片圖片。請重新啟動遊戲後再試。",
  "The mods could not be removed. Restart the game and try again.": "無法移除模組。請重新啟動遊戲後再試。",
- "Right-click or long-press one to see what it does.": "右鍵點擊或長按即可查看效果。"
+ "Right-click or long-press one to see what it does.": "右鍵點擊或長按即可查看效果。",
+ "The duel starts in {0} s.": "決鬥將在{0}秒後開始。"
 }

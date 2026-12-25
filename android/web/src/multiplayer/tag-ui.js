@@ -134,6 +134,9 @@ import { pendingRelicChoice } from "../relics/choice-relics-ui.js";
 
 import { TagSession } from "./tag-session.js";
 import {
+  FinaleClock,
+  clockMarkup,
+  clockText,
   deckDraftKey,
   deckLocked,
   finaleDecksMarkup,
@@ -557,6 +560,7 @@ export class TagUI {
     this.tapRender = false;
 
     this.updateRoomBadge();
+    this.updateFinaleClock();
     syncOnlineChat(this);
 
     const scroll = saveDeckScroll(tagDeckArea(this.root)),
@@ -734,11 +738,42 @@ export class TagUI {
     };
   }
   // The final duel's deck step (tag-finale.js): Edit deck, and Ready when both decks may duel.
+  // Counts down for the player who is not ready yet; both screens show it.
+  updateFinaleClock() {
+    this.finaleClock ??= new FinaleClock({
+      show: (seconds) => {
+        const label = this.root.querySelector("[data-finale-clock]");
+        if (label) label.textContent = clockText(seconds);
+      },
+      timeUp: () =>
+        this.finaleTimeUp(() =>
+          this.session.request("finale-time-up", [...this.view.run.selected]),
+        ),
+      partnerLate: () =>
+        this.finaleTimeUp(() => this.session.finishPartnerDeck()),
+    });
+    this.finaleClock.update(
+      this.view,
+      !!this.session?.connected && !this.view?.paused,
+    );
+  }
+  // One request at a time. A failed one is sent again by the next tick, so it is not shown as an error.
+  async finaleTimeUp(send) {
+    if (this.working) return;
+    this.working = true;
+    try {
+      await send();
+    } catch (error) {
+      console.warn("Final duel deck", error);
+    } finally {
+      this.working = false;
+    }
+  }
   renderFinaleDecks() {
     const disabled =
       this.working || this.view.paused || !this.session.connected;
     this.root.innerHTML = this.header(
-      `<section class="tag-ending finale-setup">${finaleDecksMarkup(this.view, this.deckSize(), { button, disabled })}</section>`,
+      `<section class="tag-ending finale-setup">${finaleDecksMarkup(this.view, this.deckSize(), { button, disabled, seconds: this.finaleClock.left })}</section>`,
     );
   }
 
@@ -930,7 +965,7 @@ export class TagUI {
                 .map((i) => lookup(run.pool[i]))
                 .filter((c) => c && !isExtraDeckCard(c))
                 .map((c) => Number(c.data.type)),
-            )} · ${extraDeckMarkup(run.selected.length - main)}${/* The default copy limit is not stated (user, Dec 15) */ run.artifacts.includes("broken_limiter") ? " · No copy limit (Broken Limiter)." : ""}${/* 50K survey, Dec 10: Attribute/Type counts as in solo */ deckTraitsLine(run.selected.map((i) => lookup(run.pool[i])).filter((card) => card && !isExtraDeckCard(card)))}</p><p class="draft-inspect-help">${fixed ? "Fixed deck is read-only." : !locked ? "" : inFinale ? "You are ready · tapping a card cancels it" : "Locked in · tapping a card unlocks your pick"}</p></div>${ready}</div>${bountyBanner(run)}${deckToolbar(this, { searchKey: "tag-deck", sorts: TAG_DECK_SORTS, idPrefix: "tag", action: (label, name, attrs) => button(label, name, attrs) })}${cards}</div>`
+            )} · ${extraDeckMarkup(run.selected.length - main)}${/* The default copy limit is not stated (user, Dec 15) */ run.artifacts.includes("broken_limiter") ? " · No copy limit (Broken Limiter)." : ""}${/* 50K survey, Dec 10: Attribute/Type counts as in solo */ deckTraitsLine(run.selected.map((i) => lookup(run.pool[i])).filter((card) => card && !isExtraDeckCard(card)))}</p><p class="draft-inspect-help">${fixed ? "Fixed deck is read-only." : !locked ? "" : inFinale ? "You are ready · tapping a card cancels it" : "Locked in · tapping a card unlocks your pick"}${inFinale ? ` ${clockMarkup(this.finaleClock.left)}` : ""}</p></div>${ready}</div>${bountyBanner(run)}${deckToolbar(this, { searchKey: "tag-deck", sorts: TAG_DECK_SORTS, idPrefix: "tag", action: (label, name, attrs) => button(label, name, attrs) })}${cards}</div>`
           : `${boss ? bossBanner(run) + wallet : ""}<div class="tag-draft-controls" role="status" aria-live="polite">${pickLine}${coinsLine}</div><div class="routes tag-routes">${opponents}</div>`;
 
     // The shop's deck editor trades too (user, 2026-11-23; AngelSad on Discord looked for it there on 2026-11-22).
@@ -3251,6 +3286,7 @@ export class TagUI {
     if (finaleDecksOpen(view) && !finaleDecksOpen(this.view))
       this.tab = "opponents";
     this.view = view;
+    this.updateFinaleClock(); // stops it when the duel starts, which draws no Tag screen
     if (view.phase !== "shop") keeperTalk.hush();
     this.updateRoomBadge();
     this.profile = view.profile;
@@ -3461,6 +3497,7 @@ export class TagUI {
     this.roomBadge?.remove();
     document.body.classList.remove("room-code-shown");
     clearTimeout(this.finaleRollTimer);
+    this.finaleClock?.stop();
     this.cancelTradeHold();
     this.root.removeEventListener("pointerup", this.cancelTradeHold);
     this.root.removeEventListener("pointercancel", this.cancelTradeHold);
