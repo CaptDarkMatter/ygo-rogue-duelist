@@ -661,6 +661,10 @@ import {
   migrateFavouritePacks,
 } from "./src/campaign/character-settings.js";
 import {
+  refreshFavouritePacksRow,
+  togglePackPicker,
+} from "./src/campaign/favourite-packs-row.js";
+import {
   openPatchNotes,
   maybeShowNewPatchNotes,
 } from "./src/core/patch-notes.js";
@@ -8490,19 +8494,22 @@ const duelCharacter = () => {
   const run = snapshot?.tag ? tagUI?.view?.run : state.run;
   return Number.isInteger(run?.character) ? run.character : null;
 };
+// A duelist's settings: the content of the character settings window and of the duel's Character tab.
+const characterPaneFor = (index) =>
+  characterPane(
+    state.settings,
+    index,
+    content.characters[index]?.name || "",
+    packName,
+    (id) => soundtrackById(id)?.title || id,
+    paneLoadouts(index),
+  );
 // Character settings pane shown in the duel settings window.
 function duelCharacterPane() {
   const i = duelCharacter();
   return i === null
     ? '<p class="muted">No character in this duel.</p>'
-    : characterPane(
-        state.settings,
-        i,
-        content.characters[i]?.name || "",
-        packName,
-        (id) => soundtrackById(id)?.title || id,
-        paneLoadouts(i),
-      );
+    : characterPaneFor(i);
 }
 // Sends state.settings to the backend to persist character settings changes.
 async function saveCharacterSettings() {
@@ -8560,17 +8567,7 @@ const paneLoadouts = (index) => {
 // Opens a duelist's settings window (marks, favourite packs); `from` says where to return on close.
 function openCharacterSettings(index, from = "select") {
   charEditor = null;
-  dialog(
-    `${content.characters[index]?.name || "Character"} · Settings`,
-    characterPane(
-      state.settings,
-      index,
-      content.characters[index]?.name || "",
-      packName,
-      (id) => soundtrackById(id)?.title || id,
-      paneLoadouts(index),
-    ),
-  );
+  dialog("Character settings", characterPaneFor(index));
   modal.dataset.characterFrom = from;
 }
 // Redraws every open character settings pane for that duelist.
@@ -8578,14 +8575,42 @@ function refreshCharacterPanes(index) {
   for (const box of modal.querySelectorAll(
     `.character-settings[data-char-index="${index}"]`,
   ))
-    box.outerHTML = characterPane(
-      state.settings,
-      index,
-      content.characters[index]?.name || "",
-      packName,
-      (id) => soundtrackById(id)?.title || id,
-      paneLoadouts(index),
+    box.outerHTML = characterPaneFor(index);
+}
+// Shows the favourite packs of an open character settings pane again and saves them.
+function favouritePacksChanged(row) {
+  loadActiveFavourites();
+  refreshFavouritePacksRow(
+    row,
+    packsFor(state.settings, +row.dataset.charIndex),
+    packName,
+  );
+  void saveCharacterSettings();
+}
+// The favourite packs of a character settings pane: its + (Done), a tap on a pack, and Clear.
+function favouritePacksAction(action, button) {
+  const row = button.closest(".char-packs-row"),
+    index = +row.dataset.charIndex,
+    favourites = () => packsFor(state.settings, index);
+  if (action === "char-packs-add") {
+    const { start, rest } = packSources(
+      content.characters[index],
+      content.packs,
     );
+    togglePackPicker(row, {
+      allPacks: [...start, ...rest],
+      favourites,
+      holdsCard: packHoldsCard,
+      packName,
+    });
+    return;
+  }
+  if (action === "char-packs-clear") clearPackFavourites(state.settings, index);
+  else {
+    const { pack } = button.dataset;
+    setPackFavourite(state.settings, index, pack, !favourites().includes(pack));
+  }
+  favouritePacksChanged(row);
 }
 let marksCardIndex = null;
 // Card id -> card map for the marks editor (rebuilt only when the content changes).
@@ -16352,13 +16377,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
     void saveCharacterSettings();
     return;
   }
-  // Clears the duelist's favourite packs.
-  if (a === "char-packs-clear") {
-    const i = +el.dataset.charIndex;
-    clearPackFavourites(state.settings, i);
-    loadActiveFavourites();
-    refreshCharacterPanes(i);
-    void saveCharacterSettings();
+  if (["char-packs-add", "char-packs-clear", "char-pack-toggle"].includes(a)) {
+    favouritePacksAction(a, el);
     return;
   }
   // Turns the page of the marks editor.
