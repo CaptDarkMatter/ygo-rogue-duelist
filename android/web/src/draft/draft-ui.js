@@ -461,8 +461,10 @@ export class DraftUI extends CollectorUI {
     if (r.noFusions) parts.push("No relic fusions");
     return parts.join(" · ");
   }
+  // Opens the Host window, or redraws it in place while it is open. A closed #modal keeps its last window's HTML, so
+  // only an open one counts.
   showHostWindow() {
-    const box = document.querySelector(".draft-host-window");
+    const box = document.querySelector("#modal[open] .draft-host-window");
     if (box) box.outerHTML = this.hostMarkup();
     else this.dialog("Host a room", this.hostMarkup());
   }
