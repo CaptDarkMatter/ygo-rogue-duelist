@@ -4,6 +4,7 @@
 // every owned relic is visible at once and tapping an icon shows that relic.
 import { relicImage, relicArtwork } from "../cosmetics/ui-art.js";
 import { cursedMarkup, curseIconFile } from "../packs/experience-ui.js";
+import { effectSentences } from "./effect-lines.js";
 import {
   levelText,
   levelBadge,
@@ -35,6 +36,11 @@ const relicKind = (content, id) =>
     : content.fusionMaterials?.[id]
       ? "fused"
       : "";
+// Fused relics: each effect on its own line (effect-lines.js), already translated, so the list is not translated again.
+const effectLines = (text) =>
+  `<ul class="relic-effect-lines" data-no-i18n>${effectSentences(text)
+    .map((line) => `<li>${esc(line)}</li>`)
+    .join("")}</ul>`;
 // Fusion hints (yunluo596-droid, itch.io; user 2026-11-22): a relic names every fused relic it is a piece of, with its icon
 // and how many of its pieces this run owns. Undiscovered fusions (user 2026-11-23) show too, as a silhouette named "???",
 // so the player knows a fusion exists and how close they are, but not what it is. The app sets the state getter:
@@ -113,7 +119,7 @@ export function relicCard(
   const [name, , text = ""] = content.artifacts[id] || [id],
     info = content.artifactInfo?.[id] || {},
     kind = relicKind(content, id);
-  return `<article class="relic-card ${kind}${negated ? " negated" : ""}" data-relic-card="${esc(id)}"><div class="relic-card-art">${relicArtwork(relicImage(info.art))}${relicBadge(info, count)}</div><h3>${esc(name)}</h3>${status ? `<b class="relic-card-status">${status}</b>` : ""}${price ? `<span class="relic-card-price">${price}</span>` : ""}<div class="relic-card-text">${kind === "cursed" ? cursedMarkup(id, text, info.parts) : `<p>${esc(text)}</p>`}</div>${pureChaosMarkup(id)}${extra}${fusionHint(content, id)}${action}</article>`;
+  return `<article class="relic-card ${kind}${negated ? " negated" : ""}" data-relic-card="${esc(id)}"><div class="relic-card-art">${relicArtwork(relicImage(info.art))}${relicBadge(info, count)}</div><h3>${esc(name)}</h3>${status ? `<b class="relic-card-status">${status}</b>` : ""}${price ? `<span class="relic-card-price">${price}</span>` : ""}<div class="relic-card-text">${kind === "cursed" ? cursedMarkup(id, text, info.parts) : kind === "fused" ? effectLines(text) : `<p>${esc(text)}</p>`}</div>${pureChaosMarkup(id)}${extra}${fusionHint(content, id)}${action}</article>`;
 }
 // Challenge Level 6 curses stay for the whole run, so the Relics window lists them after the relics between duels
 // (user request, 2026-11-11), marked as curses so they are not taken for bought relics. In a duel the Curses window

@@ -624,6 +624,34 @@ dialog:has(> .relic-card) > .modal-head {
 .relic-card-text > .relic-drawback {
   margin-top: 8px;
 }
+/* Fused relics: one effect per line, each with a pastel blue dot (review Dec 25b). */
+.relic-effect-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #eef5f3;
+  text-align: left;
+  white-space: pre-line;
+}
+.relic-effect-lines li {
+  position: relative;
+  padding-left: 16px;
+}
+.relic-effect-lines li + li {
+  margin-top: 7px;
+}
+.relic-effect-lines li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #bcdff6;
+}
 .relic-card > .fusion-material {
   align-self: stretch;
   margin-top: 0;
