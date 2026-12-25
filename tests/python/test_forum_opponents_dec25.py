@@ -2,6 +2,8 @@
 the next update"): 41 new opponents 333-373, each at the tier the user gave, every list as given. Manawyddan fab Llyr
 is one duelist with a Tier 2 and a Tier 3 deck; Granmarg plays only in Endless (Tier 4); Earu, Old Man and Witty
 Phantom are Opening Duel opponents (tutorial-15 to tutorial-17, the slots Tea, Tristan and the others use).
+Later the same day five moved one tier by how often they beat players (global stats): A Peculiar Trio, Darknite and
+Mage Soldier up (over 30%), Knights of Jackal and Sebek down (under 10%).
 """
 
 import json
@@ -23,11 +25,11 @@ OPENING = 0  # tier 0: the Opening Duel
 MAX_PORTRAIT_SIDE = 804
 # identity: (name, deck creator, tiers)
 NEW = {
-    333: ("A Peculiar Trio", "Xaddgx", [1]),
+    333: ("A Peculiar Trio", "Xaddgx", [2]),
     334: ("Armed Dragon", "Xaddgx", [3]),
     335: ("Celtic Guardian", "Xaddgx", [1]),
     336: ("Cyber Commander", "Ago", [1]),
-    337: ("Darknite", "UberTrainer3000", [2]),
+    337: ("Darknite", "UberTrainer3000", [3]),
     338: ("Desert Mage", "UberTrainer3000", [3]),
     339: ("Dinosaur Extinction Event", "Xaddgx", [3]),
     340: ("Earu", "UberTrainer3000", [OPENING]),
@@ -39,9 +41,9 @@ NEW = {
     346: ("High Mage Kepura", "UberTrainer3000", [3]),
     347: ("High Mage Martis", "UberTrainer3000", [3]),
     348: ("High Mage Secmeton", "UberTrainer3000", [3]),
-    349: ("Knights of Jackal", "Xaddgx", [2]),
+    349: ("Knights of Jackal", "Xaddgx", [1]),
     350: ("Labyrinth Mage", "UberTrainer3000", [2]),
-    351: ("Mage Soldier", "UberTrainer3000", [2]),
+    351: ("Mage Soldier", "UberTrainer3000", [3]),
     352: ("Manawyddan fab Llyr", "Xaddgx", [2, 3]),
     353: ("Meadow Mage", "UberTrainer3000", [2]),
     354: ("Mountain Mage", "UberTrainer3000", [3]),
@@ -55,7 +57,7 @@ NEW = {
     362: ("Rare Fish", "Xaddgx", [1]),
     363: ("Roboyarou & Robolady", "Xaddgx", [1]),
     364: ("Sealmaster Meisei", "Ago", [1]),
-    365: ("Sebek", "UberTrainer3000", [2]),
+    365: ("Sebek", "UberTrainer3000", [1]),
     366: ("Slot Machine's Jackpot", "Xaddgx", [2]),
     367: ("Star Boy", "Xaddgx", [1]),
     368: ("Ushio", "UberTrainer3000", [1]),
