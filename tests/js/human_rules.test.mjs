@@ -1,4 +1,4 @@
-// CPU rules learned from the last 10,000 player replays (Dec 25, human-rules.js): each kept rule with a control case.
+// CPU rules learned from the last 10,000 and 100,000 player replays (Dec 25, human-rules.js): each kept rule with a control case.
 //   runtime/ai/node.exe node_modules/vitest/vitest.mjs run tests/js/human_rules.test.mjs
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -10,7 +10,9 @@ import {
   heartHold,
   humanRule,
   humanTimingHold,
+  librarySetIndex,
   probeOrderPick,
+  relinquishedAttack,
   trunadeHold,
 } from "../../android/web/src/ai/human-rules.js";
 
@@ -32,7 +34,7 @@ const SET = 10,
   ATTACK = 1;
 
 // A duel in our Main Phase 1 with the given cards; what the CPU makes of activating the first card in hand.
-function handValue(seat, { hand, enemy = [], rules }) {
+function handValue(seat, { hand, own = [], enemy = [], summons = [], rules }) {
   const e = new MobileDuel(cards);
   const card = (name, controller, location, sequence) => {
     const { attack, defense, level } = data[cardId(name)];
@@ -51,8 +53,9 @@ function handValue(seat, { hand, enemy = [], rules }) {
   };
   const zones = [seat, 1 - seat].map((side) => ({
     [L.HAND]: side === seat ? hand.map((n, i) => card(n, side, L.HAND, i)) : [],
-    [L.MZONE]:
-      side === seat ? [] : enemy.map((n, i) => card(n, side, L.MZONE, i)),
+    [L.MZONE]: (side === seat ? own : enemy).map((n, i) =>
+      card(n, side, L.MZONE, i),
+    ),
     [L.DECK]: Array.from({ length: 20 }, (_, i) =>
       card("Kuriboh", side, L.DECK, i),
     ),
@@ -74,7 +77,7 @@ function handValue(seat, { hand, enemy = [], rules }) {
   const prompt = {
     type: M.SELECT_IDLECMD,
     player: seat,
-    summons: [],
+    summons: zones[0][L.HAND].filter((c) => summons.includes(e.name(c.code))),
     monster_sets: [],
     activates,
     spell_sets: [],
@@ -96,8 +99,7 @@ for (const seat of [0, 1]) {
       expect(holds("Mystical Space Typhoon")).toBe(true);
       expect(holds("Dust Tornado")).toBe(true);
       expect(holds("Dust Tornado", { phase: MAIN1 })).toBe(false);
-      // Controls: their turn, an answer to a chain link, another card.
-      expect(holds("Dust Tornado", { player: 1 - seat })).toBe(false);
+      // Controls: their End Phase, an answer to a chain link, another card.
       expect(holds("Dust Tornado", { player: 1 - seat, phase: END })).toBe(
         false,
       );
@@ -105,6 +107,86 @@ for (const seat of [0, 1]) {
         holds("Mystical Space Typhoon", { activeChain: [{ code: 1 }] }),
       ).toBe(false);
       expect(holds("Jar of Greed")).toBe(false);
+    });
+
+    it("Set cards wait for Main Phase 1 of either turn", () => {
+      const theirs = { player: 1 - seat };
+      expect(holds("Poison of the Old Man")).toBe(true);
+      expect(holds("Dust Tornado", theirs)).toBe(true);
+      expect(holds("Jar of Greed", theirs)).toBe(true);
+      // Controls: Main Phase 1, an answer to a chain link, a card that belongs before the draw, a face-up card.
+      expect(holds("Poison of the Old Man", { phase: MAIN1 })).toBe(false);
+      expect(holds("Dust Tornado", { ...theirs, phase: MAIN1 })).toBe(false);
+      expect(
+        holds("Dust Tornado", { ...theirs, activeChain: [{ code: 1 }] }),
+      ).toBe(false);
+      expect(holds("Solemn Wishes", theirs)).toBe(false);
+      expect(
+        humanTimingHold(
+          duel(),
+          seat,
+          { location: L.SZONE },
+          "Call of the Haunted",
+          true,
+          L,
+        ),
+      ).toBe(false);
+    });
+
+    it("Royal Magical Library is Set instead of Normal Summoned", () => {
+      const e = { name: (code) => code };
+      const library = { code: "Royal Magical Library" },
+        elf = { code: "Gemini Elf" };
+      expect(librarySetIndex(e, seat, library, [elf, library])).toBe(1);
+      expect(librarySetIndex(e, seat, elf, [elf, library])).toBe(-1);
+      expect(librarySetIndex(e, seat, library, [elf])).toBe(-1); // it cannot be Set
+      expect(librarySetIndex(e, seat, undefined, [library])).toBe(-1);
+    });
+
+    it("Relinquished comes out in Attack Position when it can take a strong monster", () => {
+      const position = (attack, more, effectsOn = true) =>
+        relinquishedAttack(
+          { name: () => "Relinquished", player: seat, phase: MAIN1, ...more },
+          seat,
+          1,
+          { enemy: [{ position: ATTACK, attack }], effectsOn },
+        );
+      expect(position(1900)).toBe(true);
+      expect(position(300)).toBe(null);
+      expect(position(1900, { player: 1 - seat })).toBe(null);
+      expect(position(1900, {}, false)).toBe(null);
+    });
+
+    it("United We Stand goes on a lone monster", () => {
+      const value = (more) =>
+        handValue(seat, {
+          hand: ["United We Stand", "Kuriboh"],
+          own: ["Gemini Elf"],
+          ...more,
+        });
+      expect(value()).toBeGreaterThan(0);
+      expect(value({ rules: { unitedAlone: false } })).toBeLessThan(0);
+      expect(value({ own: [] })).toBeLessThan(0);
+      // 1900 + 800 still loses to a 3000 ATK monster, so it stays in hand.
+      expect(value({ enemy: ["Blue-Eyes White Dragon"] })).toBeLessThan(0);
+    });
+
+    it("Yami, Mountain and Wasteland are laid before the Summon they boost", () => {
+      const value = (field, monster, more) =>
+        handValue(seat, {
+          hand: [field, monster],
+          summons: [monster],
+          ...more,
+        });
+      expect(value("Yami", "Gemini Elf")).toBeGreaterThan(0);
+      expect(value("Mountain", "Luster Dragon")).toBeGreaterThan(0);
+      expect(value("Wasteland", "Giant Soldier of Stone")).toBeGreaterThan(0);
+      // Controls: a monster the field does not boost, no Summon left, the rule off.
+      expect(value("Yami", "Luster Dragon")).toBeLessThan(0);
+      expect(value("Yami", "Gemini Elf", { summons: [] })).toBeLessThan(0);
+      expect(
+        value("Yami", "Gemini Elf", { rules: { fieldFirst: false } }),
+      ).toBeLessThan(0);
     });
 
     it("the weakest attacker goes first into an empty field with a Set card", () => {

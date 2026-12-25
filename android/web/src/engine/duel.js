@@ -9,7 +9,12 @@ import { dnaSurgeryRace } from "../ai/dna-surgery-policy.js";
 import { warlordsKeep } from "../ai/warlords-policy.js";
 import { effectMessageCue, effectChoiceCue } from "../duel/effect-feedback.js";
 import { planBattle } from "../ai/battle-planner.js";
-import { drawbackLast, probeOrderPick } from "../ai/human-rules.js";
+import {
+  drawbackLast,
+  librarySetIndex,
+  probeOrderPick,
+  relinquishedAttack,
+} from "../ai/human-rules.js";
 import { FieldKnowledge } from "../ai/field-knowledge.js";
 import { MaskedMonsters, maskedChance } from "../duel/masked-monsters.js";
 import {
@@ -4438,6 +4443,9 @@ export class MobileDuel extends DuelEngine {
         chosen: summonable.find(worthSummoning),
         threat,
       });
+      // Royal Magical Library has 0 ATK and 2000 DEF: players Set it (last 100,000 replays).
+      const librarySet = librarySetIndex(this, p, summon?.c, m.monster_sets);
+      if (librarySet >= 0) return idle(I.SELECT_MONSTER_SET, librarySet);
       // True when the summoned monster alone attacks for lethal this turn (no monsters or battle protection on their
       // side).
       const summonIsLethal = (x) =>
@@ -6128,6 +6136,10 @@ export class MobileDuel extends DuelEngine {
           special: true,
         },
         ruledPosition =
+          relinquishedAttack(this, p, m.code, {
+            enemy,
+            effectsOn: smart.effectsEnabled(p),
+          }) ??
           smart.position(this.name(m.code), forecastCard) ??
           smart.betterPosition(forecastCard) ??
           (smart.attackNowSummon(forecastCard) || null);

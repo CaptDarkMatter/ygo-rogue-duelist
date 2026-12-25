@@ -101,6 +101,7 @@ const BUSTER_RANCHER_LIMIT = 1000;
 const BUSTER_RANCHER_BOOST = 2500;
 const BUSTER_RANCHER_TRIGGER = 2500; // the ATK (or DEF) their monster needs for the boost
 const TRIANGLE_POWER_BOOST = 2000;
+const UNITED_BOOST = 800; // United We Stand: ATK and DEF for each face-up monster we control
 // Damage Ameba deals the player who takes control of it (cpu-decks forum review Dec 24, g3, Villager 3).
 const AMEBA_BURN = 2000;
 // EDOPro card type bits (data(c).type).
@@ -2345,7 +2346,7 @@ export function smartContext(e, p, L, prompt = null) {
     if (e.phase !== PHASE_MAIN1) return false;
     return remainingAttackers().some((attacker) => {
       const total =
-        atk(attacker) + handEquipBonus({ ...attacker, location: L.HAND });
+        atk(attacker) + handEquipBonus({ ...attacker, location: L.HAND }, true);
       return enemy.some(
         (x) =>
           face(x) &&
@@ -5286,6 +5287,21 @@ export function smartContext(e, p, L, prompt = null) {
       ? DE_SPELL_SET_GUESS
       : -1;
   }
+  // The strongest monster we can Normal Summon now without a Tribute.
+  function nextSummon() {
+    return (prompt?.summons || [])
+      .filter((x) => lvl(x) <= 4)
+      .sort((a, b) => (data(b).attack ?? 0) - (data(a).attack ?? 0))[0];
+  }
+  // Players lay Yami, Mountain or Wasteland before the Normal Summon it boosts (last 100,000 replays); the CPU counted only
+  // monsters already face-up. bonus(monster): what the field gives it. 0 when that summon gains nothing.
+  function fieldFirstBonus(bonus) {
+    const best = e.player === p ? nextSummon() : null,
+      gain = best ? bonus(best) : 0;
+    if (gain <= 0 || !humanRule(e, p, "fieldFirst")) return 0;
+    ruleFired(e, "fieldFirst", p);
+    return gain;
+  }
   // Score for Spell/Trap removal that hits the back row (Heavy Storm, Harpie's Feather Duster, MST, Dust Tornado, Breaker, De-Spell, Remove Trap).
   // -1 = do not use; 98 to 125 = use, higher first.
   function backScore(c) {
@@ -6330,7 +6346,8 @@ export function smartContext(e, p, L, prompt = null) {
     "Ritual Weapon": 1500,
   };
   // ATK that Equip Spells in hand could add to a monster still in hand (limited by free Spell/Trap Zones), for summon planning.
-  function handEquipBonus(monster) {
+  // onField: the monster is already out, so United We Stand must not count it twice.
+  function handEquipBonus(monster, onField = false) {
     if (
       monster.location !== L.HAND ||
       !(data(monster).type & TYPE_MONSTER) ||
@@ -6360,7 +6377,7 @@ export function smartContext(e, p, L, prompt = null) {
         const cardName = name(x);
         if (cardName === "Mage Power") return 500 * (back.length + 1);
         if (cardName === "United We Stand")
-          return 800 * (own.filter(face).length + 1);
+          return UNITED_BOOST * (own.filter(face).length + (onField ? 0 : 1));
         return equipAttackValues[cardName] || 0;
       })
       .filter((x) => x > 0)
@@ -14589,9 +14606,7 @@ export function smartContext(e, p, L, prompt = null) {
     if (cardName === "Mystic Plasma Zone") {
       // Only when our strongest such summon is DARK: an EARTH Goblin Attack Force was summoned after it and the Zone only lifted
       // their Archfiends and Dark Necrofear (same review, sim games 21 and 53).
-      const best = (prompt?.summons || [])
-        .filter((x) => lvl(x) <= 4)
-        .sort((a, b) => (data(b).attack ?? 0) - (data(a).attack ?? 0))[0];
+      const best = nextSummon();
       const coming =
         e.player === p &&
         e.cpuReviewRules?.sergeiMonk?.[p] !== false &&
@@ -14618,19 +14633,19 @@ export function smartContext(e, p, L, prompt = null) {
             ? 200
             : 0;
       const net =
+        fieldFirstBonus(bonus) +
         own.filter(face).reduce((sum, x) => sum + bonus(x), 0) -
         enemy.filter(face).reduce((sum, x) => sum + bonus(x), 0);
       return net > 0 ? 60 : -1;
     }
-    if (cardName === "Wasteland")
-      return own.filter(
-        (x) => face(x) && ["Dinosaur", "Zombie", "Rock"].includes(race(x)),
-      ).length >
-        enemy.filter(
-          (x) => face(x) && ["Dinosaur", "Zombie", "Rock"].includes(race(x)),
-        ).length
+    if (cardName === "Wasteland") {
+      const boosted = (x) => ["Dinosaur", "Zombie", "Rock"].includes(race(x)),
+        count = (side) => side.filter((x) => face(x) && boosted(x)).length;
+      return count(own) + fieldFirstBonus((x) => (boosted(x) ? 1 : 0)) >
+        count(enemy)
         ? 60
         : -1;
+    }
     // Coin cards (Sid T3 review, 2026-11-12). A face-up Second Coin Toss not yet used this turn redoes our bad toss
     // (coinRedo), so a 50% toss becomes 75%.
     // Second Coin Toss had no rule and was never activated (869 offers, 0 uses in 50 duels). One face-up copy is enough:
@@ -17161,7 +17176,13 @@ export function smartContext(e, p, L, prompt = null) {
             : -1;
     }
     if (cardName === "United We Stand") {
-      const bonus = 800 * own.filter(face).length;
+      const bonus = UNITED_BOOST * own.filter(face).length;
+      // Players also equip it to a lone monster, for 800 ATK (last 100,000 replays); the CPU waited for a second one.
+      if (own.length === 1 && humanRule(e, p, "unitedAlone")) {
+        const alone = equipScore(c, UNITED_BOOST);
+        if (alone > 0) ruleFired(e, "unitedAlone", p);
+        return alone;
+      }
       return own.length >= 2 &&
         (own.some(
           (monster) =>

@@ -1,4 +1,4 @@
-// CPU rules learned from player replays (1,000 on Dec 14, the last 10,000 on Dec 25): what players do differently from the
+// CPU rules learned from player replays (1,000 on Dec 14, the last 10,000 and 100,000 on Dec 25): what players do differently from the
 // CPU in the same position. Each rule can be switched per seat for the ON/OFF deck sims:
 // e.cpuReviewRules[name]=[seat0,seat1] (or true/false for both seats); otherwise its default below applies. A rule is on
 // when the CPU won as often or more often with it in those sims. e.ruleFired?.(name,p) lets a sim count how often one acts.
@@ -15,6 +15,12 @@ export const HUMAN_RULES = {
   ownDrawRemoval: true,
   heartHold: true,
   reloadStuckHand: true,
+  ownDrawHold: true,
+  theirDrawHold: true,
+  librarySet: true,
+  relinquishedAttack: true,
+  unitedAlone: true,
+  fieldFirst: true,
 };
 export function humanRule(e, p, name) {
   const v = e?.cpuReviewRules?.[name],
@@ -48,6 +54,35 @@ const STALL_TRAPS = new Set([
   "Secret Barrel",
 ]);
 const END_REMOVAL = new Set(["Mystical Space Typhoon", "Dust Tornado"]);
+// Set cards the CPU flipped at the first open window of its own turn, in the Draw or Standby Phase (last 100,000 replays:
+// Poison of the Old Man 559 of 576 times). Players almost never do: in Main Phase 1 the card of the turn is known.
+const OWN_DRAW_HELD = new Set([
+  "Poison of the Old Man",
+  "Magical Dimension",
+  "Reckless Greed",
+  "Graceful Dice",
+  "Call of the Haunted",
+  "Just Desserts",
+  "Phoenix Wing Wind Blast",
+  "Raigeki Break",
+  "Compulsory Evacuation Device",
+  "Book of Moon",
+  "Gravity Bind",
+  "Secret Barrel",
+]);
+// The same on the opponent's turn: players wait at least for their Main Phase 1, when there is more to answer.
+const THEIR_DRAW_HELD = new Set([
+  "Dust Tornado",
+  "Mystical Space Typhoon",
+  "Reckless Greed",
+  "Jar of Greed",
+  "Magical Dimension",
+  "Poison of the Old Man",
+  "Phoenix Wing Wind Blast",
+  "Raigeki Break",
+  "Compulsory Evacuation Device",
+  "Secret Barrel",
+]);
 
 // True when a timing rule holds this activation for a later window. Only open windows are held: an answer to a link on
 // the chain (their removal on our Set card, their Spell) goes through as before.
@@ -99,6 +134,16 @@ export function humanTimingHold(e, p, c, n, faceUp, L) {
     ruleFired(e, "ownDrawRemoval", p);
     return true;
   }
+  if (e.phase < PH_MAIN1 && c.location === L.SZONE && !faceUp) {
+    const rule = ours ? "ownDrawHold" : "theirDrawHold";
+    if (
+      (ours ? OWN_DRAW_HELD : THEIR_DRAW_HELD).has(n) &&
+      humanRule(e, p, rule)
+    ) {
+      ruleFired(e, rule, p);
+      return true;
+    }
+  }
   return false;
 }
 
@@ -125,6 +170,25 @@ export function drawbackLast(e, p, smart, { options, chosen, threat }) {
   if (!other) return chosen;
   ruleFired(e, "drawbackLast", p);
   return other;
+}
+
+// Relinquished comes out in Attack Position when it can take a monster worth attacking with this turn (last 100,000 replays:
+// players almost always). In Defense Position it cannot be turned before the Battle Phase.
+const RELINQUISHED = "Relinquished";
+export function relinquishedAttack(e, p, code, { enemy, effectsOn }) {
+  if (
+    e.name(code) !== RELINQUISHED ||
+    e.player !== p ||
+    e.phase !== PH_MAIN1 ||
+    !effectsOn ||
+    !enemy.some(
+      (c) => c.position & POS_FACEUP && (c.attack || 0) >= MIN_LEAD_ATTACK,
+    ) ||
+    !humanRule(e, p, "relinquishedAttack")
+  )
+    return null;
+  ruleFired(e, "relinquishedAttack", p);
+  return true;
 }
 
 // Giant Trunade waits for a push (last 10,000 replays): players had about twice the ATK on the field and the opponent
@@ -165,4 +229,14 @@ export function probeOrderPick(e, p, { attackers, theirBack, chosen }) {
   if (first.i === chosen) return -1;
   ruleFired(e, "probeOrder", p);
   return first.i;
+}
+
+// Index in `sets` to Set the monster chosen for a Normal Summon instead, or -1 (Royal Magical Library only).
+const LIBRARY = "Royal Magical Library";
+export function librarySetIndex(e, p, chosen, sets) {
+  if (!chosen || e.name(chosen.code) !== LIBRARY) return -1;
+  const index = sets.findIndex((c) => c.code === chosen.code);
+  if (index < 0 || !humanRule(e, p, "librarySet")) return -1;
+  ruleFired(e, "librarySet", p);
+  return index;
 }
