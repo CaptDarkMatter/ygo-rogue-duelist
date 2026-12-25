@@ -614,6 +614,8 @@ import {
 } from "./src/packs/pack-summary.js";
 import { pagedGrid, redrawKeepingImages } from "./src/deck/deck-paging.js";
 import { autoMore } from "./src/ui/auto-more.js";
+import { holdButton, installHoldButtons } from "./src/ui/hold-button.js";
+import { jumpBar, watchJumpBar } from "./src/ui/jump-bar.js";
 import {
   MARKS,
   cardMark,
@@ -2953,6 +2955,7 @@ modal.addEventListener(
   },
   true,
 );
+installHoldButtons();
 // A click on the backdrop (outside the box) closes the window.
 modal.addEventListener("click", (event) => {
   const pressInside = modalPressInside;
