@@ -19147,12 +19147,6 @@ async function boot() {
 
     document.querySelector("#loading-status").textContent =
       "Step 1 of 6 · Reading game data and saved progress…";
-    {
-      const tip = document.createElement("p");
-      tip.className = "loading-tip";
-      tip.textContent = loadingTip();
-      document.querySelector("#loading-status").after(tip);
-    }
 
     await installDesktopStorage();
     // Cloud save on two devices (2026-12-01): compare with the cloud save while the game loads (cloudSyncBeforeLoad).
