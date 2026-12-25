@@ -161,6 +161,64 @@
 .duel-options-grid button {
   min-height: 44px;
 }
+/* A button alone in the last row (Save and quit) takes the whole row. */
+.duel-options-grid > button.main-action:last-child {
+  grid-column: 1 / -1;
+}
+/* Music and Sound Effects above the buttons of a duel's Options window (UI idea 40.3). */
+.settings-v2.duel-options-sound {
+  display: block;
+  width: 340px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 0 14px;
+  padding: 0;
+}
+.settings-v2.duel-options-sound .set-row {
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+}
+.duel-options-sound .set-slider .set-text {
+  flex: 0 0 104px;
+}
+.duel-options-sound .set-control {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.duel-options-sound input[type="range"] {
+  min-width: 0;
+  height: 40px;
+}
+.duel-options-sound output {
+  min-width: 44px;
+}
+/* Phones held sideways: both sliders in one row and the buttons in three columns, so nothing has to be scrolled. */
+@media (max-height: 520px) and (min-width: 600px) {
+  .settings-v2.duel-options-sound {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 24px;
+    width: 620px;
+  }
+  .settings-v2.duel-options-sound label.set-row {
+    grid-column: 1 / -1;
+  }
+  .duel-options-sound + .duel-options-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Surrender: "Keep dueling" and the button that has to be held (UI idea 46.3). */
+.surrender-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.surrender-actions > button {
+  min-height: 48px;
+}
 .duel-room-code {
   align-self: center;
   color: #ffffff;
@@ -735,10 +793,36 @@ body.room-code-shown {
   }
 }
 
-/* Behaviour description box, duel selection dialog, chain cue and chain toggle. */
+/* "Send a Flag" window (flag-window.js), duel selection dialog, chain cue and chain toggle. */
+.flag-kinds,
+.flag-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.flag-kinds {
+  margin-bottom: 14px;
+}
+.flag-kinds > button {
+  flex: 1 1 auto;
+  min-height: 42px;
+  border-radius: 21px;
+}
+.flag-kinds > button[aria-pressed="true"] {
+  background: var(--ui-accent);
+  border-color: transparent;
+  color: #0b2230;
+}
+.flag-actions > button {
+  min-height: 42px;
+}
+#behaviour-status:empty {
+  display: none;
+}
 #behaviour-description {
   display: block;
   width: 100%;
+  min-width: min(440px, 76vw);
   max-width: 100%;
   min-height: 110px;
   margin: 10px 0;

@@ -5,7 +5,7 @@ import { replayVersion } from "../generated/replay-version.js";
 // Uploads only ever start from a player's tap, so a used-up daily allowance stops the current upload, not later ones.
 import { quotaExhausted } from "../core/quota-pause.js";
 import { modsActive, uploadAllowed } from "../mods/mod-loader.js";
-// Local, lossless duel journals. Uploads are initiated by players in Settings or Flag behaviour.
+// Local, lossless duel journals. Uploads are initiated by players in Settings or with Send a Flag.
 // The address comes from multiplayer-config.json, through the generated official-build.js (SELF-HOSTING.md).
 import { servers } from "../core/servers.js";
 export const REPLAY_ENDPOINT = servers.replays + "/v1/replays";
@@ -41,7 +41,7 @@ const BUNDLE_BUDGET_CHARS = 250000;
 const BATCH_TIMEOUT_MS = 60000;
 const UPLOAD_TIMEOUT_MS = 20000;
 // Longest behaviour description, in characters.
-const MAX_DESCRIPTION_CHARS = 2000;
+export const MAX_DESCRIPTION_CHARS = 2000;
 let database,
   saveQueue = Promise.resolve(),
   uploadBusy = false;
@@ -485,7 +485,7 @@ export async function uploadReplays(progress = () => {}) {
   }
 }
 
-// Snapshot of the duel record plus the context the player was looking at, taken when "Flag behaviour" is opened.
+// Snapshot of the duel record plus the context the player was looking at, taken when "Send a Flag" is opened.
 export function captureBehaviour(record, context = {}) {
   if (!record) throw Error("No replay is available for this duel yet.");
   const copy = clone(record);

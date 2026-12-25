@@ -169,7 +169,7 @@
       },
       {
         "title": "Flag a CPU mistake",
-        "text": "During a singleplayer duel, open Options, then Flag behaviour. Say what the CPU did and what you expected. The game attaches the replay up to that moment. Send unsent flags when you are back online.",
+        "text": "During a singleplayer duel, open Options, then Send a Flag. Choose Bug, CPU misplay or Other and describe what happened. The game attaches the replay up to that moment. Send unsent flags when you are back online.",
         "image": "tutorial/guide/flag.jpg"
       },
       {

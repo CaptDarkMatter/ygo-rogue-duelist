@@ -995,7 +995,7 @@ export class TagSession {
     if (request.action === "flag-submit") {
       const capture = this.behaviourCaptures?.get(request.value?.token);
       if (!capture || capture.context.seat !== seat)
-        throw Error("That report expired. Open Flag behaviour again.");
+        throw Error("That report expired. Open Send a Flag again.");
       if (capture.result) return capture.result;
       capture.result = await uploadBehaviour(
         capture,

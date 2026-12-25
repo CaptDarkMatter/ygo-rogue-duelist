@@ -215,7 +215,7 @@ export class ReplayViewer extends CPUViewer {
       .querySelector(".cpu-playback")
       ?.insertAdjacentHTML(
         "beforeend",
-        `${this.onFlag ? '<button data-cpu="flag">Flag behaviour</button>' : ""}${this.modifiersMarkup()}`,
+        `${this.onFlag ? '<button data-cpu="flag">Send a Flag</button>' : ""}${this.modifiersMarkup()}`,
       );
   }
   // Buttons of the replay controls; the ones not handled here go to CPUViewer.action.

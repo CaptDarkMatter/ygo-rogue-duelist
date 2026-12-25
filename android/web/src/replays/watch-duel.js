@@ -206,7 +206,7 @@ export function watchBarMarkup({
     `<button type="button" data-cpu="reveal">${reveal ? "Hide hands / sets" : "Reveal hands / sets"}</button>` +
     `<button type="button" data-cpu="log">Log</button>` +
     (canFlag
-      ? `<button type="button" data-cpu="flag">Flag behaviour</button>`
+      ? `<button type="button" data-cpu="flag">Send a Flag</button>`
       : "") +
     `<button type="button" data-cpu="restart">${replay ? "Restart" : "Replay seed"}</button>` +
     (bracket && skip && !finished

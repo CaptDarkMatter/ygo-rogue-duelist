@@ -975,9 +975,7 @@ $curse-tints: (
   place-items: center;
   flex: none;
 }
-.active-modifier-art .curse-icon {
-  margin: 0;
-}
+
 .active-modifier-art .relic-artwork {
   width: 56px;
   height: 56px;
@@ -995,27 +993,7 @@ $curse-tints: (
   width: 34px;
   height: 34px;
 }
-.modifier-level-image {
-  width: 54px;
-  height: 60px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  padding: 3px;
-}
-.modifier-level-image > span {
-  font-size: 9px;
-}
-.modifier-level-image img {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-}
-.modifier-level-image strong {
-  font-size: 20px;
-}
+
 .active-modifier-copy {
   min-width: 0;
 }
