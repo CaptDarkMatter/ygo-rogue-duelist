@@ -19066,14 +19066,13 @@ document.addEventListener("input", (e) => {
 });
 // Enter in a search box presses its Search button (user, 2026-11-18): Collection and the Ultimate Collector screen.
 // Discord Dec 9 (Qetali, browser): Enter after typing a code presses its button too (cloud save, Link devices, Testing
-// Code, Ultimate Collector room code; Tag's room code already did).
+// Code; room codes do it in code-field.js).
 const SEARCH_BUTTONS = {
   "collection-search": '[data-do="collection-search"]',
   "collector-search": '[data-collector="search"]',
   "cloud-restore-code": '[data-do="cloud-restore-find"]',
   "device-link-code": '[data-do="device-sync-join"]',
   "cheat-code": '[data-do="cheat"]',
-  "collector-code": '[data-collector="join-room"]',
 };
 // Enter in a search box presses that search's button.
 document.addEventListener("keydown", (e) => {

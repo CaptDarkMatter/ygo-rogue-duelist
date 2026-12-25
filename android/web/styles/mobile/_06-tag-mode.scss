@@ -5,13 +5,6 @@
 .tag-offline-select .tag-character-grid img {
   padding: 0;
 }
-.tag-level-label {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-}
 .tag-offline-select .tag-connect-buttons button {
   min-height: 32px;
   font-size: 20px;
@@ -66,9 +59,6 @@ img[data-tag="pack"] {
   .tag-offline-select .tag-connect-buttons button {
     min-height: 28px;
     font-size: 17px;
-  }
-  .tag-level-label {
-    font-size: 10px;
   }
 }
 

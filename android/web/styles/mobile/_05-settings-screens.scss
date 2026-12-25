@@ -949,6 +949,77 @@ button.gallery-backdrop:focus-visible {
   display: flex;
   gap: 10px;
 }
+/* The room code (code-field.js, user, 2026-12-25): five boxes with one invisible text field over all of them. */
+.code-boxes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  flex: 1;
+}
+.code-boxes > .code-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: text;
+}
+.code-box {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  background: #0b1b24;
+  border: 1px solid #537e8b;
+  border-radius: 9px;
+  color: #ffffff;
+  font-size: 26px;
+}
+.code-box.filled {
+  border-color: var(--ui-accent);
+}
+.code-input:focus ~ .code-box.current {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+.code-boxes:has(.code-input[readonly]) .code-box.current {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+.tag-join-screen .code-paste {
+  flex: none;
+  min-width: 72px;
+  min-height: 56px;
+}
+@media (max-width: 480px) {
+  .tag-join-screen {
+    width: 100%;
+    padding: 16px 12px;
+  }
+  .code-boxes {
+    gap: 5px;
+  }
+  .tag-join-screen .code-paste {
+    min-width: 64px;
+    padding: 6px;
+  }
+}
+.code-note {
+  min-height: 1.4em;
+  margin: 0;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.code-note:empty {
+  min-height: 0;
+}
+.tag-join-screen button.code-chosen {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
 .tag-join-screen button {
   flex: 1;
   min-height: 44px;

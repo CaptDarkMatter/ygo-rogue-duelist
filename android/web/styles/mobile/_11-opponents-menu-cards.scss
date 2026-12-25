@@ -241,22 +241,11 @@
     display: flex;
     flex-direction: column;
     overflow: auto;
-    padding-bottom: calc(120px + var(--safe-bottom));
+    padding-bottom: calc(84px + var(--safe-bottom));
   }
   .tag-offline-select .duelist-selection {
     flex: none;
     min-height: 440px;
-  }
-  .tag-offline-select .tag-level-label {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: calc(72px + var(--safe-bottom));
-    height: 36px;
-    margin: 0;
-    background: #102c36fa;
-    z-index: 8;
-    border-top: 1px solid #628994;
   }
   .tag-offline-select .tag-connect-buttons {
     position: fixed;
@@ -265,11 +254,15 @@
     bottom: 0;
     padding: 8px 12px calc(24px + var(--safe-bottom));
     background: #102c36fa;
+    border-top: 1px solid #628994;
     z-index: 8;
     height: calc(72px + var(--safe-bottom));
   }
   .tag-offline-select .tag-connect-buttons button {
     min-height: 40px;
+    padding-inline: 4px;
+    font-size: clamp(16px, 4.8vw, 20px);
+    white-space: nowrap;
   }
 }
 
