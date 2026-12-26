@@ -508,7 +508,7 @@ local function has_level(c) return c:IsFaceup() and c:HasLevel() end
 --The Level it gets: set to, or raised or lowered by, p.amount; never under 1.
 local function change_level(tc,e,tp,p)
 	local lv=p.mode=='set' and p.amount or tc:GetLevel()+(p.mode=='minus' and -p.amount or p.amount)
-	mark(e,tc,EFFECT_CHANGE_LEVEL,math.max(1,lv),L.lasting(p))
+	mark(e,tc,EFFECT_CHANGE_LEVEL,math.max(1,lv),L.lasting(p,nil,tp))
 end
 R.Act.target_level=on_target{hint=HINTMSG_FACEUP,filter=has_level,op=change_level}
 R.Act.all_levels={cat=0,
@@ -526,7 +526,7 @@ R.Act.target_attribute=on_target{hint=HINTMSG_FACEUP,filter=faceup,op=function(t
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_ATTRIBUTE)
 		value=Duel.AnnounceAttribute(tp,1,ATTRIBUTE_ALL&~tc:GetAttribute())
 	end
-	mark(e,tc,EFFECT_CHANGE_ATTRIBUTE,value,L.lasting(p))
+	mark(e,tc,EFFECT_CHANGE_ATTRIBUTE,value,L.lasting(p,nil,tp))
 end}
 R.Act.target_type=on_target{hint=HINTMSG_FACEUP,filter=faceup,op=function(tc,e,tp,p)
 	if tc:IsFacedown() then return 0 end
@@ -535,31 +535,31 @@ R.Act.target_type=on_target{hint=HINTMSG_FACEUP,filter=faceup,op=function(tc,e,t
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RACE)
 		value=Duel.AnnounceRace(tp,1,RACE_ALL&~tc:GetRace())
 	end
-	mark(e,tc,EFFECT_CHANGE_RACE,value,L.lasting(p))
+	mark(e,tc,EFFECT_CHANGE_RACE,value,L.lasting(p,nil,tp))
 end}
 R.Act.target_name=on_target{hint=HINTMSG_FACEUP,filter=faceup,op=function(tc,e,tp,p)
 	if tc:IsFacedown() then return 0 end
-	mark(e,tc,EFFECT_CHANGE_CODE,p.new_code,L.lasting(p))
+	mark(e,tc,EFFECT_CHANGE_CODE,p.new_code,L.lasting(p,nil,tp))
 end}
 R.Act.target_negate=on_target{cat=CATEGORY_DISABLE,hint=HINTMSG_NEGATE,
 	filter=function(c) return c:IsNegatable() end,
 	op=function(tc,e,tp,p)
 		if tc:IsFacedown() or tc:IsDisabled() then return 0 end
 		Duel.NegateRelatedChain(tc,RESET_TURN_SET)
-		mark(e,tc,EFFECT_DISABLE,nil,L.lasting(p))
-		mark(e,tc,EFFECT_DISABLE_EFFECT,RESET_TURN_SET,L.lasting(p))
-		if tc:IsType(TYPE_TRAPMONSTER) then mark(e,tc,EFFECT_DISABLE_TRAPMONSTER,nil,L.lasting(p)) end
+		mark(e,tc,EFFECT_DISABLE,nil,L.lasting(p,nil,tp))
+		mark(e,tc,EFFECT_DISABLE_EFFECT,RESET_TURN_SET,L.lasting(p,nil,tp))
+		if tc:IsType(TYPE_TRAPMONSTER) then mark(e,tc,EFFECT_DISABLE_TRAPMONSTER,nil,L.lasting(p,nil,tp)) end
 	end}
 R.Act.target_protect=on_target{op=function(tc,e,tp,p)
-	if p.from~='effects' then mark(e,tc,EFFECT_INDESTRUCTABLE_BATTLE,1,L.lasting(p)) end
-	if p.from~='battle' then mark(e,tc,EFFECT_INDESTRUCTABLE_EFFECT,1,L.lasting(p)) end
+	if p.from~='effects' then mark(e,tc,EFFECT_INDESTRUCTABLE_BATTLE,1,L.lasting(p,nil,tp)) end
+	if p.from~='battle' then mark(e,tc,EFFECT_INDESTRUCTABLE_EFFECT,1,L.lasting(p,nil,tp)) end
 end}
 R.Act.target_unaffected=on_target{hint=HINTMSG_FACEUP,filter=faceup,op=function(tc,e,tp,p)
 	local owner=tp
 	mark(e,tc,EFFECT_IMMUNE_EFFECT,function(own,te)
 		if p.from=='opp' then return te:GetOwnerPlayer()~=owner end
 		return te:GetOwner()~=own:GetHandler() and te:GetOwner()~=own:GetOwner()
-	end,L.lasting(p))
+	end,L.lasting(p,nil,tp))
 end}
 local function can_shift(c) return c:GetSequence()<5 and Duel.GetLocationCount(c:GetControler(),LOCATION_MZONE,PLAYER_NONE,0)>0 end
 R.Act.target_move_zone=on_target{filter=can_shift,op=function(tc,e,tp)

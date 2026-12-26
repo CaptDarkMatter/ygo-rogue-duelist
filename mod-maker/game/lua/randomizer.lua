@@ -1249,17 +1249,31 @@ local function summon_from(loc)
 			if #g>0 then Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP) end
 		end}
 end
---How long a change lasts (p.duration; randomizer.py STAT_DURATIONS), or `usual` when the block does not say.
-local function lasting(p,usual)
+--How long a change lasts (p.duration; randomizer.py STAT_DURATIONS), or `usual` when the block does not say. tp is the
+--player whose turns the text names ("your opponent's turn"). The engine's RESET_SELF_TURN and RESET_OPPO_TURN count the
+--turns of the changed card's controller, which is the wrong player for a card of the opponent, so with tp the phases
+--are counted instead: how many of them end before the one the text names (settings sweep, Dec 26).
+local function lasting(p,usual,tp)
 	local d=p and p.duration
 	if d=='permanent' then return RESET_EVENT|RESETS_STANDARD
 	elseif d=='end_phase' then return RESETS_STANDARD_PHASE_END
-	elseif d=='opp_turn' then return RESETS_STANDARD_PHASE_END|RESET_OPPO_TURN
-	elseif d=='battle_phase' then return RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_BATTLE
-	--counted twice when used in that phase or turn itself, which is not the "next" one
-	elseif d=='your_standby' then return RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_STANDBY|RESET_SELF_TURN,
-		Duel.IsPhase(PHASE_STANDBY) and 2 or 1
-	elseif d=='your_next_turn' then return RESETS_STANDARD_PHASE_END|RESET_SELF_TURN,2 end
+	elseif d=='battle_phase' then return RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_BATTLE end
+	local mine=tp~=nil and Duel.GetTurnPlayer()==tp
+	local before_standby=Duel.GetCurrentPhase()<=PHASE_STANDBY
+	if d=='opp_turn' then
+		if tp==nil then return RESETS_STANDARD_PHASE_END|RESET_OPPO_TURN end
+		return RESETS_STANDARD_PHASE_END,mine and 2 or 1
+	elseif d=='your_standby' then
+		local standby=RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_STANDBY
+		--counted twice when used in that phase itself, which is not the "next" one
+		if tp==nil then return standby|RESET_SELF_TURN,Duel.IsPhase(PHASE_STANDBY) and 2 or 1 end
+		--this turn's Standby Phase if it has not ended, then your opponent's next one if this is your turn, then yours
+		return standby,(mine and 2 or 1)+(before_standby and 1 or 0)
+	elseif d=='your_next_turn' then
+		if tp==nil then return RESETS_STANDARD_PHASE_END|RESET_SELF_TURN,2 end
+		--this turn's End Phase and your opponent's turn, then your next turn
+		return RESETS_STANDARD_PHASE_END,mine and 3 or 2
+	end
 	return usual or RESETS_STANDARD_PHASE_END
 end
 --Block that changes this card itself until the end of the turn: code is an EFFECT_* (EFFECT_UPDATE_ATTACK, ...) and
@@ -1274,7 +1288,7 @@ local function self_boost(code,value)
 			e1:SetType(EFFECT_TYPE_SINGLE)
 			e1:SetCode(code)
 			if value then e1:SetValue(value(p,m)) end
-			e1:SetReset(lasting(p,RESETS_STANDARD_DISABLE_PHASE_END))
+			e1:SetReset(lasting(p,RESETS_STANDARD_DISABLE_PHASE_END,tp))
 			c:RegisterEffect(e1)
 		end}
 end
@@ -1885,7 +1899,7 @@ R.Act={
 			--"sub" loses the amount (it gained it before, Discord Nov 21: "Five-Headed Dragon")
 			if p.mode=='sub' then value=-math.abs(p.n or 0) end
 			local e1=Effect.CreateEffect(e:GetHandler())
-			e1:SetType(EFFECT_TYPE_SINGLE) e1:SetCode(code) e1:SetValue(value) e1:SetReset(lasting(p))
+			e1:SetType(EFFECT_TYPE_SINGLE) e1:SetCode(code) e1:SetValue(value) e1:SetReset(lasting(p,nil,tp))
 			tc:RegisterEffect(e1)
 		end}),
 	atk_down=targeted({cat=CATEGORY_ATKCHANGE,target=true,loc1=0,loc2=LOCATION_MZONE,hint=HINTMSG_FACEUP,
@@ -1897,7 +1911,7 @@ R.Act={
 			e1:SetType(EFFECT_TYPE_SINGLE)
 			e1:SetCode(EFFECT_UPDATE_ATTACK)
 			e1:SetValue(-p.n*m)
-			e1:SetReset(lasting(p))
+			e1:SetReset(lasting(p,nil,tp))
 			tc:RegisterEffect(e1)
 		end}),
 	pos_def=targeted({cat=CATEGORY_POSITION,target=true,loc1=0,loc2=LOCATION_MZONE,hint=HINTMSG_POSCHANGE,
@@ -1997,7 +2011,7 @@ R.Act={
 				e1:SetType(EFFECT_TYPE_SINGLE)
 				e1:SetCode(code)
 				e1:SetValue(p.n or 0)
-				e1:SetReset(lasting(p,RESETS_STANDARD_DISABLE_PHASE_END))
+				e1:SetReset(lasting(p,RESETS_STANDARD_DISABLE_PHASE_END,tp))
 				c:RegisterEffect(e1)
 			end
 		end},
@@ -2253,7 +2267,7 @@ R.Act={
 					e1:SetCode(stat=='DEF' and EFFECT_UPDATE_DEFENSE or EFFECT_UPDATE_ATTACK)
 					e1:SetValue(value)
 					--how long it lasts (mods, Dec 8; randomizer.STAT_DURATIONS): the End Phase unless the block says otherwise
-					e1:SetReset(lasting(p))
+					e1:SetReset(lasting(p,nil,tp))
 					tc:RegisterEffect(e1)
 				end
 			end
@@ -24928,7 +24942,7 @@ R.Act.self_atk_double={cat=CATEGORY_ATKCHANGE,
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_SET_ATTACK_FINAL)
 		e1:SetValue(c:GetAttack()*2)
-		e1:SetReset(lasting(p,RESETS_STANDARD_DISABLE_PHASE_END))
+		e1:SetReset(lasting(p,RESETS_STANDARD_DISABLE_PHASE_END,tp))
 		c:RegisterEffect(e1)
 		return 1
 	end}
@@ -24941,7 +24955,7 @@ R.Act.self_atk_halve={cat=CATEGORY_ATKCHANGE,
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_SET_ATTACK_FINAL)
 		e1:SetValue(math.ceil(c:GetAttack()/2))
-		e1:SetReset(lasting(p,RESETS_STANDARD_DISABLE_PHASE_END))
+		e1:SetReset(lasting(p,RESETS_STANDARD_DISABLE_PHASE_END,tp))
 		c:RegisterEffect(e1)
 		return 1
 	end}
@@ -25052,7 +25066,7 @@ R.Act.stat_gain_target_sel={cat=CATEGORY_ATKCHANGE,target=true,locs=real_locs,
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_UPDATE_ATTACK)
 		e1:SetValue((p.n or 0)*(m or 1))
-		e1:SetReset(lasting(p))
+		e1:SetReset(lasting(p,nil,tp))
 		tc:RegisterEffect(e1)
 		return 1
 	end}
@@ -26938,7 +26952,7 @@ R.Act.target_gain_atk_equal_def={cat=CATEGORY_ATKCHANGE,target=true,locs=real_lo
 		e1:SetType(EFFECT_TYPE_SINGLE)
 		e1:SetCode(EFFECT_UPDATE_ATTACK)
 		e1:SetValue(tc:GetDefense())
-		e1:SetReset(lasting(p))
+		e1:SetReset(lasting(p,nil,tp))
 		tc:RegisterEffect(e1)
 		return 1
 	end}
@@ -29984,7 +29998,7 @@ R.Act.set_atk_all_turn={cat=CATEGORY_ATKCHANGE,
 			atk:SetType(EFFECT_TYPE_SINGLE)
 			atk:SetCode(EFFECT_SET_ATTACK_FINAL)
 			atk:SetValue(p.n or 0)
-			atk:SetReset(lasting(p))
+			atk:SetReset(lasting(p,nil,tp))
 			tc:RegisterEffect(atk)
 		end
 		return #g
