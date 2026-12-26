@@ -1707,38 +1707,6 @@ textarea,
     font-size: 16px;
   }
 }
-/* Run history: the portrait opens the run card. */
-.run-history-card {
-  position: relative;
-  flex: none;
-  padding: 0;
-  min-height: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  cursor: pointer;
-}
-.run-history-card > img {
-  display: block;
-  width: clamp(70px, 12vw, 125px);
-  height: 135px;
-  object-fit: contain;
-}
-.run-history-card svg {
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 22px;
-  height: 22px;
-  padding: 3px;
-  border-radius: 6px;
-  background: #0c222dd9;
-  color: #ffffff;
-}
-.run-history-card:focus-visible {
-  outline: 2px solid var(--ui-accent);
-  outline-offset: 2px;
-}
 #modal.run-card-modal {
   width: min(560px, 94vw);
   max-height: 94dvh;

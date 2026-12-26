@@ -2026,7 +2026,7 @@ export class DraftUI extends CollectorUI {
     }
     if (action === "join-room") {
       const result = await this.api("join", {
-        code: document.getElementById("collector-code").value,
+        code: this.codeToJoin(el),
         watch: true,
       });
       if (this.spectate(result.spectate, true)) return;

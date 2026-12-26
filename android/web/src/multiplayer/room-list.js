@@ -11,7 +11,7 @@
 // Spectating (user, 2026-12-07): every Join screen asks with watch:true, so full or playing rooms come too, marked
 // `watch`. They are listed after the open rooms with a Watch tag, and their button sends "watch-listed" instead of
 // "join-listed" (spectate-ui.js), so a room that fills up between refreshes is watched, never joined.
-// Imported by tag-ui.js, draft-ui.js, draft-character-select.js and collector-ui.js.
+// Imported by tag-ui.js, tag-host.js, draft-ui.js and collector-ui.js.
 // localStorage 'ygo-room-listing' = {listed, name}: the host's "Show in room list" choice and room name (key must stay).
 const KEY = "ygo-room-listing",
   NAME_MAX = 24;
@@ -75,10 +75,18 @@ export function listingBody(fallback = "") {
   const name = cleanRoomName(choice.name) || cleanRoomName(fallback);
   return name ? { listed: true, name } : {};
 }
+// Lists the host's next rooms, or keeps them private: only a player with the code can join.
+export const setListed = (listed) =>
+  saveChoice({ ...listingChoice(), listed: !!listed });
+// The room name box. It saves what is typed by itself (wire below).
+const nameField = (placeholder, attrs) =>
+  `<input class="room-name-input" maxlength="${NAME_MAX}" placeholder="${placeholder}" aria-label="Room name" value="${esc(listingChoice().name)}" ${attrs}>`;
+export const roomNameField = (placeholder, disabled) =>
+  nameField(placeholder, disabled ? "disabled" : "");
 // The checkbox and name box shown next to Host. They keep their own state, so screens need no handlers for them.
 export function listingFields() {
-  const choice = listingChoice();
-  return `<span class="room-listing"><label><input type="checkbox" class="room-listed-box" ${choice.listed ? "checked" : ""}> <span>Show in room list</span></label><input class="room-name-input" maxlength="${NAME_MAX}" placeholder="Room name" aria-label="Room name" value="${esc(choice.name)}" ${choice.listed ? "" : "hidden"}></span>`;
+  const { listed } = listingChoice();
+  return `<span class="room-listing"><label><input type="checkbox" class="room-listed-box" ${listed ? "checked" : ""}> <span>Show in room list</span></label>${nameField("Room name", listed ? "" : "hidden")}</span>`;
 }
 // Listeners are on document (delegated) and installed once, so any screen that renders listingFields works.
 let wired = false;

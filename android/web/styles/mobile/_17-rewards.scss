@@ -1124,16 +1124,30 @@ $banner-ink: #3a2406;
 }
 
 /* Draft PvP connect buttons, rules text, room actions and the match result. */
+/* Quick Match over the full width, Join and Host below it (user, 2026-12-25, UI idea 56.1). */
 .draft-connect-actions {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
   flex: none;
 }
 .draft-connect-actions > .start-run {
-  flex: 1;
   min-width: 0;
-  width: 0;
+  width: 100%;
+  min-height: 42px;
   margin: 0;
+  padding: 4px 8px;
+  font-size: 20px;
+}
+.draft-connect-actions > .quick-match-button,
+.draft-connect-actions > .start-run-unlock {
+  grid-column: 1 / -1;
+  min-height: 54px;
+  font-size: 26px;
+}
+.draft-connect-actions
+  > .start-run:not(.quick-match-button, .start-run-unlock) {
+  background: #17485c;
 }
 .draft-rules {
   text-align: center;
@@ -1237,10 +1251,6 @@ $banner-ink: #3a2406;
     margin: 2px;
   }
   .draft-character-select .draft-connect-actions {
-    height: 36px;
-  }
-  .draft-character-select .start-run {
-    min-height: 0;
-    padding: 3px;
+    padding-bottom: 6px;
   }
 }

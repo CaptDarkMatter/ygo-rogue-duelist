@@ -266,8 +266,14 @@
 }
 /* Free Duels / Watch CPU duel: portraits only on the Characters tab; the name shows on hover and in the seat panel.
    Ultimate Collector players and My decks keep their names (user, 2026-11-25). */
-.cpu-setup .roster.cpu-roster-regular .portrait > span {
+.cpu-setup .roster.cpu-roster-regular .portrait:not(.named) > span {
   display: none;
+}
+/* Upright phones: the search field's row comes out of the duelists' share, so the panel below keeps its height. */
+@media (max-width: 650px) and (orientation: portrait) {
+  .character-select-page.cpu-setup:not(.draft-character-select) .roster {
+    flex-basis: clamp(170px, calc(100dvh - 640px), 34dvh);
+  }
 }
 /* Bigger portraits in a scrolling list instead of squeezing every duelist into the screen height (user, 2026-11-25). */
 .cpu-setup .roster:not(.cpu-own-roster) {

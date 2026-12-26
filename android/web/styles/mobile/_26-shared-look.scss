@@ -200,8 +200,7 @@
 /* Search boxes and dropdowns replace the native white controls. */
 .collection-nav input,
 .collection-nav select,
-.draft-tabs select,
-.tag-level-label select {
+.draft-tabs select {
   min-height: 40px;
   padding: 0 8px;
   background: var(--ui-bar);
@@ -303,14 +302,6 @@
   .opponent
   > button:not(.encounter-pack):not(.encounter-reveal) {
   min-height: 40px;
-}
-@media (orientation: portrait) {
-  .tag-offline-select .tag-level-label {
-    height: 44px;
-  }
-  .tag-offline-select .char-layout {
-    padding-bottom: calc(128px + var(--safe-bottom));
-  }
 }
 
 /* Ending: actions line up under the run card. */

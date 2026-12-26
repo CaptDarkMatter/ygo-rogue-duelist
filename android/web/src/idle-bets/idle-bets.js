@@ -3303,6 +3303,7 @@ export class DuelBets {
   }
   // Settings in sections (user, 2026-11-30: "Generally organise the settings in shadowbetting better"): Gameplay, Sound, Display,
   // Language (standalone), Cloud and devices, the standalone's links, Records and Progress. Empty sections are left out.
+  // .db-set-cols puts them in two columns where there is room (user, 2026-12-25, UI idea 65.1).
   settingsBody() {
     const settings = this.state.settings,
       stats = this.state.stats,
@@ -3380,7 +3381,7 @@ export class DuelBets {
     const links = this.links.length
       ? `<div class="db-links">${this.links.map((link, index) => (link.href ? `<a class="db-link" href="${esc(link.href)}" target="_blank" rel="noopener">${esc(link.label)}</a>` : `<button class="db-link" data-link="${index}">${esc(link.label)}</button>`)).join("")}</div>`
       : "";
-    return (
+    const sections =
       section("Gameplay", gameplay) +
       section("Sound", sound) +
       section("Display", display) +
@@ -3407,8 +3408,8 @@ export class DuelBets {
       section(
         "Progress",
         '<button data-reset class="db-reset">Reset Shadow Betting</button>',
-      )
-    );
+      );
+    return `<div class="db-set-cols">${sections}</div>`;
   }
   // The Settings window: Display, Sound, Gameplay, Cloud and Progress sections; one click handler reads every switch by its data- attribute.
   settings() {
