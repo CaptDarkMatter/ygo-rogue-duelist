@@ -669,10 +669,13 @@ def dispatch(raw):
 
         if mod_hooks.master_rule(run):
             run["mobile_duel"]["rules"] = mod_hooks.master_rule(run)
-        # Shiny cards (user, 2026-12-19): 1 in 100 per duel, one card of the player's deck turns shiny for good.
+        # Shiny cards (user, 2026-12-19): 1 in 100 per duel, one card of the player's deck turns shiny for good (one of the
+        # card pool when the whole deck is shiny).
         p = storage.profile()
         shiny = storage.roll_shiny(
-            p, run["mobile_duel"]["deck"] + run["mobile_duel"]["extra"]
+            p,
+            run["mobile_duel"]["deck"] + run["mobile_duel"]["extra"],
+            run.get("pool") or [],
         )
         if shiny:
             storage.write(storage.ROOT / "profile.json", p)

@@ -45942,6 +45942,15 @@ small) {
   max-height: min(42dvh, 360px);
 }
 
+/* "Show more", a full row under the picker's last cards. */
+.poll-card-more {
+  grid-column: 1/-1;
+}
+
+.poll-card-more[hidden] {
+  display: none;
+}
+
 .poll-results-image {
   display: block;
   width: 100%;

@@ -175,6 +175,8 @@ def bounty_complete(objective, events, by_id):
     return False
 
 
+# How the text of a relic that gives one named card starts (relic_pool_cards).
+ACQUIRED_CARD_TEXT = "When you acquire this relic: Add 1 "
 # Shop effect names (ART_INFO[key]['effect']) of relics that do nothing for these characters.
 # These effects require buying or changing card stock, unavailable to fixed-deck characters.
 FIXED_DECK_UNUSED_SHOP_EFFECTS = frozenset(
@@ -291,6 +293,9 @@ def _deck_eligible(run: Run, key: str) -> bool:
         return False
     # Relics the Dueling Engine's first loadout cannot use (Deck editing, Deck size; user 2026-12-19).
     if archetype_relics.engine_unusable(run, key):
+        return False
+    # Structured Approach needs a shop that sells Starter and Structure Decks (Discord Dec 26: offered to Copycat).
+    if key == "structured_approach" and not buys_cards(run):
         return False
     # Gate Calling only shows up while the current Deck holds Sanga of the Thunder, Kazejin or Suijin (user, 2026-11-14).
     if key in ("gate_calling", "jin_trio") and not {
@@ -1424,7 +1429,9 @@ def install(g) -> None:
     # it add 1 metalmorph to your collection"; Draft Decks never held the copy the Duel used to add): owning one adds 1 copy of
     # its card to the card pool, once per card for the run (a fused relic whose piece already gave it adds none; a Magic
     # Mirror copy none). Decks not built from the card pool get no copy and keep the Duel's Deck copy (prepare_duel).
-    def relic_pool_cards(run: Run):
+    # A relic whose own text says "When you acquire this relic: Add 1" gives its card each time, `acquired` being the relic just
+    # bought: Herald of Heaven after Sanctuary Hymn gave nothing, and fused into Heavenly Court at once (itch, Dec 26).
+    def relic_pool_cards(run: Run, acquired: str | None = None):
         """The cards to add to the card pool now; they are marked as given (run['relic_pool_cards'])."""
         if (
             copies_deck(run)
@@ -1457,6 +1464,12 @@ def install(g) -> None:
                 and any(ar.has(owned, k) for k in keys)
             ):
                 given.append(cid)
+                out.append(cid)
+            elif (
+                acquired in keys
+                and cid in g.BY_ID
+                and ARTIFACTS[acquired][2].startswith(ACQUIRED_CARD_TEXT)
+            ):
                 out.append(cid)
         return out
 
@@ -3719,7 +3732,7 @@ def install(g) -> None:
         obtained += fusion_cards(run, _fused, obtained)
         # Metal Coating, LEVEL UP, Gadget Stronghold, Necrovalley Throne, Grandmaster's Scroll (user, 2026-12-21) and the
         # relics of relics_dec24.CARD_GIFTS (user, 2026-12-24): 1 copy of their card.
-        obtained += relic_pool_cards(run)
+        obtained += relic_pool_cards(run, key)
         # Doppelganger (relics_dec24b): 1 more copy of 5 random Deck cards.
         obtained += relics_dec24b.acquired(run, key, rng)
         # A new discount relic, or a fusion that changes the total discount, reprices the unsold stock.

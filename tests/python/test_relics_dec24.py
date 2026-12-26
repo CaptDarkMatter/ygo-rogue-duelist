@@ -71,10 +71,13 @@ def test_card_relics_give_their_card_once(run, keys, name):
     given = g.acquire_relic(run, keys[0], random.Random(4))
     assert given.count(g.BY_NAME[name]["id"]) == 1
     assert f'Add 1 "{name}" to your card pool' in content.ARTIFACTS[keys[0]][2]
-    # A second relic naming the same card adds no second copy.
+    # Another relic that says it adds the card adds its own copy (itch, Dec 26), a fused one does not.
     for other in keys[1:]:
-        if other in content.ARTIFACTS and other not in relic_fusions.KEYS:
-            assert g.BY_NAME[name]["id"] not in g.acquire_relic(run, other)
+        if other in content.ARTIFACTS:
+            given = g.acquire_relic(run, other)
+            assert given.count(g.BY_NAME[name]["id"]) == (
+                other not in relic_fusions.KEYS
+            )
 
 
 # review Dec 25b (Discord, ripidion; user: "Yes"): "Clown" is a Name Changer choice; its pick makes every monster count.

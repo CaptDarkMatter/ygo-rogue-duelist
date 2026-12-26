@@ -63,6 +63,9 @@ const isRunCard = (id) =>
 
 const entries = new Map(); // id -> {card, script}
 const drawn = new Set(); // ids whose picture is ready in cardImages
+// ids whose picture could not be drawn: they keep the donor scan and are not asked for again. The shop asked at every
+// render, so the hat came back for ever, also after a restart (Discord Dec 26, ShingekiSkunk).
+const failed = new Set();
 const pending = new Map(); // id -> promise of its drawing
 let loadedKey = "",
   runKey = "",
@@ -107,6 +110,7 @@ function clearRandomCards() {
     cardImages.delete(id);
     entries.delete(id);
     drawn.delete(id);
+    failed.delete(id);
     pending.delete(id);
   }
   loadedKey = "";
@@ -126,6 +130,7 @@ function installRandomCards(list) {
       cardImages.delete(id);
       entries.delete(id);
       drawn.delete(id);
+      failed.delete(id);
       pending.delete(id);
     }
   content.cards = content.cards.filter(
@@ -159,6 +164,7 @@ export function addDraftRandomCards(list) {
       continue;
     if (drawn.has(id)) URL.revokeObjectURL(cardImages.get(id));
     drawn.delete(id);
+    failed.delete(id);
     pending.delete(id);
     entries.set(id, entry);
     cardsById.set(id, entry.card);
@@ -301,7 +307,7 @@ onRandomText(() => {
   drawInBackground(ids);
 });
 
-// Draw these cards' pictures (each once per session). Resolves when all are ready; failures keep the donor scan.
+// Draw these cards' pictures (each once per session). Resolves when all are ready; a failure keeps the donor scan.
 export function drawRandomCards(ids) {
   const jobs = [];
   for (const raw of new Set(ids)) {
@@ -309,14 +315,18 @@ export function drawRandomCards(ids) {
     if (
       !isRandomCard(id) ||
       (drawn.has(id) && !stale.has(id)) ||
-      !entries.has(id)
+      !entries.has(id) ||
+      failed.has(id)
     )
       continue;
     if (!pending.has(id))
       pending.set(
         id,
         drawOne(id)
-          .catch(() => {})
+          .catch((error) => {
+            failed.add(id);
+            console.warn("Could not draw card", id, error);
+          })
           .finally(() => pending.delete(id)),
       );
     jobs.push(pending.get(id));
@@ -326,10 +336,15 @@ export function drawRandomCards(ids) {
 
 // True when some of these ids are randomized cards without a picture yet (callers then show the hat loader).
 export const needsDrawing = (ids) =>
-  ids.some(
-    (id) =>
-      isRandomCard(id) && entries.has(Number(id)) && !drawn.has(Number(id)),
-  );
+  ids
+    .map(Number)
+    .some(
+      (id) =>
+        isRandomCard(id) &&
+        entries.has(id) &&
+        !drawn.has(id) &&
+        !failed.has(id),
+    );
 
 // The run's own cards, a few at a time while the player is busy elsewhere, so the deck editor shows real pictures.
 let backgroundQueue = [],

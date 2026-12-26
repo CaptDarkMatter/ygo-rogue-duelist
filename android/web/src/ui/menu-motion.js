@@ -91,71 +91,61 @@ export function mountMenuMotion(root, count, initial, onSelect) {
       for (const animation of node.getAnimations())
         if (animation.animationName === "menu-drift") snapToClock(animation);
   }
-  // Lays out every card from `position`: cards more than 2.6 slots away are hidden; closer ones are placed, scaled,
-  // darkened and faded by their distance. A clone is laid out as the card one lap away.
+  // Writes a style only when it changed (itch Dec 26: the menu felt laggy to scroll in the Android app).
+  const setStyle = (node, name, value) => {
+    if (node.style[name] !== value) node.style[name] = value;
+  };
+  // Places one card or clone `slots` away from the centre: hidden past 2.6 slots, else moved, scaled, darkened and faded
+  // by its distance. The place is part of the transform: left and top laid the page out again on every frame.
+  // Returns true when the card has just come into view.
+  function place(node, slots, vertical, size, space) {
+    const dist = Math.abs(slots),
+      hidden = dist > VISIBLE_SLOTS,
+      appears = node.hidden && !hidden;
+    if (node.hidden !== hidden) node.hidden = hidden;
+    const rounded = String(Math.round(dist));
+    if (node.dataset.distance !== rounded) node.dataset.distance = rounded;
+    if (hidden) return false;
+    const near = Math.min(dist, 1),
+      offset =
+        Math.sign(slots) *
+        (size * (0.72 * dist + 0.28 * (near - (near * near) / 2)) +
+          space * dist),
+      x = vertical ? 0 : offset,
+      y = vertical ? offset : (1 - near) * LANDSCAPE_DROP_PX;
+    node.style.transform = `translate(calc(-50% + ${x}px),calc(-50% + ${y}px)) scale(${1 - SCALE_DROP * near})`;
+    setStyle(
+      node,
+      "filter",
+      compatibility()
+        ? "none"
+        : `brightness(${(1 - BRIGHTNESS_DROP * near).toFixed(2)})`,
+    );
+    setStyle(
+      node,
+      "opacity",
+      String(Math.min(1, Number((VISIBLE_SLOTS - dist).toFixed(2)))),
+    );
+    setStyle(node, "zIndex", String(100 - Math.round(dist * 10)));
+    return appears;
+  }
+  // Lays out every card from `position`. A clone is laid out as the card one lap away.
   function paint() {
     const vertical = portrait(),
       size = cardSize(),
       space = vertical
         ? -size * PORTRAIT_OVERLAP
         : Math.max(MIN_GAP, root.clientWidth * LANDSCAPE_GAP);
+    const slotsOf = (index) => wrap(index - position + count / 2) - count / 2;
     let shown = false;
-    for (const card of cards) {
-      const index = Number(card.dataset.menu);
-      const slots = wrap(index - position + count / 2) - count / 2,
-        dist = Math.abs(slots);
-      if (card.hidden && dist <= VISIBLE_SLOTS) shown = true;
-      card.hidden = dist > VISIBLE_SLOTS;
-      card.dataset.distance = String(dist);
-      card.style.setProperty("--menu-offset", slots);
-      const near = Math.min(dist, 1),
-        offset =
-          Math.sign(slots) *
-          (size * (0.72 * dist + 0.28 * (near - (near * near) / 2)) +
-            space * dist);
-      card.style.left = vertical ? "50%" : `calc(50% + ${offset}px)`;
-      const focus = 1 - Math.min(dist, 1);
-      card.style.top = vertical
-        ? `calc(50% + ${offset}px)`
-        : `calc(50% + ${focus * LANDSCAPE_DROP_PX}px)`;
-      card.style.scale = "none";
-      card.style.transform = `translate(-50%,-50%) scale(${1 - SCALE_DROP * Math.min(dist, 1)})`;
-      card.style.filter = compatibility()
-        ? "none"
-        : `brightness(${1 - BRIGHTNESS_DROP * Math.min(dist, 1)})`;
-      card.style.opacity = String(
-        Math.min(1, Math.max(0, VISIBLE_SLOTS - dist)),
-      );
-      card.style.zIndex = String(100 - Math.round(dist * 10));
-    }
-    for (const { node, index, copy } of duplicates) {
-      const slots =
-          wrap(index - position + count / 2) - count / 2 + copy * count,
-        dist = Math.abs(slots),
-        near = Math.min(dist, 1),
-        offset =
-          Math.sign(slots) *
-          (size * (0.72 * dist + 0.28 * (near - (near * near) / 2)) +
-            space * dist),
-        focus = 1 - Math.min(dist, 1);
-      if (node.hidden && dist <= VISIBLE_SLOTS) shown = true;
-      node.hidden = dist > VISIBLE_SLOTS;
-      node.dataset.distance = String(dist);
-      node.style.setProperty("--menu-offset", slots);
-      node.style.left = vertical ? "50%" : `calc(50% + ${offset}px)`;
-      node.style.top = vertical
-        ? `calc(50% + ${offset}px)`
-        : `calc(50% + ${focus * LANDSCAPE_DROP_PX}px)`;
-      node.style.scale = "none";
-      node.style.transform = `translate(-50%,-50%) scale(${1 - SCALE_DROP * Math.min(dist, 1)})`;
-      node.style.filter = compatibility()
-        ? "none"
-        : `brightness(${1 - BRIGHTNESS_DROP * Math.min(dist, 1)})`;
-      node.style.opacity = String(
-        Math.min(1, Math.max(0, VISIBLE_SLOTS - dist)),
-      );
-      node.style.zIndex = String(100 - Math.round(dist * 10));
-    }
+    for (const card of cards)
+      if (
+        place(card, slotsOf(Number(card.dataset.menu)), vertical, size, space)
+      )
+        shown = true;
+    for (const { node, index, copy } of duplicates)
+      if (place(node, slotsOf(index) + copy * count, vertical, size, space))
+        shown = true;
     if (shown) alignDrift();
   }
   // One animation frame of a spring toward `target` (stiffness 100, damping 16); dt is capped at 32 ms.
@@ -317,6 +307,9 @@ export function mountMenuMotion(root, count, initial, onSelect) {
   }
   wheelRoot.addEventListener("wheel", wheel, { passive: false });
   root.classList.add("smooth-menu");
+  // Every card sits at the centre; paint() moves it from there.
+  for (const node of [...cards, ...duplicates.map((clone) => clone.node)])
+    Object.assign(node.style, { left: "50%", top: "50%", scale: "none" });
   paint();
   alignDrift();
   root.addEventListener("pointerdown", down);
