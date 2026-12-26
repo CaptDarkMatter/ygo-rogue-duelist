@@ -352,9 +352,11 @@ def _screen_music(value):
     return out
 
 
-def settings():
-    """The player's settings with every value checked and bounded; bad or missing values fall back to the defaults."""
-    saved = read(ROOT / "settings.json", {})
+def settings(saved=None):
+    """The player's settings with every value checked and bounded; bad or missing values fall back to the defaults.
+    `saved` stands in for settings.json (default_settings)."""
+    if saved is None:
+        saved = read(ROOT / "settings.json", {})
     if not isinstance(saved, dict):
         saved = {}
 
@@ -476,7 +478,12 @@ def settings():
         resolution=resolution,
         fullscreen=bool(saved.get("fullscreen", False)),
         master=volume("master", 100),
+        # The levels the speaker buttons and Mute all sounds bring back (src/audio/sound-lines.js).
         unmuteMaster=volume("unmuteMaster", 100),
+        unmuteMusic=volume("unmuteMusic", 40),
+        unmuteSound=volume("unmuteSound", 30),
+        unmuteVoice=volume("unmuteVoice", 30),
+        unmuteMenu=volume("unmuteMenu", 30),
         music=volume("music", 40),
         sound=volume("sound", 30),
         voice=volume("voice", volume("sound", 30)),
@@ -510,6 +517,11 @@ def settings():
         characterSettings=character_settings(saved.get("characterSettings")),
         hotkeys=hotkeys_setting(saved.get("hotkeys")),
     )
+
+
+def default_settings():
+    """Every setting at its default; the Settings screen marks what a player changed (src/ui/setting-defaults.js)."""
+    return settings({})
 
 
 def sleeve_setting(value):

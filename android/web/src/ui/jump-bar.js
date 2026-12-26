@@ -39,11 +39,14 @@ export function jumpTo(bar, id) {
   const target = heading(bar, id),
     box = scrollBox(bar) || document.scrollingElement;
   if (!target || !box) return false;
-  box.scrollTop +=
-    target.getBoundingClientRect().top -
-    bar.getBoundingClientRect().bottom -
-    HEADING_GAP_PX;
+  // Twice: the first scroll also moves a bar that was not at the top yet.
+  for (let pass = 0; pass < 2; pass++)
+    box.scrollTop +=
+      target.getBoundingClientRect().top -
+      bar.getBoundingClientRect().bottom -
+      HEADING_GAP_PX;
   markCurrent(bar, id);
+  bar.dataset.jumped = "true";
   return true;
 }
 
@@ -67,6 +70,11 @@ export function watchJumpBar(bar) {
         const id = entry.target.dataset.jumpTarget;
         if (entry.isIntersecting) onShow.add(id);
         else onShow.delete(id);
+      }
+      // The jump itself: its button is marked, also when the list ends before that heading reaches the top.
+      if (bar.dataset.jumped) {
+        delete bar.dataset.jumped;
+        return;
       }
       const top = buttons(bar).find((button) =>
         onShow.has(button.dataset.jump),
