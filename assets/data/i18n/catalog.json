@@ -42322,5 +42322,3029 @@
   "en": "Victory by the effect of \"Sacrifices Must Be Made\"",
   "kind": "exact",
   "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "ui",
+  "en": "Pixel Art",
+  "kind": "exact",
+  "ctx": "mobile.js, pixel-art.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Level 7 or higher monsters you Tribute Summon require only 1 Tribute.",
+  "kind": "exact",
+  "ctx": "interface text (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Card Sleeve",
+  "kind": "exact",
+  "ctx": "mobile.js, golden_cards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a run on Challenge Level 6 with {0} to unlock this sleeve.",
+  "kind": "pattern",
+  "ctx": "sleeves.js, sleeve_progress.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel while you control {0}.",
+  "kind": "pattern",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel while you control Dark Magician and Dark Magician Girl.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Tribute Summon a monster using 3 Tributes.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel holding 7 or more cards in your hand.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Control 3 Divine-Beast monsters with different names at the same time.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel by assembling Exodia the Forbidden One.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Banish 50 LIGHT and 50 DARK monsters (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy 5 or more cards your opponent controls with one card effect.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deal 5,000 or more battle damage with one attack.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Control 3 monsters with the same name at the same time.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel by turn 3.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy 5 of your opponent's monsters in one turn.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy 5 Spells or Traps in one turn.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy 3 or more monsters with one Trap Card.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deal 8,000 or more effect damage in one duel.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deal the final blow with your opponent's own monster.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel by 7,000 or more overkill.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 duels in a row without taking any damage.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel with 100 LP or less.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Draw 30 cards in one duel.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel with 0 cards left in your Deck.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel with an empty Graveyard.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Banish 20 cards in one duel.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Control 5 Tokens at once.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Control 3 face-up Toon monsters at once.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel with Destiny Board.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win 5 coin tosses in a row in one duel.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a run without activating a Trap Card.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Special Summon 100 monsters from the Graveyard (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Fusion Summon 50 times (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Ritual Summon 50 times (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy 100 Dragon monsters by battle (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Time Wizard toss 10 times (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Earn 10,000 coins (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Reroll the shop 100 times (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Tutorial Duel.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a Tag run.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a Draft Duel.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a run on Challenge Level -1.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Make 10 relic fusions (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Reach Loop 3 in a run.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win runs with {0} different duelists.",
+  "kind": "pattern",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Card Sleeves",
+  "kind": "exact",
+  "ctx": "mobile.js, golden_cards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Card sleeve",
+  "kind": "exact",
+  "ctx": "mobile.js, sleeve-metrics.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Rainbow",
+  "kind": "exact",
+  "ctx": "smart_policy.js, randomized-card-art.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a run on Challenge Level 6 with every duelist.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel in which every monster you summoned had 1,000 or less original ATK.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel with a Main Deck whose monsters are all Level 3 or lower.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deal the final blow with a monster that has 500 or less ATK.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a boss duel without any of your monsters being destroyed by battle.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Gain 6,000 or more LP in one duel.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel with no cards in your hand.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Return 50 of your opponent's monsters to the hand (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel with 10,000 or more LP.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Flip Summon 25 monsters (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Attack directly 100 times (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel that lasts 40 turns or more.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Add 20 Spells from your Graveyard to your hand (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel without activating a Spell Card.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy 50 face-down monsters (across runs).",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win a duel while you control a monster with 0 ATK.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win 3 runs on Challenge Level -1.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Annoy Grandpa Solomon.",
+  "kind": "exact",
+  "ctx": "card-sleeves.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Princess Adena",
+  "kind": "exact",
+  "ctx": "music-config.js, character-names.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Weevil's helper",
+  "kind": "exact",
+  "ctx": "music-config.js, character-names.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Breaker",
+  "kind": "exact",
+  "ctx": "deck_policy.js, smart_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Obelisk the Tormentor",
+  "kind": "exact",
+  "ctx": "mobile.js, cpu-combos.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Pay Life Points",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy and inflict damage",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Chaos Emperor Dragon - Envoy of the End\": cannot activate other cards or effects",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Cold Wave\": cannot activate or Set any Spell/Trap Cards",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Make your attacked monster gain ATK",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Double the battle damage and destroy the attacking monster",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Crush Card Virus\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Cursed Seal of the Forbidden Spell\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Deck Devastation Virus\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Forced Ceasefire\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Gamble\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Limiter Removal\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Sasuke Samurai #2\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Sonic Jammer\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Soul Charge\"",
+  "kind": "exact",
+  "ctx": "era-cards.json, opponent-card-exceptions.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Soul Exchange\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Spirit Elimination\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Hieroglyph Lithograph\": hand size limit has been changed to 7",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"Judgment of the Pharaoh\": cannot activate or Set Spells/Traps and their Spell/Trap effects are negated",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Affected by \"The Agent of Judgment - Saturn\": cannot conduct a Battle Phase",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy 1 card",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Attacks all monsters on your opponent's field once each",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Exchange GYs and Decks",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Please select Head or Tails",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy all Spells/Traps your opponent controls.",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Discards 1 random card",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Increase your hand size limit to 7",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "● \"Unity\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "● \"Yu-Jo Friendship\"",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Activate both of these effects",
+  "kind": "exact",
+  "ctx": "effect-chooser.js, cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Activate 1 or both of these effects",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Double the ATK of all Machine monsters you control",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy 1 monster?",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Return 1 monster to the Deck and 1 to the hand",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Activate effect",
+  "kind": "exact",
+  "ctx": "mobile.js, cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Place 1 face-up monster to the top of the Deck",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Make 1 \"Ninja\" monster you control indestructible by battle",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy all cards your opponent controls",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Return Monster Cards to hand?",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy your opponent's monsters",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "All results become head",
+  "kind": "exact",
+  "ctx": "era-cards.json, opponent-card-exceptions.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Search 1 Level 4 or Warrior monster",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Return 1 Spell/Trap your opponent controls to the hand",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Please declare type",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Roll die",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Halves DEF",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy all other face-up monsters",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Take control of an opponent's monster",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Change the battle position of an opponent's monster",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Banish 1 Fish, Sea Serpent, or Aqua you control",
+  "kind": "exact",
+  "ctx": "era-cards.json, opponent-card-exceptions.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Special Summon the monster(s) banished by this card",
+  "kind": "exact",
+  "ctx": "era-cards.json, opponent-card-exceptions.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Gain LP equal to battle damage",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Make your opponent skip their next Battle Phase",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Make your opponent skip their next Draw Phase",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Make your opponent discard their hand in their next Draw Phase",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Look at your top card next Draw Phase",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Flip 1 monster face-down",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Rearrange",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Add to hand?",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy 1 Spell/Trap on the field",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy as many WATER monsters you control as possible",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Equip 1 Union monster to an appropriate monster",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "FLIP: Draw 1 card",
+  "kind": "exact",
+  "ctx": "smart_policy.js, cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Halve the ATK of a monster and increase the ATK of another",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Select the monster to halve its ATK",
+  "kind": "exact",
+  "ctx": "mobile.js, cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Reduce DEF to 0",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Normal Summon (\"Legion the Fiend Jester\")",
+  "kind": "exact",
+  "ctx": "era-cards.json, opponent-card-exceptions.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Special Summon (\"Megarock Dragon\")",
+  "kind": "exact",
+  "ctx": "era-cards.json, opponent-card-exceptions.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Show only these cards from this pack",
+  "kind": "exact",
+  "ctx": "card-links.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Relic effect",
+  "kind": "exact",
+  "ctx": "mobile.js, duel.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "FLIP: Both players can remove from play up to 3 monsters from their opponent's Graveyard.",
+  "kind": "exact",
+  "ctx": "cards.json, era-cards.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Lower uses less power.",
+  "kind": "exact",
+  "ctx": "mobile.js, idle-bets.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Behind monsters with 2000 or more ATK.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "On heavy hits and big summons.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Flashes, sparkles and big damage numbers.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "OVERKILL, PERFECT and the others.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Red field and heartbeat at low LP.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Chain badges and a darker field.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "When high-Level monsters land.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "The \"+500 ATK\" texts.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Full hand and low Deck.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Coin bursts and shop reels.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "The \"+15 Tribute Summon\" texts.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "On big hits and chain prompts.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Backs up after each duel; a code restores it on any device.",
+  "kind": "exact",
+  "ctx": "cloud-save-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Duel with an attack by a monster your opponent owns.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Duel with an attack by \"Right Arm of the Forbidden One\" or \"Left Arm of the Forbidden One\".",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Duel with an attack by a monster with 500 or less ATK.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Duel by reducing your opponent's LP from full to 0 in a single turn.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Duel with a final hit that deals 7,000 or more damage beyond your opponent's remaining LP.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Duel with 100 LP or less.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Duel with 4,000 or more LP after falling to 1,000 LP or less.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Duel while your opponent controls more monsters than you.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Duel with no cards left in your Deck.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win the Duel without Summoning or Setting a monster.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Destroy 4 or more of your opponent's cards with a single card effect.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Tribute Summon a monster by Tributing 3 monsters.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Control 3 face-up monsters with the same name.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Control 3 different Divine-Beast monsters at the same time.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Get heads on 3 coin tosses in a row.",
+  "kind": "exact",
+  "ctx": "duel_rewards.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "??? RANDOMIZED ???",
+  "kind": "exact",
+  "ctx": "card-inspection.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} Monsters",
+  "kind": "pattern",
+  "ctx": "mobile.js, cpu-combos.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} Spells",
+  "kind": "pattern",
+  "ctx": "mobile.js, cpu-card-plans.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} Traps",
+  "kind": "pattern",
+  "ctx": "mobile.js, deck_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "★ All",
+  "kind": "exact",
+  "ctx": "mobile.js, mark-all.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Summon Cut-ins",
+  "kind": "exact",
+  "ctx": "mobile.js, effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Fusion Summons and legendary monsters.",
+  "kind": "exact",
+  "ctx": "effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Skip Pack Animations",
+  "kind": "exact",
+  "ctx": "mobile.js, pack-opening.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Portrait",
+  "kind": "exact",
+  "ctx": "mobile.js, encounter-reveal.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Landscape",
+  "kind": "exact",
+  "ctx": "mobile.js, idle-bets.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Played by",
+  "kind": "exact",
+  "ctx": "sandbox-setup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Use campaign deck",
+  "kind": "exact",
+  "ctx": "sandbox-setup.js, cpu-setup-view.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Rename",
+  "kind": "exact",
+  "ctx": "cpu-deck-editor.js, system-strings.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Name your deck",
+  "kind": "exact",
+  "ctx": "cpu-deck-editor.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Create",
+  "kind": "exact",
+  "ctx": "mobile.js, audio-balance.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Close the shop tour",
+  "kind": "exact",
+  "ctx": "shop-tour.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Spin/Slots Effects",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Original Japanese Names",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Auto-Pick Single Choices",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Add this card",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Expires in 24 hours. Each code can be used once.",
+  "kind": "exact",
+  "ctx": "device-sync-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Room already has two players.",
+  "kind": "exact",
+  "ctx": "add_nov23_room_seat_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Player 2's seat in this run belongs to the device that joined it. Rejoin from that device, or ask the host to open a new room.",
+  "kind": "exact",
+  "ctx": "add_nov23_room_seat_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Trading is available in the deck editor after your first duel.",
+  "kind": "exact",
+  "ctx": "tag_campaign.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your internet works, but this PC can't reach the game's online servers. A firewall, antivirus web protection, VPN or DNS filter is probably blocking them. The Windows app connects through Microsoft Edge WebView2 (msedgewebview2.exe), so allow that program too, not only the game. Your progress on this device is safe.",
+  "kind": "exact",
+  "ctx": "online-status.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your internet works, but this device can't reach the game's online servers. A firewall, antivirus web protection, VPN or DNS filter is probably blocking them. Your progress on this device is safe.",
+  "kind": "exact",
+  "ctx": "online-status.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Linux app",
+  "kind": "exact",
+  "ctx": "mobile.js, audio-balance.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Windows app",
+  "kind": "exact",
+  "ctx": "mobile.js, run-card.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Hotkeys",
+  "kind": "exact",
+  "ctx": "mobile.js, card-nav.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Click a key, then press the new one. Esc cancels and Delete clears it. If another action already uses that key, the two swap.",
+  "kind": "exact",
+  "ctx": "hotkeys-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "General",
+  "kind": "exact",
+  "ctx": "mobile.js, deck_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choices",
+  "kind": "exact",
+  "ctx": "mobile.js, deck_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Shop and deck",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Menus",
+  "kind": "exact",
+  "ctx": "mobile.js, mark-all.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Back / Close window",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Inspect the card under the mouse",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Open Settings",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Next phase (confirms a waiting selection first)",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Confirm selection or activation",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Cancel / Do not chain",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Go to the Battle Phase",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Go to Main Phase 2",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "End turn",
+  "kind": "exact",
+  "ctx": "engine.js, hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Change chain mode",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Open or close the duel log",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Duel options",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose option {0}",
+  "kind": "pattern",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Card menu, chain or selection choices in a duel; the opponents on the duel select screen.",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Works on every screen with cards.",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Buy the selected items",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Edit deck / Back to shop",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Previous tab",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Next tab",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Main menu: previous",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Main menu: next",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Card window: previous card",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Card window: next card",
+  "kind": "exact",
+  "ctx": "hotkeys.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Hotkeys reset to default",
+  "kind": "exact",
+  "ctx": "hotkeys-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Press a key…",
+  "kind": "exact",
+  "ctx": "hotkeys-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Same key as: {0}",
+  "kind": "pattern",
+  "ctx": "hotkeys-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Swapped with: {0}",
+  "kind": "pattern",
+  "ctx": "hotkeys-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "That key can't be used: Esc, Tab, Delete and the browser's F keys keep their own jobs.",
+  "kind": "exact",
+  "ctx": "hotkeys-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Space",
+  "kind": "exact",
+  "ctx": "mobile.js, deck_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Online play needs the latest official version of the game. Modified versions need their own servers: see SELF-HOSTING.md on GitHub.",
+  "kind": "exact",
+  "ctx": "add_nov24_official_servers_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Too many requests from your network. Wait a minute and try again.",
+  "kind": "exact",
+  "ctx": "add_nov24_official_servers_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose a character, open their four starting boosters plus one booster each from three other duelists' packs, and build a deck of at least 20 cards. After each duel both players draft: the loser picks one relic and one character pack (three boosters) first, then the winner. The minimum deck grows to 30, then 40 cards. Relics are active in every later duel. First to 3 wins takes the match; if both agree, play on to 6, 9 and more. Maximum three copies by card name, no banned list or siding, 8,000 LP each.",
+  "kind": "exact",
+  "ctx": "draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Support",
+  "kind": "exact",
+  "ctx": "mobile.js, cpu-combos.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "\"Destiny Board\" and \"Spirit Message\" cards your card pool is missing come first.",
+  "kind": "exact",
+  "ctx": "archetype_relics.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Easy mode",
+  "kind": "exact",
+  "ctx": "mobile.js, difficulty-preference.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Easy",
+  "kind": "exact",
+  "ctx": "mobile.js, difficulty-preference.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "EASY MODE",
+  "kind": "exact",
+  "ctx": "run-card.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "EASY RUN CLEARED",
+  "kind": "exact",
+  "ctx": "run-card.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Easy mode bonus",
+  "kind": "exact",
+  "ctx": "easy_mode.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "No boss curses. Heal 2,000 LP after every duel (up to 8,000 LP). 25% more coins. Shadow relics can be skipped. Starts with 4 removal cards. Easy runs earn no achievements or unlocks.",
+  "kind": "exact",
+  "ctx": "add_nov24_easy_mode_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Skip shadow relic",
+  "kind": "exact",
+  "ctx": "mobile.js, tag-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Easy runs earn no achievements or unlocks.",
+  "kind": "exact",
+  "ctx": "mobile.js, mod_modes.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your opponent asks for a pause of up to 3 minutes.",
+  "kind": "exact",
+  "ctx": "collector-clock.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Pause requested. Waiting for your opponent…",
+  "kind": "exact",
+  "ctx": "collector-clock.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Duel paused",
+  "kind": "exact",
+  "ctx": "collector-clock.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your opponent declined the pause.",
+  "kind": "exact",
+  "ctx": "collector-clock.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Accept",
+  "kind": "exact",
+  "ctx": "mobile.js, collector-clock.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Request pause ({0} left)",
+  "kind": "pattern",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your opponent's turn timer ran out, so you won this duel.",
+  "kind": "exact",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your turn timer ran out, so you lost this duel.",
+  "kind": "exact",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "View your deck",
+  "kind": "exact",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Hide your deck",
+  "kind": "exact",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Turn timer and pauses",
+  "kind": "exact",
+  "ctx": "collector-introduction.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "The turn timer turns red in its last minute. Every Summon, Set or activation gives you 15 seconds back, up to 3 minutes. Running out of time loses that duel, not the whole match. Twice per match you can ask for a pause of up to 3 minutes from Options; your opponent has to accept it.",
+  "kind": "exact",
+  "ctx": "collector-introduction.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "10K player survey",
+  "kind": "exact",
+  "ctx": "add_nov24_survey_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "No thank you",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Before we start",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Optional. You can skip this, like every question.",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Country",
+  "kind": "exact",
+  "ctx": "add_nov24_survey_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Skip",
+  "kind": "exact",
+  "ctx": "mobile.js, smart_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Who is your favourite character to play as?",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Who is your least favourite character to play as?",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "What is your favourite normal relic?",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "What is your favourite shadow relic?",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "What is your favourite fused relic?",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Who is your favourite opponent?",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Who is your least favourite opponent?",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "What is your favourite online game mode?",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Dandelion Token",
+  "kind": "exact",
+  "ctx": "relic_fusions.py, custom-tokens.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Special Summoned with the effect of the \"Eternal Garden\" relic.",
+  "kind": "exact",
+  "ctx": "custom-tokens.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "CPU Action Delay",
+  "kind": "exact",
+  "ctx": "mobile.js, tag-session.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "CPU Stats",
+  "kind": "exact",
+  "ctx": "mobile.js, global-stats.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Opening duel",
+  "kind": "exact",
+  "ctx": "mobile.js, idle-bets.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "No CPU duels recorded yet.",
+  "kind": "exact",
+  "ctx": "mobile.js, idle-bets.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "CPU wins",
+  "kind": "exact",
+  "ctx": "mobile.js, global-stats.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "CPU losses",
+  "kind": "exact",
+  "ctx": "mobile.js, global-stats.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "CPU win rate",
+  "kind": "exact",
+  "ctx": "mobile.js, global-stats.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "CPU stats are temporarily unavailable.",
+  "kind": "exact",
+  "ctx": "global-stats.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Banish relic",
+  "kind": "exact",
+  "ctx": "relic-lock.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Keep relic",
+  "kind": "exact",
+  "ctx": "relic-lock.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Only relics in stock can be banished.",
+  "kind": "exact",
+  "ctx": "campaign_expansion.py, tag_campaign.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "a banish",
+  "kind": "exact",
+  "ctx": "relic-lock.js, campaign_expansion.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Where are you from?",
+  "kind": "exact",
+  "ctx": "survey-150k.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Sandbox",
+  "kind": "exact",
+  "ctx": "mobile.js, free-tag-duel.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Sandbox duel",
+  "kind": "exact",
+  "ctx": "mobile.js, mobile_backend.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "8,000 LP each",
+  "kind": "exact",
+  "ctx": "draft-ui.js, sandbox-setup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Nothing is saved",
+  "kind": "exact",
+  "ctx": "mobile.js, sandbox-setup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Duel with this deck",
+  "kind": "exact",
+  "ctx": "sandbox-setup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose relics",
+  "kind": "exact",
+  "ctx": "sandbox-setup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose relics · {0}/{1}",
+  "kind": "pattern",
+  "ctx": "sandbox-setup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Relic name or effect",
+  "kind": "exact",
+  "ctx": "sandbox-setup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Chosen only",
+  "kind": "exact",
+  "ctx": "sandbox-setup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0}/{1} chosen",
+  "kind": "pattern",
+  "ctx": "mobile.js, cpu-card-plans.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Up to {0} relics per side.",
+  "kind": "pattern",
+  "ctx": "sandbox-setup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Saved deck",
+  "kind": "exact",
+  "ctx": "mobile.js, random-cards.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "You can only import a run between duels, not during a duel. Finish the duel first, then import the run.",
+  "kind": "exact",
+  "ctx": "collector-ui.js, collector.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "In a duel: import it between duels",
+  "kind": "exact",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "This save slot has no run to import. Choose another saved run.",
+  "kind": "exact",
+  "ctx": "collector.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "This run has ended and cannot be imported. Choose a run that is still going.",
+  "kind": "exact",
+  "ctx": "collector.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "New Deck",
+  "kind": "exact",
+  "ctx": "collection-decks.js, cpu-deck-editor.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Save deck",
+  "kind": "exact",
+  "ctx": "cpu-deck-editor.js, deck-slots.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Saved ✓",
+  "kind": "exact",
+  "ctx": "cpu-deck-editor.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deck saved. Find it in My decks.",
+  "kind": "exact",
+  "ctx": "cpu-deck-editor.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Unready",
+  "kind": "exact",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "You are ready. Press Unready to change your deck.",
+  "kind": "exact",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Tag team bonus",
+  "kind": "exact",
+  "ctx": "campaign_expansion.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Other monster types:",
+  "kind": "exact",
+  "ctx": "card-links.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Delete \"{0}\"? This can't be undone.",
+  "kind": "pattern",
+  "ctx": "collection-decks.js, cpu-deck-editor.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deleted \"{0}\".",
+  "kind": "pattern",
+  "ctx": "cpu-deck-editor.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Link ID {0} · Last sync {1}",
+  "kind": "pattern",
+  "ctx": "device-sync-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Last error: {0}",
+  "kind": "pattern",
+  "ctx": "device-sync-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Or join another device's link with its code",
+  "kind": "exact",
+  "ctx": "device-sync-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Open seat",
+  "kind": "exact",
+  "ctx": "draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "All four players must be ready to open boosters.",
+  "kind": "exact",
+  "ctx": "draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "An opponent",
+  "kind": "exact",
+  "ctx": "mobile.js, smart_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your team goes first",
+  "kind": "exact",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "The other team goes first",
+  "kind": "exact",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} disconnected · Reconnect time remaining {1}:{2}",
+  "kind": "pattern",
+  "ctx": "collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Keep playing? If all four agree, the goal becomes {0} wins and the drafts go on.",
+  "kind": "pattern",
+  "ctx": "draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "You want to continue. Waiting for {0} more…",
+  "kind": "pattern",
+  "ctx": "draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Someone wants to continue!",
+  "kind": "exact",
+  "ctx": "draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Leaving now gives the other team the match win, for you and your partner.",
+  "kind": "exact",
+  "ctx": "draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Only the host can change teams, before the draft starts.",
+  "kind": "exact",
+  "ctx": "add_nov26_2v2_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "This 2v2 room already has four players.",
+  "kind": "exact",
+  "ctx": "add_nov26_2v2_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "This is a 2v2 room. Update or refresh the game to join it.",
+  "kind": "exact",
+  "ctx": "add_nov26_2v2_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Wait for your turn to pick.",
+  "kind": "exact",
+  "ctx": "add_nov26_2v2_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deck Attribute and Type Counts",
+  "kind": "exact",
+  "ctx": "mobile.js, deck-counts.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Team A",
+  "kind": "exact",
+  "ctx": "collector-rules.js, draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Team B",
+  "kind": "exact",
+  "ctx": "collector-rules.js, draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Drag a player to another slot to change teams.",
+  "kind": "exact",
+  "ctx": "draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "The host arranges the teams.",
+  "kind": "exact",
+  "ctx": "draft-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Drag a player to another slot.",
+  "kind": "exact",
+  "ctx": "add_nov26_2v2_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Round {0} of {1}",
+  "kind": "pattern",
+  "ctx": "mobile.js, encounter-reveal.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Show in room list",
+  "kind": "exact",
+  "ctx": "room-list.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Open rooms",
+  "kind": "exact",
+  "ctx": "room-list.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Loading open rooms…",
+  "kind": "exact",
+  "ctx": "room-list.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "The room list is not available right now.",
+  "kind": "exact",
+  "ctx": "room-list.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "No open rooms right now. Host one, or enter a code below.",
+  "kind": "exact",
+  "ctx": "room-list.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "LVL",
+  "kind": "exact",
+  "ctx": "mobile.js, challenge-level.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Good connection",
+  "kind": "exact",
+  "ctx": "room-list.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Fair connection",
+  "kind": "exact",
+  "ctx": "room-list.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Weak connection",
+  "kind": "exact",
+  "ctx": "room-list.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Connection unknown",
+  "kind": "exact",
+  "ctx": "room-list.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} of {1} chosen. Choose 1 more.",
+  "kind": "pattern",
+  "ctx": "experience-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} of {1} chosen. Choose {2} more.",
+  "kind": "pattern",
+  "ctx": "experience-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your Microsoft Edge WebView2 Runtime is out of date, which stops the game from reaching its online servers. Update it from Microsoft's WebView2 Runtime download page, then restart the game. Your progress on this device is safe.",
+  "kind": "exact",
+  "ctx": "online-status.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your ★ cards in this pack",
+  "kind": "exact",
+  "ctx": "mobile.js, card-marks.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "For this run only. A new run starts with empty slots.",
+  "kind": "exact",
+  "ctx": "deck-slots.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Empty slot",
+  "kind": "exact",
+  "ctx": "deck-slots.js, tournament-setup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deck {0}",
+  "kind": "pattern",
+  "ctx": "mobile.js, cpu-combos.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Same as now",
+  "kind": "exact",
+  "ctx": "deck-slots.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} main",
+  "kind": "pattern",
+  "ctx": "mobile.js, battle-planner.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} Extra",
+  "kind": "pattern",
+  "ctx": "mobile.js, cpu-combos.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Save over",
+  "kind": "exact",
+  "ctx": "mobile.js, deck-slots.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Save over Deck {0}?",
+  "kind": "pattern",
+  "ctx": "mobile.js, tag-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deck {0} will be replaced by the deck you are editing.",
+  "kind": "pattern",
+  "ctx": "deck-slots.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deck {0} saved.",
+  "kind": "pattern",
+  "ctx": "mobile.js, smart_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deck {0} loaded.",
+  "kind": "pattern",
+  "ctx": "mobile.js, collector-ui.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Duel Music",
+  "kind": "exact",
+  "ctx": "music-picker.js, effect-options.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "BUY ALL",
+  "kind": "exact",
+  "ctx": "add_nov27c_terms.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Wins: {0} · Losses: {1}",
+  "kind": "pattern",
+  "ctx": "global-stats.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "CPU wins: {0} · CPU losses: {1}",
+  "kind": "pattern",
+  "ctx": "global-stats.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Buy all",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Tap an opponent to choose the track you hear against them. Boss duels keep the boss's music.",
+  "kind": "exact",
+  "ctx": "music-picker.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Custom track",
+  "kind": "exact",
+  "ctx": "music-picker.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Chosen",
+  "kind": "exact",
+  "ctx": "mobile.js, deck_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "For all",
+  "kind": "exact",
+  "ctx": "mobile.js, music-picker.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Reset all to default",
+  "kind": "exact",
+  "ctx": "music-picker.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your music",
+  "kind": "exact",
+  "ctx": "mobile.js, character-settings.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "One track that plays in every duel with this duelist, except boss duels.",
+  "kind": "exact",
+  "ctx": "character-settings.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose track",
+  "kind": "exact",
+  "ctx": "mobile.js, character-settings.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Change the equipped monster's battle position",
+  "kind": "exact",
+  "ctx": "engine.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Tribute this card: the equipped monster can attack directly this turn",
+  "kind": "exact",
+  "ctx": "engine.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Controller Input",
+  "kind": "exact",
+  "ctx": "mobile.js, gamepad.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Halve that damage (rounded down).",
+  "kind": "exact",
+  "ctx": "approved_relics.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Every save slot holds a run. Free a save slot to play this secret duel.",
+  "kind": "exact",
+  "ctx": "secret_challenge.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose your reward deck first.",
+  "kind": "exact",
+  "ctx": "tag_campaign.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose your reward deck before starting the duel.",
+  "kind": "exact",
+  "ctx": "campaign_expansion.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "This is this device's own code, and its save has not reached the cloud yet. Stay online for a minute, then try again.",
+  "kind": "exact",
+  "ctx": "device-backup.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "The Chef",
+  "kind": "exact",
+  "ctx": "smart_policy.js, duel.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Animal March",
+  "kind": "exact",
+  "ctx": "deck_policy.js, smart_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Daedalus",
+  "kind": "exact",
+  "ctx": "cpu-combos.js, deck_policy.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Reveal hands",
+  "kind": "exact",
+  "ctx": "watch-duel.js, library-blocks.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Hide hands",
+  "kind": "exact",
+  "ctx": "system-strings.js, watch-duel.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Turn {0} · {1}",
+  "kind": "pattern",
+  "ctx": "mobile.js, cpu-combos.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Reveal hands / sets",
+  "kind": "exact",
+  "ctx": "watch-duel.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Hide hands / sets",
+  "kind": "exact",
+  "ctx": "watch-duel.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Anonymous totals only.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Card sleeve unlocked",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose it in Settings › Display.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Card sleeve unlocked: {0}",
+  "kind": "pattern",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Every card sleeve can be chosen in Cosmetics. Achievements are unchanged.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Showing only {0}",
+  "kind": "pattern",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "No cards in this pack match.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Shadow relic effect",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Cards per row in the deck editor.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deck and collection side by side.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Time to chain on the opponent’s turn.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Copies of a card show as one card in the deck editor.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Only your own actions.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Greyed-out Activate buttons tell you why.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Picks the zone for your cards.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Fewer decorative effects.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Uses less battery.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Fixes flickering in some browsers.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your last 100 duels. Uploading them helps improve the CPU; no account details are sent.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Opened packs go straight to the summary of your pulls.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Angry Grandpa is beaten! Your run continues with your relics.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Boss and reward slot reels spin before they stop.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Duelists use their original Japanese names. Card names stay the same.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "When a prompt has only one possible card, it is picked for you.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your deck needs {0} more cards",
+  "kind": "pattern",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Your deck needs 1 more card",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "These are the strongest cards in your collection that fit. You can still swap any of them afterwards.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Keep building",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Add these {0}",
+  "kind": "pattern",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "No other card in your collection fits this deck.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Sound effects are off",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "This device could not play the game's sound effects, so the game runs without them.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "The Linux app plays sound through GStreamer. Install its \"good\" plugins and libav with your package manager, then restart the game:",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Updating your browser, or trying another one, usually fixes this.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Close the app and open it again. If it keeps happening, update your system (WebKitGTK), then press Copy details and send them to us on Discord.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Close the app and open it again. If it keeps happening, update Windows and Microsoft Edge WebView2, then press Copy details and send them to us on Discord.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Music is off",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "This device cannot play the game's music, so the game runs without it.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Removal and control",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose 1, or skip it. Its benefit and drawback last for this run.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Used this duel.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Extra wait before each CPU action.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Loading CPU results…",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Search opponents",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "No matching opponents.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "No duels against this CPU yet.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "No CPU duels for this duelist yet.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Any deck, any opponent, any relics. Nothing is saved.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "The opponent has no relics.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Nothing was saved.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Free Duel · Nothing was saved.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Free Duel could not start: {0}",
+  "kind": "pattern",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Relic Seal negates half of your relics until this duel ends.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Show how many monsters of each Attribute and Type your Deck holds.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Default track",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Default · {0}",
+  "kind": "pattern",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Each opponent's music plays",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} · Your music",
+  "kind": "pattern",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Plays in every duel with this duelist, except boss duels.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Track set for every opponent.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Every opponent plays their own track again.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Each collector's own music",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Turn off to ignore gamepads and controllers.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "This browser cleared the game's saved data while it was open. Your progress and cloud save settings were put back. Add the game to your Home Screen to keep its data safe.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Cannot be Special Summoned",
+  "kind": "exact",
+  "ctx": "smart_policy.js, randomizer.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deck Editor",
+  "kind": "exact",
+  "ctx": "mobile.js, card-search.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "On after restart",
+  "kind": "exact",
+  "ctx": "mod-manager.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Needs your trust",
+  "kind": "exact",
+  "ctx": "mod-manager.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Mods folder",
+  "kind": "exact",
+  "ctx": "mod-folder.js, mod-loader.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Mods folder:",
+  "kind": "exact",
+  "ctx": "mod-folder.js, mod-loader.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Attack Position",
+  "kind": "exact",
+  "ctx": "mobile.js, battle-planner.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Defense Position",
+  "kind": "exact",
+  "ctx": "mobile.js, battle-planner.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} installed.",
+  "kind": "pattern",
+  "ctx": "hand-drag.js, mod-folder.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "No changes found.",
+  "kind": "exact",
+  "ctx": "mod-manager.js, mod-test.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Leave duel",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Enter an amount.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Save copies",
+  "kind": "exact",
+  "ctx": "mod-manager.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Save copies…",
+  "kind": "exact",
+  "ctx": "mod-manager.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Restore a save copy",
+  "kind": "exact",
+  "ctx": "mod-manager.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Options…",
+  "kind": "exact",
+  "ctx": "mod-manager.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Trust…",
+  "kind": "exact",
+  "ctx": "mod-manager.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Start a run first.",
+  "kind": "exact",
+  "ctx": "mod-events.js, cloud-backup-now.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Trade",
+  "kind": "exact",
+  "ctx": "mobile.js, cpu-combos.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deck test",
+  "kind": "exact",
+  "ctx": "mod-deck-test.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Deck test done",
+  "kind": "exact",
+  "ctx": "mod-deck-test.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Mod test",
+  "kind": "exact",
+  "ctx": "mod-test.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Play without it",
+  "kind": "exact",
+  "ctx": "mod-test.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Test a mod",
+  "kind": "exact",
+  "ctx": "mod-test.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Waiting for the Mod Maker…",
+  "kind": "exact",
+  "ctx": "mod-test.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Add to hand",
+  "kind": "exact",
+  "ctx": "cheat-mode.js, randomizer.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Add to your cards",
+  "kind": "exact",
+  "ctx": "cheat-mode.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Heal",
+  "kind": "exact",
+  "ctx": "mobile.js, cpu-combos.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Set LP",
+  "kind": "exact",
+  "ctx": "cheat-mode.js, library-blocks.json (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Run LP",
+  "kind": "exact",
+  "ctx": "cheat-mode.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Yours",
+  "kind": "exact",
+  "ctx": "cheat-mode.js, relic_fusions.py (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Other contributors",
+  "kind": "exact",
+  "ctx": "credits.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Special thanks",
+  "kind": "exact",
+  "ctx": "credits.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "And more.",
+  "kind": "exact",
+  "ctx": "credits.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Fonts:",
+  "kind": "exact",
+  "ctx": "credits.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Card and set data:",
+  "kind": "exact",
+  "ctx": "credits.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "The game is made by",
+  "kind": "exact",
+  "ctx": "credits.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Additional Normal Summon",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Normal Summon ({0})",
+  "kind": "pattern",
+  "ctx": "mobile.js, cpu-combos.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Specials",
+  "kind": "exact",
+  "ctx": "mobile.js, sleeve-metrics.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} card pictures",
+  "kind": "pattern",
+  "ctx": "mobile.js, run-card.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} card picture",
+  "kind": "pattern",
+  "ctx": "mobile.js, character-settings.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} code file",
+  "kind": "pattern",
+  "ctx": "mod-format.js, mod-test.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} code files",
+  "kind": "pattern",
+  "ctx": "mod-format.js, mod-test.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Earned in your last duel.",
+  "kind": "exact",
+  "ctx": "coin-scorecard.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} MB artwork read",
+  "kind": "pattern",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Replays are kept in the game's own storage on this device. The Windows, Linux and Android apps also save each duel as a file in their Replays folder. Clearing the game's data deletes the replays kept in the game. They are only uploaded when you press Upload Replays or send a flag.",
+  "kind": "exact",
+  "ctx": "mobile.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Win by a turn to collect every bonus from that turn on. Past turn {0}, each extra turn costs coins: {1}, then 3 more per turn every 10 turns. Turns count both players, and a slow win still pays at least {2}.",
+  "kind": "pattern",
+  "ctx": "coin-scorecard.js (added for Arabic 2026-12-26)"
  }
 ]

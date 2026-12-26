@@ -102,6 +102,16 @@ html[lang="ar"]
   unicode-bidi: plaintext;
 }
 
+/* The line at the foot of the main menu is centred and names EDOPro in the middle of the Arabic words. */
+html[lang="ar"] .title > small {
+  unicode-bidi: plaintext;
+}
+
+/* The "New" badge on a card: Arabic dots hang below the letters, where its Latin line height cuts them off. */
+html[lang="ar"] .cardbtn .new-card-marker {
+  line-height: 1.8;
+}
+
 /* The duel screen as a whole stays left-to-right so the board geometry never flips. */
 html[lang="ar"] .duel {
   direction: ltr;
