@@ -45340,5 +45340,581 @@
   "en": "Win by a turn to collect every bonus from that turn on. Past turn {0}, each extra turn costs coins: {1}, then 3 more per turn every 10 turns. Turns count both players, and a slow win still pays at least {2}.",
   "kind": "pattern",
   "ctx": "coin-scorecard.js (added for Arabic 2026-12-26)"
+ },
+ {
+  "group": "ui",
+  "en": "Pick a card name from the list.",
+  "kind": "exact",
+  "ctx": "Cheat mode: message when no card is chosen"
+ },
+ {
+  "group": "ui",
+  "en": "There is no shop before this duel. Check your deck, then choose your opponent.",
+  "kind": "exact",
+  "ctx": "Campaign: shown instead of the shop"
+ },
+ {
+  "group": "ui",
+  "en": "Could not check for updates. Try again later.",
+  "kind": "exact",
+  "ctx": "Settings: update check failed"
+ },
+ {
+  "group": "ui",
+  "en": "{0} after turn {1}, {2} after turn {3}, {4} after turn {5}",
+  "kind": "pattern",
+  "ctx": "Coin window: the coin costs per turn inside the pace note"
+ },
+ {
+  "group": "ui",
+  "en": "Pack",
+  "kind": "exact",
+  "ctx": "Shop: name of a booster pack that has none"
+ },
+ {
+  "group": "ui",
+  "en": "Choose how to Summon",
+  "kind": "exact",
+  "ctx": "Duel: heading of the choice between ways to Normal Summon"
+ },
+ {
+  "group": "ui",
+  "en": "Choose how to Set",
+  "kind": "exact",
+  "ctx": "Duel: heading of the choice between ways to Set a monster"
+ },
+ {
+  "group": "ui",
+  "en": "Additional Set",
+  "kind": "exact",
+  "ctx": "Duel: way to Set a monster, an extra Normal Set"
+ },
+ {
+  "group": "ui",
+  "en": "Normal Summon (another way)",
+  "kind": "exact",
+  "ctx": "Duel: way to Summon that has no name of its own"
+ },
+ {
+  "group": "ui",
+  "en": "Set (another way)",
+  "kind": "exact",
+  "ctx": "Duel: way to Set a monster that has no name of its own"
+ },
+ {
+  "group": "ui",
+  "en": "Attributes: LIGHT, DARK, WATER.",
+  "kind": "exact",
+  "ctx": "Pack description: the Attributes of its cards"
+ },
+ {
+  "group": "ui",
+  "en": "Secret Rare",
+  "kind": "exact",
+  "ctx": "Pack opening: rarity a mod gives a card"
+ },
+ {
+  "group": "ui",
+  "en": "Ultimate Rare",
+  "kind": "exact",
+  "ctx": "Pack opening: rarity a mod gives a card"
+ },
+ {
+  "group": "ui",
+  "en": "Ghost Rare",
+  "kind": "exact",
+  "ctx": "Pack opening: rarity a mod gives a card"
+ },
+ {
+  "group": "ui",
+  "en": "Gold Rare",
+  "kind": "exact",
+  "ctx": "Pack opening: rarity a mod gives a card"
+ },
+ {
+  "group": "ui",
+  "en": "Opponent's",
+  "kind": "exact",
+  "ctx": "Cheat mode: whose hand gets the card"
+ },
+ {
+  "group": "ui",
+  "en": "Curses take effect from the next duel.",
+  "kind": "exact",
+  "ctx": "Cheat mode: note under the curses"
+ },
+ {
+  "group": "ui",
+  "en": "Goes to your card pool for the deck editor.",
+  "kind": "exact",
+  "ctx": "Cheat mode: note under Add to your cards"
+ },
+ {
+  "group": "ui",
+  "en": "Start a duel to change Life Points or add cards to a hand.",
+  "kind": "exact",
+  "ctx": "Cheat mode: Duel tab while no duel is running"
+ },
+ {
+  "group": "ui",
+  "en": "Tap a relic to add it, tap an owned one to remove it. Sets that complete a fusion fuse as usual.",
+  "kind": "exact",
+  "ctx": "Cheat mode: note under the relics"
+ },
+ {
+  "group": "ui",
+  "en": "The card can be used from the next prompt on.",
+  "kind": "exact",
+  "ctx": "Cheat mode: note under Add to hand"
+ },
+ {
+  "group": "ui",
+  "en": "Your LP between duels. Never below 1.",
+  "kind": "exact",
+  "ctx": "Cheat mode: note under Run LP"
+ },
+ {
+  "group": "ui",
+  "en": ", with a lot of help from players on Discord and itch.io. Thank you all.",
+  "kind": "exact",
+  "ctx": "Credits: follows the creator's name"
+ },
+ {
+  "group": "ui",
+  "en": "The other languages are AI translations, with corrections from",
+  "kind": "exact",
+  "ctx": "Credits: followed by names"
+ },
+ {
+  "group": "ui",
+  "en": "{0} picture or sound",
+  "kind": "pattern",
+  "ctx": "Mods window: what a mod changes (one)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} pictures and sounds",
+  "kind": "pattern",
+  "ctx": "Mods window: what a mod changes (several)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} game data file changed",
+  "kind": "pattern",
+  "ctx": "Mods window: what a mod changes (one)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} game data files changed",
+  "kind": "pattern",
+  "ctx": "Mods window: what a mod changes (several)"
+ },
+ {
+  "group": "ui",
+  "en": "texts in {0} language",
+  "kind": "pattern",
+  "ctx": "Mods window: what a mod changes (one)"
+ },
+ {
+  "group": "ui",
+  "en": "texts in {0} languages",
+  "kind": "pattern",
+  "ctx": "Mods window: what a mod changes (several)"
+ },
+ {
+  "group": "ui",
+  "en": "screen style changes",
+  "kind": "exact",
+  "ctx": "Mods window: what a mod changes"
+ },
+ {
+  "group": "ui",
+  "en": "Contains code ({0} file).",
+  "kind": "pattern",
+  "ctx": "Mods window: warning on a mod with code (one file)"
+ },
+ {
+  "group": "ui",
+  "en": "Contains code ({0} files).",
+  "kind": "pattern",
+  "ctx": "Mods window: warning on a mod with code (several files)"
+ },
+ {
+  "group": "ui",
+  "en": "Replaces the installed v{0}.",
+  "kind": "pattern",
+  "ctx": "Mods window: installing another version of a mod"
+ },
+ {
+  "group": "ui",
+  "en": "Installed from the mods folder: {0}",
+  "kind": "pattern",
+  "ctx": "Message at the start: mods taken from the mods folder"
+ },
+ {
+  "group": "ui",
+  "en": "Mods were skipped because the last start did not finish. Open Mods to restart with them.",
+  "kind": "exact",
+  "ctx": "Message at the start"
+ },
+ {
+  "group": "ui",
+  "en": "Changes apply after the game restarts. Online rooms pair only players with the same mod options.",
+  "kind": "exact",
+  "ctx": "Mods window: note under a mod's options"
+ },
+ {
+  "group": "ui",
+  "en": "The save replaced by a restore",
+  "kind": "exact",
+  "ctx": "Save copies: the save that was in use before a restore"
+ },
+ {
+  "group": "ui",
+  "en": "Before {0} played on this save",
+  "kind": "pattern",
+  "ctx": "Save copies: {0} = the mods that were on"
+ },
+ {
+  "group": "ui",
+  "en": "Before mods played on this save",
+  "kind": "exact",
+  "ctx": "Save copies: when the mods' names are not known"
+ },
+ {
+  "group": "ui",
+  "en": "No copies yet: one is made the first time mods play on your normal save.",
+  "kind": "exact",
+  "ctx": "Save copies: empty list"
+ },
+ {
+  "group": "ui",
+  "en": "Mods never change the game's own files. When mods play on your normal save, the game first keeps a copy of that save here, so you can always go back to it. Restoring keeps your current save as a copy too.",
+  "kind": "exact",
+  "ctx": "Save copies: explanation at the top"
+ },
+ {
+  "group": "ui",
+  "en": "Put your save back to this copy? Your current save is kept as a copy too. The game restarts.",
+  "kind": "exact",
+  "ctx": "Save copies: question before a restore"
+ },
+ {
+  "group": "ui",
+  "en": "Your save was put back to the copy from {0}.",
+  "kind": "pattern",
+  "ctx": "Mods window after a restore; {0} = date and time"
+ },
+ {
+  "group": "ui",
+  "en": "What's new in {0} v{1}",
+  "kind": "pattern",
+  "ctx": "Mods window: a mod's patch notes; {0} = mod, {1} = version"
+ },
+ {
+  "group": "ui",
+  "en": "This update has no patch notes.",
+  "kind": "exact",
+  "ctx": "Mods window: a mod update without notes"
+ },
+ {
+  "group": "ui",
+  "en": "No notes for this version.",
+  "kind": "exact",
+  "ctx": "Mods window: a mod version without notes"
+ },
+ {
+  "group": "ui",
+  "en": "Unlocks and achievements are disabled in this mode.",
+  "kind": "exact",
+  "ctx": "Difficulty of a mod: question before the run starts"
+ },
+ {
+  "group": "ui",
+  "en": "This mod menu does not exist.",
+  "kind": "exact",
+  "ctx": "Mod menu: error"
+ },
+ {
+  "group": "ui",
+  "en": "The code of this mod menu failed.",
+  "kind": "exact",
+  "ctx": "Mod menu: error"
+ },
+ {
+  "group": "ui",
+  "en": "The test uses a save of its own and uploads nothing. Your normal save is not changed, and installed mods are off during the test.",
+  "kind": "exact",
+  "ctx": "Mod test: explanation"
+ },
+ {
+  "group": "ui",
+  "en": "The results are in the Mod Maker too.",
+  "kind": "exact",
+  "ctx": "Deck test: note at the end"
+ },
+ {
+  "group": "ui",
+  "en": "Download the app",
+  "kind": "exact",
+  "ctx": "Web app: title of the window with the app downloads"
+ },
+ {
+  "group": "ui",
+  "en": "Download for Android (APK)",
+  "kind": "exact",
+  "ctx": "Web app: download button"
+ },
+ {
+  "group": "ui",
+  "en": "Download for Windows",
+  "kind": "exact",
+  "ctx": "Web app: download button"
+ },
+ {
+  "group": "ui",
+  "en": "Download for Linux",
+  "kind": "exact",
+  "ctx": "Web app: download button"
+ },
+ {
+  "group": "ui",
+  "en": "Linux (64-bit): extract the download and open ygo-rogue-duelist. The first start downloads the game (about 240 MB). It needs WebKitGTK 4.1, adds itself to your app menu and updates itself.",
+  "kind": "exact",
+  "ctx": "Web app: note under the downloads"
+ },
+ {
+  "group": "ui",
+  "en": "Progress could not be saved",
+  "kind": "exact",
+  "ctx": "Web app: title of the window when saving fails"
+ },
+ {
+  "group": "ui",
+  "en": "Your latest progress is still in this window. Export a backup before closing it. Your previous saved progress has not been replaced.",
+  "kind": "exact",
+  "ctx": "Web app: window when saving fails"
+ },
+ {
+  "group": "ui",
+  "en": "Export current progress",
+  "kind": "exact",
+  "ctx": "Web app: button when saving fails"
+ },
+ {
+  "group": "ui",
+  "en": "Retry saving",
+  "kind": "exact",
+  "ctx": "Web app: button when saving fails"
+ },
+ {
+  "group": "ui",
+  "en": "There is not enough browser storage to save your progress. Free some device space, then retry. Do not clear site data without exporting your save.",
+  "kind": "exact",
+  "ctx": "Web app: why saving failed"
+ },
+ {
+  "group": "ui",
+  "en": "Browser storage is unavailable. Check your browser storage permissions, then retry.",
+  "kind": "exact",
+  "ctx": "Web app: why saving failed"
+ },
+ {
+  "group": "ui",
+  "en": "Champion of Black Magic",
+  "kind": "exact",
+  "ctx": "Booster pack name"
+ },
+ {
+  "group": "ui",
+  "en": "DP",
+  "kind": "exact",
+  "ctx": "Duel: phase button"
+ },
+ {
+  "group": "ui",
+  "en": "SP",
+  "kind": "exact",
+  "ctx": "Duel: phase button"
+ },
+ {
+  "group": "ui",
+  "en": "MP1",
+  "kind": "exact",
+  "ctx": "Duel: phase button"
+ },
+ {
+  "group": "ui",
+  "en": "BP",
+  "kind": "exact",
+  "ctx": "Duel: phase button"
+ },
+ {
+  "group": "ui",
+  "en": "MP2",
+  "kind": "exact",
+  "ctx": "Duel: phase button"
+ },
+ {
+  "group": "ui",
+  "en": "EP",
+  "kind": "exact",
+  "ctx": "Duel: phase button"
+ },
+ {
+  "group": "ui",
+  "en": "Cecelia Pegasus",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Arthur Hawkins",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Valon",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Alister",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Roland",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Leon von Schroeder",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Siegfried von Schroeder",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Kemo",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Leichter",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Sid",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Crump",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Nezbitt",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Gansley",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Johnson",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Aknadin",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Shimon Muran / Simon",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Mahad",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Kisara",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Strings",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Zorc Necrophades",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Thestalos",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Bobasa",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Gozaburo Kaiba",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Johnny Steps",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Aknamkanon",
+  "kind": "exact",
+  "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Seeker",
+  "kind": "exact",
+  "ctx": "Duelist name"
  }
 ]
