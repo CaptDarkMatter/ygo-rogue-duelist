@@ -8296,6 +8296,23 @@ export function smartContext(e, p, L, prompt = null) {
   // Combined worth of the face-up monsters in a list.
   const faceValue = (list) =>
     list.filter(face).reduce((sum, x) => sum + targetValue(x), 0);
+  // Roulette Barrel, or a randomized card with its effect: two dice, then 1 face-up monster (either side's) with one result
+  // as its Level is destroyed.
+  const destroysByDieLevel = (code) =>
+    /\b(?:die twice|two dice)\b.*\bdestroy 1\b.*\bLevel\b/is.test(
+      e.cards.get(code)?.desc || "",
+    );
+  // What choosing `level` is worth: their best monster of that Level; ours, lost, when only we have one; else nothing.
+  function dieLevelValue(level) {
+    const hit = (list) =>
+      list
+        .filter((x) => face(x) && lvl(x) === level)
+        .map((x) => Math.max(1, targetValue(x)));
+    const theirs = hit(enemy),
+      ours = hit(own);
+    if (theirs.length) return Math.max(...theirs);
+    return ours.length ? -Math.min(...ours) : 0;
+  }
   // Wall of Revealing Light's amount (index into the offered amounts): the least that stops their strongest face-up
   // monster, keeping 1000 LP; the core offered 1000 by default, which stopped nothing at T4.
   // Wall of Revealing Light: index of the LP amount to pay (a prompt choice).
@@ -26979,6 +26996,8 @@ export function smartContext(e, p, L, prompt = null) {
     directLethalSummon,
     wanghuDestroys,
     wallPayment,
+    destroysByDieLevel,
+    dieLevelValue,
     necrossPlan: necross,
     sparePiece /* Dec 24 (4d1c9246) */,
     necrossSetFirst,

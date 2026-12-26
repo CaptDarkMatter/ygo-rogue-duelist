@@ -116,6 +116,7 @@ export function watchSnapshot(
       materialSubject: null,
       attacker: null,
       logs: engine.logs,
+      logCodes: engine.logCodes,
       effect: engine.effect?.code ? { code: engine.effect.code } : null,
       resolvingChain: engine.resolvingChain || 0,
       forcedSource: engine.forcedSource || 0,

@@ -16,9 +16,10 @@ const esc = (text) =>
         char
       ],
   );
+// `codes`: the line's own cards when one is randomized (engine.js logCodes); they stand in for the real card of that name.
 // Ids of the cards whose names appear in one log line. Names match only as whole words (letters/digits around them
 // do not count) and the longest name wins, so "Dark Magician Girl" is not read as "Dark Magician".
-export function logCards(text, cards) {
+export function logCards(text, cards, codes = null) {
   let index = indexes.get(cards);
   if (!index) {
     const names = new Map();
@@ -26,6 +27,7 @@ export function logCards(text, cards) {
       if (card.name && !names.has(card.name)) names.set(card.name, card.id);
     index = {
       names,
+      nameOf: new Map(cards.map((card) => [card.id, card.name])),
       pattern: new RegExp(
         "(^|[^\\p{L}\\p{N}])(" +
           [...names.keys()]
@@ -41,8 +43,10 @@ export function logCards(text, cards) {
   index.pattern.lastIndex = 0;
   return [
     ...new Set(
-      [...String(text).matchAll(index.pattern)].map((match) =>
-        index.names.get(match[2]),
+      [...String(text).matchAll(index.pattern)].map(
+        (match) =>
+          (codes || []).find((code) => index.nameOf.get(code) === match[2]) ??
+          index.names.get(match[2]),
       ),
     ),
   ];
@@ -63,14 +67,15 @@ const thumbs = (ids, image) =>
     )
     .join("")}</span>`;
 // HTML of the whole log. Lines like "Turn 3 · ..." become headings. `image(id)` gives a card picture URL, or null for
-// no thumbnails. Rows with cards are buttons (data-do="log-action", data-cards="id,id") handled in mobile.js.
-export function duelLogMarkup(logs, cards, image = null) {
+// no thumbnails. `codes[i]`: line i's own cards (engine.js logCodes). Rows with cards are buttons
+// (data-do="log-action", data-cards="id,id") handled in mobile.js.
+export function duelLogMarkup(logs, cards, image = null, codes = []) {
   return `<div class="duel-log"><p class="log-help">Tap a highlighted action to read the cards involved.</p>${
     logs
-      .map((text) => {
+      .map((text, i) => {
         if (/^Turn \d+ · /.test(text))
           return `<h4 class="log-turn">${esc(text)}</h4>`;
-        const ids = logCards(text, cards);
+        const ids = logCards(text, cards, codes?.[i]);
         return ids.length
           ? `<button class="log-action${side(text)}" data-do="log-action" data-cards="${ids.join(",")}">${image ? thumbs(ids, image) : ""}<span class="log-text">${esc(text)}</span><small>›</small></button>`
           : `<p class="log-event${side(text)}">${esc(text)}</p>`;

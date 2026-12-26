@@ -3103,6 +3103,9 @@ def install(g) -> None:
                     or archetype_relics.fusion_offerable(c, owned)
                 )
             ]
+            # Copycat's Randomizer: a pool that is a list of names (Scorpion Emblem) goes by the names the run's cards show.
+            if randomized_shop and not bonus:
+                bonus = named_random_cards(relic, eligible)
             if relic == "destiny_hourglass":
                 bonus = destiny_stock(run, bonus, team=True)
             if bonus:
@@ -3651,6 +3654,10 @@ def install(g) -> None:
         ]
         return missing or cards
 
+    def named_random_cards(relic: str, cards):
+        """The randomized cards whose shown name is in archetype relic `relic`'s pool (Discord, Dec 25)."""
+        return [c for c in cards if archetype_relics.matches(relic, c)]
+
     def acquire_relic(run: Run, key: str, rng: Rng = random):
         """Add a relic and run its on-acquire effects; returns any cards it grants."""
         import choice_relics
@@ -3673,25 +3680,25 @@ def install(g) -> None:
         if key == "final_hour":
             obtained.append(g.BY_NAME["Final Countdown"]["id"])
         # Ninja Scroll, Destiny Hourglass, Guardian Arsenal and Scorpion Emblem bring 1 card of their pool (2026-11-16 balance picks).
-        # Not for decks the player does not build from the card pool, or a randomized run's own cards.
+        # Not for decks the player does not build from the card pool. Copycat's Randomizer gets one of the run's randomized
+        # cards with a name from the pool (Discord, Dec 25: it added nothing), or the real card when the run made none.
         if key in archetype_relics.STARTER_CARD and not (
-            copies_deck(run)
-            or CHARACTERS[run["character"]].get("engine_deck")
-            or random_cards.has_pool(run)
+            copies_deck(run) or CHARACTERS[run["character"]].get("engine_deck")
         ):
-            cards = [
-                c
-                for c in g.CARDS
-                if unlocks.card_allowed(c) and archetype_relics.matches(key, c)
-            ]
-            if key == "destiny_hourglass":
-                cards = destiny_stock(run, cards)
+            cards = named_random_cards(key, random_cards.shop_cards(run))
+            if not cards:
+                cards = [
+                    c
+                    for c in g.CARDS
+                    if unlocks.card_allowed(c) and archetype_relics.matches(key, c)
+                ]
+                if key == "destiny_hourglass":
+                    cards = destiny_stock(run, cards)
             if cards:
-                obtained.append(
-                    rng.choices(
-                        cards, weights=[card_rarity.weight(c["id"]) for c in cards], k=1
-                    )[0]["id"]
-                )
+                gift = rng.choices(
+                    cards, weights=[card_rarity.weight(c["id"]) for c in cards], k=1
+                )[0]["id"]
+                obtained += random_cards.bundle_map(run).get(gift, [gift])
         if key == "stamp":
             run["stamped_singles"] = 0
         if key == "ankh" and ar.can_heal(run, between=True):
