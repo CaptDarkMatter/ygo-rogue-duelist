@@ -4,9 +4,11 @@
 // Cheap: one element, filled only when the pointer moves onto another chip; no listeners on the chips themselves.
 // Dec 24 (OGMagikarps, Discord; "will do the hover thing"): a GUARANTEED PACK button gets the same card with the pack's
 // picture, description and rarest cards (`pack(pid)`), so nobody has to open and close every pack to compare them.
+// Dec 26: the relic pictures in Run History too.
 import { pageRect, pageWidth, pageHeight } from "../ui/ui-zoom.js";
 
-const CHIP = ".route-relic-chip[data-relic], .encounter-pack[data-pack]";
+const CHIP =
+  ".route-relic-chip[data-relic], .encounter-pack[data-pack], .run-relic[data-relic]";
 const EDGE = 8; // free space kept between the card and the window's edges
 const GAP = 10; // between the chip and the card
 

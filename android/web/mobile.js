@@ -1035,6 +1035,7 @@ import {
   closeRoutesTour,
 } from "./src/campaign/routes-tour.js";
 import { installRouteRelicHover } from "./src/campaign/route-relic-hover.js";
+import { runRowMarkup, toggleRunDetails } from "./src/campaign/run-history.js";
 import { installHandDrag, resetHandDrag } from "./src/duel/hand-drag.js";
 import { installHoldToRead, rightClickCard } from "./src/cards/hold-to-read.js";
 import { restartPress } from "./src/campaign/restart-presses.js";
@@ -6623,8 +6624,10 @@ function routeRelicDetail(id) {
   const r = content?.artifacts?.[id],
     info = content?.artifactInfo?.[id];
   if (!r) return "";
-  const cost = state?.run ? shopRelicPrice(content, state.run, id) : 0;
-  return `<div class="route-relic-detail">${relicArtwork(relicImage(info?.art))}${cost ? `<span class="relic-card-price">${priceMarkup(state.run, cost)}</span>` : ""}<p>${esc(r[2])}</p>${fusionHint(content, id)}</div>`;
+  // Run History shows relics of finished runs: no price, and no count of the pieces the current run owns.
+  const current = screen !== "collection",
+    cost = current && state?.run ? shopRelicPrice(content, state.run, id) : 0;
+  return `<div class="route-relic-detail">${relicArtwork(relicImage(info?.art))}${cost ? `<span class="relic-card-price">${priceMarkup(state.run, cost)}</span>` : ""}<p>${esc(r[2])}</p>${current ? fusionHint(content, id) : ""}</div>`;
 }
 // var: render() can run before this line on start.
 var routeRelicHover = installRouteRelicHover({
@@ -7120,7 +7123,8 @@ document.addEventListener("change", (e) => {
   if (screen === "draft") renderDraft();
   else if (screen === "tag") tagUI?.render();
 });
-// Draws the achievements list grouped into sections (characters, difficulties, sleeves ...).
+// Draws the achievements grouped into sections (characters, difficulties, sleeves ...), as tiles three or more to a row
+// (user, 2026-12-25, UI idea 71.1).
 function renderAchievements() {
   const groups = [
     ["Characters", (a) => a.id.startsWith("character:")],
@@ -7149,7 +7153,7 @@ function renderAchievements() {
           ),
         );
         return rows.length
-          ? `<h2>${title}</h2>${rows.map((a) => `<section class="panel achievement ${a.done ? "complete" : ""}"><div class="row"><img loading="lazy" class="achievement-art" src="assets/${a.image}"><h3>${esc(a.name)}</h3><b>${a.done ? "COMPLETED" : "IN PROGRESS"}</b></div><p>${esc(a.description)}</p><progress max="${a.target}" value="${Math.min(a.value, a.target)}"></progress><small>${Math.min(a.value, a.target)} / ${a.target} · ${a.cumulative ? "Across all runs" : "Best run"} · ${esc(a.reward)}</small></section>`).join("")}`
+          ? `<h2>${title}</h2><div class="achievement-grid">${rows.map((a) => `<section class="panel achievement ${a.done ? "complete" : ""}"><img loading="lazy" class="achievement-art" src="assets/${a.image}" alt=""><div class="achievement-text"><h3>${esc(a.name)}</h3><b>${a.done ? "COMPLETED" : "IN PROGRESS"}</b><p>${esc(a.description)}</p></div><progress max="${a.target}" value="${Math.min(a.value, a.target)}"></progress><small>${Math.min(a.value, a.target)} / ${a.target} · ${a.cumulative ? "Across all runs" : "Best run"} · ${esc(a.reward)}</small></section>`).join("")}</div>`
           : "";
       })
       .join("")}</div>`,
@@ -15993,8 +15997,14 @@ async function action(a, el = { dataset: {} }, silent = false) {
     return;
   }
   if (a === "run-card-view") {
-    const rows = state.history || state.profile.run_history || [];
-    showRunCard(rows[+el.dataset.index]);
+    showRunCard(runHistoryRows()[+el.dataset.index]);
+    return;
+  }
+  if (a === "run-details") {
+    toggleRunDetails(el, () =>
+      runDetailsMarkup(runHistoryRows()[+el.dataset.index]),
+    );
+    void markRunReplays();
     return;
   }
   // Copy and Save under the run card (ending screen, or a past run's card in a window): image to clipboard, or a file.
@@ -21185,9 +21195,15 @@ function characterRecordsMarkup(rows) {
     )
     .join("")}</tbody></table>`;
 }
+const runHistoryRows = () => state.history || state.profile.run_history || [];
+// What Details opens under a run: its replays, the optional champion and the timeline.
+const runDetailsMarkup = (row) =>
+  runReplayStrip(row) +
+  (row.encore_won ? "<p>Optional champion defeated.</p>" : "") +
+  runTimelineMarkup(row);
 // Draws the run history (Collection tab) with its runs and records views.
 function renderRunHistory() {
-  const rows = state.history || state.profile.run_history || [];
+  const rows = runHistoryRows();
   shell(
     "Collection",
     `<div class="collection-nav">${COLLECTION_TABS.map(([kind, label]) => btn(label, "collection-kind", `data-kind="${kind}"`, kind === "history" ? "primary" : "")).join("")}</div><div class="history-views">${[
@@ -21206,21 +21222,11 @@ function renderRunHistory() {
       (historyView === "records"
         ? characterRecordsMarkup(rows)
         : rows
-            .map((row, index) => {
-              const duelist = content.characters[row.character],
-                date = row.finished_at || row.started_at;
-              return `<article class="panel run-history-row ${row.result === "complete" ? "run-won" : "run-lost"}"><button class="run-history-card" data-do="run-card-view" data-index="${index}" aria-label="View run card"><img loading="lazy" src="assets/${duelist?.sprite}" alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg></button><div><h2>${esc(duelist?.name || "Unknown character")} · ${row.result === "complete" ? "Completed" : "Lost"}</h2><p>${row.mode === "tag" ? "Tag with " + esc(content.characters[row.partner]?.name || "teammate") : "Solo"} · ${row.easy ? "Easy" : "LVL " + (row.challenge_level || 0)} · Loop ${(row.loop || 0) + 1} · ${row.round || 0}/${runLength(row)} victories</p><p>${date ? new Date(date * 1000).toLocaleString() : "Date not recorded"} · ${row.lp || 0} LP · ${coinLabel(row.gold)} coins</p>${row.loss?.text ? `<p>${esc(row.loss.text)}</p>` : ""}<details><summary>Run details &amp; replays</summary>${runReplayStrip(row)}<p>Relics: ${
-                (row.artifacts || [])
-                  .filter((id) => content.artifacts[id])
-                  .map((id) => esc(content.artifacts[id][0]))
-                  .join(", ") || "None"
-              }</p>${row.encore_won ? "<p>Optional champion defeated.</p>" : ""}${runTimelineMarkup(row)}</details></div></article>`;
-            })
+            .map((row, index) => runRowMarkup(row, index, content))
             .join("")) ||
       '<div class="panel"><h2>No recorded runs yet</h2><p>Completed and lost runs will appear here. Older runs that were already deleted cannot be reconstructed.</p></div>'
     }</div>`,
   );
-  void markRunReplays();
 }
 
 // Card Picker filters (50K survey, Dec 10): same search window, applied to the picker's list.

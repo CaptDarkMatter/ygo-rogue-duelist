@@ -510,8 +510,36 @@ dialog::backdrop {
   padding: 8px;
   color: #b8d0d6;
 }
+/* Achievement tiles: picture, name, state and task, then the progress along the foot. One column on upright phones. */
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
 .achievement {
-  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto;
+  gap: 4px 12px;
+  padding: 10px 14px;
+}
+.achievement-text > h3 {
+  display: inline;
+  margin: 0 8px 0 0;
+  font-size: 16px;
+}
+.achievement-text > b {
+  font-size: 11px;
+  color: #b9d2da;
+}
+.achievement-text > p {
+  margin: 3px 0 0;
+  font-size: 14px;
+}
+.achievement > progress,
+.achievement > small {
+  grid-column: 1 / -1;
 }
 .achievement progress {
   width: 100%;
