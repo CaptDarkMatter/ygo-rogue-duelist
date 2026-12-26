@@ -94,6 +94,7 @@ def state():
         activeSlot=slot,
         profile=profile,
         settings=storage.settings(),
+        settingsDefaults=storage.default_settings(),
         achievements=achievement_model.entries(profile),
         randomCards=random_cards.client_key(run),
     )

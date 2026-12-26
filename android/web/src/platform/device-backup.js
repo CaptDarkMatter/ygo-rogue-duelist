@@ -709,6 +709,11 @@ export function createBackupClient({
     if (savedAt)
       storage.setItem(own(STATE), JSON.stringify({ updatedAt: savedAt }));
   }
+  // This device's save (from collect) as the windows that compare two saves show it.
+  const deviceSide = (backup) => ({
+    ...syncSummary(backup),
+    savedAt: Number(storage.getItem(LOCAL_AT)) || 0,
+  });
   // Out of sync (2026-12-01): one load at the start compares this device's save with the cloud save by content (the same
   // fingerprint uploads use). SENT is the save both last agreed on. Same content: nothing to do. Only this device changed
   // since: upload as before. Only the cloud changed (another device saved): download. Both changed, or no common point:
@@ -792,10 +797,7 @@ export function createBackupClient({
       local,
       recovery: recoveryOf(cloud),
       cloud: { ...syncSummary(cloud), savedAt: at },
-      device: {
-        ...syncSummary(local),
-        savedAt: Number(storage.getItem(LOCAL_AT)) || 0,
-      },
+      device: deviceSide(local),
     };
   }
   // One check at a time; a found difference is kept (and nothing uploads) until resolveSync. source: reads this device's
@@ -1041,7 +1043,7 @@ export function createBackupClient({
         code: copy.code,
         savedAt: Number(copy.savedAt) || Number(copy.at) || 0,
         recovery,
-        summary: saveSummary(backup),
+        summary: syncSummary(backup),
         replaced: true,
       };
     },
@@ -1147,6 +1149,8 @@ export function createBackupClient({
           : null,
       };
     },
+    // What this device's save holds, for the restore window; text: the save files (py.saves()).
+    deviceSummary: (text) => deviceSide(collect(text)),
     // Download and decrypt the save for a code; nothing on this device changes until the player confirms.
     async fetchSave(text) {
       const normal = normalizeCloudCode(text);
@@ -1179,7 +1183,7 @@ export function createBackupClient({
         code: normal,
         savedAt,
         recovery,
-        summary: saveSummary(backup),
+        summary: syncSummary(backup),
         hash: await digest(backupFingerprint(backup)),
       };
     },

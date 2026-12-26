@@ -678,6 +678,13 @@
     serif;
   color: var(--ui-accent);
 }
+/* Over the full width of the pane and right at its top edge while the list scrolls under it. */
+.settings-pane .jump-bar {
+  --jump-bar-background: #143441;
+  top: -4px;
+  margin: 6px -18px 8px;
+  padding: 8px 18px;
+}
 .settings-v2 .hotkey-row {
   cursor: default;
   padding: 9px 0;
@@ -758,9 +765,11 @@
 .hotkey-clash-note {
   color: #ffb4a8 !important;
 }
-.settings-pane .hotkey-actions {
-  grid-template-columns: auto;
-  justify-content: start;
+@media (max-width: 700px) {
+  .settings-pane .jump-bar {
+    margin-inline: -14px;
+    padding-inline: 14px;
+  }
 }
 @media (max-width: 560px) {
   .settings-v2 .hotkey-row {

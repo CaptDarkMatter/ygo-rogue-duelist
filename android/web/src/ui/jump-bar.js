@@ -44,10 +44,12 @@ export function jumpTo(bar, id) {
   const target = heading(bar, id),
     box = scrollBox(bar) || document.scrollingElement;
   if (!target || !box) return false;
-  box.scrollTop +=
-    target.getBoundingClientRect().top -
-    bar.getBoundingClientRect().bottom -
-    HEADING_GAP_PX;
+  // Twice: the first scroll also moves a bar that was not at the top yet.
+  for (let pass = 0; pass < 2; pass++)
+    box.scrollTop +=
+      target.getBoundingClientRect().top -
+      bar.getBoundingClientRect().bottom -
+      HEADING_GAP_PX;
   asked.set(bar, { id, scrollTop: box.scrollTop });
   markCurrent(bar, id);
   return true;

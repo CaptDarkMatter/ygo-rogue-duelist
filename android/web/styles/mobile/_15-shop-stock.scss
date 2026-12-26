@@ -429,13 +429,65 @@
   user-select: all;
   white-space: nowrap;
 }
+/* Copy and Save are what the window is for; Done comes after them (UI ideas 87.1). */
 .cloud-code-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 .cloud-code-actions button {
-  flex: 1 1 140px;
+  min-height: 52px;
+  font-size: 16px;
+}
+.cloud-code-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.cloud-code-end p {
+  margin: 0;
+}
+.cloud-code-end button {
+  flex: none;
+  min-width: 120px;
+  min-height: 42px;
+}
+/* The last backup and Back up now (UI ideas 83.2). */
+.settings-v2 .cloud-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #0a1a22;
+}
+.cloud-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #7d98a2;
+}
+.cloud-dot.good {
+  background: #9be8b0;
+}
+.cloud-dot.bad {
+  background: #ffb4a8;
+}
+.cloud-status .set-text {
+  flex: 1 1 180px;
+}
+.cloud-status button {
+  flex: 0 1 auto;
+}
+@media (max-width: 480px) {
+  .cloud-status button {
+    flex: 1 1 100%;
+  }
 }
 /* Cloud save and this device's save differ (2026-12-01): two plain columns, white text, pastel-blue headings, no box borders. */
 .cloud-sync-sides {
@@ -454,6 +506,14 @@
   font-size: 1.05em;
   color: var(--ui-accent);
 }
+/* The save that was looked for, beside this device's (UI ideas 88.1). */
+.cloud-sync-side.found,
+.cloud-sync-side.found :is(h3, p, ul) {
+  color: #0b2230;
+}
+.cloud-sync-side.found {
+  background: var(--ui-accent);
+}
 .cloud-sync-side p {
   margin: 0 0 6px;
 }
@@ -470,6 +530,112 @@
 }
 .cloud-sync-actions button {
   flex: 1 1 180px;
+  min-height: 44px;
+}
+/* Link devices: a box per device, then what is shared and what is not (UI ideas 89). */
+#modal:has(.link-columns) {
+  width: min(760px, 94vw);
+}
+.link-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.link-box,
+.link-list {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #0a1a22;
+}
+.link-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.link-box :is(h3, p),
+.link-list :is(h3, ul) {
+  margin: 0;
+}
+.link-box h3 {
+  font-size: 17px;
+}
+.link-box button {
+  min-height: 44px;
+}
+.link-columns .link-box > button {
+  margin-top: auto;
+}
+.link-box input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #537984;
+  border-radius: 7px;
+  background: #102833;
+  color: #ffffff;
+  font:
+    700 20px "Courier New",
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.link-state {
+  margin-top: 4px;
+}
+.link-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 8px;
+}
+.link-lists {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.link-list h3 {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.link-list ul {
+  display: grid;
+  gap: 5px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.link-list li {
+  display: flex;
+  gap: 7px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.link-list li::before {
+  flex: none;
+  content: "✓";
+  font-weight: 700;
+}
+.link-own li::before {
+  content: "✕";
+}
+.link-shared :is(h3, li::before) {
+  color: #9be8b0;
+}
+.link-own :is(h3, li::before) {
+  color: #ffa3bd;
+}
+@media (max-width: 480px) {
+  .link-box,
+  .link-list {
+    padding: 11px 12px;
+  }
+}
+/* Delete all progress: keep or hold to delete (UI ideas 90.3). */
+.reset-progress-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.reset-progress-actions button {
+  min-height: 50px;
 }
 /* The question on the first start: the recommended answer fills a row, the other two share the next one. */
 .cloud-first-actions {

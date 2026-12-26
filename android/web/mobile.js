@@ -120,7 +120,6 @@ import {
   DECK_COLUMNS_MAX,
   DUEL_THEMES,
   duelLookPreview,
-  autoUiScale,
   uiScaleValue,
 } from "./src/ui/display-options.js";
 import { pageRect, pageWidth, pageHeight, unzoom } from "./src/ui/ui-zoom.js";
@@ -267,6 +266,40 @@ import {
   withoutTabSettings,
   SETTINGS_RESET_STORAGE,
 } from "./src/ui/settings-reset.js";
+// UI ideas, 2026-12-25: changed settings marked, volume lines with a speaker, sizes as steps, picture tiles.
+import {
+  changedSettingNames,
+  markChangedSettings,
+  resetSettingRow,
+} from "./src/ui/setting-defaults.js";
+import {
+  helpTile,
+  replayBox,
+  settingsPaneHead,
+} from "./src/ui/settings-panes.js";
+import {
+  drawSizeSteps,
+  sizeExampleMarkup,
+  sizeRowMarkup,
+} from "./src/ui/size-steps.js";
+import {
+  drawSoundLines,
+  isSoundLine,
+  lineMuted,
+  muteLine,
+  settleLine,
+  shownLevel,
+  slideLine,
+  soundLineMarkup,
+} from "./src/audio/sound-lines.js";
+import {
+  SCREEN_MUSIC,
+  duelTrackRows,
+  markPlaying,
+  opponentMusicView,
+  screenMusicView,
+  showMusicWindow,
+} from "./src/audio/music-picker.js";
 import { installGamepad } from "./src/platform/gamepad.js";
 
 import { installHandHover } from "./src/duel/hand-hover.js";
@@ -348,6 +381,7 @@ import {
   cloudCodeMarkup,
   cloudRestoreMarkup,
   cloudFoundMarkup,
+  cloudStatusMarkup,
   cloudFirstBootMarkup,
   cloudSyncMarkup,
   copyCloudCode,
@@ -558,6 +592,8 @@ import {
 import { playLegendarySummon } from "./src/duel/legendary-summon.js";
 
 import { DeviceSync } from "./src/platform/device-sync.js";
+import { linkDevicesMarkup } from "./src/platform/device-sync-ui.js";
+import { backUpNow } from "./src/platform/cloud-backup-now.js";
 import { quotaPausedUntil } from "./src/core/quota-pause.js";
 // Cloud save that cannot upload says so on the main menu (Discord, 2026-11-16: a player on a browser that clears its data
 // lost hours of progress while the servers were at their daily limit).
@@ -787,12 +823,17 @@ import {
   effectOn,
   effectChosen,
   applyEffectOptions,
+  effectPresetsMarkup,
+  matchingPreset,
+  presetSettings,
   PERFORMANCE_OFF,
   setForcedEffectsOff,
 } from "./src/ui/effect-options.js";
 import {
   uploadReplays,
   replayRows,
+  replayCount,
+  KEPT_DUELS,
   saveRecording,
   captureBehaviour,
   uploadBehaviour,
@@ -7762,28 +7803,36 @@ document.addEventListener("change", async (e) => {
   setJapaneseNames(state.settings.japaneseNames, japaneseNames);
   await command("settings", state.settings);
 });
-// Master volume slider keeps the Mute All checkbox in step.
-document.addEventListener("input", (e) => {
-  if (e.target.id !== "master") return;
-  const muteAll = document.querySelector("[data-mute-all]");
-  if (muteAll) muteAll.checked = !+e.target.value;
-});
-// Mute All checkbox: zeroes or restores every volume.
-document.addEventListener("change", async (e) => {
-  if (!e.target.matches("[data-mute-all]")) return;
-  const settings = state.settings;
-  if (e.target.checked) {
-    if (settings.master ?? 100) settings.unmuteMaster = settings.master ?? 100;
-    settings.master = 0;
-  } else settings.master = Number(settings.unmuteMaster) || 100;
-  const slider = document.getElementById("master");
-  if (slider) {
-    slider.value = settings.master;
-    if (slider.nextElementSibling)
-      slider.nextElementSibling.textContent = settings.master + "%";
-  }
+// Silences one volume line of Settings › Sound or brings it back (sound-lines.js); Mute all sounds is the Master line.
+async function setLineMuted(line, muted) {
+  muteLine(state.settings, line, muted, state.settingsDefaults);
+  drawSoundLines(document, state.settings, state.settingsDefaults);
+  markSettings();
   track(screenMusic());
-  await command("settings", settings);
+  if (!muted) playVolumeSample(line);
+  await command("settings", state.settings);
+}
+// Mute All checkbox.
+document.addEventListener("change", (e) => {
+  if (e.target.matches("[data-mute-all]"))
+    void setLineMuted("master", e.target.checked);
+});
+// The defaults the Settings screen marks changes against; Compatibility Mode's depends on the browser.
+const settingDefaults = () =>
+  state?.settingsDefaults && {
+    ...state.settingsDefaults,
+    controls: { "[data-compatibility-mode]": compatibilityBrowser() },
+  };
+// Marks the settings that differ from their default, in Settings and in the duel's settings window (setting-defaults.js).
+function markSettings() {
+  for (const root of document.querySelectorAll(
+    ".settings-pane, .duel-settings",
+  ))
+    markChangedSettings(root, settingDefaults());
+}
+// Every switch and slider of those two; a slider only once it is let go, so nothing moves under the finger.
+document.addEventListener("change", (e) => {
+  if (e.target.closest?.(".settings-pane, .duel-settings")) markSettings();
 });
 // Reduce Motion checkbox.
 document.addEventListener("change", async (e) => {
@@ -7828,6 +7877,7 @@ document.addEventListener("change", async (e) => {
   off[e.target.checked ? "delete" : "add"](e.target.dataset.visualEffect);
   state.settings.effectsOff = [...off];
   applyEffectOptions(state.settings.effectsOff);
+  drawEffectPresets();
   await command("settings", state.settings);
 });
 // Skip Pack Animations checkbox.
@@ -7842,6 +7892,7 @@ const spinOff = () => state.settings?.spinEffects === false;
 document.addEventListener("change", async (e) => {
   if (!e.target.matches("[data-spin-effects]")) return;
   state.settings.spinEffects = e.target.checked;
+  drawEffectPresets();
   await command("settings", state.settings);
 });
 // Pause When Hidden checkbox.
@@ -8012,19 +8063,7 @@ const musicOpponents = () => {
 // selectable"; "maybe 20 or so songs ... swap between them when I want without making a new mod each time"): the player
 // picks one or more tracks for each screen from the whole soundtrack, mods' tracks included; picked tracks take turns.
 // Saved in settings.screenMusic {screen: [track ids]} (storage.py keeps known screens and valid ids). Duels: a duelist's
-// or opponent's own pick still wins, and boss duels keep the boss's music.
-const SCREEN_MUSIC = [
-  ["title", "Main menu and other menus"],
-  ["characters", "Duelist select"],
-  ["draft", "Draft and route map"],
-  ["shop", "Shop"],
-  ["duel", "Duels"],
-  ["boss", "Boss route and cursed shop"],
-  ["packs", "Opening packs"],
-  ["victory", "Run won"],
-  ["defeat", "Run lost"],
-  ["champion", "World Champion encore and Tag PvP"],
-];
+// or opponent's own pick still wins, and boss duels keep the boss's music. The windows: src/audio/music-picker.js.
 // The saved track ids a screen uses (settings.screenMusic), minus tracks that no longer exist; null if none.
 function screenPicks(name) {
   const ids = state?.settings?.screenMusic?.[name];
@@ -8036,36 +8075,24 @@ function screenPicks(name) {
 // Settings row with the button that opens Music per Screen.
 const screenMusicSetting = () =>
   `<div class="set-row"><span class="set-text"><b>Music per Screen</b><small>Choose the tracks of the menus, shop, pack opening, duels and more. Several tracks take turns.</small></span><button type="button" data-do="screen-music-roster">Choose tracks</button></div>`;
-// Window listing every screen whose music the player can pick.
-function screenMusicRoster() {
-  stopMusicPreview();
-  const picks = state.settings.screenMusic || {};
-  dialog(
-    "Music per Screen",
-    `<p class="muted">Tap a screen to choose its tracks.</p><div class="music-menu-actions"><button type="button" data-do="screen-music-reset" ${Object.keys(picks).length ? "" : "disabled"}>Reset all to default</button></div><div class="screen-music-list">${SCREEN_MUSIC.map(
-      ([key, label]) => {
-        const count = (picks[key] || []).length;
-        return `<button type="button" class="screen-music${count ? " has-pick" : ""}" data-do="screen-music" data-screen="${key}"><b>${esc(label)}</b><small>${count ? esc(count === 1 ? soundtrackById(picks[key][0])?.title || picks[key][0] : `${count} tracks`) : "Default"}</small></button>`;
-      },
-    ).join("")}</div>`,
-  );
-}
-// Window to choose tracks for one screen.
+// What the two music windows list the tracks of.
+const musicShown = { screen: SCREEN_MUSIC[0][0], opponent: "" };
+// Music per Screen. key: list this screen's tracks (its own step on a narrow screen); none: the screens.
 function screenMusicMenu(key) {
   stopMusicPreview();
-  const label = SCREEN_MUSIC.find((entry) => entry[0] === key)?.[1] || key,
-    chosen = new Set(state.settings.screenMusic?.[key] || []);
-  // One track: a preview play button, title and game, and Add / Added for this screen.
-  const row = (track) =>
-    `<div class="music-row${chosen.has(track.id) ? " chosen" : ""}"><button type="button" class="music-play" data-do="music-play" data-track="${esc(track.id)}" aria-label="Play" aria-pressed="false">▶</button><span class="music-row-text"><b>${esc(track.title)}</b>${track.game ? `<small>${esc(track.game)}</small>` : ""}</span><button type="button" data-do="screen-music-pick" data-screen="${key}" data-track="${esc(track.id)}" aria-pressed="${chosen.has(track.id)}">${chosen.has(track.id) ? "Added" : "Add"}</button></div>`;
-  dialog(
-    label,
-    `<p class="muted">${chosen.size ? "Your tracks take turns here." : "The game's music plays here."}</p><div class="music-menu-actions"><button type="button" data-do="screen-music-clear" data-screen="${key}" ${chosen.size ? "" : "disabled"}>Back to default</button></div><div class="music-list">${(content.soundtrack || []).map(row).join("")}</div>`,
-    false,
+  musicShown.screen = key || musicShown.screen;
+  showMusicWindow(
+    screenMusicView(
+      {
+        tracks: content.soundtrack || [],
+        picks: state.settings.screenMusic || {},
+        shown: musicShown.screen,
+        picking: !!key,
+      },
+      esc,
+    ),
+    { root: modal, dialog, btn },
   );
-  modal
-    .querySelector(".modal-head")
-    ?.insertAdjacentHTML("beforeend", btn("Back", "screen-music-roster"));
 }
 // Saves (or clears) a track choice for a screen and persists the setting.
 async function pickScreenMusic(key, id, clear = false) {
@@ -8083,78 +8110,70 @@ async function pickScreenMusic(key, id, clear = false) {
     (key === "duel" && musicContext !== screenMusic())
   )
     track(screenMusic(), true);
-  const scroll = modal.querySelector(".music-list")?.scrollTop || 0;
   screenMusicMenu(key);
-  const box = modal.querySelector(".music-list");
-  if (box) box.scrollTop = scroll;
 }
 // Settings row group for the music pickers (per screen and per opponent).
 const duelMusicSetting = () =>
   screenMusicSetting() +
   `<div class="set-row"><span class="set-text"><b>Music per Opponent</b><small>Choose the track each opponent plays. Boss duels keep the boss's music.</small></span><button type="button" data-do="music-roster">Choose tracks</button></div>`;
-// Highlights the preview button of the track being previewed.
-function syncMusicPreview() {
-  for (const b of modal.querySelectorAll('[data-do="music-play"]')) {
-    const playing = b.dataset.track === musicPreview;
-    b.classList.toggle("playing", playing);
-    b.setAttribute("aria-pressed", String(playing));
-    b.textContent = playing ? "■" : "▶";
-  }
-}
 // Stops a track preview and returns to the screen's own music.
 function stopMusicPreview() {
   if (!musicPreview) return;
   musicPreview = null;
+  markPlaying(modal, null);
   track(screenMusic());
 }
 // Closing a window ends any music preview.
 modal.addEventListener("close", stopMusicPreview);
-// Window listing every opponent whose duel music the player can pick.
-function musicRoster() {
+// Music per Opponent. name: list this opponent's tracks (its own step on a narrow screen); none: the opponents.
+function opponentMusicMenu(name) {
   stopMusicPreview();
-  const picks = state.settings.opponentMusic || {};
-  dialog(
-    "Duel Music",
-    `<p class="muted">Tap an opponent to choose the track you hear against them. Boss duels keep the boss's music.</p><div class="music-menu-actions"><button type="button" data-do="music-reset" ${Object.keys(picks).length ? "" : "disabled"}>Reset all to default</button></div><div class="music-roster">${musicOpponents()
-      .map(
-        (opponent) =>
-          `<button type="button" class="music-opponent${picks[opponent.name] ? " has-pick" : ""}" data-do="music-opponent" data-name="${esc(opponent.name)}">${opponent.sprite ? `<img loading="lazy" src="assets/${esc(opponent.sprite)}" alt="">` : ""}<span>${esc(opponent.name)}</span>${picks[opponent.name] ? '<b class="music-pick-mark" aria-label="Custom track">♪</b>' : ""}</button>`,
-      )
-      .join("")}</div>`,
+  const opponents = musicOpponents(),
+    shown = name || musicShown.opponent || opponents[0]?.name || "",
+    collectors = shown === UC_MUSIC,
+    own = collectors ? null : soundtrackById(duelTheme(shown));
+  musicShown.opponent = shown;
+  showMusicWindow(
+    opponentMusicView(
+      {
+        tracks: content.soundtrack || [],
+        picks: state.settings.opponentMusic || {},
+        shown,
+        picking: !!name,
+        opponents,
+        first: {
+          title: own ? `Default · ${own.title}` : "Default track",
+          game: own?.game || (collectors ? "Each collector's own music" : ""),
+        },
+      },
+      esc,
+    ),
+    { root: modal, dialog, btn },
   );
 }
-// kind 'opponent' (key: name) or 'character' (key: index). The first row keeps the default.
-function musicMenu(kind, key) {
+// The one track of a duelist, for every duel with them. Back sits where Close usually is (user, 2026-11-27).
+function characterMusicMenu(index) {
   stopMusicPreview();
-  const opponent = kind === "opponent",
-    chosen = opponent
-      ? state.settings.opponentMusic?.[key]
-      : state.settings.characterMusic?.[key];
-  const name = opponent ? key : content.characters[key]?.name || "",
-    own = opponent && key !== UC_MUSIC ? soundtrackById(duelTheme(key)) : null;
-  // One choice row; id '' is the default entry.
-  const row = (id, title, small) =>
-    `<div class="music-row${(id || "") === (chosen || "") ? " chosen" : ""}">${id ? `<button type="button" class="music-play" data-do="music-play" data-track="${esc(id)}" aria-label="Play" aria-pressed="false">▶</button>` : '<span class="music-play-gap"></span>'}<span class="music-row-text"><b>${esc(title)}</b>${small ? `<small>${esc(small)}</small>` : ""}</span><button type="button" data-do="music-pick" data-kind="${kind}" data-key="${esc(String(key))}" data-track="${esc(id || "")}" ${(id || "") === (chosen || "") ? "disabled" : ""}>${(id || "") === (chosen || "") ? "Chosen" : "Choose"}</button>${opponent && id ? `<button type="button" class="music-all" data-do="music-all" data-track="${esc(id)}" title="Use this track against every opponent">For all</button>` : ""}</div>`;
-  const first = opponent
-    ? row(
-        "",
-        own ? `Default · ${own.title}` : "Default track",
-        own?.game || (key === UC_MUSIC ? "Each collector's own music" : ""),
-      )
-    : row("", "None", "Each opponent's music plays");
-  // Back sits where Close usually is (user, 2026-11-27): to the roster, or to the duelist's settings.
+  const rows = duelTrackRows(
+    {
+      kind: "character",
+      key: index,
+      chosen: state.settings.characterMusic?.[index],
+      first: { title: "None", game: "Each opponent's music plays" },
+      tracks: content.soundtrack || [],
+    },
+    esc,
+  );
   dialog(
-    opponent ? name : `${name} · Your music`,
-    `${opponent ? "" : '<p class="muted">Plays in every duel with this duelist, except boss duels.</p>'}<div class="music-list">${first}${(content.soundtrack || []).map((track) => row(track.id, track.title, track.game)).join("")}</div>`,
+    `${content.characters[index]?.name || ""} · Your music`,
+    `<p class="muted">Plays in every duel with this duelist, except boss duels.</p><div class="music-list">${rows.join("")}</div>`,
     false,
   );
   modal
     .querySelector(".modal-head")
     ?.insertAdjacentHTML(
       "beforeend",
-      opponent
-        ? btn("Back", "music-roster")
-        : btn("Back", "character-settings-back", `data-char-index="${key}"`),
+      btn("Back", "character-settings-back", `data-char-index="${index}"`),
     );
 }
 // Saves a track pick for an opponent or character (settings.opponentMusic / characterMusic).
@@ -8165,9 +8184,27 @@ async function pickMusic(kind, key, id) {
   else delete all[key];
   state.settings[field] = all;
   await command("settings", state.settings);
-  if (kind === "opponent") musicRoster();
+  if (kind === "opponent") opponentMusicMenu();
   else openCharacterSettings(+key);
 }
+// One volume line: its speaker button and its slider, which keeps showing the old level while the line is silent.
+const soundLine = (line, title, desc = "") =>
+  soundLineMarkup(
+    state.settings,
+    line,
+    title,
+    settingSlider(
+      title,
+      desc,
+      line,
+      shownLevel(state.settings, line, state.settingsDefaults),
+      0,
+      100,
+      1,
+      "%",
+    ),
+    state.settingsDefaults,
+  );
 // Settings › Sound › Mute all sounds (user, 2026-12-01, after native Android audio was reverted): Master Volume 0, which
 // suspends the audio engine and starts no sound element (audio-balance.js), so music and videos from other apps keep
 // playing. Off brings the previous level back (settings.unmuteMaster).
@@ -8176,80 +8213,85 @@ const muteAllSetting = () =>
     "Mute all sounds",
     "Other apps' music and videos keep playing.",
     "data-mute-all",
-    !(state.settings.master ?? 100),
-  );
-const musicSlider = () =>
-  settingSlider("Music", "", "music", state.settings.music, 0, 100, 1, "%");
-const soundEffectsSlider = () =>
-  settingSlider(
-    "Sound Effects",
-    "",
-    "sound",
-    state.settings.sound,
-    0,
-    100,
-    1,
-    "%",
+    lineMuted(state.settings, "master"),
   );
 // The Sound tab, in Settings and in a duel's Settings window.
-function soundSettings() {
-  return (
-    muteAllSetting() +
-    settingSlider(
-      "Master Volume",
-      "",
-      "master",
-      state.settings.master ?? 100,
-      0,
-      100,
-      1,
-      "%",
-    ) +
-    musicSlider() +
-    duelMusicSetting() +
-    soundEffectsSlider() +
-    settingSlider(
-      "Voice Lines",
-      "Summons, finishers and taunts.",
-      "voice",
-      state.settings.voice,
-      0,
-      100,
-      1,
-      "%",
-    ) +
-    settingSlider(
-      "Menu Sounds",
-      "",
-      "menu",
-      state.settings.menu,
-      0,
-      100,
-      1,
-      "%",
-    )
-  );
-}
+const soundSettings = () =>
+  muteAllSetting() +
+  soundLine("master", "Master Volume") +
+  soundLine("music", "Music") +
+  duelMusicSetting() +
+  soundLine("sound", "Sound Effects") +
+  soundLine("voice", "Voice Lines", "Summons, finishers and taunts.") +
+  soundLine("menu", "Menu Sounds");
 // Music and Sound Effects in a duel's Options window (duel-options.js). Muted sound comes with its switch: the sliders
 // alone would change nothing then.
 const quickSoundSettings = () =>
-  (state.settings.master === 0 ? muteAllSetting() : "") +
-  musicSlider() +
-  soundEffectsSlider();
-// Settings toggles for each visual effect (effect-options.js); vibration only appears in the Android app.
-const effectSettings = () =>
+  (lineMuted(state.settings, "master") ? muteAllSetting() : "") +
+  soundLine("music", "Music") +
+  soundLine("sound", "Sound Effects");
+// Plays what a volume line sounds like now; Music is heard as it is.
+function playVolumeSample(line) {
+  if (line === "voice") playUISound("kill-perfect.wav", { spoken: true });
+  if (line === "menu") menuSelectionSound();
+  if (line === "master") playUISound("shop-select");
+}
+// The visual effects this device has a switch for; vibration only appears in the Android app.
+const offeredEffects = () =>
   VISUAL_EFFECTS.filter(
     ([key]) => key !== "vibration" || window.ShadowNative?.vibrate,
-  )
+  );
+// The preset buttons above the effect switches; the one the switches match is shown as chosen.
+const effectPresets = () =>
+  effectPresetsMarkup(
+    matchingPreset(
+      state.settings,
+      offeredEffects().map(([key]) => key),
+    ),
+  );
+// The Effects switches of Settings and of the duel's settings window (effect-options.js).
+const effectSettings = () =>
+  effectPresets() +
+  offeredEffects()
     .map(([key, title, desc]) =>
       settingToggle(
         title,
         desc,
         `data-visual-effect="${key}"`,
-        effectChosen(key),
+        effectChosen(key), // the player's choice, not a Destiny Duel's Performance mode
       ),
     )
-    .join(""); // the player's choice, not a Destiny Duel's Performance mode
+    .join("") +
+  settingToggle(
+    "Spin/Slots Effects",
+    "Boss and reward slot reels spin before they stop.",
+    "data-spin-effects",
+    state.settings.spinEffects !== false,
+  );
+// Shows the preset that matches after a switch or a preset was pressed.
+function drawEffectPresets() {
+  const chosen = matchingPreset(
+    state.settings,
+    offeredEffects().map(([key]) => key),
+  );
+  for (const button of document.querySelectorAll('[data-do="effect-preset"]'))
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.preset === chosen),
+    );
+}
+// Sets every effect switch from one preset button.
+async function chooseEffectPreset(id) {
+  Object.assign(state.settings, presetSettings(id));
+  applyEffectOptions(state.settings.effectsOff);
+  for (const box of document.querySelectorAll("[data-visual-effect]"))
+    box.checked = effectChosen(box.dataset.visualEffect);
+  for (const box of document.querySelectorAll("[data-spin-effects]"))
+    box.checked = state.settings.spinEffects;
+  drawEffectPresets();
+  markSettings();
+  await command("settings", state.settings);
+}
 // The "Duel Look" picker row (previews from display-options.js).
 const duelThemeSetting = () =>
   `<div class="set-row set-looks"><span class="set-text"><b>Duel Look</b></span><div class="duel-looks" role="radiogroup" aria-label="Duel Look">${DUEL_THEMES.map(([id, name]) => `<label class="duel-look"><input type="radio" name="duel-theme" value="${id}" ${id === (state.settings.duelTheme || "") ? "checked" : ""}><img src="${duelLookPreview(id)}" alt="" loading="lazy"><span>${esc(name)}</span></label>`).join("")}</div></div>`;
@@ -8424,24 +8466,26 @@ const deckColumnsSlider = () => {
       `<output>${deckColumnsLabel(value)}</output><label class="deck-columns-auto"><span>Auto</span><input type="checkbox" class="switch" data-deck-columns-auto ${auto ? "checked" : ""}></label>`,
     );
 };
-// UI Scale (2026-11-15, Discord: small on 4K screens): the slider's left end (45, below UI_SCALE_MIN 50) is
-// Auto, saved as 0.
-const uiScaleLabel = (scale) =>
-  scale ? `${scale}%` : `Auto (${autoUiScale()}%)`;
-// The UI Scale slider; under Auto the knob sits at the current automatic scale.
-const uiScaleSlider = () => {
-  const scale = uiScaleValue(state.settings.uiScale);
-  return settingSlider(
-    "UI Scale",
-    "",
-    "ui-scale",
-    scale || autoUiScale(),
-    45,
-    200,
-    5,
-    "",
-  ).replace(/<output>.*?<\/output>/, `<output>${uiScaleLabel(scale)}</output>`);
-};
+// Text Size and UI Scale (2026-11-15, Discord: small on 4K screens; Auto is saved as 0), as steps (size-steps.js).
+const sizeSettings = () =>
+  sizeRowMarkup("textSize", state.settings.textSize) +
+  sizeRowMarkup("uiScale", uiScaleValue(state.settings.uiScale));
+// The example under them: the first card's name and text, drawn at the chosen sizes with everything else.
+const EXAMPLE_CARDS = [46986414, 89631139, 38033121]; // Dark Magician, Blue-Eyes White Dragon, Dark Magician Girl
+const sizeExample = () =>
+  sizeExampleMarkup({
+    cards: EXAMPLE_CARDS.map(image),
+    name: esc(card(EXAMPLE_CARDS[0]).name),
+    text: esc(displayCardText(card(EXAMPLE_CARDS[0]).desc)),
+  });
+// Saves one size step and shows it at once.
+async function chooseSizeStep(setting, step) {
+  state.settings[setting] = step;
+  drawSizeSteps(document, setting, step);
+  markSettings();
+  applyDisplayOptions(state.settings);
+  await command("settings", state.settings);
+}
 // Screen Orientation (TheGamer3000, itch.io; user 2026-11-22): the Android app only (MainActivity.setOrientation). Auto
 // follows the phone as before; the webapp never shows it.
 const ORIENTATIONS = [
@@ -8478,17 +8522,6 @@ const displaySettings = () =>
     "data-notch-space",
     state.settings.notchSpace !== false,
   ) +
-  settingSlider(
-    "Text Size",
-    "",
-    "text-size",
-    state.settings.textSize,
-    50,
-    150,
-    10,
-    "%",
-  ) +
-  uiScaleSlider() +
   deckColumnsSlider() +
   settingToggle(
     "Split Deck Editor",
@@ -8695,17 +8728,7 @@ function duelSettingsMarkup() {
   const panes = {
     look:
       duelThemeSetting() +
-      settingSlider(
-        "Text Size",
-        "",
-        "text-size",
-        state.settings.textSize,
-        50,
-        150,
-        10,
-        "%",
-      ) +
-      uiScaleSlider() +
+      sizeSettings() +
       settingToggle(
         "Reduce Motion",
         "",
@@ -8715,15 +8738,7 @@ function duelSettingsMarkup() {
     sound: soundSettings(),
     gameplay: gameplaySettings(),
     effects:
-      effectSettings() +
-      settingToggle(
-        "Spin/Slots Effects",
-        "Boss and reward slot reels spin before they stop.",
-        "data-spin-effects",
-        state.settings.spinEffects !== false,
-      ) +
-      "<h3>Performance</h3>" +
-      duelBackgroundSetting(),
+      effectSettings() + "<h3>Performance</h3>" + duelBackgroundSetting(),
     character: duelCharacterPane(),
   };
   if (!panes[duelSettingsTab]) duelSettingsTab = "look";
@@ -9085,7 +9100,7 @@ document.addEventListener("change", (e) => {
     setLocalReplays(e.target.checked); // Dec 23b
   void changeAutoUpdate(e.target, () =>
     toast("Could not save this setting. Try again later."),
-  );
+  ).then(markSettings);
 });
 
 // Duel Look radio buttons (and the deck columns slider) save the settings.
@@ -9137,26 +9152,96 @@ async function fillDataFolder() {
     if (reset) reset.hidden = !r.custom;
   } catch {}
 }
+// What the Hotkeys tab needs from here: the settings, saving them and drawing the tab again where it was scrolled.
+const hotkeyHost = () => ({
+  settings: state.settings,
+  save: () =>
+    void command("settings", state.settings).catch((e) => toast(e.message)),
+  render: () => {
+    if (screen !== "settings") return;
+    const top = app.querySelector(".settings-pane")?.scrollTop || 0;
+    renderSettings();
+    const pane = app.querySelector(".settings-pane");
+    if (pane) pane.scrollTop = top;
+  },
+  toast,
+});
+// Puts one Settings tab back to its defaults: its saved settings at once, then what is kept elsewhere, row by row.
+async function resetSettingsTab(tab) {
+  if (tab === "hotkeys") {
+    hotkeyAction("hotkey-reset-all", null, hotkeyHost());
+    return;
+  }
+  if (resettableTab(tab)) await resetSavedSettings(tab);
+  for (const row of app.querySelectorAll(".settings-pane .setting-changed"))
+    resetSettingRow(row, settingDefaults());
+}
+// Puts back the settings.json keys and browser storage of one tab, with the follow-ups the single switches run.
+async function resetSavedSettings(tab) {
+  for (const key of SETTINGS_RESET_STORAGE[tab] || [])
+    try {
+      localStorage.removeItem(key);
+    } catch {}
+  await command("settings", withoutTabSettings(state.settings, tab));
+  applyDisplayOptions(state.settings);
+  applyEffectOptions(state.settings.effectsOff || []);
+  applyOrientation();
+  setJapaneseNames(!!state.settings.japaneseNames, japaneseNames);
+  syncInspectionPause();
+  if (tab === "gameplay") {
+    setStacks(true);
+    padControl?.restart?.();
+    if (tagUI) syncOnlineChat(tagUI);
+  }
+  document.dispatchEvent(new Event("duel-background-change"));
+  dispatchEvent(new Event("resize"));
+  track(screenMusic());
+  renderSettings();
+}
+// Counts the saved replays for the box at the top of Replays & Stats.
+async function fillReplayBox() {
+  const kept = await replayCount().catch(() => null),
+    box = app.querySelector("[data-replay-box]");
+  if (!kept || !box) return;
+  const date = new Date(kept.oldest).toLocaleDateString(
+    document.documentElement.lang || undefined,
+    { day: "numeric", month: "short", year: "numeric" },
+  );
+  box.outerHTML = replayBox(kept, KEPT_DUELS, esc(date), btn);
+}
+// The two ways to learn the game, as picture tiles in About and Tutorial.
+const HELP_ART = {
+  lesson: 46986414, // Dark Magician
+  topics: 83764718, // Monster Reborn
+};
+const helpTiles = () =>
+  helpTile({
+    title: "Tutorial Duel",
+    text: "A guided duel, about ten steps",
+    picture: image(HELP_ART.lesson),
+    action: "lesson-start",
+  }) +
+  helpTile({
+    title: "How to Play",
+    text: `${content.tutorial.length} short topics to read`,
+    picture: image(HELP_ART.topics),
+    action: "tutorial",
+  });
 // Draws the Settings screen with its panes (sound, effects, gameplay, display, devices and saves, replays, about; hotkeys on keyboard devices).
 function renderSettings() {
   const panes = {
-    sound: `<h2>Sound</h2>${soundSettings()}`,
-    effects: `<h2>Effects</h2><p class="muted">Turn off anything you would rather not see. Duels play out the same either way.</p>${effectSettings()}${settingToggle("Spin/Slots Effects", "Boss and reward slot reels spin before they stop.", "data-spin-effects", state.settings.spinEffects !== false)}`,
-    gameplay: `<h2>Gameplay</h2>${gameplaySettings()}`,
+    sound: `${settingsPaneHead("Sound", "sound")}${soundSettings()}`,
+    effects: `${settingsPaneHead("Effects", "effects")}<p class="muted">Turn off anything you would rather not see. Duels play out the same either way.</p>${effectSettings()}`,
+    gameplay: `${settingsPaneHead("Gameplay", "gameplay")}${gameplaySettings()}`,
     // Language: the title screen's flag button and picker (user, 2026-11-08).
-    display: `<h2>Display</h2><div class="set-row settings-language"><span class="set-text"><b>Language</b></span><button class="settings-language-button" data-do="language" aria-label="Language" title="Language">${flagSvg(currentLanguage())}<span>${esc(LANGUAGES.find(([code]) => code === currentLanguage())?.[1] || "English")}</span></button></div>${dualScreenSetting()}${displaySettings()}${duelBackgroundSetting()}${window.ShadowNative ? "" : settingToggle("Preload Game Assets", "Loads music and artwork at startup.", "data-preload-visuals", preloadVisualPreference() === "all")}`,
+    display: `${settingsPaneHead("Display", "display")}<div class="size-settings">${sizeSettings()}${sizeExample()}</div><div class="set-row settings-language"><span class="set-text"><b>Language</b></span><button class="settings-language-button" data-do="language" aria-label="Language" title="Language">${flagSvg(currentLanguage())}<span>${esc(LANGUAGES.find(([code]) => code === currentLanguage())?.[1] || "English")}</span></button></div>${dualScreenSetting()}${displaySettings()}${duelBackgroundSetting()}${window.ShadowNative ? "" : settingToggle("Preload Game Assets", "Loads music and artwork at startup.", "data-preload-visuals", preloadVisualPreference() === "all")}`,
     // Saved Data lives in the Devices & App tab (2026-11-06).
     saves: `<h3 class="saved-data-head">Saved Data</h3><p class="muted">Your progress is always saved on this device, and updating the app keeps it.</p><div class="set-group">${cloudSettingsMarkup({ enabled: deviceBackup.isEnabled(), ...deviceBackup.status() }, btn, esc)}</div><details class="set-group"><summary>Other recovery options</summary><label class="set-file">Import a save file <input id="device-recovery-file" type="file" accept=".json,application/json"></label><p class="muted">A save backup exported from the browser version, or a recovery file from the admin.</p>${damagedCopyKept() ? `<p class="muted">A damaged save is kept on this device.</p><div class="settings-actions"><button type="button" data-damaged-save>${window.ShadowNative ? "Copy the damaged save" : "Download the damaged save"}</button></div>` : ""}</details><details class="set-group settings-danger"><summary>Reset Progress</summary><p>Remove all saved progress on this device.</p>${btn("Delete All Progress", "reset-progress", "", "danger")}${deviceBackup.status().code ? `<p>Remove your cloud save from the server. Progress on this device stays.</p>${btn("Delete My Cloud Save", "cloud-delete", "", "danger")}` : ""}</details>`,
-    devices: `<h2>Devices &amp; App</h2><p class="muted">Link Devices shares unlocks, achievements, card sleeves and challenge levels between your devices.</p><div class="settings-actions">${window.ShadowNative?.openUpdate ? btn("Check for Updates", "android-update") : window.ShadowDesktop?.checkForUpdates ? btn("Check for Updates", "desktop-update") : ""}${btn("Link Devices", "device-sync-open")}</div>${autoUpdateSetting(settingToggle)}${dataFolderSection()}`,
-    replays: `<h2>Replays &amp; Stats</h2><div class="set-row"><span class="set-text"><b>Duel Replays</b><small>Your last 100 duels. Uploading them helps improve the CPU; no account details are sent.</small></span>${btn("Upload Replays", "upload-replays")}</div><p id="replay-status" role="status" aria-live="polite"></p>${settingToggle("Save Replays on This Device", "Keeps your last 100 duels for Run History and uploading. Off, new duels are not saved; the ones already saved stay.", "data-local-replays", localReplaysOn())}<p class="muted">${esc("Replays are kept in the game's own storage on this device. The Windows, Linux and Android apps also save each duel as a file in their Replays folder. Clearing the game's data deletes the replays kept in the game. They are only uploaded when you press Upload Replays or send a flag.")}</p>${settingToggle("Share Global Statistics", "Anonymous totals only.", "data-usage-stats", statsEnabled())}`,
-    about: `<h2>About and Tutorial</h2><div class="settings-actions">${btn("Tutorial Duel", "lesson-start")}${btn("How to Play", "tutorial")}${btn("Credits", "credits")}</div><p class="notice settings-about">Yu-Gi-Oh: Rogue Duelist · A private fan experiment.<br>Card and character artwork © Konami. Duel rules: Project Ignis / ocgcore-wasm.</p><details class="set-group settings-advanced"><summary>Advanced</summary><label for="cheat-code">Testing Code</label><div class="settings-code"><input id="cheat-code" placeholder="Enter code">${btn("Apply", "cheat")}</div></details>`,
+    devices: `${settingsPaneHead("Devices &amp; App", "devices")}<p class="muted">Link Devices shares unlocks, achievements, card sleeves and challenge levels between your devices.</p><div class="settings-actions">${window.ShadowNative?.openUpdate ? btn("Check for Updates", "android-update") : window.ShadowDesktop?.checkForUpdates ? btn("Check for Updates", "desktop-update") : ""}${btn("Link Devices", "device-sync-open")}</div>${autoUpdateSetting(settingToggle)}${dataFolderSection()}`,
+    replays: `${settingsPaneHead("Replays &amp; Stats", "replays")}${replayBox(null, KEPT_DUELS, "", btn)}<div class="set-row"><span class="set-text"><b>Duel Replays</b><small>Your last 100 duels. Uploading them helps improve the CPU; no account details are sent.</small></span>${btn("Upload Replays", "upload-replays")}</div><p id="replay-status" role="status" aria-live="polite"></p>${settingToggle("Save Replays on This Device", "Keeps your last 100 duels for Run History and uploading. Off, new duels are not saved; the ones already saved stay.", "data-local-replays", localReplaysOn())}<details class="set-group"><summary>Where are my replays kept?</summary><p class="muted">${esc("Replays are kept in the game's own storage on this device. The Windows, Linux and Android apps also save each duel as a file in their Replays folder. Clearing the game's data deletes the replays kept in the game. They are only uploaded when you press Upload Replays or send a flag.")}</p></details>${settingToggle("Share Global Statistics", "Anonymous totals only.", "data-usage-stats", statsEnabled())}`,
+    about: `${settingsPaneHead("About and Tutorial", "about")}<div class="help-tiles">${helpTiles()}</div><div class="settings-actions">${btn("Credits", "credits")}</div><p class="notice settings-about">Yu-Gi-Oh: Rogue Duelist · A private fan experiment.<br>Card and character artwork © Konami. Duel rules: Project Ignis / ocgcore-wasm.</p><details class="set-group settings-advanced"><summary>Advanced</summary><label for="cheat-code">Testing Code</label><div class="settings-code"><input id="cheat-code" placeholder="Enter code">${btn("Apply", "cheat")}</div></details>`,
   };
   panes.devices += panes.saves;
-  // Dec 23c: Reset to Default at the end of the Sound, Gameplay, Display and Effects tabs (asks first).
-  for (const tab of Object.keys(panes))
-    if (resettableTab(tab))
-      panes[tab] +=
-        `<div class="settings-actions settings-reset">${btn("Reset to default", "settings-reset", `data-tab="${tab}"`)}</div>`;
   const keyboard = matchMedia("(any-pointer:fine)").matches;
   if (keyboard) panes.hotkeys = hotkeysPane();
   hotkeys.stopCapture();
@@ -9180,11 +9265,18 @@ function renderSettings() {
   );
   const rail = app.querySelector(".settings-tabs");
   if (rail) [rail.scrollLeft, rail.scrollTop] = tabScroll;
+  markSettings();
+  if (settingsTab === "hotkeys")
+    watchJumpBar(app.querySelector(".settings-pane .jump-bar"));
+  if (settingsTab === "replays") void fillReplayBox();
   if (settingsTab === "devices") {
     void fillDataFolder();
-    void fillAutoUpdate();
+    void fillAutoUpdate().then(markSettings);
   }
 }
+
+// How long "Hold to delete everything" is held (Settings › Devices & App › Reset Progress).
+const RESET_HOLD_MS = 3000;
 
 let shadowVictoryKey = null,
   viewedRun = null;
@@ -17218,12 +17310,12 @@ async function action(a, el = { dataset: {} }, silent = false) {
   }
   // Opens the per-opponent music list.
   if (a === "music-roster") {
-    musicRoster();
+    opponentMusicMenu();
     return;
   }
   // Opens the per-screen music list.
   if (a === "screen-music-roster") {
-    screenMusicRoster();
+    screenMusicMenu();
     return;
   }
   // Opens the track list of one screen.
@@ -17244,17 +17336,17 @@ async function action(a, el = { dataset: {} }, silent = false) {
     state.settings.screenMusic = {};
     await command("settings", state.settings);
     track(screenMusic(), true);
-    screenMusicRoster();
+    screenMusicMenu();
     return toast("Every screen plays the game's music again.");
   }
   // Opens the track list of one opponent.
   if (a === "music-opponent") {
-    musicMenu("opponent", el.dataset.name);
+    opponentMusicMenu(el.dataset.name);
     return;
   }
   // Opens the track list of the duelist's own duel music.
   if (a === "character-music") {
-    musicMenu("character", +el.dataset.charIndex);
+    characterMusicMenu(+el.dataset.charIndex);
     return;
   }
   // Back from a music list to the character settings.
@@ -17266,7 +17358,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "music-play") {
     musicPreview = musicPreview === el.dataset.track ? null : el.dataset.track;
     track(screenMusic());
-    syncMusicPreview();
+    markPlaying(modal, musicPreview);
     return;
   }
   // Saves the track pick.
@@ -17280,14 +17372,14 @@ async function action(a, el = { dataset: {} }, silent = false) {
       all[opponent.name] = el.dataset.track;
     state.settings.opponentMusic = all;
     await command("settings", state.settings);
-    musicRoster();
+    opponentMusicMenu();
     return toast("Track set for every opponent.");
   }
   // Clears every opponent's music pick.
   if (a === "music-reset") {
     state.settings.opponentMusic = {};
     await command("settings", state.settings);
-    musicRoster();
+    opponentMusicMenu();
     return toast("Every opponent plays their own track again.");
   }
   // A discovered fused relic named on a material's window opens its own card (with its materials) over that window, and its
@@ -18075,57 +18167,44 @@ async function action(a, el = { dataset: {} }, silent = false) {
     renderSettings();
     return;
   }
-  // Dec 23c (Discord WhiteTetsu, dev promise): Reset to Default asks first, then puts back only that tab's settings.
-  if (a === "settings-reset" && resettableTab(el.dataset.tab)) {
+  // Dec 23c (Discord WhiteTetsu, dev promise): Reset to Default asks first and names what it changes, then puts back
+  // only that tab's settings.
+  if (a === "settings-reset") {
+    const names = changedSettingNames(app.querySelector(".settings-pane"));
     dialog(
       "Reset to default?",
-      `<p>Put the settings on this tab back to their defaults? Your other settings stay as they are.</p><div class="difficulty-confirm-actions">${btn("Cancel", "close")}${btn("Reset", "settings-reset-confirm", `data-tab="${el.dataset.tab}"`, "primary")}</div>`,
+      `<p>Put the settings on this tab back to their defaults? Your other settings stay as they are.</p><ul class="reset-names">${names.map((name) => `<li>${esc(name)}</li>`).join("")}</ul><div class="difficulty-confirm-actions">${btn("Cancel", "close")}${btn("Reset", "settings-reset-confirm", `data-tab="${el.dataset.tab}"`, "primary")}</div>`,
     );
     return;
   }
-  if (a === "settings-reset-confirm" && resettableTab(el.dataset.tab)) {
-    const tab = el.dataset.tab;
+  if (a === "settings-reset-confirm") {
     closeDialog();
-    for (const key of SETTINGS_RESET_STORAGE[tab] || [])
-      try {
-        localStorage.removeItem(key);
-      } catch {}
-    await command("settings", withoutTabSettings(state.settings, tab));
-    // The same follow-ups the single switches run, so the defaults show at once.
-    applyDisplayOptions(state.settings);
-    applyEffectOptions(state.settings.effectsOff || []);
-    applyOrientation();
-    setJapaneseNames(!!state.settings.japaneseNames, japaneseNames);
-    syncInspectionPause();
-    if (tab === "gameplay") {
-      setStacks(true);
-      padControl?.restart?.();
-      if (tagUI) syncOnlineChat(tagUI);
-    }
-    document.dispatchEvent(new Event("duel-background-change"));
-    dispatchEvent(new Event("resize"));
-    track(screenMusic());
-    renderSettings();
+    await resetSettingsTab(el.dataset.tab);
     toast("Settings reset to default.", { replace: true });
     return;
   }
-  if (
-    a.startsWith("hotkey-") &&
-    hotkeyAction(a, el, {
-      settings: state.settings,
-      save: () =>
-        void command("settings", state.settings).catch((e) => toast(e.message)),
-      render: () => {
-        if (screen !== "settings") return;
-        const top = app.querySelector(".settings-pane")?.scrollTop || 0;
-        renderSettings();
-        const pane = app.querySelector(".settings-pane");
-        if (pane) pane.scrollTop = top;
-      },
-      toast,
-    })
-  )
+  // The small button on a changed row.
+  if (a === "setting-default") {
+    resetSettingRow(el.closest(".set-row"), settingDefaults());
     return;
+  }
+  // The speaker beside a volume line.
+  if (a === "mute-line") {
+    const { line } = el.dataset;
+    await setLineMuted(line, !lineMuted(state.settings, line));
+    return;
+  }
+  // Text Size and UI Scale steps.
+  if (a === "size-step") {
+    await chooseSizeStep(el.dataset.setting, Number(el.dataset.step));
+    return;
+  }
+  // Everything, Calm or Off in Settings › Effects.
+  if (a === "effect-preset") {
+    await chooseEffectPreset(el.dataset.preset);
+    return;
+  }
+  if (a.startsWith("hotkey-") && hotkeyAction(a, el, hotkeyHost())) return;
   // Shows the win/loss text of a statistics pill as a toast.
   if (a === "stats-wl") {
     toast(el.dataset.wl, { replace: true });
@@ -18203,25 +18282,16 @@ async function action(a, el = { dataset: {} }, silent = false) {
     return;
   }
 
-  // First step of resetting all progress (asks to confirm twice more).
+  // Resetting all progress: one window whose delete button works only when held (user, 2026-12-25, UI ideas 90.3).
   if (a === "reset-progress") {
     dialog(
       "Delete all progress?",
-      `<p>Your run, achievements and all unlocks will be erased.</p>${btn("Continue to final confirmation", "reset-progress-confirm")}`,
+      `<p>Your run, achievements and all unlocks will be erased.</p><p>This permanently deletes all progress. You will start again with Yugi and Kaiba.</p><div class="reset-progress-actions">${btn("Keep my progress", "close", "", "primary")}${holdButton("Hold to delete everything", "reset-progress-final", RESET_HOLD_MS)}</div>`,
     );
     return;
   }
 
-  // Second step of resetting progress.
-  if (a === "reset-progress-confirm") {
-    dialog(
-      "Are you absolutely certain?",
-      `<p>This permanently deletes all progress. You will start again with Yugi and Kaiba.</p>${btn("Delete all progress permanently", "reset-progress-final")}`,
-    );
-    return;
-  }
-
-  // Last step: wipes the profile.
+  // The button was held: wipes the profile.
   if (a === "reset-progress-final") {
     clearTimeout(aiTimer);
     if (engine) {
@@ -18359,6 +18429,13 @@ async function action(a, el = { dataset: {} }, silent = false) {
   }
 
   // Uploads saved replays to the replay server.
+  // Watch replays in Settings: Run History, where each run lists its saved duels.
+  if (a === "replays-open") {
+    collectionKind = "history";
+    historyView = "runs";
+    go("collection");
+    return;
+  }
   if (a === "upload-replays") {
     const button = document.querySelector('[data-do="upload-replays"]'),
       status = document.querySelector("#replay-status");
@@ -18392,19 +18469,41 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "cloud-copy-code" || a === "cloud-save-code-file") {
     // Settings has its own status line beside its Copy code button (codes hidden on screen, 2026-12-23).
     const code = deviceBackup.status().code,
-      status =
-        modal.querySelector(".cloud-code-status") ||
-        document.querySelector(".cloud-code-status");
+      place = modal.open ? modal : app,
+      say = (text) => {
+        const status = place.querySelector(".cloud-code-status");
+        if (status) status.textContent = text;
+      };
     if (!code) return;
     try {
-      const text =
-        a === "cloud-copy-code"
-          ? await copyCloudCode(code)
-          : await saveCloudCode(code);
-      if (status) status.textContent = text;
+      if (a === "cloud-copy-code") {
+        const { copied, text } = await copyCloudCode(code);
+        say(text);
+        // A device that refuses to copy shows the code, so it can be written down.
+        if (!copied)
+          place
+            .querySelector('.secret-code-toggle[aria-pressed="false"]')
+            ?.click();
+      } else say(await saveCloudCode(code));
     } catch (error) {
-      if (status) status.textContent = error.message;
+      say(error.message);
     }
+    // Also after a failure: nobody stays locked in the window.
+    place.querySelector("[data-cloud-done]")?.removeAttribute("disabled");
+    return;
+  }
+
+  // Back up now, beside the last backup in Settings.
+  if (a === "cloud-backup-now") {
+    drawCloudStatus({ step: "busy" });
+    drawCloudStatus(
+      await backUpNow({
+        client: deviceBackup,
+        readSave: () => py.saves(),
+        online: navigator.onLine,
+        paused: quotaPausedUntil("backup"),
+      }),
+    );
     return;
   }
 
@@ -18412,7 +18511,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "cloud-replaced-open") {
     try {
       cloudRestore = await deviceBackup.openReplaced();
-      dialog("Restore from code", cloudFoundMarkup(cloudRestore, btn, esc));
+      await showFoundSave();
     } catch (error) {
       dialog("Cloud save", `<p>${esc(error.message)}</p>`);
     }
@@ -18444,7 +18543,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
     say("Looking for your save…", true);
     try {
       cloudRestore = await deviceBackup.fetchSave(input?.value);
-      dialog("Restore from code", cloudFoundMarkup(cloudRestore, btn, esc));
+      await showFoundSave();
     } catch (error) {
       let reason = "";
       try {
@@ -18485,7 +18584,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
     localStorage.setItem(CLOUD_ASKED, "true");
     deviceBackup.setEnabled(true);
     queueCloudSave();
-    showCloudCode("Cloud save is on. Your code:");
+    showCloudCode("Cloud save is on. Your code:", { fresh: true });
     return;
   }
 
@@ -18541,10 +18640,13 @@ async function action(a, el = { dataset: {} }, silent = false) {
       );
       await showDeviceSync(
         result.code
-          ? `<p>Enter this code on your other device:</p><p class="device-link-code">${esc(result.code)}</p><p>Expires in 24 hours. Each code can be used once.</p>`
-          : a === "device-sync-unlink"
-            ? "<p>Device disconnected. Your unlocks have been kept.</p>"
-            : "<p>Unlocks synced.</p>",
+          ? { code: result.code }
+          : {
+              message:
+                a === "device-sync-unlink"
+                  ? "Device disconnected. Your unlocks have been kept."
+                  : "Unlocks synced.",
+            },
       );
     } catch (error) {
       dialog(
@@ -18979,26 +19081,15 @@ document.addEventListener("change", (e) => {
 });
 
 // Sliders preview every movement; the settings are saved once, when the slider is released.
-// UI Scale zooms on release: zooming mid-drag moves the slider under the pointer.
 document.addEventListener("change", (e) => {
-  if (e.target.id === "ui-scale") applyDisplayOptions(state.settings);
-  if (e.target.id === "voice")
-    playUISound("kill-perfect.wav", { spoken: true });
-  if (e.target.id === "menu") menuSelectionSound();
-  if (e.target.id === "master") playUISound("shop-select");
+  const volume = isSoundLine(e.target.id);
+  if (volume) {
+    settleLine(e.target, state.settings);
+    playVolumeSample(e.target.id);
+  }
   if (
-    [
-      "manual-response-window",
-      "cpu-delay",
-      "text-size",
-      "ui-scale",
-      "fps-cap",
-      "master",
-      "music",
-      "sound",
-      "voice",
-      "menu",
-    ].includes(e.target.id)
+    volume ||
+    ["manual-response-window", "cpu-delay", "fps-cap"].includes(e.target.id)
   )
     void command("settings", state.settings);
 });
@@ -19027,16 +19118,6 @@ document.addEventListener("input", async (e) => {
     state.settings.manualResponseWindow = value;
     e.target.nextElementSibling.textContent = `${value} ms`;
   }
-  if (e.target.id === "text-size") {
-    state.settings.textSize = +e.target.value;
-    e.target.nextElementSibling.textContent = e.target.value + "%";
-    applyDisplayOptions(state.settings);
-  }
-  if (e.target.id === "ui-scale") {
-    const scale = uiScaleValue(e.target.value);
-    state.settings.uiScale = scale;
-    e.target.nextElementSibling.textContent = uiScaleLabel(scale);
-  }
   if (e.target.id === "fps-cap") {
     state.settings.fpsCap = +e.target.value;
     e.target.nextElementSibling.textContent = e.target.value + " FPS";
@@ -19048,9 +19129,12 @@ document.addEventListener("input", async (e) => {
     e.target.nextElementSibling.textContent = deckColumnsLabel(value);
     applyDisplayOptions(state.settings);
   }
-  if (["master", "music", "sound", "voice", "menu"].includes(e.target.id)) {
+  if (isSoundLine(e.target.id)) {
     state.settings[e.target.id] = +e.target.value;
     e.target.nextElementSibling.textContent = e.target.value + "%";
+    slideLine(e.target, state.settings);
+    for (const all of document.querySelectorAll("[data-mute-all]"))
+      all.checked = lineMuted(state.settings, "master");
     track(screenMusic());
   }
   if (e.target.id === "announce-search") {
@@ -22867,7 +22951,7 @@ const deviceSync = new DeviceSync(command, {
 });
 
 // Opens the Link Devices window with the link's status and last sync time.
-async function showDeviceSync(message = "") {
+async function showDeviceSync({ code, message } = {}) {
   const { linked, group, last } = await deviceSync.run("status");
   const when = last?.at
     ? new Date(last.at).toLocaleString([], {
@@ -22878,13 +22962,23 @@ async function showDeviceSync(message = "") {
       })
     : "—";
   // Link ID: two devices showing different IDs are on different links (Sir Renity, 2026-11-26).
-  const info = linked
-    ? `<p class="muted" data-no-i18n>${translateWith("Link ID {0} · Last sync {1}", esc(String(group).slice(0, 4).toUpperCase()), esc(when))}${last?.error ? `<br>${translateWith("Last error: {0}", esc(last.error))}` : ""}</p>`
-    : "";
-
+  const link = linked && {
+    id: String(group).slice(0, 4).toUpperCase(),
+    when,
+    error: last?.error,
+  };
   dialog(
     "Link devices",
-    `<p>Sync unlocked characters, completed achievements, card sleeves, challenge levels and secret unlocks. Runs, cards, Ultimate Collector duelists and device statistics stay on this device.</p>${state.profile?.shadow_betting_unlocked ? "<p>Shadow Betting progress syncs too. The save with the most progress is kept.</p>" : ""}${message}<p>${linked ? "This device is linked. Unlocks sync automatically while online in menus." : "Generate a code here, then enter it on your other device."}</p>${info}${btn("Generate code", "device-sync-create")}${linked ? btn("Sync now", "device-sync-now") + btn("Disconnect this device", "device-sync-unlink") : ""}<label>${linked ? "Or join another device's link with its code" : "Code from your other device"} <input id="device-link-code" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>${btn("Link Devices", "device-sync-join")}`,
+    linkDevicesMarkup(
+      {
+        link,
+        code,
+        message,
+        betting: !!state.profile?.shadow_betting_unlocked,
+      },
+      btn,
+      esc,
+    ),
   );
 }
 
@@ -23009,10 +23103,25 @@ const storePlayedSave = async (data) => {
 // that explains it. cloudRestore holds a found save until the player confirms.
 const CLOUD_ASKED = "ygo-cloud-save-asked";
 let cloudRestore = null;
-// Shows the player's cloud save code window.
-function showCloudCode(intro) {
+// Shows the player's cloud save code window. options.fresh: the code is new, so Done waits until it is kept somewhere.
+function showCloudCode(intro, options) {
   const code = deviceBackup.status().code;
-  if (code) dialog("Cloud save code", cloudCodeMarkup(code, intro, btn, esc));
+  if (code)
+    dialog("Cloud save code", cloudCodeMarkup(code, intro, btn, esc, options));
+}
+// Draws the box with the last backup again; view: how Back up now is getting on.
+function drawCloudStatus(view) {
+  const box = app.querySelector("[data-cloud-status]");
+  if (box)
+    box.outerHTML = cloudStatusMarkup(deviceBackup.status(), btn, esc, view);
+}
+// The found (or replaced) save in cloudRestore beside this device's, which a broken save here must not stop.
+async function showFoundSave() {
+  const device = await py
+    .saves()
+    .then((text) => deviceBackup.deviceSummary(text))
+    .catch(() => null);
+  dialog("Restore from code", cloudFoundMarkup(cloudRestore, device, btn, esc));
 }
 // Firefox notice (user, 2026-11-13): every time the game opens in Firefox, explain that Compatibility Mode is on there
 // because effects flickered a lot otherwise, and suggest another browser. Shown after any startup dialog closes.
@@ -23929,7 +24038,7 @@ document.addEventListener("change", (e) => {
   renderSettings();
   if (e.target.checked) {
     queueCloudSave();
-    showCloudCode("Cloud save is on. Your code:");
+    showCloudCode("Cloud save is on. Your code:", { fresh: true });
   }
 });
 
@@ -24332,6 +24441,7 @@ function refreshDualScreenSetting() {
   }
   const markup = dualScreenSetting();
   for (const row of rows) row.outerHTML = markup;
+  markSettings();
 }
 // Dual screens start off (user, Dec 19). On a device with a built-in second panel (the ones that used to turn it on by
 // themselves, like the AYN Thor), the main menu asks once whether to turn it on. Monitors, casts and desktop browsers
