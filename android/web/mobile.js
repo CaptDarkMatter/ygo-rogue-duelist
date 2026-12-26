@@ -164,7 +164,7 @@ import {
   changesStats,
   mergeStatSources,
 } from "./src/cards/active-effects.js";
-import { loadingTip } from "./src/core/loading-tips.js";
+import { openDuelCard } from "./src/campaign/duel-loading.js";
 import { relicEyeIcon } from "./src/relics/relic-eye-icon.js";
 import { installRelicSiteBridge } from "./src/relics/relic-site-bridge.js";
 import { CREDITS_HTML } from "./src/core/credits.js";
@@ -6608,7 +6608,6 @@ function renderRoutes() {
       content,
       collectors: run.fallen_routes,
       opponents: run.routes,
-      slot: true,
       ...(spinOff() ? { reduced: true } : {}),
       sound: duelSound,
       tickSound: slotTickSound,
@@ -9247,7 +9246,12 @@ async function startLesson(returnTo = "title") {
   if (lesson || tagUI || busy) return;
   busy = true;
   lessonAsked();
-  app.innerHTML = `<section class="loading"><img class="loading-wizard" src="assets/time-wizard.png" alt="Time Wizard"><h1>ENTERING THE DUEL</h1><p>Loading the offline EDOPro core…</p></section>`;
+  const card = openVersus({
+    players: [content.characters[LESSON_PLAYER]],
+    opponents: [content.characters[LESSON_OPPONENT]],
+    lp: [LESSON_LP, LESSON_LP],
+    tip: false,
+  });
   const saved = state;
   try {
     if (!engine || engine.tagFacade)
@@ -9298,6 +9302,7 @@ async function startLesson(returnTo = "title") {
     previewLocation = null;
     document.body.classList.add("lesson-predraw");
     render();
+    await card.close();
     await lesson?.coach.intro();
     if (!lesson) return;
     engine.visuals = cues;
@@ -9309,6 +9314,7 @@ async function startLesson(returnTo = "title") {
     scheduleAI();
   } catch (e) {
     console.error(e);
+    card.remove();
     await leaveLesson();
     toast("Tutorial could not start: " + engineErrorText(e, engine));
   } finally {
@@ -9487,6 +9493,23 @@ async function startTestDuel(scenario) {
     bothSides: scenario.both === true,
   });
 }
+// Who stands on the versus card of a free duel. The World Champion's deck (-1) has no character of its own: Yami Yugi's
+// portrait and the champion's name, as in the campaign.
+function freeDuelSides(setup) {
+  const face = (id) =>
+    Number(id) < 0
+      ? { ...content.characters[0], name: "World Champion" }
+      : content.characters[id] ||
+        content.cpuWatchOpponents?.[id] ||
+        content.characters[0];
+  // A Tag Duel's setup seats you, opponent 1, your partner, opponent 2.
+  const [you, rival, partner, secondRival] = setup.characters;
+  return {
+    players: (setup.tag ? [you, partner] : [you]).map(face),
+    opponents: (setup.tag ? [rival, secondRival] : [rival]).map(face),
+    lp: setup.destiny?.lp || setup.lp || [8000, 8000],
+  };
+}
 // Builds both decks from the sandbox setup and starts that free duel.
 async function startSandbox(setup) {
   if (sandbox || lesson || tagUI || busy) return;
@@ -9512,7 +9535,7 @@ async function startSandbox(setup) {
         .filter(isRandomId),
     );
   }
-  app.innerHTML = `<section class="loading"><img class="loading-wizard" src="assets/time-wizard.png" alt="Time Wizard"><h1>ENTERING THE DUEL</h1><p>Loading the offline EDOPro core…</p><p class="loading-tip">${esc(loadingTip())}</p></section>`;
+  const card = openVersus(freeDuelSides(setup));
   const saved = state;
   try {
     // A Mod Maker test duel (startTestDuel) sets who starts, the LP, the opening hands, the allowed relics and its own Lua.
@@ -9533,7 +9556,7 @@ async function startSandbox(setup) {
       first,
       allowed: setup.allowed || content.sandboxRelics || null,
     });
-    if (sandbox || lesson || tagUI) return;
+    if (sandbox || lesson || tagUI) return card.remove();
     // A Tag Duel (free-tag-duel.js; setup seats you, opponent 1, partner, opponent 2) runs on its own Tag engine, and a
     // plain Free Duel never reuses one.
     const tag =
@@ -9671,6 +9694,7 @@ async function startSandbox(setup) {
         : "Coin toss: heads - you start.",
     );
     render();
+    await card.close();
     if (snapshot.finished) {
       busy = false;
       await finishSandbox(snapshot.finished.player);
@@ -9683,6 +9707,7 @@ async function startSandbox(setup) {
     scheduleAI();
   } catch (e) {
     console.error("Sandbox duel could not start", e);
+    card.remove();
     busy = false;
     if (setup.modDuel) setup.modDuel.error = engineErrorText(e, engine);
     if (sandbox) await leaveSandbox(setup.tournament ? "bracket" : "setup");
@@ -9949,16 +9974,39 @@ async function askCopycat(run) {
     modal.addEventListener("close", resolve, { once: true }),
   );
 }
-// Starts (or resumes) the run's duel: shows the loading screen, creates the engine, applies relics and draws the board.
+// Opens the versus card (duel-loading.js) over an empty loading page; the duel loads behind it.
+function openVersus(options) {
+  app.innerHTML = '<section class="loading"></section>';
+  return openDuelCard({ sound: duelSound, ...options });
+}
+// A duelist of the campaign for the versus card, with the Ultimate Collector tag where the opponent screen shows it.
+const versusFace = (run, id) => ({
+  ...content.characters[id],
+  collector: !!run.fallen_routes?.[id],
+});
+// Which duel of the run it is, as the opponent screen's title says it.
+const duelLabel = (run) =>
+  `Loop ${(run.loop || 0) + 1} · Duel ${(run.round || 0) + 1} / ${runLength(run)}`;
+// Starts (or resumes) the run's duel: shows the versus card, creates the engine, applies relics and draws the board.
 async function startDuel(resume = false, opponent = null) {
   if (!resume) await askCopycat(state.run);
   busy = true;
-  app.innerHTML = `<section class="loading"><img class="loading-wizard" src="assets/time-wizard.png" alt="Time Wizard"><h1>ENTERING THE DUEL</h1><p>Loading the offline EDOPro core…</p><p class="loading-tip">${esc(loadingTip())}</p></section>`;
+  const rival = resume ? state.run.opponent : opponent,
+    resumed = resume && state.run.mobile_duel;
+  const card = openVersus({
+    players: [versusFace(state.run, state.run.character)],
+    opponents: [versusFace(state.run, rival)],
+    lp: resumed ? [resumed.lp, resumed.enemyLP] : null,
+    label: duelLabel(state.run),
+    entrance: !resume,
+    active: () => screen === "routes" || screen === "ending",
+  });
   try {
     if (!resume) {
       resetChainMode();
       await command("choose", opponent);
       await command("begin");
+      card.showLP([state.run.mobile_duel.lp, state.run.mobile_duel.enemyLP]);
       warmOpponents([state.run.opponent]);
       warmDeckArt(
         [
@@ -9966,18 +10014,6 @@ async function startDuel(resume = false, opponent = null) {
           ...(state.run.mobile_duel?.enemyExtra || []),
         ].slice(0, 80),
       );
-      await playEncounterReveal({
-        content,
-        run: state.run,
-        collectors: state.run.fallen_routes,
-        players: [state.run.character],
-        opponents: [state.run.opponent],
-        lp: [state.run.mobile_duel.lp, state.run.mobile_duel.enemyLP],
-        sound: duelSound,
-        tickSound: slotTickSound,
-        stopTick: () => slotTick.pause(),
-        active: () => screen === "routes" || screen === "ending",
-      });
     }
 
     if (!engine)
@@ -9995,6 +10031,8 @@ async function startDuel(resume = false, opponent = null) {
     duelAnimations.delete(engine);
     if (!resume) summonMusic.delete(engine);
     engine.humanSeats = [0];
+    // Starting the core holds the page for a moment: not while the duelists are still coming in.
+    await card.entered();
     snapshot = engine.start(
       saved.deck,
       saved.enemy,
@@ -10026,17 +10064,19 @@ async function startDuel(resume = false, opponent = null) {
     lastLP = [...snapshot.lp];
     lastPhase = snapshot.phase;
     equipSelection = null;
+    await card.ready();
     screen = "duel";
     duelEnding = false;
     preview = state.run.pool[0];
+    if (resume) engine.visuals = [];
+    render();
+    await card.close();
     if (!resume)
       toast(
         state.run.first_player === 1
           ? "Coin toss: tails - opponent starts."
           : "Coin toss: heads - you start.",
       );
-    if (resume) engine.visuals = [];
-    render();
     if (!resume) modDuelStartLine(content, state.run);
     if (resume) await updateCoinMilestones(true);
     if (snapshot.finished) {
@@ -10068,6 +10108,7 @@ async function startDuel(resume = false, opponent = null) {
       }
     }
     console.error("Duel could not start", e);
+    card.remove();
     toast("Duel could not start: " + message);
     screen = "routes";
     render();
@@ -19890,27 +19931,44 @@ function pvpStatModifiers(view) {
     enemyAttack: 0,
   };
 }
-// Draws one step of an online (or watched) duel from the room's snapshot `s` and plays its cues; `owner` is the room UI that must still be current.
+// The versus card of a Tag Duel that just began; null once it was shown, and for the rooms without one.
+function tagVersusCard(board, owner) {
+  if (owner.isCollector || (board.tag.responseNumber || 0) !== 0) return null;
+  const { run, characters, opponents } = owner.view,
+    key = JSON.stringify([run.round, opponents]);
+  if (owner.introKey === key) return null;
+  owner.introKey = key;
+  resetChainMode();
+  return openDuelCard({
+    players: characters.map((id) => content.characters[id]),
+    opponents: opponents
+      .filter((id) => id != null)
+      .map((id) => content.characters[id]),
+    lp: board.lp,
+    label: duelLabel(run),
+    entrance: true,
+    sound: duelSound,
+    active: () => tagUI === owner && owner.alive,
+  });
+}
+// Draws one step of an online (or watched) duel from the room's snapshot `board` and plays its cues; `owner` is the room UI that must still be current.
 async function showTagDuel(board, cues, owner = tagUI) {
   if (!owner || tagUI !== owner || owner.view?.phase !== "duel") return;
-  if (!owner.isCollector && (board.tag.responseNumber || 0) === 0) {
-    const key = JSON.stringify([owner.view.run.round, owner.view.opponents]);
-    if (owner.introKey !== key) {
-      owner.introKey = key;
-      resetChainMode();
-      await playEncounterReveal({
-        content,
-        run: owner.view.run,
-        players: owner.view.characters,
-        opponents: owner.view.opponents.filter((i) => i != null),
-        lp: board.lp,
-        sound: duelSound,
-        tickSound: slotTickSound,
-        stopTick: () => slotTick.pause(),
-        active: () => tagUI === owner && owner.alive,
-      });
+  const card = tagVersusCard(board, owner);
+  try {
+    if (card) {
+      // The card database loads while the card is up.
+      if (!engine?.tagFacade) await loadEngineData();
+      await card.ready();
+      if (tagUI !== owner || owner.view?.phase !== "duel") return;
     }
+    await drawTagDuel(board, cues, owner, card);
+  } finally {
+    card?.remove();
   }
+}
+// showTagDuel's drawing; `card` is the versus card still lying over the page, or null.
+async function drawTagDuel(board, cues, owner, card) {
   const resumedPresentation =
     !engine?.tagFacade && (board.tag.responseNumber || 0) > 0 && !cues.length;
   snapshot = board;
@@ -19975,6 +20033,7 @@ async function showTagDuel(board, cues, owner = tagUI) {
     !cues.some((cue) => cue.kind === "coin" || cue.kind === "dice")
   )
     renderDuel();
+  await card?.close();
 
   if (resumedPresentation) await updateCoinMilestones(true);
   await playDuelCues(board.player === 0);

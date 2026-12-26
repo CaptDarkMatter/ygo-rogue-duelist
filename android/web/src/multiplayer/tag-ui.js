@@ -1040,7 +1040,6 @@ export class TagUI {
           run: run,
           voice: bossNameVoice,
           opponents: fresh.length ? fresh : run.routes,
-          slot: true,
           ...(this.spinOff() ? { reduced: true } : {}),
           sound: this.sound,
           tickSound: this.tickSound,

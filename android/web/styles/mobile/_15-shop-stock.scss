@@ -1309,7 +1309,12 @@ button.encounter-reveal:disabled {
     font-size: 27px;
   }
 }
-/* Versus intro: portraits, LP and VS mark. */
+/* The versus card before a duel (duel-loading.js): portraits, LP and VS mark, the loading bar and a tip. The duel loads
+   behind it, so it hides the page completely. */
+.duel-intro {
+  background: #04070e;
+  color: #ffffff;
+}
 .versus-stage {
   position: relative;
   display: grid;
@@ -1346,6 +1351,7 @@ button.encounter-reveal:disabled {
   width: 100%;
   height: 92%;
   object-fit: contain;
+  object-position: bottom;
   filter: drop-shadow(0 0 16px #76b5db66);
 }
 .versus-opponent .versus-portrait > img {
@@ -1359,14 +1365,14 @@ button.encounter-reveal:disabled {
   font: bold clamp(13px, 2.4vw, 25px) Georgia;
   text-shadow: 0 2px 5px black;
   padding: 6px 0;
-  color: #fff2d1;
+  color: #ffffff;
 }
 .versus-mark {
   font: italic 900 clamp(32px, 7vw, 80px) Georgia;
-  color: #ffe1a4;
+  color: var(--ui-accent);
   text-shadow:
-    0 3px 0 #66361d,
-    0 0 30px #ed925b;
+    0 3px 0 #17384a,
+    0 0 30px rgba(var(--ui-accent-rgb), 0.45);
   transform: rotate(-8deg);
 }
 .versus-lp {
@@ -1383,6 +1389,10 @@ button.encounter-reveal:disabled {
   background: linear-gradient(90deg, transparent, #512539dd, transparent);
   color: #ffb9c0;
 }
+/* Not known yet: the LP keep their place. */
+.versus-lp[hidden] {
+  visibility: hidden;
+}
 .versus-lp small {
   font: bold 15px Arial;
   letter-spacing: 2px;
@@ -1392,11 +1402,88 @@ button.encounter-reveal:disabled {
   font-variant-numeric: tabular-nums;
   text-shadow: 0 0 18px currentColor;
 }
-.duel-intro .cinematic-copy h1 {
-  margin-bottom: 30px;
+.duel-intro .cinematic-copy {
+  margin-bottom: 24px;
 }
-.duel-intro .cinematic-line {
-  margin-top: 28px;
+.duel-intro .cinematic-copy h1 {
+  margin: 0;
+  text-shadow: 0 0 24px rgba(var(--ui-accent-rgb), 0.5);
+}
+.duel-intro .cinematic-copy p {
+  margin: 8px 0 0;
+  color: var(--ui-accent);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+.duel-loading {
+  z-index: 1;
+  width: min(340px, 60vw);
+  margin-top: 26px;
+  text-align: center;
+}
+.duel-loading-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #ffffff26;
+}
+.duel-loading-bar::before {
+  content: "";
+  display: block;
+  width: 35%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ui-accent);
+  animation: duel-loading-bar 1.5s ease-in-out infinite alternate;
+}
+@keyframes duel-loading-bar {
+  from {
+    transform: translateX(-20%);
+  }
+  to {
+    transform: translateX(206%);
+  }
+}
+/* What it waits for: only once it takes long, or where the bar stands still. */
+.duel-loading > small {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  visibility: hidden;
+}
+.duel-intro.slow .duel-loading > small,
+.performance-mode .duel-loading > small {
+  visibility: visible;
+}
+.performance-mode .duel-loading-bar::before {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .duel-loading-bar::before {
+    animation: none;
+  }
+  .duel-loading > small {
+    visibility: visible;
+  }
+}
+.duel-intro > .loading-tip {
+  position: relative;
+  z-index: 1;
+  margin-top: 14px;
+}
+@media (orientation: landscape) and (max-height: 800px) {
+  .duel-intro .cinematic-copy h1 {
+    font-size: 44px;
+  }
+  .versus-portraits {
+    height: 40vh;
+  }
+}
+@media (orientation: landscape) and (max-height: 640px) {
+  .duel-intro > .loading-tip {
+    display: none;
+  }
 }
 @media (max-width: 550px) {
   .versus-stage {
@@ -1405,6 +1492,14 @@ button.encounter-reveal:disabled {
   }
   .versus-portraits {
     height: 35vh;
+  }
+  /* Two duelists side by side are small here: no tall empty panel over them, and room for names of two lines. */
+  .versus-portraits:has(> :nth-child(2)) {
+    height: 21vh;
+  }
+  .versus-portrait:nth-child(2) > img,
+  .versus-portrait:has(+ .versus-portrait) > img {
+    height: 74%;
   }
   .versus-portrait > strong {
     font-size: 13px;
@@ -1422,13 +1517,18 @@ button.encounter-reveal:disabled {
   .duel-intro .cinematic-copy h1 {
     font-size: 26px;
     letter-spacing: 1px;
-    margin-bottom: 36px;
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {
+  .duel-intro .cinematic-copy {
+    margin-bottom: 8px;
+  }
   .duel-intro .cinematic-copy h1 {
     font-size: 27px;
-    margin-bottom: 8px;
+  }
+  .duel-intro .cinematic-copy p {
+    margin-top: 2px;
+    font-size: 13px;
   }
   .versus-portraits {
     height: 45vh;
@@ -1439,8 +1539,11 @@ button.encounter-reveal:disabled {
   .versus-lp strong {
     font-size: 28px;
   }
-  .duel-intro .cinematic-line {
-    margin-top: 8px;
+  .duel-loading {
+    margin-top: 10px;
+  }
+  .duel-loading > small {
+    margin-top: 3px;
   }
 }
 
