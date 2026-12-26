@@ -7966,5 +7966,12 @@
  "MP1": "MP1",
  "BP": "BP",
  "MP2": "MP2",
- "EP": "EP"
+ "EP": "EP",
+ "Cannot be Special Summoned": "Tidak bisa di-Special Summon",
+ "Deck Editor": "Editor Deck",
+ "Mods folder": "Folder mod",
+ "Mods folder:": "Folder mod:",
+ "Attack Position": "Posisi Attack",
+ "Defense Position": "Posisi Defense",
+ "{0} installed.": "{0} terpasang."
 }

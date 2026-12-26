@@ -7984,5 +7984,13 @@
  "MP1": "MP1",
  "BP": "BP",
  "MP2": "MP2",
- "EP": "EP"
+ "EP": "EP",
+ "Cannot be Special Summoned": "Non può essere Evocato Specialmente",
+ "Deck Editor": "Editor del Deck",
+ "Mods folder": "Cartella delle mod",
+ "Mods folder:": "Cartella delle mod:",
+ "Attack Position": "Posizione di Attacco",
+ "Defense Position": "Posizione di Difesa",
+ "{0} installed.": "{0} installata.",
+ "Breaker": "Breaker"
 }

@@ -8041,5 +8041,12 @@
  "MP1": "MP1",
  "BP": "BP",
  "MP2": "MP2",
- "EP": "EP"
+ "EP": "EP",
+ "Cannot be Special Summoned": "특수 소환할 수 없다",
+ "Deck Editor": "덱 편집기",
+ "Mods folder": "모드 폴더",
+ "Mods folder:": "모드 폴더:",
+ "Attack Position": "공격 표시",
+ "Defense Position": "수비 표시",
+ "{0} installed.": "{0}을(를) 설치했습니다."
 }

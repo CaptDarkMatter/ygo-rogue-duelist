@@ -8003,5 +8003,18 @@
  "MP1": "MP1",
  "BP": "BP",
  "MP2": "MP2",
- "EP": "EP"
+ "EP": "EP",
+ "Deck Editor": "Editor de decks",
+ "Mods folder": "Carpeta de mods",
+ "Mods folder:": "Carpeta de mods:",
+ "Attack Position": "Posición de Ataque",
+ "Defense Position": "Posición de Defensa",
+ "{0} installed.": "{0} instalado.",
+ "Breaker": "Breaker",
+ "All results become head": "Todos los resultados son Cara",
+ "Roll die": "Tirar el dado",
+ "Add to hand?": "¿Añadir a la mano?",
+ "Destroy 1 Spell/Trap on the field": "Destruir 1 Mágica/Trampa en el Campo",
+ "Reduce DEF to 0": "Reducir la DEF a 0",
+ "Special Summon (\"Megarock Dragon\")": "Invocar de Modo Especial (\"Dragón Megarroca\")"
 }

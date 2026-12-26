@@ -8041,5 +8041,12 @@
  "MP1": "主要1",
  "BP": "战斗",
  "MP2": "主要2",
- "EP": "结束"
+ "EP": "结束",
+ "Cannot be Special Summoned": "不能特殊召唤",
+ "Deck Editor": "卡组编辑器",
+ "Mods folder": "模组文件夹",
+ "Mods folder:": "模组文件夹：",
+ "Attack Position": "攻击表示",
+ "Defense Position": "守备表示",
+ "{0} installed.": "已安装 {0}。"
 }
