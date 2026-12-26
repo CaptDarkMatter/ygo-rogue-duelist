@@ -228,9 +228,12 @@ const CARD_FRAMES = ["normal", "effect", "fusion", "ritual"];
 export function noun(piece, many = false) {
   if (piece.names?.length)
     return orList(piece.names.map((name) => `"${name}"`));
+  // only monsters stand in the Monster Zones: "1 card you control" there would also count a Spell
   const kind =
     piece.kind ||
-    (MONSTER_ONLY.some((name) => piece[name]) ? "monster" : "card");
+    (MONSTER_ONLY.some((name) => piece[name]) || piece.zone === "mzone"
+      ? "monster"
+      : "card");
   const words = [
     piece.faceup ? "face-up" : "",
     piece.facedown ? "face-down" : "",
