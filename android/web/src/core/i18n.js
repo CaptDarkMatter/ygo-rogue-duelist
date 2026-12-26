@@ -645,6 +645,22 @@ export function attachContent(gameContent, displayCardText) {
   buildCardMaps();
 }
 
+// Texts mods translate that are known only once the campaign has written them (relics: mod-loader.js). textsFor(lang)
+// returns {English: translation}; they win over the dictionary, in this language and any picked later.
+let modTexts = () => ({});
+export function setModTexts(textsFor) {
+  modTexts = textsFor;
+  if (lang === "en") return;
+  addModTexts();
+  memo.clear();
+  searchMemo.clear();
+  if (globalThis.document?.body) translateTree(document.body);
+}
+function addModTexts() {
+  for (const [en, local] of Object.entries(modTexts(lang)))
+    ui.set(norm(en), local);
+}
+
 // Loads a language bundle (android/web/i18n/<code>.json) and starts translating the page.
 // Switches language. remember: store the choice in localStorage. Rejects when the language file cannot be fetched.
 export async function setLanguage(code, { remember = true } = {}) {
@@ -685,6 +701,7 @@ export async function setLanguage(code, { remember = true } = {}) {
   lang = code;
   locale = LANGUAGES.find((language) => language[0] === code)[2];
   ui = nextUi;
+  addModTexts();
   patterns = nextPatterns;
   cards = bundle.cards || null;
   if (cards && bundle.setnames) cards.setnames = bundle.setnames;

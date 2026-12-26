@@ -1485,3 +1485,19 @@ export function patchLanguage(bundle, lang, mods) {
   }
   return bundle;
 }
+// The mods' relic translations (i18n/<lang>.json "relics": {"<key>": [name, text]}) as {English: translation}. artifacts:
+// the campaign's relics, {key: [name, price, text]}, whose texts it may have written from blocks.
+export function relicTranslations(mods, lang, artifacts) {
+  const out = {};
+  for (const mod of mods) {
+    const relics = readJSON(mod.files, `i18n/${lang}.json`)?.relics;
+    for (const [key, row] of Object.entries(relics || {})) {
+      const relic = artifacts?.[key];
+      if (!relic || !Array.isArray(row)) continue;
+      const [name, , text] = relic;
+      if (name && row[0]) out[name] = String(row[0]);
+      if (text && row[1]) out[text] = String(row[1]);
+    }
+  }
+  return out;
+}

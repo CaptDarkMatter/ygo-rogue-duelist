@@ -1,15 +1,18 @@
-// The Cards page's "Archetypes" list: the mod's own archetypes with their set codes (a modder saw the code only inside the
-// "New archetype…" dialog), and a window for each with its cards. Real cards of the game join an archetype there too
-// (user, Dec 26), on top of the archetypes they are in already. Used by card-studio.js.
+// The Cards page's "Archetypes" list: every custom archetype, this mod's and those of the mods it requires, with its set
+// code, where the code comes from, its number of cards and any clash (user, Dec 26: a modder saw the code only inside the
+// "New archetype…" dialog). Each has a window with its cards; real cards of the game join an archetype there too, on top
+// of the ones they are in already. Used by card-studio.js, and by the Archetypes field (schemas.js) as a window.
 import {
   addedToCard,
   allChanges,
   cardArchetypes,
+  customArchetypes,
   isCode,
   ownArchetypes,
   ownArchetypeCode,
 } from "./archetypes.js";
 import { cardPicker } from "./card-picker.js";
+import { depArchetypeCards } from "./deps.js";
 import { el, markChanged } from "./form.js";
 import { icon } from "./icons.js";
 import { game, newArchetype } from "./schemas.js";
@@ -106,10 +109,28 @@ async function copyCode(code) {
   }
 }
 
-// One archetype's window: its set code, and its cards to add or take out.
-async function openArchetype(name, rerender) {
+const copyButton = (code, label = null) =>
+  el(
+    "button",
+    {
+      type: "button",
+      class: label ? "" : "icon-button",
+      title: "Copy the set code",
+      "aria-label": `Copy the set code ${hex(code)}`,
+      onclick: () => copyCode(code),
+    },
+    icon("copy"),
+    label && el("span", { text: label }),
+  );
+const clashText = (clash) =>
+  `Same set code as ${clash.map((name) => `"${name}"`).join(", ")}: a duel counts them as one archetype.`;
+
+// One archetype's window: its set code, and its cards to add or take out. A required mod's own cards and set code are
+// not this mod's to change.
+async function openArchetype({ name, mod, clash }, rerender) {
   const code = ownArchetypeCode(name),
-    named = namedCards(name);
+    named = namedCards(name),
+    theirs = depArchetypeCards().get(code)?.size || 0;
   const group = {
     label: `Cards in "${name}"`,
     short: "",
@@ -131,21 +152,16 @@ async function openArchetype(name, rerender) {
         { class: "archetype-code" },
         el("span", { text: "Set code" }),
         el("code", { text: hex(code) }),
-        el(
-          "button",
-          {
-            type: "button",
-            title: "Copy the set code",
-            onclick: () => copyCode(code),
-          },
-          icon("copy"),
-          el("span", { text: "Copy" }),
-        ),
+        copyButton(code, "Copy"),
         el("small", {
           class: "hint",
           text: `In a Lua script: c:IsSetCard(${hex(code)})`,
         }),
       ),
+      clash.length ? clashText(clash) : null,
+      mod
+        ? `An archetype of "${mod}", which has ${plural(theirs, "card")} in it.`
+        : null,
       "Add any card, the game's too: a game card keeps the archetypes it has and is in this one as well while your mod is on.",
       named.length
         ? `In it by their name: ${named.map((card) => card.name).join(", ")}.`
@@ -157,8 +173,12 @@ async function openArchetype(name, rerender) {
       }),
     ],
     buttons: [
-      { label: "Remove it", value: "remove", kind: "danger" },
-      { label: "Change its set code…", value: "code" },
+      ...(mod
+        ? []
+        : [
+            { label: "Remove it", value: "remove", kind: "danger" },
+            { label: "Change its set code…", value: "code" },
+          ]),
       { label: "Done", value: "done", kind: "primary" },
     ],
   });
@@ -183,6 +203,13 @@ async function openArchetype(name, rerender) {
 async function addArchetype(rerender) {
   const made = await newArchetype();
   if (made == null) return;
+  const required = customArchetypes().find(
+    (entry) => entry.mod && entry.code === made,
+  );
+  if (required) {
+    await openArchetype(required, rerender);
+    return;
+  }
   if (typeof made === "number") {
     toast(
       "That is one of EDOPro's archetypes: put a game card in it under Changed game cards → Archetypes.",
@@ -192,38 +219,73 @@ async function addArchetype(rerender) {
   keep(made);
   markChanged();
   rerender();
-  await openArchetype(made, rerender);
+  await openArchetype(
+    customArchetypes().find((entry) => !entry.mod && entry.name === made),
+    rerender,
+  );
 }
 
-// The list's rows, for the Cards page's left column.
+// How many cards each archetype has, this mod's and the required mods': set code -> count.
+export function archetypeCounts() {
+  const own = ownArchetypes(),
+    ids = new Map(
+      [...depArchetypeCards()].map(([code, cards]) => [code, new Set(cards)]),
+    );
+  const add = (code, id) => {
+    if (!ids.has(code)) ids.set(code, new Set());
+    ids.get(code).add(Number(id));
+  };
+  for (const card of cardsFile().add || [])
+    for (const { code, dropped } of cardArchetypes(card, own))
+      if (!dropped) add(code, card.id);
+  for (const [id, change] of allChanges())
+    for (const { code } of addedToCard(id, change, own).joined) add(code, id);
+  return new Map([...ids].map(([code, cards]) => [code, cards.size]));
+}
+
+function archetypeRow(entry, count, rerender) {
+  const { code, name, mod, given, clash } = entry;
+  return el(
+    "div",
+    { class: "archetype-row" + (clash.length ? " clash" : "") },
+    el(
+      "button",
+      {
+        type: "button",
+        class: "card-row",
+        title: "Its set code and its cards",
+        onclick: () => openArchetype(entry, rerender),
+      },
+      el(
+        "span",
+        { class: "card-row-text" },
+        el("strong", { text: name }),
+        el("small", {
+          text: `${hex(code)} (${given ? "given" : "made from its name"}) · ${plural(count, "card")}`,
+        }),
+        mod && el("small", { text: `From ${mod}` }),
+        clash.length ? el("small", { text: clashText(clash) }) : null,
+      ),
+    ),
+    copyButton(code),
+  );
+}
+
+// The list's rows, for the Cards page's left column and the window below.
 export function archetypeRows(rerender) {
-  const own = ownArchetypes();
+  const all = customArchetypes(),
+    counts = archetypeCounts();
   return [
     el(
       "div",
       { class: "card-list-head" },
       icon("deck"),
       el("strong", { text: "Archetypes" }),
-      el("span", { class: "count", text: String(own.length || "") }),
+      el("span", { class: "count", text: String(all.length || "") }),
     ),
-    ...own.map(([code, name]) => {
-      const count = pickedCards(name).length + namedCards(name).length;
-      return el(
-        "button",
-        {
-          type: "button",
-          class: "card-row archetype-row",
-          title: "Its set code and its cards",
-          onclick: () => openArchetype(name, rerender),
-        },
-        el(
-          "span",
-          { class: "card-row-text" },
-          el("strong", { text: name }),
-          el("small", { text: `${hex(code)} · ${plural(count, "card")}` }),
-        ),
-      );
-    }),
+    ...all.map((entry) =>
+      archetypeRow(entry, counts.get(entry.code) || 0, rerender),
+    ),
     el(
       "button",
       {
@@ -235,4 +297,19 @@ export function archetypeRows(rerender) {
       el("span", { text: "New archetype" }),
     ),
   ];
+}
+
+// The same list in a window, opened from a card's Archetypes field.
+export async function openArchetypeList() {
+  const list = el("div", { class: "archetype-window" });
+  const draw = () => list.replaceChildren(...archetypeRows(draw));
+  draw();
+  await ask({
+    title: "Archetypes and set codes",
+    text: [
+      "This mod's own archetypes and those of the mods it requires. Tap one for its cards.",
+      list,
+    ],
+    buttons: [{ label: "Done", value: true, kind: "primary" }],
+  });
 }

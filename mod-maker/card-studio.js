@@ -1,6 +1,6 @@
 // The Cards tab: the mod's cards on the left, the card being edited in the middle, and what it looks like on the right.
 // A card's effect is made either of blocks (the Blockly editor) or of one Lua script (cards/scripts/c<id>.lua), never both. Imported by app.js and deck-builder.js; its text functions (effectText, cardText) are also used by edopro.js.
-import { project, file, LANGUAGES, allLanguages } from "./store.js";
+import { project, file, allLanguages } from "./store.js";
 import { form, el, codeEditor, reveal } from "./form.js";
 import { icon, cardIcon } from "./icons.js";
 import { ask, toast } from "./ui.js";
@@ -44,6 +44,7 @@ import { peekable } from "./card-peek.js";
 import { forgetCard } from "./card-cleanup.js";
 import { allArchetypes } from "./archetypes.js";
 import { archetypeRows } from "./archetype-list.js";
+import { moveTranslations, translationFields } from "./translations.js";
 import {
   edoproButtons,
   fetchCardPicture,
@@ -2455,64 +2456,6 @@ function startFrom(card, rerender) {
   );
 }
 
-// Name and text of the card in each language: stored in i18n/<lang>.json as cards: {<id>: [name, text]}; a row with both empty is removed.
-function translations(id, rerender) {
-  const box = el(
-    "details",
-    { class: "code-field" },
-    el(
-      "summary",
-      {},
-      icon("globe"),
-      el("span", { text: "Translations" }),
-      el("span", { class: "muted", text: "optional" }),
-    ),
-  );
-  if (!id) {
-    box.append(el("p", { class: "hint", text: "Give the card an ID first." }));
-    return box;
-  }
-  const grid = el(
-    "div",
-    { class: "tr-grid" },
-    el("span"),
-    el("small", { class: "muted", text: "Name" }),
-    el("small", { class: "muted", text: "Text (empty: from the blocks)" }),
-  );
-  let any = false;
-  for (const lang of allLanguages()) {
-    const data = project.files[`i18n/${lang}.json`],
-      saved = data?.cards?.[id] || [];
-    any ||= !!(saved[0] || saved[1]);
-    const set = (i, value) => {
-      const langFile = (project.files[`i18n/${lang}.json`] ??= {}),
-        cardTexts = (langFile.cards ??= {}),
-        row = [...(cardTexts[id] || ["", ""])];
-      row[i] = value;
-      if (row.every((part) => !part)) delete cardTexts[id];
-      else cardTexts[id] = row;
-      changed();
-    };
-    const name = el("input", {
-        type: "text",
-        value: saved[0] || "",
-        "aria-label": `Name in ${lang}`,
-      }),
-      text = el("textarea", { rows: 2, "aria-label": `Text in ${lang}` });
-    text.value = saved[1] || "";
-    name.oninput = () => set(0, name.value);
-    text.oninput = () => set(1, text.value);
-    grid.append(
-      el("strong", { class: "lang", text: lang.toUpperCase() }),
-      name,
-      text,
-    );
-  }
-  box.open = any;
-  box.append(grid);
-  return box;
-}
-
 // Right column: the card picture and its text.
 function preview(
   card,
@@ -2609,13 +2552,7 @@ function editNew(card, rerender) {
         project.text[scriptPath(card.id)] = project.text[scriptPath(old)];
         delete project.text[scriptPath(old)];
       }
-      for (const lang of LANGUAGES) {
-        const cardTexts = project.files[`i18n/${lang}.json`]?.cards;
-        if (cardTexts?.[old]) {
-          cardTexts[card.id] = cardTexts[old];
-          delete cardTexts[old];
-        }
-      }
+      moveTranslations("cards", old, card.id);
       const moved = followCardId(old, card.id);
       if (moved)
         toast(
@@ -2751,7 +2688,10 @@ function editNew(card, rerender) {
           form(fields.win, card, rerender),
         ),
     cpuSection(card.id, rerender),
-    translations(card.id, rerender),
+    translationFields("cards", card.id, {
+      need: "Give the card an ID first.",
+      textLabel: "Text (empty: from the blocks)",
+    }),
   );
   body.addEventListener("input", live);
   body.addEventListener("change", live);

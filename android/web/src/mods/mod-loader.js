@@ -3,7 +3,7 @@
 //   campaign-files.json  data/*.json patches, decks, new cards for the Python pool, mod Python (trusted mods only)
 //   content.json         new and changed cards for the interface (Python refreshes packs/characters after boot)
 //   engine-data.json, scripts*.json   card data and Lua for duels
-//   i18n/<lang>.json     added texts
+//   i18n/<lang>.json     added texts, and the names and texts of cards and relics
 //   assets/..., sound/..., textures/...   replaced or added pictures and sounds (blob: URLs)
 // With no mod on, nothing is wrapped and the game runs exactly as before.
 // Imported by mobile.js and the screens and mod-*.js modules that ask about the loaded mods (modsInfo, modFiles,
@@ -37,7 +37,12 @@ import {
 } from "./mod-card-pictures.js";
 import { patchRandomTable } from "./mod-randomizer.js";
 import { startTask, STEP } from "./mod-status.js";
-import { keepEnglish, addLanguage, isModLanguage } from "../core/i18n.js";
+import {
+  keepEnglish,
+  addLanguage,
+  isModLanguage,
+  setModTexts,
+} from "../core/i18n.js";
 import { levelText } from "../campaign/challenge-level.js";
 import { optionValues, codeModFacts } from "./mod-options.js"; // codeModFacts: Dec 24
 import {
@@ -1258,6 +1263,8 @@ export async function refreshContentFromPython(py, content) {
       ]),
     ];
   }
+  // The mods' relic translations, by key: the English texts are final only now.
+  setModTexts((lang) => relicTranslations(state.mods, lang, content.artifacts));
   // Curses with mods' new and changed ones (names and texts on the boss screens).
   if (modCurses) content.curses = modCurses;
   state.curseIcons = curseIcons;

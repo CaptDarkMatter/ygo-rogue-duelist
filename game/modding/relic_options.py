@@ -27,6 +27,35 @@ PHASE_LABELS = [
     ("battle_end", "Battle Phase (its end)"),
     ("main2", "Main Phase 2"),
 ]
+# "When a card is <moved to> <moved from>": place -> (words, Lua test on the card c). Drawing is not "added to the hand".
+MOVED_FROM = {
+    "any": ("from anywhere", "c:GetPreviousLocation()~=0"),
+    "hand": ("from the hand", "c:IsPreviousLocation(LOCATION_HAND)"),
+    "deck": ("from the Deck", "c:IsPreviousLocation(LOCATION_DECK)"),
+    "extra": ("from the Extra Deck", "c:IsPreviousLocation(LOCATION_EXTRA)"),
+    "field": ("from the field", "c:IsPreviousLocation(LOCATION_ONFIELD)"),
+    "mzone": ("from the Monster Zone", "c:IsPreviousLocation(LOCATION_MZONE)"),
+    "st": ("from the Spell & Trap Zone", "c:IsPreviousLocation(LOCATION_SZONE)"),
+    "gy": ("from the GY", "c:IsPreviousLocation(LOCATION_GRAVE)"),
+    "banished": ("from the banishment", "c:IsPreviousLocation(LOCATION_REMOVED)"),
+}
+MOVED_TO = {
+    "any": ("moved", "true"),
+    "gy": ("sent to the GY", "c:IsLocation(LOCATION_GRAVE)"),
+    "banished": ("banished", "c:IsLocation(LOCATION_REMOVED)"),
+    "hand": (
+        "added or returned to the hand",
+        "c:IsLocation(LOCATION_HAND) and not c:IsReason(REASON_DRAW)",
+    ),
+    "deck": ("returned to the Deck", "c:IsLocation(LOCATION_DECK)"),
+    "extra": ("returned to the Extra Deck", "c:IsLocation(LOCATION_EXTRA)"),
+    "field": ("Summoned or placed on the field", "c:IsLocation(LOCATION_ONFIELD)"),
+}
+# A card that only changes its zone or its controller on the field did not go anywhere.
+_CHANGED_PLACE = (
+    "c:GetPreviousLocation()~=c:GetLocation() "
+    "and not (c:IsPreviousLocation(LOCATION_ONFIELD) and c:IsLocation(LOCATION_ONFIELD))"
+)
 # The event of each card moment (mod-blocks.lua R.Event) a relic can listen to.
 _EVENT_CODES = {
     "returned_to_deck": "EVENT_TO_DECK",
@@ -184,6 +213,17 @@ def moment_lua(when, group: str) -> str:
     if when.get("by") in ("battle", "effect"):
         tests.append(f"r&REASON_{when['by'].upper()}~=0")
     return "".join(f" and {test}" for test in tests)
+
+
+def place_labels(places) -> list:
+    return [(place, words) for place, (words, _) in places.items()]
+
+
+def moved_lua(when, player) -> str:
+    """Lua: whether the player's card c went from and to the places of a "card_moves" moment."""
+    _, was = MOVED_FROM[when.get("moved_from") or "any"]
+    _, now = MOVED_TO[when.get("moved_to") or "any"]
+    return f"c:IsPreviousControler({player}) and {_CHANGED_PLACE} and {was} and {now}"
 
 
 def moment_group(when, player, me, op) -> str:

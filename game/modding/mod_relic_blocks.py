@@ -1143,6 +1143,11 @@ CATALOGUE["when"].update(
             text="At the end of the Damage Step, if {side} monster attacked",
             params={"side": "side"},
         ),
+        # Farn Magi on Discord, Dec 26: "when a card is sent from <any place> to <any place>".
+        "card_moves": dict(
+            text="When {side} card is {moved_to} {moved_from}",
+            params={"side": "side", "moved_to": "choice", "moved_from": "choice"},
+        ),
     }
 )
 CATALOGUE["if"].update(
@@ -1241,6 +1246,8 @@ PARAM_CHOICES["indes"] = [
     ("effect", "card effects"),
 ]
 PARAM_CHOICES["phase"] = relic_options.PHASE_LABELS
+PARAM_CHOICES["moved_from"] = relic_options.place_labels(relic_options.MOVED_FROM)
+PARAM_CHOICES["moved_to"] = relic_options.place_labels(relic_options.MOVED_TO)
 PER_ACTIONS = {"boost_atk_per", "weaken_atk_per"}
 CONTINUOUS_ONLY |= {
     "double_battle_damage_taken",
@@ -1287,6 +1294,7 @@ GONE_WHENS = {
     "banished",
     "tributed",
     "leaves_field",
+    "card_moves",
 }
 # Moments about cards that are not an "it" but can name which cards (relic_options.moment_lua).
 CARD_WHENS = {
@@ -1351,6 +1359,9 @@ def _it_group(when, me, op) -> str:
             f"(function() local a,d=Duel.GetAttacker(),Duel.GetAttackTarget() if a and a:IsControler({p}) then return Group.FromCards(a) end "
             f"if d and d:IsControler({p}) then return Group.FromCards(d) end return Group.CreateGroup() end)()"
         )
+    if k == "card_moves":
+        moved = relic_options.moved_lua(when, p)
+        return f"eg:Filter(function(c) return {moved} end,nil)"
     if k == "sent_to_gy":
         return f"eg:Filter(function(c) return c:IsControler({p}) end,nil)"
     if k == "leaves_field":
@@ -2567,6 +2578,9 @@ def _plain_event_lines(when, me, op):
             ["EVENT_DESTROYED"],
             f"eg:IsExists(function(c) return c:IsPreviousControler({player}) end,1,nil)",
         )
+    if k == "card_moves":
+        moved = relic_options.moved_lua(when, player)
+        return ["EVENT_MOVE"], f"eg:IsExists(function(c) return {moved} end,1,nil)"
     if k == "sent_to_gy":
         return [
             "EVENT_TO_GRAVE"

@@ -16,7 +16,7 @@ import {
   addedToCard,
   allChanges,
   cardArchetypes,
-  ownArchetypes,
+  customArchetypes,
   nearArchetypes,
   parseArchetypeCode,
   archetypeCodeProblem,
@@ -71,6 +71,8 @@ export const LANGUAGES = [
   "zh",
   "tr",
   "id",
+  "zh-tw",
+  "ar",
 ];
 // The game's languages plus the ones this mod adds (i18n/<code>.json with "language": {"name", "locale", "flag"}).
 export const modLanguages = () =>
@@ -765,11 +767,14 @@ export function check(game) {
   }
   // Two of the mod's own archetypes with one set code would be one archetype in the game.
   {
-    const own = ownArchetypes(),
-      twice = own.filter((x, i) => own.findIndex((y) => y[0] === x[0]) !== i);
-    for (const [code, name] of twice)
+    const all = customArchetypes(),
+      twice = all.filter((x, i) => {
+        const first = all.findIndex((y) => y.code === x.code);
+        return first !== i && !all[first].mod; // two required mods' clash is not this mod's to fix
+      });
+    for (const { code, name, mod } of twice)
       err(
-        `The archetypes "${own.find((y) => y[0] === code)[1]}" and "${name}" get the same set code (0x${code.toString(16)}): give one of them a set code of its own (Archetypes → New archetype… with its name), or rename it.`,
+        `The archetypes "${all.find((y) => y.code === code).name}" and "${name}"${mod ? ` (of "${mod}")` : ""} get the same set code (0x${code.toString(16)}): give one of them a set code of its own (Archetypes → New archetype… with its name), or rename it.`,
       );
     // Set codes the mod gives its archetypes (user, Dec 14): the game refuses these and uses the name-made code instead.
     for (const entry of Array.isArray(
