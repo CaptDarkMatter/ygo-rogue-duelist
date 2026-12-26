@@ -42,6 +42,11 @@ import {
   entryName,
   cleanSettings,
 } from "./cpu-tournament.js";
+import {
+  nameMatches,
+  rosterSearchField,
+  matchPoster,
+} from "./cpu-setup-view.js";
 import { TagDuel } from "../engine/tag-duel.js";
 import { freeTagTeams } from "../modes/free-tag-duel.js";
 export { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
@@ -88,6 +93,11 @@ const TYPE_MONSTER = 1;
 const VS_INTRO_MS = 2300;
 const RESULT_PAUSE_MS = 3500;
 const NEXT_DUEL_DELAY_MS = 5000;
+// Duelists per row of the setup screen's roster, and the fewest rows My decks is laid out for.
+const ROSTER_COLUMNS = 6;
+const MIN_OWN_ROWS = 4;
+const NOTHING_FOUND =
+  '<p class="roster-empty">Nothing matches this search.</p>';
 // Skip duel replays a drawn duel at most this many times.
 const MAX_SKIPPED_DUELS = 16;
 export class CPUViewer {
@@ -128,6 +138,12 @@ export class CPUViewer {
       });
     };
     root.addEventListener("click", this.listener, true);
+    // Typing in the search field redraws only the duelists, so the field keeps its focus.
+    this.searchListener = (e) => {
+      if (e.target.matches?.("[data-roster-search]"))
+        this.searchRoster(e.target.value);
+    };
+    root.addEventListener("input", this.searchListener);
     this.setup();
   }
   // The setup screen (pick two duelists and decks), and a reset of every running duel and timer.
@@ -155,21 +171,17 @@ export class CPUViewer {
         this.content.cpuDecks[this.characters[side]].length - 1,
       );
     this.ownDecks ??= [null, null];
-    const side = this.editSide,
-      id = this.characters[side],
-      character = this.content.characters[id],
-      own = this.ownDecks[side],
-      deck = own?.deck || this.content.cpuDecks[id][this.tiers[side]];
-    this.category ??= character.ultimate_collector ? "uc" : "regular";
-    const ownList = this.category === "mine" ? this.ownDeckList() : null,
-      regularCount = this.ids.filter(
-        (other) => !this.content.characters[other].ultimate_collector,
-      ).length;
-    const visibleIds = this.ids.filter(
-      (other) =>
-        !!this.content.characters[other].ultimate_collector ===
-        (this.category === "uc"),
-    );
+    this.query ??= "";
+    const chosen = this.content.characters[this.characters[this.editSide]];
+    this.category ??= chosen.ultimate_collector ? "uc" : "regular";
+    const mine = this.category === "mine",
+      listed = mine
+        ? this.ownDeckList().length
+        : this.ids.filter((id) => this.inTab(id)).length,
+      rows = Math.max(
+        mine ? MIN_OWN_ROWS : 1,
+        Math.ceil(listed / ROSTER_COLUMNS),
+      );
     this.root.innerHTML = `<section class="page character-select-page cpu-setup"><header><button data-cpu="editor">Deck editor</button>${this.options?.presenter ? '<button data-cpu="tournament">Tournament</button>' : ""}${this.headerExtra()}<button class="cpu-exit" data-cpu="exit" aria-label="Exit" title="Exit">×</button></header><div class="cpu-picker-title"><h2>${this.text.title}</h2><p>${this.text.subtitle}</p><nav class="cpu-category-tabs" aria-label="Opponent category">${[
       ["regular", "Characters"],
       ["uc", "Ultimate Collector"],
@@ -181,17 +193,69 @@ export class CPUViewer {
       )
       .join(
         "",
-      )}</nav></div><div class="char-layout"><div class="roster cpu-roster-${this.category}${ownList ? " cpu-own-roster" : ""}" style="--roster-rows:${ownList ? Math.max(4, Math.ceil(ownList.length / 6)) : Math.max(1, Math.ceil(visibleIds.length / 6))}">${ownList ? this.ownDeckTiles(ownList) : visibleIds.map((other) => `<button class="portrait ${other === id ? "selected" : ""}" data-cpu="character" data-id="${other}" aria-label="Choose ${esc(this.content.characters[other].name)}" title="${esc(this.content.characters[other].name)}" aria-pressed="${other === id}"><img loading="lazy" decoding="async" src="assets/${this.content.characters[other].sprite}" alt=""><span>${esc(this.content.characters[other].name)}</span>${this.seatBadge(other)}</button>`).join("")}</div><div class="duelist-selection"><div class="cpu-side-tabs${this.seats().length > 2 ? " cpu-side-tabs-four" : ""}">${this.seats()
-      .map(
-        (seat) =>
-          `<button data-cpu="side" data-side="${seat}" class="${side === seat ? "active" : ""}" aria-pressed="${side === seat}"><small>${this.seatLabel(seat)}</small><strong>${esc(this.ownDecks[seat]?.title || this.content.characters[this.characters[seat]].name)}</strong></button>`,
-      )
-      .join(
-        "",
-      )}</div><aside class="char-details"><div class="duelist-hero" style="background-image:url('assets/${character.background || "character-backgrounds/" + id + ".jpg"}')"><img src="assets/${character.sprite}" alt="${esc(character.name)}"><h2>${esc(character.name)}</h2></div><div class="cpu-deck-select">${own ? `<h3>${this.text.ownDeck || "Your deck"}</h3><p class="cpu-own-title"><strong>${esc(own.title)}</strong></p><p class="cpu-own-pilot"><small>Played by</small> ${esc(character.name)}</p>` : ""}${own ? "" : `<h3>Choose Deck</h3><div class="cpu-tier-tabs">${this.content.cpuDecks[id].map((record, tier) => `<button data-cpu="tier" data-tier="${tier}" class="${this.tiers[side] === tier ? "active" : ""}" aria-pressed="${this.tiers[side] === tier}">${esc(record.label || ["Tier 1", "Tier 2", "Tier 3", "Endless"][tier] || "Deck")}</button>`).join("")}</div>`}<p>${deck.main.length} main deck cards${deck.extra.length ? " · " + deck.extra.length + " Extra Deck" : ""}</p><button data-cpu="deck">Inspect deck</button>${own ? ' <button data-cpu="clear-own">Use campaign deck</button>' : ""}</div>${this.seatExtra(side)}</aside><p class="cpu-fair-match">${this.text.footer}</p><button class="primary cpu-start" data-cpu="start">${this.text.start}</button></div></div></section>`;
+      )}</nav>${rosterSearchField(this.query, mine ? "Search decks" : "Search duelists")}</div><div class="char-layout"><div class="roster cpu-roster-${this.category}${mine ? " cpu-own-roster" : ""}" style="--roster-rows:${rows}">${this.rosterTiles()}</div><div class="duelist-selection">${this.seatPanel()}<p class="cpu-fair-match">${this.text.footer}</p><button class="primary cpu-start" data-cpu="start">${this.text.start}</button></div></div></section>`;
   }
-  // Hooks for the Sandbox setup (sandbox-setup.js), which reuses this screen for a player-versus-CPU duel; the hooks
-  // below return this screen's own values. Wording of the setup screen:
+  // Whether a duelist belongs on the open tab (Characters or Ultimate Collector).
+  inTab(id) {
+    return (
+      !!this.content.characters[id].ultimate_collector ===
+      (this.category === "uc")
+    );
+  }
+  // The open tab's duelists or saved decks. A search looks through both duelist tabs, the open one first.
+  rosterTiles() {
+    const query = this.query.trim();
+    if (this.category === "mine") {
+      const list = this.ownDeckList();
+      return this.ownDeckTiles(
+        list.filter((entry) => nameMatches(entry.title, query)),
+        list.length,
+      );
+    }
+    const open = this.ids.filter((id) => this.inTab(id));
+    if (!query) return open.map((id) => this.duelistTile(id)).join("");
+    const found = [...open, ...this.ids.filter((id) => !this.inTab(id))].filter(
+      (id) => nameMatches(this.content.characters[id].name, query),
+    );
+    return found.map((id) => this.duelistTile(id)).join("") || NOTHING_FOUND;
+  }
+  duelistTile(id) {
+    const { name, sprite } = this.content.characters[id],
+      chosen = id === this.characters[this.editSide];
+    // A search result from the other tab shows its name: several Ultimate Collector players share one picture.
+    return `<button class="portrait ${chosen ? "selected" : ""} ${this.inTab(id) ? "" : "named"}" data-cpu="character" data-id="${id}" aria-label="Choose ${esc(name)}" title="${esc(name)}" aria-pressed="${chosen}"><img loading="lazy" decoding="async" src="assets/${sprite}" alt=""><span>${esc(name)}</span>${this.seatBadge(id)}</button>`;
+  }
+  searchRoster(query) {
+    this.query = query;
+    const roster = this.root.querySelector(".cpu-setup .roster");
+    if (!roster) return;
+    roster.innerHTML = this.rosterTiles();
+    roster.scrollTop = 0;
+  }
+  // The right column above the Start button: here both duelists on one poster, each with their deck.
+  seatPanel() {
+    return matchPoster(
+      this.seats().map((side) => ({
+        side,
+        label: this.seatLabel(side),
+        active: this.editSide === side,
+        character: this.content.characters[this.characters[side]],
+        own: this.ownDecks[side],
+        records: this.content.cpuDecks[this.characters[side]],
+        tier: this.tiers[side],
+        deck: this.seatDeck(side),
+      })),
+    );
+  }
+  // The deck a seat plays: its saved deck, or the duelist's campaign deck of the chosen tier.
+  seatDeck(side) {
+    return (
+      this.ownDecks[side]?.deck ||
+      this.content.cpuDecks[this.characters[side]][this.tiers[side]]
+    );
+  }
+  // Hooks for the Sandbox setup (sandbox-setup.js), which reuses this screen for a player-versus-CPU duel; seatPanel and
+  // the hooks below return this screen's own values. Wording of the setup screen:
   get text() {
     return {
       title: "Watch CPU duel",
@@ -201,12 +265,9 @@ export class CPUViewer {
       testLabel: false,
     };
   }
-  // A seat's name on its tab, and extra controls under the seat's details.
+  // A seat's name on the poster and on its duelist's portrait.
   seatLabel(seat) {
     return "CPU " + (seat + 1);
-  }
-  seatExtra() {
-    return "";
   }
   // Seats shown, in tab order (Free Duels' Tag Duel adds a partner and a second opponent), extra header buttons, and the
   // seat badge on a roster portrait.
@@ -300,15 +361,17 @@ export class CPUViewer {
         : cardPicture(c))
     );
   }
-  // The My decks roster: a "+ New Deck" tile, then one tile per saved deck.
-  ownDeckTiles(list) {
+  // The My decks roster: a "+ New Deck" tile, then one tile per saved deck that matches the search. saved: how many
+  // there are without the search.
+  ownDeckTiles(list, saved) {
     const add =
       '<button class="cpu-new-deck" data-cpu="new-deck"><b aria-hidden="true">+</b><span>New Deck</span></button>';
-    if (!list.length)
+    if (!saved)
       return (
         add +
         '<p class="cpu-own-empty">No saved decks yet. Build one in the Deck editor.</p>'
       );
+    if (!list.length) return add + NOTHING_FOUND;
     return add + this.ownDeckTileList(list);
   }
   ownDeckTileList(list) {
@@ -834,6 +897,9 @@ export class CPUViewer {
           : "regular";
       return this.setup();
     }
+    // The poster's tier buttons name their side, and the roster then chooses for that side too.
+    if (["tier", "clear-own"].includes(action) && button.dataset.side)
+      this.editSide = Number(button.dataset.side);
     if (action === "clear-own") {
       this.ownDecks[this.editSide] = null;
       return this.setup();
@@ -854,11 +920,9 @@ export class CPUViewer {
       return this.setup();
     }
     if (action === "deck") {
-      const seat = this.editSide,
+      const seat = Number(button.dataset.side ?? this.editSide),
         own = this.ownDecks?.[seat],
-        deck =
-          own?.deck ||
-          this.content.cpuDecks[this.characters[seat]][this.tiers[seat]];
+        deck = this.seatDeck(seat);
       return this.dialog(
         "CPU " +
           (seat + 1) +
@@ -1437,5 +1501,6 @@ export class CPUViewer {
     this.engine?.destroy();
     this.engine = null;
     this.root.removeEventListener("click", this.listener, true);
+    this.root.removeEventListener("input", this.searchListener);
   }
 }
