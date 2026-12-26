@@ -3262,7 +3262,21 @@ footer {
     -webkit-text-stroke: 0.65px #061014;
   }
 }
-/* New Run's filter row over the roster (campaign/roster-filter.js): the duelists it does not ask for are dimmed a little. */
+/* New Run's filters and search field over the roster, for players whose mods add duelists (campaign/roster-filter.js): the
+   duelists a filter does not ask for are dimmed a little, the ones a search does not find are hidden. */
+.roster-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  max-width: 100%;
+}
+.roster-tools > .roster-search {
+  flex: 1 1 130px;
+  max-width: 260px;
+  min-height: 38px;
+  margin: 0 2px 0 auto;
+}
+
 .roster-filters {
   display: flex;
   gap: 8px;
@@ -3299,6 +3313,10 @@ footer {
   transition: opacity 0.15s;
 }
 
+.roster .portrait[data-standing][hidden] {
+  display: none;
+}
+
 .roster[data-filter=open] .portrait:not([data-standing=open]),
 .roster[data-filter=cleared] .portrait:not([data-standing=cleared]),
 .roster[data-filter=locked] .portrait:not([data-standing=locked]) {
@@ -3311,64 +3329,85 @@ footer {
 }
 
 @media (orientation: landscape) {
-  .character-select-page .has-roster-filters {
+  .character-select-page .has-roster-tools {
     grid-template-rows: auto minmax(0, 1fr);
     row-gap: 6px;
   }
-  .has-roster-filters > .roster {
+  .has-roster-tools > .roster {
     grid-row: 2;
   }
-  .has-roster-filters > .duelist-selection {
+  .has-roster-tools > .duelist-selection {
     grid-row: 1/-1;
     grid-column: 2;
   }
 }
-/* A phone held sideways has no height to spare: the filters stand beside the roster, where it has empty space. */
+/* A phone held sideways has no height to spare: the search and the filters stand beside the roster, where it has empty
+   space. */
 @media (orientation: landscape) and (max-height: 540px) {
-  .character-select-page .has-roster-filters {
+  .character-select-page .has-roster-tools {
     grid-template-rows: minmax(0, 1fr);
     /* The details keep the third of the screen they have without the filters: the title above them has that width too. */
-    grid-template-columns: 84px minmax(0, 1fr) max(260px, (100% - 10px) / 3);
+    grid-template-columns: 96px minmax(0, 1fr) max(260px, (100% - 10px) / 3);
   }
-  .has-roster-filters > .roster-filters {
+  .has-roster-tools > .roster-tools {
     grid-column: 1;
     flex-direction: column;
+    align-items: stretch;
   }
-  .has-roster-filters > .roster-filters > button {
+  .has-roster-tools > .roster-tools > .roster-search {
+    order: -1;
+    flex: none;
+    margin: 0 2px;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  .roster-tools > .roster-filters {
+    flex-direction: column;
+    overflow: hidden auto;
+  }
+  .has-roster-tools .roster-filters > button {
     min-height: 44px;
     padding: 4px 6px;
     border-radius: 10px;
     font-size: 12px;
     white-space: normal;
   }
-  .has-roster-filters > .roster-filters small {
+  .has-roster-tools .roster-filters small {
     display: block;
     margin: 0;
   }
-  .has-roster-filters > .roster {
+  .has-roster-tools > .roster {
     grid-row: 1;
     grid-column: 2;
   }
-  .has-roster-filters > .duelist-selection {
+  .has-roster-tools > .duelist-selection {
     grid-column: 3;
   }
 }
 /* On a phone held upright flatter portraits and a lower picture make room for the filters, so the details still fit. */
 @media (max-width: 650px) and (orientation: portrait) {
+  .roster-tools {
+    flex-wrap: wrap;
+  }
+  .roster-tools > .roster-search {
+    flex-basis: 100%;
+    max-width: none;
+    margin: 0 2px;
+  }
   .roster-filters {
     gap: 6px;
   }
   .character-select-page .roster-filters > button {
     padding: 6px 11px;
   }
-  .has-roster-filters > .roster > .portrait {
+  .has-roster-tools > .roster > .portrait {
     aspect-ratio: 3/2;
   }
-  .character-select-page:not(.draft-character-select):not(.tag-offline-select) .has-roster-filters > .roster {
+  .character-select-page:not(.draft-character-select):not(.tag-offline-select) .has-roster-tools > .roster {
     flex-basis: auto;
   }
-  .character-select-page:not(.draft-character-select):not(.tag-offline-select) .has-roster-filters .duelist-hero {
-    height: clamp(110px, 14.7dvh, 150px);
+  .character-select-page:not(.draft-character-select):not(.tag-offline-select) .has-roster-tools .duelist-hero {
+    height: clamp(90px, 10dvh, 120px);
   }
 }
 @media (max-width: 380px) and (orientation: portrait) {
@@ -5690,14 +5729,27 @@ img[data-tag=pack] {
   clip-path: polygon(30.5% 0, 100% 0, 100% 100%, 0 100%);
 }
 
+/* The side the roster chooses for glows; the other one stands back until it is tapped. */
 .cpu-poster-side.active {
-  background: #174a70;
+  background: radial-gradient(circle at 42% 62%, #4aa3dc, #174a70 72%);
+}
+.cpu-poster-side.active > img {
+  filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 12px #bcdff6);
 }
 
 .cpu-poster-side + .cpu-poster-side.active {
-  background: #5e2136;
+  background: radial-gradient(circle at 58% 62%, #d4567d, #5e2136 72%);
 }
 
+.cpu-poster-side:not(.active) > img {
+  opacity: 0.55;
+}
+
+@media (hover: hover) {
+  .cpu-poster-side:not(.active):hover > img {
+    opacity: 0.85;
+  }
+}
 .cpu-poster-side:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 3px #ffffff;
@@ -12329,7 +12381,7 @@ body.room-code-shown {
 }
 
 .field-reaction .reaction-buttons button:disabled {
-  opacity: 0.3;
+  opacity: 0.55;
   cursor: default;
 }
 
@@ -22749,6 +22801,11 @@ body.toss-animating :is(.selection-dialog,
   flex-basis: 100%;
 }
 
+/* Copy image and Download: one item of the box, so the end screen can move them together. */
+.run-card-actions {
+  display: contents;
+}
+
 .run-card-copy {
   display: inline-flex;
   align-items: center;
@@ -29454,8 +29511,30 @@ button.start-run):not(.cardbtn):not(:has(> img)):not(.phases *):not(.hand *):act
   .run-end-next {
     order: 5;
   }
+  /* A lost run: Copy image and Download stay right under the picture, then comes New Run, then the deck's buttons. */
+  [data-run-outcome=defeat] .run-card-share {
+    display: contents;
+  }
+  [data-run-outcome=defeat] .run-card-actions {
+    display: flex;
+    gap: 6px 10px;
+  }
+  [data-run-outcome=defeat] .run-card-actions,
+  [data-run-outcome=defeat] .run-card-status {
+    order: 3;
+  }
+  [data-run-outcome=defeat] {
+    /* Without a message the line takes back the gap it adds. */
+  }
+  [data-run-outcome=defeat] .run-card-status:empty {
+    margin-top: -12px;
+  }
   [data-run-outcome=defeat] .run-end-next {
     order: 4;
+  }
+  [data-run-outcome=defeat] .run-card-share > :is(.run-card-deck, .run-save-deck) {
+    flex: none;
+    order: 5;
   }
   .run-end-unlocks {
     order: 6;
@@ -29879,13 +29958,6 @@ button.tag-trade-vote:disabled {
   color: #ffffff;
 }
 
-.tag-coins > small {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #a9c1c8;
-}
-
 .tag-pick-bar > .tag-draft-controls {
   grid-column: 1;
   grid-row: 2;
@@ -29899,7 +29971,7 @@ button.tag-trade-vote:disabled {
   }
   /* The coins lie over the right end of the strip, so its last marker and count stop before them. */
   .page.tag-page:not(.boss) .tag-pick-bar > .run-strip {
-    padding-right: 180px;
+    padding-right: 150px;
   }
   .page.tag-page:not(.boss) .tag-pick-bar > .tag-draft-controls {
     grid-column: 1/-1;

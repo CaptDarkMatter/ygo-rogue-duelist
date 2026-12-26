@@ -936,8 +936,30 @@ select {
   .run-end-next {
     order: 5;
   }
-  [data-run-outcome="defeat"] .run-end-next {
-    order: 4;
+  /* A lost run: Copy image and Download stay right under the picture, then comes New Run, then the deck's buttons. */
+  [data-run-outcome="defeat"] {
+    .run-card-share {
+      display: contents;
+    }
+    .run-card-actions {
+      display: flex;
+      gap: 6px 10px;
+    }
+    .run-card-actions,
+    .run-card-status {
+      order: 3;
+    }
+    /* Without a message the line takes back the gap it adds. */
+    .run-card-status:empty {
+      margin-top: -12px;
+    }
+    .run-end-next {
+      order: 4;
+    }
+    .run-card-share > :is(.run-card-deck, .run-save-deck) {
+      flex: none;
+      order: 5;
+    }
   }
   .run-end-unlocks {
     order: 6;

@@ -375,11 +375,23 @@ img[data-tag="pack"] {
   background: #3d1826;
   clip-path: polygon(30.5% 0, 100% 0, 100% 100%, 0 100%);
 }
+/* The side the roster chooses for glows; the other one stands back until it is tapped. */
 .cpu-poster-side.active {
-  background: #174a70;
+  background: radial-gradient(circle at 42% 62%, #4aa3dc, #174a70 72%);
+  > img {
+    filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 12px #bcdff6);
+  }
 }
 .cpu-poster-side + .cpu-poster-side.active {
-  background: #5e2136;
+  background: radial-gradient(circle at 58% 62%, #d4567d, #5e2136 72%);
+}
+.cpu-poster-side:not(.active) > img {
+  opacity: 0.55;
+}
+@media (hover: hover) {
+  .cpu-poster-side:not(.active):hover > img {
+    opacity: 0.85;
+  }
 }
 .cpu-poster-side:focus-visible {
   outline: none;

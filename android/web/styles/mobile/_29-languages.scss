@@ -266,12 +266,6 @@ button.tag-trade-vote:disabled {
   line-height: 1.1;
   color: #ffffff;
 }
-.tag-coins > small {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #a9c1c8;
-}
 .tag-pick-bar > .tag-draft-controls {
   grid-column: 1;
   grid-row: 2;
@@ -284,7 +278,7 @@ button.tag-trade-vote:disabled {
   }
   /* The coins lie over the right end of the strip, so its last marker and count stop before them. */
   .page.tag-page:not(.boss) .tag-pick-bar > .run-strip {
-    padding-right: 180px;
+    padding-right: 150px;
   }
   .page.tag-page:not(.boss) .tag-pick-bar > .tag-draft-controls {
     grid-column: 1 / -1;

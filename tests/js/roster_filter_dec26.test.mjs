@@ -1,9 +1,11 @@
-// The filter row over the duelists on the character screen (user, 2026-12-25, UI ideas 9.3).
+// The filters and the search over the duelists on the character screen (user, 2026-12-25 and 26, UI ideas 9.3).
 import { describe, expect, it } from "vitest";
 import {
   applyRosterFilter,
   duelistStanding,
+  hasModDuelists,
   rosterFilterMarkup,
+  searchRosterDuelists,
 } from "../../android/web/src/campaign/roster-filter.js";
 
 const RELIC_FREE_WIN = {
@@ -19,6 +21,18 @@ const profile = {
 };
 
 describe("roster filter", () => {
+  it("is only for players whose mods add duelists", () => {
+    const content = {
+      playable: [0, 1],
+      characters: [{ name: "Yami Yugi" }, { name: "Seto Kaiba" }, {}],
+    };
+    expect(hasModDuelists(content)).toBe(false);
+    content.characters[2].mod_key = "opponent-only";
+    expect(hasModDuelists(content)).toBe(false);
+    content.playable.push(2);
+    expect(hasModDuelists(content)).toBe(true);
+  });
+
   it("sorts duelists into cleared, not cleared and locked", () => {
     const standings = [0, 1, 2, 3, 4].map((id) => duelistStanding(profile, id));
     expect(standings).toEqual([
@@ -57,5 +71,20 @@ describe("roster filter", () => {
     applyRosterFilter(buttons[1]);
     expect(roster.dataset.filter).toBe("locked");
     expect(buttons.map((each) => each.pressed)).toEqual(["false", "true"]);
+  });
+
+  it("searches by name and says when nobody matches", () => {
+    const characters = [{ name: "Yami Yugi" }, { name: "Seto Kaiba" }],
+      tiles = characters.map((_, id) => ({ dataset: { character: id } })),
+      note = { hidden: true },
+      roster = { querySelectorAll: () => tiles, querySelector: () => note },
+      layout = { querySelector: () => roster };
+    const search = (value) => {
+      searchRosterDuelists({ value, closest: () => layout }, { characters });
+      return [tiles.map((tile) => !tile.hidden), !note.hidden];
+    };
+    expect(search("kaiba")).toEqual([[false, true], false]);
+    expect(search("zzz")).toEqual([[false, false], true]);
+    expect(search(" ")).toEqual([[true, true], false]);
   });
 });

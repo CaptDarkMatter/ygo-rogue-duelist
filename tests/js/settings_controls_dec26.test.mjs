@@ -1,7 +1,7 @@
 // Dec 26: the Settings tabs' new controls (UI ideas 78.3, 79.3, 80.2, 81.1): volume lines, changed settings, size steps
 // and effect presets.
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   isSoundLine,
   lineMuted,
@@ -16,8 +16,22 @@ import {
   matchingPreset,
   presetSettings,
 } from "../../android/web/src/ui/effect-options.js";
-import { SIZE_STEPS, stepsFor } from "../../android/web/src/ui/size-steps.js";
 import { SETTINGS_RESET_KEYS } from "../../android/web/src/ui/settings-reset.js";
+import {
+  TEXT_SIZES,
+  slideUiScale,
+  textSizesFor,
+  uiScaleMarkup,
+} from "../../android/web/src/ui/size-steps.js";
+
+// display-options.js works on a real page as soon as it loads; UI Scale only needs its range and what Auto means now.
+vi.mock("../../android/web/src/ui/display-options.js", () => ({
+  UI_SCALE_MIN: 50,
+  UI_SCALE_MAX: 200,
+  UI_SCALE_STEP: 5,
+  autoUiScale: () => 100,
+  uiScaleValue: (value) => (Number(value) >= 50 ? Number(value) : 0),
+}));
 
 const DEFAULTS = { master: 100, music: 40, sound: 30, voice: 30, menu: 30 };
 
@@ -68,15 +82,33 @@ describe("muting one volume line", () => {
   });
 });
 
-describe("size steps", () => {
-  it("offers five steps per size", () => {
-    for (const { steps } of Object.values(SIZE_STEPS))
-      expect(steps).toHaveLength(5);
-    expect(stepsFor("textSize", 110)).toEqual([80, 90, 100, 110, 125]);
+describe("text size", () => {
+  it("offers five sizes", () => {
+    expect(TEXT_SIZES).toHaveLength(5);
+    expect(textSizesFor(110)).toEqual([80, 90, 100, 110, 125]);
   });
-  it("keeps a size set with the old slider as a step of its own", () => {
-    expect(stepsFor("uiScale", 105)).toEqual([0, 80, 90, 100, 105, 115]);
-    expect(stepsFor("uiScale", 0)).toContain(105); // still there after trying another one
+  it("keeps a size set with the old slider as a button of its own", () => {
+    expect(textSizesFor(105)).toEqual([80, 90, 100, 105, 110, 125]);
+    expect(textSizesFor(100)).toContain(105); // still there after trying another one
+  });
+});
+
+describe("UI Scale", () => {
+  it("is a slider that says when the game picks the scale", () => {
+    expect(uiScaleMarkup(0)).toMatch(/value="100" data-value="0"/);
+    expect(uiScaleMarkup(0)).toContain("<output>Auto (100%)</output>");
+    expect(uiScaleMarkup(130)).toMatch(/value="130" data-value="130"/);
+  });
+  it("saves Auto at the slider's left end", () => {
+    const slide = (value) => {
+      const slider = { value, dataset: {}, nextElementSibling: {} };
+      return [slideUiScale(slider), slider.nextElementSibling.textContent];
+    };
+    expect(slide(uiScaleMarkup(0).match(/min="(\d+)"/)[1])).toEqual([
+      0,
+      "Auto (100%)",
+    ]);
+    expect(slide("85")).toEqual([85, "85%"]);
   });
 });
 

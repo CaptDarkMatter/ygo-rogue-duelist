@@ -410,7 +410,20 @@
   }
 }
 
-/* New Run's filter row over the roster (campaign/roster-filter.js): the duelists it does not ask for are dimmed a little. */
+/* New Run's filters and search field over the roster, for players whose mods add duelists (campaign/roster-filter.js): the
+   duelists a filter does not ask for are dimmed a little, the ones a search does not find are hidden. */
+.roster-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  max-width: 100%;
+  > .roster-search {
+    flex: 1 1 130px;
+    max-width: 260px;
+    min-height: 38px;
+    margin: 0 2px 0 auto;
+  }
+}
 .roster-filters {
   display: flex;
   gap: 8px;
@@ -441,6 +454,9 @@
 .roster .portrait[data-standing] {
   transition: opacity 0.15s;
 }
+.roster .portrait[data-standing][hidden] {
+  display: none;
+}
 .roster[data-filter="open"] .portrait:not([data-standing="open"]),
 .roster[data-filter="cleared"] .portrait:not([data-standing="cleared"]),
 .roster[data-filter="locked"] .portrait:not([data-standing="locked"]) {
@@ -451,68 +467,89 @@
   opacity: 0.75;
 }
 @media (orientation: landscape) {
-  .character-select-page .has-roster-filters {
+  .character-select-page .has-roster-tools {
     grid-template-rows: auto minmax(0, 1fr);
     row-gap: 6px;
   }
-  .has-roster-filters > .roster {
+  .has-roster-tools > .roster {
     grid-row: 2;
   }
-  .has-roster-filters > .duelist-selection {
+  .has-roster-tools > .duelist-selection {
     grid-row: 1 / -1;
     grid-column: 2;
   }
 }
-/* A phone held sideways has no height to spare: the filters stand beside the roster, where it has empty space. */
+/* A phone held sideways has no height to spare: the search and the filters stand beside the roster, where it has empty
+   space. */
 @media (orientation: landscape) and (max-height: 540px) {
-  .character-select-page .has-roster-filters {
+  .character-select-page .has-roster-tools {
     grid-template-rows: minmax(0, 1fr);
     /* The details keep the third of the screen they have without the filters: the title above them has that width too. */
-    grid-template-columns: 84px minmax(0, 1fr) max(260px, (100% - 10px) / 3);
+    grid-template-columns: 96px minmax(0, 1fr) max(260px, (100% - 10px) / 3);
   }
-  .has-roster-filters > .roster-filters {
+  .has-roster-tools > .roster-tools {
     grid-column: 1;
     flex-direction: column;
+    align-items: stretch;
+    > .roster-search {
+      order: -1;
+      flex: none;
+      margin: 0 2px;
+      padding: 4px 6px;
+      font-size: 13px;
+    }
   }
-  .has-roster-filters > .roster-filters > button {
+  .roster-tools > .roster-filters {
+    flex-direction: column;
+    overflow: hidden auto;
+  }
+  .has-roster-tools .roster-filters > button {
     min-height: 44px;
     padding: 4px 6px;
     border-radius: 10px;
     font-size: 12px;
     white-space: normal;
   }
-  .has-roster-filters > .roster-filters small {
+  .has-roster-tools .roster-filters small {
     display: block;
     margin: 0;
   }
-  .has-roster-filters > .roster {
+  .has-roster-tools > .roster {
     grid-row: 1;
     grid-column: 2;
   }
-  .has-roster-filters > .duelist-selection {
+  .has-roster-tools > .duelist-selection {
     grid-column: 3;
   }
 }
 /* On a phone held upright flatter portraits and a lower picture make room for the filters, so the details still fit. */
 @media (max-width: 650px) and (orientation: portrait) {
+  .roster-tools {
+    flex-wrap: wrap;
+    > .roster-search {
+      flex-basis: 100%;
+      max-width: none;
+      margin: 0 2px;
+    }
+  }
   .roster-filters {
     gap: 6px;
   }
   .character-select-page .roster-filters > button {
     padding: 6px 11px;
   }
-  .has-roster-filters > .roster > .portrait {
+  .has-roster-tools > .roster > .portrait {
     aspect-ratio: 3/2;
   }
   .character-select-page:not(.draft-character-select):not(.tag-offline-select)
-    .has-roster-filters
+    .has-roster-tools
     > .roster {
     flex-basis: auto;
   }
   .character-select-page:not(.draft-character-select):not(.tag-offline-select)
-    .has-roster-filters
+    .has-roster-tools
     .duelist-hero {
-    height: clamp(110px, 14.7dvh, 150px);
+    height: clamp(90px, 10dvh, 120px);
   }
 }
 @media (max-width: 380px) and (orientation: portrait) {

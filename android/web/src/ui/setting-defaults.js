@@ -65,7 +65,7 @@ function* controls(root, defaults) {
     for (const control of root.querySelectorAll(selector))
       yield [control, value];
 }
-// What a control is set to: a switch, a row of size steps, a slider or a select.
+// What a control is set to: a switch, the row of text sizes or UI Scale (data-value), a slider or a select.
 function controlValue(control) {
   if (control.type === "checkbox") return control.checked;
   if (control.dataset.value !== undefined) return Number(control.dataset.value);
@@ -122,7 +122,7 @@ export const changedSettingNames = (root) => [
 export function resetSettingRow(row, defaults) {
   for (const [control, value] of controls(row, defaults)) {
     if (control.type === "checkbox") control.checked = value;
-    else if (control.dataset.value !== undefined) {
+    else if (control.matches(".size-steps")) {
       control.querySelector(`[data-step="${value}"]`).click();
       continue;
     } else control.value = value;

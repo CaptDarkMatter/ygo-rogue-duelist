@@ -26491,12 +26491,6 @@
  },
  {
   "group": "ui",
-  "en": "TEAM COINS",
-  "kind": "exact",
-  "ctx": "duel and menu texts (mobile.js, tag-ui.js and others) (prompt audit 2026-11-18)"
- },
- {
-  "group": "ui",
   "en": "· Team coins {0}",
   "kind": "pattern",
   "ctx": "duel and menu texts (mobile.js, tag-ui.js and others) (prompt audit 2026-11-18)"

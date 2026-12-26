@@ -973,7 +973,7 @@ export class TagUI {
       })
       .join("");
     // Every opponent pick shows the team's coins, not only the boss pick: Reveal costs coins (Discord 2026-11-29, Nori).
-    const coins = `<span class="tag-coins" aria-label="${coinLabel(run.gold)} coins"><img src="assets/ui/coins.png" alt=""><b>${coinLabel(run.gold)}</b><small>TEAM COINS</small></span>`;
+    const coins = `<span class="tag-coins" aria-label="${coinLabel(run.gold)} coins"><img src="assets/ui/coins.png" alt=""><b>${coinLabel(run.gold)}</b></span>`;
     const pickLine =
       mine !== null && theirs !== null
         ? "Both players are locked in"

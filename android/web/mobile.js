@@ -120,7 +120,6 @@ import {
   DECK_COLUMNS_MAX,
   DUEL_THEMES,
   duelLookPreview,
-  uiScaleValue,
 } from "./src/ui/display-options.js";
 import { pageRect, pageWidth, pageHeight, unzoom } from "./src/ui/ui-zoom.js";
 import {
@@ -278,9 +277,11 @@ import {
   settingsPaneHead,
 } from "./src/ui/settings-panes.js";
 import {
-  drawSizeSteps,
+  drawTextSize,
   sizeExampleMarkup,
-  sizeRowMarkup,
+  slideUiScale,
+  textSizeMarkup,
+  uiScaleMarkup,
 } from "./src/ui/size-steps.js";
 import {
   drawSoundLines,
@@ -464,9 +465,12 @@ import {
 import { mountRunProgress } from "./src/campaign/run-progress.js";
 import { runSlotsMarkup } from "./src/campaign/run-slots.js";
 import {
+  ROSTER_EMPTY,
   applyRosterFilter,
   duelistStanding,
+  hasModDuelists,
   rosterFilterMarkup,
+  searchRosterDuelists,
 } from "./src/campaign/roster-filter.js";
 // A mod's run timeline (timeline.json, run_timeline.py): the run's length, bosses, duel names and closed shops.
 import {
@@ -542,6 +546,7 @@ import { disposedCardsNotice } from "./src/rewards/disposed-cards.js";
 import { duelLogMarkup } from "./src/duel/duel-log-ui.js";
 import { duelOptionsMarkup, surrenderMarkup } from "./src/duel/duel-options.js";
 import { lowerHandCard, raiseHandCard } from "./src/duel/hand-raise.js";
+import { placeReactionControls } from "./src/duel/reaction-controls.js";
 import { pickHeadingMarkup, pickTitle } from "./src/duel/pick-heading.js";
 import {
   pickRevealedCard,
@@ -5419,14 +5424,15 @@ function renderCharacters() {
         .join("")
     : `<img src="assets/card-back.jpg" style="--n:1" alt="${duelist.copycat ? "Borrowed deck" : duelist.engine_deck ? "Victory deck choices" : "Random boosters"}"><span>${duelist.copycat ? "Borrowed deck" : duelist.engine_deck ? "Victory deck choices" : "4 random packs"}</span>`;
 
-  const markup = `<div class="char-layout has-roster-filters">${rosterFilterMarkup(state.profile, content.playable)}<div class="roster${content.playable.length > 36 ? " roster-many" : ""}" style="--roster-rows:${Math.min(6, Math.ceil(content.playable.length / 6))}">${content.playable
+  const modded = hasModDuelists(content);
+  const markup = `<div class="char-layout${modded ? " has-roster-tools" : ""}">${modded ? rosterFilterMarkup(state.profile, content.playable) : ""}<div class="roster${content.playable.length > 36 ? " roster-many" : ""}" style="--roster-rows:${Math.min(6, Math.ceil(content.playable.length / 6))}">${content.playable
     .map((i) => {
       const x = content.characters[i];
       return `<button class="portrait ${i === selected ? "selected" : ""} ${(state.profile.character_levels?.[i] ?? -1) >= 5 ? "golden-complete" : ""} ${state.profile.unlocked.includes(i) ? "" : "locked"}" data-character="${i}" data-standing="${duelistStanding(state.profile, i)}" data-completed-level="${Math.min(6, state.profile.character_levels?.[i] ?? -1)}" aria-label="${esc(x.name)}${(state.profile.character_levels?.[i] ?? -1) >= 5 ? " — Level " + state.profile.character_levels[i] + " completed" : ""}"><img loading="lazy" src="assets/${x.sprite}" alt="">${hasReliclessClear(state.profile, i) ? '<i class="relicless-clear-star" role="img" aria-label="Challenge Level -1 completed" title="Challenge Level -1 completed">&#9733;</i>' : ""}${hasEasyClear(state.profile, i) ? '<i class="easy-clear-flower" role="img" aria-label="Completed in Easy mode" title="Completed in Easy mode"></i>' : ""}<span>${esc(x.name)}</span></button>`;
     })
     .join(
       "",
-    )}</div><div class="duelist-selection"><aside class="char-details"><div class="duelist-hero" ${duelist.copycat ? 'data-do="copycat-secret"' : ""} style="background-image:url('assets/${duelist.background || `character-backgrounds/${selected}.jpg`}')"><img src="assets/${duelist.sprite}" alt="${esc(duelist.name)}"><h2>${esc(duelist.name)}</h2>${btn("Character settings", "character-settings", "", "char-settings-gear")}<button class="level-badge" data-challenge-level="${selectedLevels[selected] ?? 0}" data-do="levels" aria-label="Choose challenge level">LVL<strong>${selectedLevels[selected] || 0}</strong></button></div>${loadoutSelector({ profile: state.profile, character: selected, base, variant: selectedVariants[selected] || 0, esc, attr: (variant) => `data-do="choose-variant" data-variant="${variant}"` })}${duelist.engine_deck ? `<p class="engine-character-description engine-tagline">${selectedVariants[selected] ? "All decks are mine!" : "Your decks are mine!"}</p>` : ""}${
+    )}${modded ? ROSTER_EMPTY : ""}</div><div class="duelist-selection"><aside class="char-details"><div class="duelist-hero" ${duelist.copycat ? 'data-do="copycat-secret"' : ""} style="background-image:url('assets/${duelist.background || `character-backgrounds/${selected}.jpg`}')"><img src="assets/${duelist.sprite}" alt="${esc(duelist.name)}"><h2>${esc(duelist.name)}</h2>${btn("Character settings", "character-settings", "", "char-settings-gear")}<button class="level-badge" data-challenge-level="${selectedLevels[selected] ?? 0}" data-do="levels" aria-label="Choose challenge level">LVL<strong>${selectedLevels[selected] || 0}</strong></button></div>${loadoutSelector({ profile: state.profile, character: selected, base, variant: selectedVariants[selected] || 0, esc, attr: (variant) => `data-do="choose-variant" data-variant="${variant}"` })}${duelist.engine_deck ? `<p class="engine-character-description engine-tagline">${selectedVariants[selected] ? "All decks are mine!" : "Your decks are mine!"}</p>` : ""}${
     duelist.engine_deck
       ? ""
       : `${duelist.copycat ? '<h3 class="loadout-heading">BORROWED DECK</h3>' : ""}<div class="duelist-loadout"><div class="draft-pack-fan">${packArt}</div><div class="signature-cards${duelist.cards.length > 4 ? " two-rows" : ""}" style="--sig-cols:${Math.ceil(duelist.cards.length / 2)}">${duelist.cards
@@ -8478,10 +8484,10 @@ const deckColumnsSlider = () => {
       `<output>${deckColumnsLabel(value)}</output><label class="deck-columns-auto"><span>Auto</span><input type="checkbox" class="switch" data-deck-columns-auto ${auto ? "checked" : ""}></label>`,
     );
 };
-// Text Size and UI Scale (2026-11-15, Discord: small on 4K screens; Auto is saved as 0), as steps (size-steps.js).
+// Text Size and UI Scale (2026-11-15, Discord: small on 4K screens), see size-steps.js.
 const sizeSettings = () =>
-  sizeRowMarkup("textSize", state.settings.textSize) +
-  sizeRowMarkup("uiScale", uiScaleValue(state.settings.uiScale));
+  textSizeMarkup(state.settings.textSize) +
+  uiScaleMarkup(state.settings.uiScale);
 // The example under them: the first card's name and text, drawn at the chosen sizes with everything else.
 const EXAMPLE_CARDS = [46986414, 89631139, 38033121]; // Dark Magician, Blue-Eyes White Dragon, Dark Magician Girl
 const sizeExample = () =>
@@ -8490,10 +8496,10 @@ const sizeExample = () =>
     name: esc(card(EXAMPLE_CARDS[0]).name),
     text: esc(displayCardText(card(EXAMPLE_CARDS[0]).desc)),
   });
-// Saves one size step and shows it at once.
-async function chooseSizeStep(setting, step) {
-  state.settings[setting] = step;
-  drawSizeSteps(document, setting, step);
+// Saves a text size and shows it at once.
+async function chooseTextSize(size) {
+  state.settings.textSize = size;
+  drawTextSize(document, size);
   markSettings();
   applyDisplayOptions(state.settings);
   await command("settings", state.settings);
@@ -8980,6 +8986,11 @@ document.addEventListener("input", (e) => {
   charEditor.page = 0;
   fillMarksEditor();
 });
+// The search field over New Run's duelists.
+document.addEventListener("input", (e) => {
+  if (e.target.matches?.(".has-roster-tools [data-roster-search]"))
+    searchRosterDuelists(e.target, content);
+});
 // Source and filter drop-downs of the marks editor.
 document.addEventListener("change", (e) => {
   const source = e.target.closest?.("[data-char-marks-source]");
@@ -9313,7 +9324,7 @@ function finalChallengeName(run) {
 const runCardFigure = () =>
     `<figure class="run-card"><canvas class="run-card-canvas" width="1080" height="1350" role="img" aria-label="Run summary"></canvas></figure>`,
   runCardShare = (extra = "", mainAction = true) =>
-    `<div class="run-card-share"><button class="${mainAction ? "primary " : ""}run-card-copy" data-do="copy-run-card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy image</button><button class="run-card-copy run-card-save" data-do="save-run-card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</button>${runCardDeckButton()}${extra}<p class="run-card-status" role="status" aria-live="polite"></p></div>`,
+    `<div class="run-card-share"><div class="run-card-actions"><button class="${mainAction ? "primary " : ""}run-card-copy" data-do="copy-run-card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy image</button><button class="run-card-copy run-card-save" data-do="save-run-card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</button></div>${runCardDeckButton()}${extra}<p class="run-card-status" role="status" aria-live="polite"></p></div>`,
   runCardMarkup = () => runCardFigure() + runCardShare();
 
 // Draws the ending screen for a won or lost run: result, run card, timeline, unlocks.
@@ -13920,20 +13931,7 @@ function decorateReactions() {
       reactionLabels.delete(el);
     });
 
-  const controls = document.querySelector(".field-reaction"),
-    strip = document.querySelector(".phases"),
-    field = controls?.offsetParent;
-
-  if (controls && strip && field) {
-    const a = pageRect(strip),
-      b = pageRect(field),
-      zoneEl = document.querySelector(".mat [data-zone]"),
-      zone = zoneEl && pageRect(zoneEl);
-    controls.style.left = a.left + a.width / 2 - b.left + "px";
-    controls.style.top = a.top + a.height / 2 - b.top + "px";
-    if (zone)
-      controls.style.setProperty("--reaction-spacing", zone.width + 5 + "px");
-  }
+  placeReactionControls();
 
   const entries = reactionChoices();
   if (!entries.length) return;
@@ -18215,9 +18213,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
     await setLineMuted(line, !lineMuted(state.settings, line));
     return;
   }
-  // Text Size and UI Scale steps.
-  if (a === "size-step") {
-    await chooseSizeStep(el.dataset.setting, Number(el.dataset.step));
+  if (a === "text-size") {
+    await chooseTextSize(Number(el.dataset.step));
     return;
   }
   // Everything, Calm or Off in Settings › Effects.
@@ -19108,9 +19105,13 @@ document.addEventListener("change", (e) => {
     settleLine(e.target, state.settings);
     playVolumeSample(e.target.id);
   }
+  // Zooming while the slider moves would pull it away from the pointer.
+  if (e.target.id === "ui-scale") applyDisplayOptions(state.settings);
   if (
     volume ||
-    ["manual-response-window", "cpu-delay", "fps-cap"].includes(e.target.id)
+    ["manual-response-window", "cpu-delay", "fps-cap", "ui-scale"].includes(
+      e.target.id,
+    )
   )
     void command("settings", state.settings);
 });
@@ -19144,6 +19145,8 @@ document.addEventListener("input", async (e) => {
     e.target.nextElementSibling.textContent = e.target.value + " FPS";
     applyDisplayOptions(state.settings);
   }
+  if (e.target.id === "ui-scale")
+    state.settings.uiScale = slideUiScale(e.target);
   if (e.target.id === "deck-columns") {
     const value = +e.target.value;
     state.settings.deckColumns = value;

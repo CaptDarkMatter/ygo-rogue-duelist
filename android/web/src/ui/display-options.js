@@ -129,7 +129,7 @@ function scaleText(on) {
 export const UI_SCALE_MIN = 50,
   UI_SCALE_MAX = 200;
 // Auto UI Scale: 100% up to 2600 px wide (or 1300 px high), above that grows in 5% steps relative to a 1920x1080 window.
-const UI_SCALE_STEP = 5; // percent
+export const UI_SCALE_STEP = 5; // percent
 const AUTO_SCALE_WIDTH = 2600; // Auto stays at 100% up to this window width or AUTO_SCALE_HEIGHT
 const AUTO_SCALE_HEIGHT = 1300;
 const BASE_WIDTH = 1920; // Auto grows relative to a 1920x1080 window
