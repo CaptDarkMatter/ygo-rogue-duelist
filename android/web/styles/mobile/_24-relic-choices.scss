@@ -1,4 +1,129 @@
-/* Relic Picker, Card Picker and Name Changer prompts (choice-relics-ui.js). */
+/* Relic Picker, Card Picker and Name Changer prompts (choice-relics-ui.js), and the View deck / View collection buttons
+   at the top right of these windows (choice-peek.js). */
+#modal:is(.relic-choice-modal, :has(.type-choice-relic)) {
+  max-height: calc(var(--modal-viewport-height, 100vh) - 24px);
+}
+#modal:has(.choice-peek-buttons) .modal-head {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.choice-peek-buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.choice-peek-buttons button {
+  min-height: 40px;
+}
+.choice-peek-buttons small {
+  opacity: 0.8;
+}
+@media (max-width: 480px) {
+  .choice-peek-buttons {
+    gap: 6px;
+  }
+  .choice-peek-buttons button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}
+.choice-peek-buttons small[hidden] {
+  display: none;
+}
+/* While the cards show, the choice stays in the window, out of sight. */
+.modal-head[data-peeking] ~ :not(.choice-peek) {
+  display: none !important;
+}
+.choice-peek .cardgrid {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+/* The run's relics above the Relic Picker's offers. */
+.owned-relics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #ffffff0d;
+}
+.owned-relics > small {
+  opacity: 0.85;
+}
+.owned-relic-icons {
+  display: flex;
+  flex: 1 1 260px;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 136px;
+  overflow-y: auto;
+}
+.owned-relic-icons button {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+}
+.owned-relic-icons button:is(:hover, :focus-visible) {
+  background: #ffffff1f;
+}
+.owned-relic-icons button[aria-pressed="true"] {
+  border-color: var(--ui-accent);
+  background: #1b3b48;
+}
+.owned-relic-icons .relic-artwork {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.owned-relic-icons .relic-count {
+  top: 0;
+  right: 0;
+  padding: 0 3px;
+  font-size: 10px;
+}
+.owned-relic-text {
+  flex: 1 1 100%;
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.owned-relic-text[hidden] {
+  display: none;
+}
+.owned-relic-text p {
+  margin: 2px 0 0;
+}
+/* DNA Rewrite's Type choice: what the relic does, above the Types. */
+.type-choice-relic {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #ffffff0d;
+  line-height: 1.4;
+}
+.type-choice-relic .relic-artwork {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.type-choice-relic p {
+  margin: 0 0 4px;
+}
 .relic-offer > p,
 .name-pick > p,
 .weight-pick > p {
@@ -90,9 +215,147 @@
   color: #1b1407;
   font-weight: bold;
 }
+/* The Card Picker: the chosen card stands large beside the list, with its confirm button right below. */
+#modal:has(.card-pick) {
+  --pick-height: calc(var(--modal-viewport-height, 100vh) * 0.62);
+  width: 1100px;
+  max-width: 96vw;
+}
+.card-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 0 16px;
+}
+.card-pick > :is(p, .pick-tools) {
+  grid-column: 1 / -1;
+}
+.card-pick-results {
+  min-height: var(--pick-height);
+}
 .card-pick-results .cardgrid {
-  max-height: min(52vh, 480px);
+  max-height: var(--pick-height);
+  padding: 4px;
   overflow-y: auto;
+}
+.card-pick-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: var(--pick-height);
+  padding: 12px;
+  border-radius: 12px;
+  background: #ffffff0d;
+}
+.card-pick-side > .card-pick-text {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.card-pick-side h4 {
+  margin: 8px 0 4px;
+  font-size: 17px;
+  text-align: center;
+}
+.card-pick-side :is(.badges, .stats) {
+  font-size: 12px;
+  text-align: center;
+}
+.card-pick-side > .pick-confirm {
+  margin: 0;
+}
+.card-pick-side .main-action {
+  width: 100%;
+  min-height: 46px;
+}
+.card-pick-art {
+  display: block;
+  width: min(200px, calc(var(--pick-height) * 0.32));
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.card-pick-art img {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+}
+/* A card back until a card is chosen. */
+span.card-pick-art {
+  opacity: 0.45;
+}
+@media (max-height: 500px) {
+  #modal:has(.card-pick) {
+    --pick-height: calc(var(--modal-viewport-height, 100vh) * 0.5);
+  }
+  .card-pick {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  /* The title says it already. */
+  .card-pick > p {
+    display: none;
+  }
+}
+/* Upright phones: the chosen card stays below the list, its art beside its text. */
+@media (orientation: portrait) and (max-width: 700px) {
+  /* The list takes the height that the search above it and the chosen card below it leave. */
+  #modal:has(.card-pick) {
+    --pick-height: max(180px, var(--modal-viewport-height, 100vh) - 530px);
+  }
+  .card-pick .pick-tools {
+    gap: 6px;
+    margin-bottom: 0;
+  }
+  .card-pick .pick-chips button {
+    padding-inline: 10px;
+  }
+  .card-pick-results .cardgrid {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  }
+  .card-pick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .card-pick-side {
+    position: sticky;
+    bottom: -12px;
+    z-index: 3;
+    height: auto;
+    padding: 8px;
+    background: #1b323d;
+  }
+  .card-pick-side > .card-pick-text {
+    flex: none;
+    height: 136px;
+  }
+}
+/* Small screens: the art stands beside the text, which scrolls on its own. */
+@media (max-height: 500px), (orientation: portrait) and (max-width: 700px) {
+  .card-pick-side > .card-pick-text {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  .card-pick-side > .card-pick-text > div {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+  .card-pick-side h4 {
+    margin-top: 0;
+    font-size: 15px;
+  }
+  .card-pick-side :is(h4, .badges, .stats) {
+    text-align: start;
+  }
+  .card-pick-art {
+    width: 90px;
+  }
 }
 .card-pick-results .cardbtn.selected,
 .relic-card-choices .cardbtn.selected,
@@ -100,8 +363,8 @@
   outline: 3px solid var(--ui-accent);
   outline-offset: 1px;
 }
-/* 50K survey, Dec 10: the chosen card's text under the list, and the filter button beside the chips. */
-.card-pick-text:not(:empty) {
+/* The chosen card's text under the list (Set It Up, Lucky Loot), and the filter button beside the chips. */
+.relic-card-choices ~ .card-pick-text:not(:empty) {
   max-height: min(22vh, 190px);
   overflow-y: auto;
   margin-top: 8px;

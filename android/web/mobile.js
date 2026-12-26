@@ -427,13 +427,15 @@ import {
   weightPickMarkup,
   cardPick,
   cardPickMarkup,
+  cardPickChosen,
   cardPickResults,
   namePick,
   namePickMarkup,
   namePickResults,
-  relicPeekMarkup,
-  relicPeekList,
+  ownedRelicStrip,
+  showOwnedRelic,
 } from "./src/relics/choice-relics-ui.js";
+import { addChoicePeek, closeChoicePeek } from "./src/relics/choice-peek.js";
 
 import { DraftUI } from "./src/draft/draft-ui.js";
 import {
@@ -1266,71 +1268,51 @@ const deckListIconButton = (r) =>
   deckButtonLabel(r)
     ? `<button class="navigation-icon-button" data-do="run-deck-list" aria-label="View deck" title="View deck">${deckEditIcon}</button>`
     : "";
-function showRunDeckList(r) {
-  const cards = (r?.selected || [])
+// The cards of the run's deck, or of its collection (the pool cards that are not in the deck), main cards first.
+// cardMarkup(id) draws one card; by default a button that opens the card window.
+function runCardsMarkup(
+  r,
+  kind = "deck",
+  cardMarkup = (id) => cardButton(id, `data-inspect="${id}"`),
+) {
+  const inDeck = new Set(r?.selected || []),
+    picks =
+      kind === "collection"
+        ? (r?.pool || []).map((_, i) => i).filter((i) => !inDeck.has(i))
+        : [...inDeck];
+  const cards = picks
       .map((i) => card(r.pool?.[i]))
       .filter(Boolean)
       .sort(frameLevelName),
     main = cards.filter((c) => !isExtraDeckCard(c)),
     extra = cards.filter((c) => isExtraDeckCard(c));
   const grid = (list) =>
-    `<div class="cardgrid pile-inspection">${list.map((c) => `<div>${cardButton(c.id, `data-inspect="${c.id}"`)}</div>`).join("")}</div>`;
-  dialog(
-    "Your deck",
-    grid(main) + (extra.length ? `<h3>Extra Deck</h3>${grid(extra)}` : ""),
-  );
+    `<div class="cardgrid pile-inspection">${list.map((c) => `<div>${cardMarkup(c.id)}</div>`).join("")}</div>`;
+  return grid(main) + (extra.length ? `<h3>Extra Deck</h3>${grid(extra)}` : "");
 }
-// View deck inside a required choice (codey, Discord Dec 16; user, Dec 19: "only weighted dice, coin, name picker, and the
-// type surgery relic"): Weighted Dice/Coins, the Name Changer and a Type/Attribute declaration in a duel (Genetic
-// Override's DNA Surgery choice) fold out the run's deck in place, so the choice window stays open. The cards are drawn
-// only when it is opened, and are not buttons (an inspect would replace the choice window).
+const showRunDeckList = (r) => dialog("Your deck", runCardsMarkup(r));
+// A relic's choice window with View deck at its top right (choice-peek.js), and View collection where asked for (codey,
+// Discord Dec 16; user, Dec 19, Dec 23 and Dec 25). It has no Close button.
+function choiceDialog(title, body, run, options) {
+  dialog(title, body, false);
+  addChoicePeek(modal, run, (kind) => runCardsMarkup(run, kind), options);
+}
+// A Type/Attribute declaration in a duel (Genetic Override's DNA Surgery choice) folds out the run's deck in place. The
+// cards are drawn only when it is opened, and are not buttons (a card window would cover the declaration).
 const deckPeek = (r) =>
   r?.selected?.length
     ? `<details class="deck-peek"><summary>View deck <small>${r.selected.length}</small></summary><div class="deck-peek-cards"></div></details>`
     : "";
-// The Card Picker also folds out the rest of the card pool (user, Dec 23: "a button to see your collection and deck
-// before choosing the specific card"): the pool cards not in the deck, drawn like the deck when first opened.
-const collectionPeek = (r) => {
-  const n = (r?.pool?.length || 0) - (r?.selected?.length || 0);
-  return n > 0
-    ? `<details class="deck-peek" data-peek="collection"><summary>View collection <small>${n}</small></summary><div class="deck-peek-cards"></div></details>`
-    : "";
-};
-// The Relic Picker's relics fold-out (choice-relics-ui.js relicPeekMarkup), filled when first opened.
-document.addEventListener(
-  "toggle",
-  (e) => {
-    const d = e.target;
-    if (!d.matches?.("details.relic-peek") || !d.open) return;
-    const box = d.querySelector(".relic-peek-list");
-    if (box && !box.childElementCount)
-      box.innerHTML = relicPeekList(content, state?.run, relicImage);
-  },
-  true,
-);
 document.addEventListener(
   "toggle",
   (e) => {
     const d = e.target;
     if (!d.matches?.("details.deck-peek") || !d.open) return;
     const box = d.querySelector(".deck-peek-cards");
-    if (!box || box.childElementCount) return;
-    const r = state?.run,
-      inDeck = new Set(r?.selected || []),
-      picks =
-        d.dataset.peek === "collection"
-          ? (r?.pool || []).map((_, i) => i).filter((i) => !inDeck.has(i))
-          : r?.selected || [],
-      cards = picks
-        .map((i) => card(r.pool?.[i]))
-        .filter(Boolean)
-        .sort(frameLevelName),
-      main = cards.filter((c) => !isExtraDeckCard(c)),
-      extra = cards.filter((c) => isExtraDeckCard(c));
-    const grid = (list) =>
-      `<div class="cardgrid pile-inspection">${list.map((c) => `<div>${pickCardButton(c.id, "", false)}</div>`).join("")}</div>`;
-    box.innerHTML =
-      grid(main) + (extra.length ? `<h4>Extra Deck</h4>${grid(extra)}` : "");
+    if (box && !box.childElementCount)
+      box.innerHTML = runCardsMarkup(state?.run, "deck", (id) =>
+        pickCardButton(id, "", false),
+      );
   },
   true,
 );
@@ -2883,6 +2865,7 @@ function closeDialog() {
     preview.closePreview();
     return;
   }
+  if (!inspectParent && closeChoicePeek(modal)) return;
   if (!inspectParent && modal.dataset.goldenRequired) return;
   if (modal.querySelector(".reward-tally")) {
     showRewardSlots();
@@ -2923,6 +2906,10 @@ modal.addEventListener("cancel", (event) => {
   if (inspectParent) {
     event.preventDefault();
     closeDialog();
+    return;
+  }
+  if (closeChoicePeek(modal)) {
+    event.preventDefault();
     return;
   }
   if (
@@ -3297,34 +3284,29 @@ function paidSafely(...steps) {
 // Opens the window for a pending relic offer (pick one of several / pick by weight) from the run state.
 function showRelicChoice(run) {
   if (run.relic_offer?.options?.length)
-    dialog(
+    choiceDialog(
       run.relic_offer.title || "Relic Picker",
-      relicOfferMarkup(content, run.relic_offer, {
-        relicImage,
-        relicArtwork,
-        btn,
-      }) +
-        deckPeek(run) +
-        relicPeekMarkup(content, run),
-      false,
+      ownedRelicStrip(content, run, { relicImage, relicArtwork }) +
+        relicOfferMarkup(content, run.relic_offer, {
+          relicImage,
+          relicArtwork,
+          btn,
+        }),
+      run,
     );
   else if (run.card_picks > 0) {
     cardPick.selected = null;
-    dialog(
-      "Card Picker",
-      cardPickMarkup(btn) + deckPeek(run) + collectionPeek(run),
-      false,
-    );
+    choiceDialog("Card Picker", cardPickMarkup(btn), run, { collection: true });
     refreshCardPick();
   } else if (run.weight_picks?.length)
-    dialog(
+    choiceDialog(
       content.artifacts[run.weight_picks[0]][0],
-      weightPickMarkup(run.weight_picks[0], btn) + deckPeek(run),
-      false,
+      weightPickMarkup(run.weight_picks[0], btn),
+      run,
     );
   else {
     namePick.selected = null;
-    dialog("Name Changer", namePickMarkup(btn) + deckPeek(run), false);
+    choiceDialog("Name Changer", namePickMarkup(btn), run);
     refreshNamePick();
   }
   modal.dataset.goldenRequired = "true";
@@ -3410,6 +3392,9 @@ document.addEventListener(
   },
   true,
 );
+// The chosen card's Type line and, for monsters, its Level, ATK and DEF.
+const pickedFacts = (c) =>
+  `<div class="badges">${cardBadges(c)}</div>${c.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${c.level} · ATK ${statText(c.atk)} / DEF ${statText(c.defense)}</div>` : ""}`;
 // Redraws the result list of the card-picking relic window after the search text changes.
 function refreshCardPick() {
   const box = modal.querySelector(".card-pick-results");
@@ -3421,11 +3406,15 @@ function refreshCardPick() {
     b.disabled = !picked;
     b.textContent = picked ? `Add ${picked.name}` : "Choose a card";
   }
-  const text = modal.querySelector(".card-pick-text");
-  if (text)
-    text.innerHTML = picked
-      ? `<h4>${esc(picked.name)}</h4>${cardFacts(picked)}<p class="card-text">${esc(displayCardText(picked.desc))}</p>`
-      : "";
+  const chosen = modal.querySelector(".card-pick-text");
+  if (chosen) {
+    chosen.innerHTML = cardPickChosen(picked, {
+      image,
+      facts: picked ? pickedFacts(picked) : "",
+      text: displayCardText(picked?.desc || ""),
+    });
+    chosen.scrollTop = 0;
+  }
   const filter = modal.querySelector(".pick-filter");
   if (filter) filter.innerHTML = searchButton("card-pick");
   modal
@@ -3482,10 +3471,11 @@ async function offerGoldenCards() {
 
   if (typeChoicePending(run)) {
     if (modal.open) return;
-    dialog(
+    // The shop is hidden behind the window, so the relic's picture and effect stand above the Types (user, 2026-12-25).
+    choiceDialog(
       "DNA Rewrite",
-      `<p>Choose a monster Type for this run.</p>${iconChoiceGrid(iconChoices("race", content.cards), "race", (x) => `data-do="choose-monster-type" data-type="${x.name}" aria-label="${x.name}"`)}`,
-      false,
+      `<div class="type-choice-relic">${relicArtwork(relicImage(content.artifactInfo.dna_rewrite.art))}<div><p>${esc(content.artifacts.dna_rewrite[2])}</p><b>Choose a monster Type for this run.</b></div></div>${iconChoiceGrid(iconChoices("race", content.cards), "race", (x) => `data-do="choose-monster-type" data-type="${x.name}" aria-label="${x.name}"`)}`,
+      run,
     );
     await new Promise((resolve) =>
       modal.addEventListener("close", resolve, { once: true }),
@@ -17846,6 +17836,11 @@ async function action(a, el = { dataset: {} }, silent = false) {
     return;
   }
 
+  // Shows what one of the run's relics does, under the strip of the Relic Picker.
+  if (a === "owned-relic") {
+    showOwnedRelic(el, content);
+    return;
+  }
   // Takes one of the relics offered by a relic picker.
   if (a === "relic-pick") {
     await choiceCommand(a, el.dataset.relic);

@@ -72,31 +72,36 @@ export function relicOfferMarkup(
   return `<div class="relic-offer"><p>Choose 1 relic to keep for this run.</p><div class="relic-offer-options">${offer.options
     .map((key) => {
       const [name, price, text] = content.artifacts[key];
-      return `<article><h3>${safe(name)}</h3>${relicArtwork(relicImage(content.artifactInfo[key].art))}<p>${safe(text)}</p>${pureChaosMarkup(key)}${fusionHint(content, key)}<small>Shop price ${price}</small>${btn("Choose relic", "relic-pick", `data-relic="${safe(key)}"`, "primary")}</article>`;
+      return `<article><h3>${safe(name)}</h3>${relicArtwork(relicImage(content.artifactInfo[key].art))}<p>${safe(text)}</p>${pureChaosMarkup(key)}${fusionHint(content, key)}<small>Shop price ${price}</small>${btn("Choose relic", "relic-pick", `data-relic="${safe(key)}"`, "main-action")}</article>`;
     })
     .join(
       "",
     )}</div><footer>${btn("Reroll · Rerolls: " + offer.rerolls_left, "relic-pick-reroll", offer.rerolls_left ? "" : "disabled")}</footer></div>`;
 }
 
-// The Relic Picker also folds out the run's relics (Kenny, Discord Dec 22, dev promise): look through the deck and the
-// relics before choosing one. The list is drawn only when it is opened (mobile.js toggle), names, art and text, no buttons.
-const ownedRelics = (content, run) =>
-  (run?.artifacts || []).filter((k) => content.artifacts[k]);
-export function relicPeekMarkup(content, run) {
-  const n = ownedRelics(content, run).length;
-  return n
-    ? `<details class="deck-peek relic-peek"><summary>Relics <small>${n}</small></summary><div class="relic-peek-list"></div></details>`
-    : "";
+// The run's relics as a strip above the Relic Picker's offers (user, 2026-12-25; first asked for by Kenny, Discord
+// Dec 22): always in sight while choosing. A tap on one shows its effect under the strip (showOwnedRelic).
+export function ownedRelicStrip(content, run, { relicImage, relicArtwork }) {
+  const copies = new Map();
+  for (const key of run?.artifacts || [])
+    if (content.artifacts[key]) copies.set(key, (copies.get(key) || 0) + 1);
+  if (!copies.size) return "";
+  const icon = ([key, count]) => {
+    const name = safe(content.artifacts[key][0]);
+    return `<button type="button" data-do="owned-relic" data-relic="${safe(key)}" aria-pressed="false" aria-label="${name}" title="${name}">${relicArtwork(relicImage(content.artifactInfo?.[key]?.art), 'loading="lazy" decoding="async"')}${count > 1 ? `<span class="relic-count">×${count}</span>` : ""}</button>`;
+  };
+  return `<div class="owned-relics"><small>Your relics</small><div class="owned-relic-icons">${[...copies].map(icon).join("")}</div><div class="owned-relic-text" aria-live="polite" hidden></div></div>`;
 }
-export function relicPeekList(content, run, relicImage) {
-  return ownedRelics(content, run)
-    .map((k) => {
-      const [name, , text] = content.artifacts[k],
-        art = content.artifactInfo?.[k]?.art;
-      return `<div class="relic-peek-item">${art ? `<img loading="lazy" alt="" src="${safe(relicImage(art))}">` : ""}<div><b>${safe(name)}</b><p>${safe(text)}</p></div></div>`;
-    })
-    .join("");
+// Shows the tapped relic's name and effect under the strip; a second tap on it hides them.
+export function showOwnedRelic(button, content) {
+  const strip = button.closest(".owned-relics"),
+    text = strip.querySelector(".owned-relic-text"),
+    open = button.getAttribute("aria-pressed") !== "true",
+    [name, , effect] = content.artifacts[button.dataset.relic];
+  for (const other of strip.querySelectorAll("[aria-pressed]"))
+    other.setAttribute("aria-pressed", String(open && other === button));
+  text.hidden = !open;
+  text.innerHTML = `<b>${safe(name)}</b><p>${safe(effect)}</p>`;
 }
 
 const TYPES = [
@@ -114,9 +119,16 @@ const typeOf = (card) =>
     : card.data.type & TYPE_SPELL
       ? "spell"
       : "trap";
-// The Card Picker window: search box and type filter around the result grid from cardPickResults.
+// The Card Picker window: search box and type filter over the result grid from cardPickResults, and beside it the chosen
+// card (cardPickChosen) with the confirm button right below.
 export function cardPickMarkup(btn) {
-  return `<div class="name-pick card-pick"><p>Choose any card in the game to add to your card pool.</p><div class="pick-tools"><input id="card-pick-search" type="search" placeholder="Search card name or text" autocomplete="off" value="${safe(cardPick.q)}"><div class="pick-chips" role="group" aria-label="Card type">${TYPES.map(([id, label]) => `<button type="button" class="${cardPick.type === id ? "active" : ""}" data-do="card-pick-type" data-type="${id}">${label}</button>`).join("")}</div><span class="pick-filter">${searchButton("card-pick")}</span></div><div class="card-pick-results"></div><div class="card-pick-text" aria-live="polite"></div><div class="pick-confirm">${btn("Choose a card", "card-pick-confirm", "disabled", "primary")}</div></div>`;
+  return `<div class="name-pick card-pick"><p>Choose any card in the game to add to your card pool.</p><div class="pick-tools"><input id="card-pick-search" type="search" placeholder="Search card name or text" autocomplete="off" value="${safe(cardPick.q)}"><div class="pick-chips" role="group" aria-label="Card type">${TYPES.map(([id, label]) => `<button type="button" class="${cardPick.type === id ? "active" : ""}" data-do="card-pick-type" data-type="${id}">${label}</button>`).join("")}</div><span class="pick-filter">${searchButton("card-pick")}</span></div><div class="card-pick-results"></div><aside class="card-pick-side"><div class="card-pick-text" aria-live="polite"></div><div class="pick-confirm">${btn("Choose a card", "card-pick-confirm", "disabled", "main-action")}</div></aside></div>`;
+}
+// The chosen card's art (a tap opens its card window), name, stats and text; a card back until one is chosen.
+export function cardPickChosen(card, { image, facts, text }) {
+  return card
+    ? `<button type="button" class="card-pick-art" data-inspect="${card.id}" aria-label="${safe(card.name)}"><img src="${image(card.id)}" alt="" draggable="false"></button><div><h4>${safe(card.name)}</h4>${facts}<p class="card-text">${safe(text)}</p></div>`
+    : '<span class="card-pick-art"><img src="assets/card-back.jpg" alt="" draggable="false"></span>';
 }
 // At most RESULTS cards, filtered by type and search text; the selected card is highlighted via cardButton.
 export function cardPickResults(content, { cardButton }) {
