@@ -52,6 +52,7 @@ import relic_fusions
 import relics_dec24
 import relics_dec24b
 import relics_dec25
+import relics_dec26
 import storage
 import unlocks
 from content import *
@@ -1500,6 +1501,7 @@ def install(g) -> None:
 
     def prepare_duel(run: Run, rng: Rng = random):
         """Build the duel setup for the run's current opponent (deck, relic scripts, curses...) and store it in run['duel']."""
+        relics_dec26.settle(run)  # relics gained some other way still give their cards
         challenge_levels.suppress(run)
         ensure_bounty(run, rng)
         if run.get("reward_slots", {}).get("kind") == "deck" and run[
@@ -2054,6 +2056,8 @@ def install(g) -> None:
         feats = sum(v for k, v in tally.items() if k in feat_lines)
         if feats > 400:
             tally["Payout cap"] = 400 - feats
+        # Deck Master left the field: 500 fewer coins.
+        relics_dec26.penalty(run, tally, events)
         total = sum(tally.values())
         # How the multiplying lines were worked out, shown beside them on the payout card (Discord 2026-11-23: "+1704" from a
         # mirrored Glass Shard looked wrong without its x9). label: [multiplier text, relic that added to it].
@@ -2506,6 +2510,8 @@ def install(g) -> None:
                     copies_deck(run) or CHARACTERS[run["character"]].get("engine_deck")
                 ),
             )
+            # Disposable Cards: the cards activated or Summoned may leave the card pool.
+            relics_dec26.after_duel(run, result.get("events", []), rng)
             if run.get("encore_active"):
                 run.update(encore_active=False, encore_won=True)
             run["stage"] = (

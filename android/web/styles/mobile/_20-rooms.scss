@@ -652,6 +652,14 @@ button.navigation-icon-button > .navigation-icon {
   margin: 0 0 12px;
 }
 
+/* Disposable Cards: the cards the Duel took from the card pool (src/rewards/disposed-cards.js). */
+.reward-tally .disposed-cards {
+  color: #ff9b9b;
+  font-size: 14px;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
 .pack-registration-count {
   display: block;
   margin: 6px 0 12px;

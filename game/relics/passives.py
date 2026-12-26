@@ -339,6 +339,8 @@ Duel.RegisterEffect(e,0) end""")
                 "SET_IT_UP_CODES",
                 ",".join(str(int(c)) for c in run.get("set_it_up_cards", [])),
             )
+        # Deck Master's card and Naughty or Nice's Stinkers cards (relics_dec26).
+        expanded = __import__("relics_dec26").fill(kind, expanded, run)
         # Undying Legion: the first copy halves LP gains once per copy (UNDYING_LEGION_TOTAL is filled in below), later copies add nothing.
         if kind == "fused_undying_legion":
             undying_copies += 1
@@ -692,6 +694,9 @@ Duel.RegisterEffect(e,0) end""")
         lines.append(ashen_droll(scale))
     if "ojamagic" in run.get("curses", []):
         lines.append(ojamagic(scale, run["curses"].count("ojamagic")))
+    # Lich's Mastery's first-Standby banish comes after the Miller curse's mill (relics_dec26; user, 2026-12-26).
+    if not run.get("mirror_only"):
+        lines.append(__import__("relics_dec26").after_curses(run))
     # Blindfold (2026-12-21, never stacks): only what you see changes, so it is a marker the client reads (masked-monsters.js):
     # each opponent monster is shown face-down with this chance, every one when amplified.
     if "blindfold" in run.get("curses", []):

@@ -1466,9 +1466,10 @@ end end"""
 JUNK_PACK = "CUSTOM-STINKERS"  # id of the pack the Junk curse draws its cards from
 
 
-def junk_cards(run: Run, count):
+def junk_cards(run: Run, count, salt="junk"):
     """Junk's cards for this duel: random cards of the Stinkers pack (all Normal Monsters), different ones while the pack
     has enough, the same for every attempt at this duel. Locked cards (unlocks.card_allowed) are left out like in packs.
+    `salt` gives another user its own pick (Naughty or Nice, relics_dec26).
     """
     import random
 
@@ -1490,7 +1491,7 @@ def junk_cards(run: Run, count):
     if not pool or count <= 0:
         return []
     rng = random.Random(
-        f"{run.get('started_at')}:{run.get('loop', 0)}:{run.get('round', 0)}:junk"
+        f"{run.get('started_at')}:{run.get('loop', 0)}:{run.get('round', 0)}:{salt}"
     )
     return (
         rng.sample(pool, count)

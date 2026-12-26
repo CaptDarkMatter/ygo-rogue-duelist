@@ -840,11 +840,13 @@ def pending_choice(run: Run):
     loot = run.get("lucky_loot") or {}
     if loot.get("left", 0) > 0 and loot.get("cards"):
         return dict(kind="lucky_loot", cards=list(loot["cards"]), left=loot["left"])
-    return None
+    # Deck Master (relics_dec26): its monster, picked once while the relic is owned.
+    return __import__("relics_dec26").deck_master_choice(run)
 
 
 def choose(run: Run, value):
-    """Apply the player's pick for the waiting choice (Lucky Loot adds LUCKY_COPIES copies to the pool). value: {'kind': 'set_it_up' or 'lucky_loot', 'card': id}."""
+    """Apply the player's pick for the waiting choice (Lucky Loot adds LUCKY_COPIES copies to the pool). value: {'kind':
+    'set_it_up', 'lucky_loot' or 'deck_master', 'card': id}."""
     kind = (value or {}).get("kind")
     card = int((value or {}).get("card", 0))
     waiting = pending_choice(run)
@@ -854,6 +856,9 @@ def choose(run: Run, value):
         raise ValueError("Choose one of the cards shown.")
     if kind == "set_it_up":
         set_it_up_cards(run).append(card)
+        return
+    if kind == "deck_master":
+        __import__("relics_dec26").choose_deck_master(run, card)
         return
     run["pool"].extend([card] * LUCKY_COPIES)
     loot = run["lucky_loot"]

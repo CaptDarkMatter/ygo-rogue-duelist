@@ -40678,5 +40678,245 @@
   "en": "\"Clown\" monsters you control gain 600 ATK/DEF. Once per turn, if one of those monsters would be destroyed by battle or card effect, it is not destroyed. Once per Duel, during your Standby Phase, if you have a \"Clown\" monster in your Deck: Add up to 3 of them to your hand at random.",
   "kind": "exact",
   "ctx": "relic (relics_dec24)"
+ },
+ {
+  "group": "relic",
+  "en": "Deck Master",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Choose 1 monster in your Deck; it becomes your Deck Master. During your 5th Standby Phase of each Duel: Special Summon your Deck Master from your hand, Deck, Extra Deck or GY, ignoring its Summoning conditions. If it leaves the field after being Summoned this way, your coin rewards for that Duel are reduced by 500.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Choose a monster in your Deck: it is Special Summoned during your 5th Standby Phase, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "If it leaves the field, your coin rewards for that Duel are reduced by 500.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Lich's Mastery",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, if your LP would become 0: They become 1 instead, then banish all cards in your Deck face-down, except the bottom card. During your first Standby Phase of each Duel: Banish the top half of your Deck face-down (rounded down).",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, if your LP would become 0, they become 1 instead.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "When it saves you, your Deck is banished except its bottom card. Your first Standby Phase banishes the top half of your Deck.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Millennium Puzzlebox",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Add 1 copy of every card in your character's pack to your card pool. From now until the end of this run, the CPU plays your Duels for you.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Add 1 copy of every card in your character's pack to your card pool.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "The CPU plays your Duels for you until the end of the run.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Straight Field",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Monsters you control gain ATK/DEF equal to their Level × 100. You cannot control more than 1 monster of each Level. If you control 5 monsters whose Levels are in sequence (for example 1-2-3-4-5) at the end of your turn, and still do during the End Phase of your opponent's next turn: You win the Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Your monsters gain ATK/DEF equal to their Level × 100, and a straight of 5 Levels wins the Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "You cannot control more than 1 monster of each Level.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Sacrifices Must Be Made",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "During each player's End Phase: That player sends 1 card they control to the GY. If they cannot, they lose the Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "During your opponent's End Phase they must send 1 card they control to the GY, or they lose.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "During your End Phase you must send 1 card you control to the GY, or you lose.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Disposable Cards",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "All cards and booster packs in the shop cost 1 coin. After each Duel: Each time you activated or Summoned a card during it, there is a 50% chance 1 copy of that card is removed from your card pool.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "All cards and booster packs in the shop cost 1 coin.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Each card you activate or Summon has a 50% chance to leave your card pool after the Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Bonz Voyage",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone; it targets no card, and if it leaves the field, banish it. If you do, Special Summon 1 \"Skull Servant\" from outside the Deck.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "During each of your Standby Phases, Special Summon 1 \"Skull Servant\".",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "A dead \"Call of the Haunted\" takes one of your Spell & Trap Zones first.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Reversed Duel",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Battle damage either player would take, except from direct attacks, is inflicted to the other player instead.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Battle damage you would take, except from direct attacks, goes to your opponent.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Battle damage your opponent would take, except from direct attacks, goes to you.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Naughty or Nice",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of each Duel: Toss a coin. Heads (Nice): Draw 2 cards. Tails (Naughty): Shuffle 10 random cards from the \"Stinkers\" pack into your Deck; they are only in your Deck for this Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of each Duel, toss a coin. Heads: Draw 2 cards.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Tails: 10 random \"Stinkers\" cards are shuffled into your Deck for that Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose 1 monster in your Deck as your Deck Master. During your 5th Standby Phase of each Duel, it is Special Summoned.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "ui",
+  "en": "Removed from your card pool: {0}",
+  "kind": "pattern",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "ui",
+  "en": "Victory by the effect of \"Straight Field\"",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "ui",
+  "en": "Victory by the effect of \"Sacrifices Must Be Made\"",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
  }
 ]

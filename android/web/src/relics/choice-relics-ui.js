@@ -37,6 +37,10 @@ export function pendingCardChoice(run) {
   const loot = run.lucky_loot;
   if (loot?.left > 0 && loot.cards?.length)
     return { kind: "lucky_loot", cards: loot.cards, left: loot.left };
+  // Deck Master (shadow relic, relics_dec26, 2026-12-26): its monster, picked once (relics_dec26.settle lists them).
+  const master = run.deck_master_pick;
+  if (master?.cards?.length)
+    return { kind: "deck_master", cards: master.cards, left: 1 };
   return null;
 }
 // True while the run still owes the player a choice: a relic offer, Card Picks, Name Changer picks or weight picks.

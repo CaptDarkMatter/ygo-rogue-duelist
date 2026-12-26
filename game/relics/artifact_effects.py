@@ -51,6 +51,12 @@ def effect(kind: str, amount, attribute=""):
     result = dec25_effect(kind)
     if result is not None:
         return result
+    # The wish shadow relics picked on 2026-12-26 (relics_dec26).
+    from relics_dec26 import effect as dec26_effect
+
+    result = dec26_effect(kind)
+    if result is not None:
+        return result
     from approved_relic_effects import effect as approved_effect
 
     result = approved_effect(kind)

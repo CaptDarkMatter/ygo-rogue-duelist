@@ -644,6 +644,7 @@ def devil_bought(run: Run, item: dict) -> None:
         ar.trim_to_copy_limit(run)
     ar.reconcile_turn_order(run)
     run["devil_bought"] = int(run.get("devil_bought", 0) or 0) + 1
+    __import__("relics_dec26").settle(run)  # Millennium Puzzlebox's copies
     for other in run.get("shop") or []:
         if other.get("devil") and not other.get("sold"):
             other["price"] = devil_price(run)

@@ -141,6 +141,8 @@ def choose(run: Run, key: str, rng: Rng = random):
         offer["extra_picks"] -= 1
     run["artifacts"].append(key)
     run.setdefault("cursed_artifacts", []).append(key)
+    # Millennium Puzzlebox's card copies (relics_dec26).
+    __import__("relics_dec26").settle(run)
     # Singleton Pact takes effect at once: extra copies leave the Deck (they stay owned).
     if key == "cursed_singleton_pact":
         ar.trim_to_copy_limit(run)
