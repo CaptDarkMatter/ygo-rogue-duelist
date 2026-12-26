@@ -356,8 +356,8 @@ def _deck_card(run: Run, kind: str, rng: Rng, can_build: bool) -> None:
     card = rng.choice(deck)
     if kind == "shiny":
         p = storage.profile()
-        owned = set(p.get("shiny_cards") or [])
-        fresh = sorted(set(deck) - owned)
+        # The card pool when the whole Deck is shiny already (user, Dec 26).
+        fresh = storage.not_shiny(p, deck) or storage.not_shiny(p, run["pool"])
         if not fresh:
             return
         card = rng.choice(fresh)

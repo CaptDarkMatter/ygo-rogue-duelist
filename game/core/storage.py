@@ -932,18 +932,25 @@ def merge_online_records(a, b):
 SHINY_CHANCE = 0.01
 
 
-def roll_shiny(p, codes, rng: Rng | None = None):
-    import random
-
-    rng = rng or random.SystemRandom()
+def not_shiny(p, codes) -> list[int]:
+    """The real cards among `codes` that are not shiny yet, each once."""
     owned = set(p.get("shiny_cards") or [])
-    pool = sorted(
+    return sorted(
         {
             int(c)
             for c in codes
             if str(c).isdigit() and int(c) > 0 and int(c) not in owned
         }
     )
+
+
+def roll_shiny(p, codes, collection=(), rng: Rng | None = None):
+    """Roll for a new shiny card of the Deck `codes`; one of `collection` (the run's card pool) when the whole Deck is shiny
+    already (user, Dec 26). Returns its passcode, or None."""
+    import random
+
+    rng = rng or random.SystemRandom()
+    pool = not_shiny(p, codes) or not_shiny(p, collection)
     if not pool or rng.random() >= SHINY_CHANCE:
         return None
     code = rng.choice(pool)

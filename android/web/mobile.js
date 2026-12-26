@@ -754,6 +754,7 @@ import {
   maybeShowNewPatchNotes,
 } from "./src/core/patch-notes.js";
 import { initSurvey150k } from "./src/survey/survey-150k.js";
+import { resetPageZoom } from "./src/platform/page-zoom.js";
 import {
   savedDeckSort,
   savedDeckStatus,
@@ -4546,6 +4547,7 @@ function closeGame() {
 }
 // Draws the main menu carousel (menu cards, footer, version label, notices).
 function renderTitle() {
+  resetPageZoom();
   void remindReplayUpload(() => screen === "title");
   queueMicrotask(askDualScreens);
   titleMotion?.destroy();
