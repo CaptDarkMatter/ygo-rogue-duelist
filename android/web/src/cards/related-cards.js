@@ -4,6 +4,7 @@
 // card's name but is an archetype's ("Archfiend", "Blue-Eyes") stands for every card of that archetype.
 // The index is built once, on the first inspect, in one pass over the card texts (a few ms on a low-end phone).
 // In a deck editor each related card the player owns gets − / + to take a copy out of or put one into the deck.
+// The first few also show as a strip below the card's text (user, 2026-12-25), so nobody has to find the tab.
 
 import { isRandomId } from "../collector/collector-rules.js";
 
@@ -147,6 +148,38 @@ export function relatedMarkup(groups, opts) {
   if (!relatedCount(groups))
     return '<p class="related-empty muted">No other card names this card, and its text names no other card.</p>';
   return `${section("Mentions this card", groups.mentionsThis)}${section("Mentioned by this card", groups.mentionedByThis)}`;
+}
+
+// Pictures in the strip below the card's text; the tab has the whole list.
+export const STRIP_CARDS = 8;
+
+// The strip: a heading with the count, the first related cards, and a button to the whole list when there are more.
+export function relatedStripMarkup(groups, { card, image }) {
+  const total = relatedCount(groups);
+  if (!total) return "";
+  const pictures = [
+    ...new Set([...groups.mentionsThis, ...groups.mentionedByThis]),
+  ]
+    .slice(0, STRIP_CARDS)
+    .map((id) => {
+      const name = html(card(id)?.name);
+      return `<button type="button" class="related-art" data-related-inspect="${id}" aria-label="${name}" title="${name}"><img loading="lazy" decoding="async" src="${html(image(id))}" alt=""></button>`;
+    });
+  return `<section class="related-strip"><h4><span>Related Cards</span> <span class="related-total">${total}</span>${total > STRIP_CARDS ? `<button type="button" class="related-all" data-related-all>Show all ${total}</button>` : ""}</h4><div class="related-strip-cards">${pictures.join("")}</div></section>`;
+}
+
+// Adds the strip at the end of the card's details. opts: {card, image, inspect(id), showAll()}.
+export function mountRelatedStrip(details, groups, opts) {
+  details.insertAdjacentHTML("beforeend", relatedStripMarkup(groups, opts));
+  details
+    .querySelector(".related-strip")
+    ?.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.relatedInspect)
+        opts.inspect(Number(button.dataset.relatedInspect));
+      else opts.showAll();
+    });
 }
 
 // Fills the panel and keeps it in step with the deck. opts: {cards, archetypes, card, image, inspect, deck():{run,editable,toggle}|null}

@@ -666,6 +666,46 @@
 .related-empty {
   margin: 12px 0;
 }
+/* The first related cards below the card's text: one row on wide windows, two rows of four on phones. */
+.related-strip {
+  margin-top: 20px;
+}
+.related-strip h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.related-strip .related-all {
+  min-height: 36px;
+  margin-inline-start: auto;
+  padding: 4px 12px;
+  font-size: 12px;
+}
+.related-strip-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 6px;
+}
+.related-strip .related-art {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: none;
+  line-height: 0;
+}
+.related-strip .related-art:is(:hover, :focus-visible) {
+  border-color: var(--ui-accent);
+}
+.related-strip img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 59/86;
+  object-fit: cover;
+}
 /* Selection hint over the cards (Discord 2026-11-14): a dark backing box where the action bar has no background. */
 :is(.selection-dialog, .field-selection)
   > .selection-actions

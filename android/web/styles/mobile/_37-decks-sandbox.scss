@@ -779,71 +779,71 @@ button.draft-slot {
 /* Saved decks (deck-slots.js, user 2026-11-27): the floppy icon's window on the deck screen. */
 .deck-slots {
   display: grid;
-  gap: 6px;
-  width: min(360px, 100%);
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 12px;
+  width: 820px;
+  max-width: 100%;
 }
 .deck-slots-help {
-  margin: 0 0 2px;
+  grid-column: 1 / -1;
+  margin: 0;
   font-size: 0.85em;
   opacity: 0.8;
 }
 .deck-slot {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 9px;
-  padding: 6px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
   border: 1px solid #2f5260;
-  border-radius: 7px;
+  border-radius: 10px;
   background: #102f3c;
 }
 .deck-slot.current {
   border-color: var(--ui-accent);
   background: #1d3540;
 }
-.deck-slot-thumb {
-  width: 38px;
-  aspect-ratio: 59/86;
-  flex: none;
-  border-radius: 3px;
-  overflow: hidden;
+/* The deck's best five cards; an empty slot keeps the same height with a dashed frame. */
+.deck-slot-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
 }
-.deck-slot.empty .deck-slot-thumb {
-  border: 1px dashed #537e8b;
-}
-.deck-slot-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.deck-slot-cards img {
   display: block;
+  width: 100%;
+  aspect-ratio: 59/86;
+  border-radius: 3px;
+  object-fit: cover;
 }
-.deck-slot-text {
-  flex: 1 1 110px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 0.9em;
-  line-height: 1.25;
+.deck-slot.empty .deck-slot-cards {
+  flex: 1;
+  grid-template-columns: 1fr;
+  place-items: center;
+  min-height: 64px;
+  border: 1px dashed #537e8b;
+  border-radius: 6px;
 }
+
 .deck-slot-counts {
+  font-size: 0.85em;
   white-space: nowrap;
 }
 .deck-slot-tag {
-  align-self: flex-start;
-  font-size: 0.8em;
-  color: #ffffff;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  padding: 0 6px;
+  margin: auto;
+  color: var(--ui-accent);
+  font-size: 0.9em;
+  font-weight: 700;
 }
 .deck-slot-buttons {
   display: flex;
-  gap: 5px;
-  flex: none;
-  margin-left: auto;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: auto;
 }
 .deck-slot-buttons button {
+  flex: 1;
   min-width: 0;
   margin: 0;
 }
@@ -861,19 +861,24 @@ button.draft-slot {
     text-overflow: clip;
   }
 }
-/* Landscape phones: smaller covers so the 3 slots fit without scrolling. */
+/* Landscape phones: tighter tiles so the 3 slots fit side by side without scrolling. */
 @media (max-height: 460px) {
   .deck-slots {
-    gap: 4px;
+    gap: 8px;
   }
   .deck-slot {
-    padding: 4px 6px;
+    gap: 6px;
+    padding: 8px;
   }
-  .deck-slot-thumb {
-    width: 28px;
+}
+/* Upright phones: the slots stand one above the other; smaller cards keep all three in view. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .deck-slot {
+    gap: 6px;
+    padding: 9px;
   }
-  .deck-slots-help {
-    margin: 0;
+  .deck-slot-cards {
+    grid-template-columns: repeat(5, minmax(0, 54px));
   }
 }
 
@@ -1391,10 +1396,10 @@ button.fusion-hint:focus-visible b {
 /* Collection › My decks (Dec 23, collection-decks.js): saved decks as tiles, "+ New Deck" first, × deletes. */
 .collection-decks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 12px;
   align-content: start;
-  padding: 8px;
+  padding: 4px 14px 14px;
 }
 .collection-deck-wrap {
   position: relative;
@@ -1403,44 +1408,67 @@ button.fusion-hint:focus-visible b {
 .collection-deck {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 3px;
+  gap: 10px;
   width: 100%;
   height: 100%;
-  min-height: 150px;
-  padding: 8px 6px;
+  min-height: 96px;
+  padding: 12px;
   border-radius: 8px;
   border: 1px solid #bcdff680;
   background: #0b202bd9;
   color: #ffffff;
-  text-align: center;
+  text-align: start;
 }
 .collection-deck:hover,
 .collection-deck:focus-visible {
   border-color: #bcdff6;
 }
-.collection-deck img {
-  width: 72px;
+/* The deck's four key cards (key-cards.js). */
+.collection-deck-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.collection-deck-cards img {
+  display: block;
+  width: 100%;
   aspect-ratio: 59/86;
   object-fit: cover;
   border-radius: 3px;
 }
-.collection-deck-character img {
+/* Name and facts; the space on the right is the delete button's. A character's deck shows the character beside them. */
+.collection-deck-name {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 44px;
+  padding-inline-end: 48px;
+}
+.collection-deck-name > :not(.collection-deck-sprite) {
+  grid-column: 2;
+}
+.collection-deck-sprite {
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: 10px;
   object-fit: contain;
   object-position: bottom;
 }
 .collection-deck strong {
-  max-width: calc(100% - 40px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  line-height: 1.2;
 }
 .collection-deck small {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.8;
 }
+.collection-deck-facts small + small::before {
+  content: " · ";
+}
 .collection-new-deck {
+  align-items: center;
   justify-content: center;
   border-style: dashed;
 }
@@ -1450,14 +1478,15 @@ button.fusion-hint:focus-visible b {
 }
 .collection-deck-delete {
   position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 24px;
-  height: 24px;
+  inset-inline-end: 12px;
+  bottom: 14px;
+  width: 40px;
+  height: 40px;
   min-width: 0;
   min-height: 0;
   padding: 0;
   border-radius: 50%;
+  font-size: 18px;
   line-height: 1;
 }
 .collection-decks .collection-empty {

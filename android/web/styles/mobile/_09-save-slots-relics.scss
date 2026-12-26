@@ -51,13 +51,6 @@
   margin: 3px 0;
   line-height: 1.4;
 }
-.cursed-options article {
-  overflow: auto;
-}
-.cursed-options article > button {
-  position: sticky;
-  bottom: 0;
-}
 /* Basket summary, collection nav, active relic strip, run timeline. */
 .basket-summary {
   border: 1px solid transparent;
@@ -66,18 +59,6 @@
   padding: 9px 12px;
   color: #ffffff;
   line-height: 1.5;
-}
-.collection-nav {
-  flex-wrap: wrap;
-}
-.collection-nav label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-.collection-nav select {
-  max-width: 155px;
 }
 .active-relic-strip {
   display: flex;
@@ -156,12 +137,6 @@
   }
   .active-relic-strip {
     max-width: 150px;
-  }
-  .collection-nav select {
-    max-width: 120px;
-  }
-  .cursed-options article {
-    padding: 10px;
   }
   .relic-benefit,
   .relic-drawback {

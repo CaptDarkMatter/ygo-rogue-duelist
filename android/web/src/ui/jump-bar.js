@@ -7,6 +7,11 @@ import { scrollBox } from "./auto-more.js";
 
 // Free space between the bar and the heading it scrolled to.
 const HEADING_GAP_PX = 8;
+// The heading on show is the last one above a line in the top quarter of the list; headings far above count too.
+const ABOVE_LINE = "100000px 0px -75% 0px";
+// Per bar the heading it was last sent to and where the list stood then: it stays the one on show until the list
+// scrolls on (the last headings of a list cannot reach its top).
+const asked = new WeakMap();
 
 // Markup of the bar. items: [{id, label, count}] in list order (count may be left out); name: its label for screen readers.
 export const jumpBar = (items, name) =>
@@ -43,6 +48,7 @@ export function jumpTo(bar, id) {
     target.getBoundingClientRect().top -
     bar.getBoundingClientRect().bottom -
     HEADING_GAP_PX;
+  asked.set(bar, { id, scrollTop: box.scrollTop });
   markCurrent(bar, id);
   return true;
 }
@@ -59,21 +65,24 @@ export function watchJumpBar(bar) {
   if (first) markCurrent(bar, first.dataset.jump);
   if (typeof IntersectionObserver !== "function") return () => {};
   const root = scrollBox(bar),
-    onShow = new Set();
+    above = new Set();
   const observer = new IntersectionObserver(
     (entries) => {
       if (!bar.isConnected) return observer.disconnect();
       for (const entry of entries) {
         const id = entry.target.dataset.jumpTarget;
-        if (entry.isIntersecting) onShow.add(id);
-        else onShow.delete(id);
+        if (entry.isIntersecting) above.add(id);
+        else above.delete(id);
       }
-      const top = buttons(bar).find((button) =>
-        onShow.has(button.dataset.jump),
+      const last = asked.get(bar),
+        box = root || document.scrollingElement;
+      if (last?.scrollTop === box.scrollTop) return;
+      const passed = buttons(bar).filter((button) =>
+        above.has(button.dataset.jump),
       );
-      if (top) markCurrent(bar, top.dataset.jump);
+      markCurrent(bar, (passed.at(-1) || first).dataset.jump);
     },
-    { root, rootMargin: "0px 0px -50% 0px" },
+    { root, rootMargin: ABOVE_LINE },
   );
   for (const button of buttons(bar)) {
     const target = heading(bar, button.dataset.jump);

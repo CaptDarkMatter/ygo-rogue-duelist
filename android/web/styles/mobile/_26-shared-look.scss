@@ -181,13 +181,13 @@
   color: #ffffff;
   box-shadow: none;
 }
-.collection-nav > [data-effect-search],
+.collection-tools > [data-effect-search],
 .draft-tabs > [data-effect-search] {
   min-width: 40px;
   min-height: 40px;
   padding: 4px;
 }
-.collection-nav > .effect-search-clear,
+.collection-tools > .effect-search-clear,
 .draft-tabs > .effect-search-clear,
 .effect-search-clear {
   min-width: 40px;
@@ -198,8 +198,8 @@
 }
 
 /* Search boxes and dropdowns replace the native white controls. */
-.collection-nav input,
-.collection-nav select,
+.collection-tools input,
+.collection-tools select,
 .draft-tabs select {
   min-height: 40px;
   padding: 0 8px;
@@ -210,39 +210,181 @@
   font-size: 14px;
   color-scheme: dark;
 }
-.collection-nav input::placeholder {
+.collection-tools input::placeholder {
   color: #9fb8bf;
   opacity: 1;
 }
-.collection-nav .registration-progress {
-  flex-basis: 100%;
-  text-align: center;
+
+/* Collection (user, 2026-12-25): the tabs fill one line and stand still, search and filters have the next one, with
+   the counts at its right end. */
+.collection-tabs {
+  padding: 8px 14px 6px;
+}
+.collection-tabs > button {
+  flex: 1 1 auto;
+}
+.collection-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 0 14px 8px;
+}
+.collection-tools button {
+  min-height: 40px;
+}
+.collection-tools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.collection-search {
+  display: flex;
+  flex: 0 1 340px;
+  gap: 6px;
+  min-width: 0;
+}
+.collection-search input {
+  flex: 1;
+  min-width: 0;
+}
+.collection-count {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Collection › Cards: the endless list (src/collection/card-list.js) and its strip of letters (letter-bar.js). */
+.collection-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.card-list,
+.grouped-list {
+  position: relative;
+  min-width: 0;
+  /* card-list.js keeps the cards in place itself when earlier ones are added. */
+  overflow-anchor: none;
+}
+.card-list {
+  padding-top: 6px;
+}
+.card-list > [data-list-end] {
+  display: block;
+  height: 1px;
+}
+.letter-bar {
+  position: relative;
+  flex: none;
+  width: 34px;
+  padding: 4px 6px 10px 0;
+  touch-action: none;
+  user-select: none;
+}
+.letter-bar > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--letters), minmax(0, 28px));
+  align-content: center;
+  height: 100%;
+}
+.letter-bar button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: #d5e6ea;
+  font-size: clamp(10px, 1.7vh, 13px);
+  line-height: 1;
+}
+.letter-bar button.active {
+  background: var(--ui-accent);
+  color: #0b2230;
+}
+.letter-bubble {
+  position: absolute;
+  top: 50%;
+  right: 46px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  min-width: 84px;
+  height: 84px;
+  padding: 0 12px;
+  margin-top: -42px;
+  border-radius: 14px;
+  background: var(--ui-accent);
+  color: #0b2230;
+  font-size: 44px;
+  pointer-events: none;
+}
+.letter-bubble[hidden] {
+  display: none;
+}
+
+/* Collection › Packs and Relics: tiles under headings, with the shared jump bar on top (list-groups.js). */
+.grouped-list {
+  padding-top: 0;
+}
+.grouped-list > .jump-bar {
+  margin: 0 -15px;
+  padding-inline: 15px;
 }
 /* Narrow portrait phones: settings, stats, tutorial headings and shop buttons. */
 @media (max-width: 650px) and (orientation: portrait) {
-  .collection-nav > [data-do="collection-kind"] {
-    flex: 1 1 calc(33.33% - 4px);
-    min-width: 0;
-    padding: 0 4px;
-    line-height: 1.1;
+  .collection-tabs {
+    gap: 5px;
+    padding-inline: 10px;
   }
-  .collection-nav > input {
-    flex: 1 1 40%;
+  .collection-tabs > button {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .collection-tools {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .collection-search {
+    flex: 1 1 70%;
+  }
+  .collection-tools > select,
+  .collection-tools > label {
+    flex: 1 1 29%;
     min-width: 0;
-    max-width: none;
+  }
+  .collection-tools > .relic-tabs {
+    flex: 1 1 100%;
+  }
+  .collection-tools > .relic-tabs > button {
+    flex: 1 1 auto;
+    padding: 0 8px;
+  }
+  .collection-tools label select {
+    flex: 1;
+    min-width: 0;
+  }
+  .collection-tools select {
+    padding: 0 4px;
+    font-size: 13px;
   }
   .draft-tabs > button {
     padding: 0 8px;
   }
-  .collection-nav > label {
-    flex: 1 1 calc(50% - 3px);
-    min-width: 0;
-    justify-content: space-between;
-  }
-  .collection-nav > label select {
-    flex: 1;
-    min-width: 0;
-    max-width: none;
+}
+/* Phones narrower than 380px: smaller letters keep the seven tabs on two lines. */
+@media (max-width: 380px) and (orientation: portrait) {
+  .collection-tabs > button,
+  .collection-tools > .relic-tabs > button {
+    padding: 0 6px;
+    font-size: 12px;
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -253,11 +395,23 @@
   .collection-nav > button {
     padding: 0 6px;
   }
-  .collection-nav input {
-    max-width: 150px;
+  .collection-tools {
+    gap: 5px 6px;
+    padding-bottom: 5px;
   }
-  .collection-nav .registration-progress {
-    flex-basis: auto;
+  .collection-search {
+    flex: 1 1 200px;
+    max-width: 260px;
+  }
+  /* Two columns of letters: one would leave each letter too low to hit. */
+  .letter-bar {
+    width: 58px;
+  }
+  .letter-bar > div {
+    grid-template-rows: repeat(var(--letters-low), minmax(0, 28px));
+  }
+  .letter-bar button {
+    font-size: 12px;
   }
 }
 

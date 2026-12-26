@@ -52,6 +52,12 @@ button.main-action small {
   scrollbar-width: none;
   background: var(--jump-bar-background, var(--ui-bar));
 }
+/* A mouse cannot swipe the bar sideways, so on large screens every button is on show. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .jump-bar {
+    flex-wrap: wrap;
+  }
+}
 .jump-bar > button {
   flex: none;
   min-height: 36px;
