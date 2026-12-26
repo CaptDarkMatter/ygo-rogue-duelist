@@ -8,6 +8,7 @@ import { battleCause } from "./log-lines.js";
 import { relicGrants } from "../duel/effect-chooser.js";
 import { dnaSurgeryRace } from "../ai/dna-surgery-policy.js";
 import { warlordsKeep } from "../ai/warlords-policy.js";
+import { keepSacrifice } from "../ai/upkeep-guard.js";
 import { effectMessageCue, effectChoiceCue } from "../duel/effect-feedback.js";
 import { planBattle } from "../ai/battle-planner.js";
 import {
@@ -1706,6 +1707,9 @@ export class MobileDuel extends DuelEngine {
       this.events.push({ kind: "tribute_dividend" });
     if (m.type === M.HINT && Number(m.hint) === 900000001)
       this.events.push({ kind: "relic_used", relic: "phoenix_rebirth" });
+    // Deck Master (relics_dec26.DECK_MASTER_LEFT_HINT): the chosen monster left the field, so the Duel pays 500 fewer coins.
+    if (m.type === M.HINT && Number(m.hint) === 900000301)
+      this.events.push({ kind: "relic_used", relic: "deck_master_left" });
     // activeChain is the live chain: one entry per link, with the effect's card, who activated it and its targets.
     if (m.type === M.CHAINING) {
       this.fusionMaterialCandidates = [];
@@ -3108,6 +3112,8 @@ export class MobileDuel extends DuelEngine {
         else if (m.select_cards?.length)
           decision = { type: R.SELECT_UNSELECT_CARD, index: 0 };
       }
+      // Sacrifices Must Be Made: never end the turn with an empty field while a card can still go there.
+      decision = keepSacrifice(this, m, decision);
       return decision;
     } finally {
       this.decisionQueries = previous;

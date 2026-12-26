@@ -840,6 +840,11 @@ from relics_dec25 import CURSED as _DEC25_CURSED
 from relics_dec25 import CURSED_PARTS as _DEC25_PARTS
 
 CURSED += _DEC25_CURSED
+# The 150K poll's wish shadow relics the user picked on 2026-12-26 from the top-30 sheet (relics_dec26.py).
+from relics_dec26 import CURSED as _DEC26_CURSED
+from relics_dec26 import CURSED_PARTS as _DEC26_PARTS
+
+CURSED += _DEC26_CURSED
 # Keys of all shadow relics.
 CURSED_IDS = tuple("cursed_" + r[1] for r in CURSED)
 # How the shadow relic screen splits a relic into its upside and drawback, where the rules text alone does not
@@ -907,6 +912,7 @@ CURSED_PARTS = {
     **_DEC9B_PARTS,
     **_DEC24_PARTS,
     **_DEC25_PARTS,
+    **_DEC26_PARTS,
     "cursed_cursed_restock": (
         "You get 2 free rerolls per shop.",
         "You can only buy 1 item from each shop stock: the first stock, and each new stock after a reroll.",
@@ -1213,6 +1219,10 @@ def price_mult(run: Run):
 
 def price(run: Run, kind: str, value):
     """A shop price after relics; `kind` is 'single' or 'pack' (some relics only change one of them). At least 1 coin."""
+    import relics_dec26
+
+    if relics_dec26.costs_one_coin(run, kind):
+        return 1
     mult = price_mult(run)
     if kind == "single":
         mult *= 1.5 ** copies(run, "cursed_cursed_refund") * 0.6 ** copies(
@@ -1329,7 +1339,8 @@ def eligible(run: Run, key: str) -> bool:
     # Set It Up's card is chosen from one Deck; Tag players each have their own, and the relics are shared (2026-12-09).
     if key == "cursed_set_it_up" and run.get("history_mode") == "tag":
         return False
-    return True
+    # The Dec 26 wish shadow relics: Millennium Puzzlebox, Deck Master and Disposable Cards are not for every character.
+    return __import__("relics_dec26").eligible(run, key)
 
 
 # Relic coin payouts after a duel, per relic copy.

@@ -497,6 +497,7 @@ import {
   showOwnedRelic,
 } from "./src/relics/choice-relics-ui.js";
 import { addChoicePeek, closeChoicePeek } from "./src/relics/choice-peek.js";
+import { cpuPlaysForYou } from "./src/relics/puzzlebox.js";
 
 import { DraftUI } from "./src/draft/draft-ui.js";
 import {
@@ -536,6 +537,7 @@ import {
   mountRewardSlots,
 } from "./src/rewards/reward-slots.js?v=reward-persistent-1";
 import { spinToWinMarkup, playSpinToWin } from "./src/rewards/spin-to-win.js";
+import { disposedCardsNotice } from "./src/rewards/disposed-cards.js";
 
 import { duelLogMarkup } from "./src/duel/duel-log-ui.js";
 import { duelOptionsMarkup, surrenderMarkup } from "./src/duel/duel-options.js";
@@ -3568,6 +3570,20 @@ let refusedCardChoice = null;
 const cardChoiceKey = (choice) =>
   choice && `${choice.kind}:${choice.left}:${choice.cards.join(",")}`;
 
+// The relic each card choice (pendingCardChoice) belongs to, and what its window asks.
+const CARD_CHOICE_RELICS = {
+  set_it_up: "cursed_set_it_up",
+  lucky_loot: "lucky_loot",
+  deck_master: "cursed_deck_master",
+};
+const CARD_CHOICE_ASKS = {
+  set_it_up:
+    "Choose 1 card in your Deck. At the start of each Duel, it is added from your Deck to your hand.",
+  lucky_loot:
+    "Choose 1 card from your opponent's Deck. 3 copies of it are added to your card pool.",
+  deck_master:
+    "Choose 1 monster in your Deck as your Deck Master. During your 5th Standby Phase of each Duel, it is Special Summoned.",
+};
 async function offerGoldenCards() {
   const run = state.run;
   if (!run || run.challenge_level === -1) return;
@@ -3594,7 +3610,7 @@ async function offerGoldenCards() {
     return offerGoldenCards();
   }
 
-  // Set It Up and Lucky Loot (relics_dec9b, 2026-12-09): pick 1 card, like the Golden Card Sleeve.
+  // Set It Up, Lucky Loot (relics_dec9b, 2026-12-09) and Deck Master (relics_dec26): pick 1 card, like the Golden Card Sleeve.
   const cardChoice = pendingCardChoice(run);
   if (cardChoice && cardChoiceKey(cardChoice) !== refusedCardChoice) {
     if (modal.open) {
@@ -3603,14 +3619,10 @@ async function offerGoldenCards() {
       );
       return offerGoldenCards();
     }
-    const key =
-        cardChoice.kind === "set_it_up" ? "cursed_set_it_up" : "lucky_loot",
+    const key = CARD_CHOICE_RELICS[cardChoice.kind],
       info = content.artifactInfo[key],
       name = content.artifacts?.[key]?.[0] || key;
-    const ask =
-      cardChoice.kind === "set_it_up"
-        ? "Choose 1 card in your Deck. At the start of each Duel, it is added from your Deck to your hand."
-        : "Choose 1 card from your opponent's Deck. 3 copies of it are added to your card pool.";
+    const ask = CARD_CHOICE_ASKS[cardChoice.kind];
     // Discord Dec 20 (Colonelwheel; user: "yes do that"): a tap selects the card and shows its text, like Card Picker;
     // the button below makes the choice, so a misclick on a small picture no longer picks it.
     dialog(
@@ -11904,9 +11916,9 @@ function renderDuel() {
     ((summonMusic.has(engine) && !activeSummonMusic()) || modMonsterMusicOn())
   )
     track(screenMusic());
-  if (sandbox?.tag) {
-    syncFreeTag();
-    if (engine?.partnerActs && !partnerHidden) {
+  if (sandbox?.tag) syncFreeTag();
+  if (sandbox?.tag || puzzleboxDuel()) {
+    if (partnerHolds() && !partnerHidden) {
       const owner = engine,
         pending = engine.pending,
         shown = snapshot,
@@ -14649,7 +14661,7 @@ const refusedYujo = (m, r) =>
 // Sends the player's answer to the engine's pending prompt (after clearing chain/staging state), then plays the resulting cues and redraws; the one gate every answer passes.
 async function respond(response) {
   if (inspectionPaused()) return;
-  if (sandbox?.tag && engine?.partnerActs && !partnerAnswer) return;
+  if (partnerHolds() && !partnerAnswer) return;
   clearTimeout(manualChainTimer);
   manualChainTimer = 0;
   manualChainPrompt = null;
@@ -14936,7 +14948,7 @@ function scheduleAI() {
   if (duelEnding) return;
   if (lesson) return scheduleLesson();
   if (inspectionPaused()) return;
-  if (sandbox?.tag && engine?.partnerActs) return schedulePartner();
+  if (partnerHolds()) return schedulePartner();
   if (cpuGivesUp()) return;
   const pending = engine?.pending;
   const manualWindow =
@@ -15073,6 +15085,15 @@ function scheduleAI() {
 // Free Duels Tag Duel (free-tag-duel.js): while your CPU partner is your team's active duelist, the CPU answers your
 // side's prompts at the opponents' pace, and respond() takes no answer from you (partnerAnswer marks the partner's own).
 let partnerAnswer = false;
+// Millennium Puzzlebox (puzzlebox.js): in the campaign the CPU answers the player's own prompts the same way.
+const puzzleboxDuel = () =>
+  screen === "duel" &&
+  engine?.player === 0 &&
+  cpuPlaysForYou(state.run, { sandbox, tag: tagUI, lesson });
+// Whether the CPU, not the player, answers the player's side's prompt now.
+const partnerHolds = () =>
+  (sandbox?.tag && engine?.partnerActs) ||
+  (engine?.pending?.player === 0 && puzzleboxDuel());
 // In a free Tag duel, answers the partner's prompts on a timer; respond() takes no answer from the player meanwhile (partnerAnswer marks the partner's own).
 function schedulePartner() {
   if (screen !== "duel" || !engine?.pending) return;
@@ -15083,7 +15104,7 @@ function schedulePartner() {
         engine !== owner ||
         engine.pending !== pending ||
         screen !== "duel" ||
-        !sandbox?.tag
+        !partnerHolds()
       )
         return;
       partnerAnswer = true;
@@ -15381,7 +15402,7 @@ function showVictoryReceipt() {
 
   dialog(
     "",
-    `<section class="reward-tally">${deckMinimumNotice(state.run)}${spinToWinMarkup(state.run, { content, esc, curseIconFile, cardName: (id) => card(id)?.name || "" })}<strong class="reward-tally-total">+${Number(state.run.last_gold || 0).toLocaleString()} <img class="earned-coin" src="assets/ui/coins.png" alt="coins"></strong>${(state.run.personal_bests || []).map((x) => `<p class="reward-best">${esc(x)}</p>`).join("")}<div class="reward-tally-lines">${victoryRewardsMarkup(state.run.last_rewards, content.battleBonusLabels, secretCoinLabels(), state.run.last_reward_notes)}</div><button class="primary" data-do="reward-slots" autofocus>Continue</button></section>`,
+    `<section class="reward-tally">${deckMinimumNotice(state.run)}${disposedCardsNotice(state.run, { esc, cardName: (id) => card(id)?.name || "" })}${spinToWinMarkup(state.run, { content, esc, curseIconFile, cardName: (id) => card(id)?.name || "" })}<strong class="reward-tally-total">+${Number(state.run.last_gold || 0).toLocaleString()} <img class="earned-coin" src="assets/ui/coins.png" alt="coins"></strong>${(state.run.personal_bests || []).map((x) => `<p class="reward-best">${esc(x)}</p>`).join("")}<div class="reward-tally-lines">${victoryRewardsMarkup(state.run.last_rewards, content.battleBonusLabels, secretCoinLabels(), state.run.last_reward_notes)}</div><button class="primary" data-do="reward-slots" autofocus>Continue</button></section>`,
     false,
   );
 

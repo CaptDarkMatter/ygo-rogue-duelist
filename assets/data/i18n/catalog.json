@@ -1,6 +1,1410 @@
 [
  {
   "group": "ui",
+  "en": "Tip {0} of {1} · Tap for the next one",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 3.3: loading screens, label above the tip; {0} = its number, {1} = how many tips"
+ },
+ {
+  "group": "ui",
+  "en": "Current",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 4.1: Language window, small label under the language in use"
+ },
+ {
+  "group": "ui",
+  "en": "Drop a mod's .zip file here",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 6.2: Mods window, the area a mod's .zip file is dragged onto"
+ },
+ {
+  "group": "ui",
+  "en": "Not cleared",
+  "kind": "exact",
+  "ctx": "Character select: filter over the duelists that keeps those without a won run bright"
+ },
+ {
+  "group": "ui",
+  "en": "Cleared",
+  "kind": "exact",
+  "ctx": "Character select: filter that keeps the duelists with a won run bright"
+ },
+ {
+  "group": "ui",
+  "en": "Filter duelists",
+  "kind": "exact",
+  "ctx": "Character select: name of the filter row for screen readers"
+ },
+ {
+  "group": "ui",
+  "en": "These packs come first on this character's shop shelf. Tap + to add one.",
+  "kind": "exact",
+  "ctx": "Character settings: under the heading Favourite packs; the + is the button that opens the list of packs"
+ },
+ {
+  "group": "ui",
+  "en": "No packs match.",
+  "kind": "exact",
+  "ctx": "Character settings: no booster pack fits the search text"
+ },
+ {
+  "group": "ui",
+  "en": "Reveal for {0} coins?",
+  "kind": "pattern",
+  "ctx": "Opponent select: question on an unknown opponent's tile, with a tick and a cross under it; keep it very short ({0} = the price in coins)"
+ },
+ {
+  "group": "ui",
+  "en": "Reveal for {0} LP?",
+  "kind": "pattern",
+  "ctx": "Opponent select: question on an unknown opponent's tile, with a tick and a cross under it; keep it very short ({0} = the price in Life Points)"
+ },
+ {
+  "group": "ui",
+  "en": "Reveal for free?",
+  "kind": "exact",
+  "ctx": "Opponent select: question on an unknown opponent's tile, with a tick and a cross under it; keep it very short (this reveal costs nothing)"
+ },
+ {
+  "group": "ui",
+  "en": "Replace",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 15.1: Saved decks window, button on a slot that already holds a deck: saves the deck being edited over it (a question follows)"
+ },
+ {
+  "group": "ui",
+  "en": "Fusions you have started",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 25.3: Run relics window, heading over the relic fusions of which the player owns at least one piece"
+ },
+ {
+  "group": "ui",
+  "en": "English sets",
+  "kind": "exact",
+  "ctx": "Collection › Packs: heading and jump button for the English (TCG) card sets"
+ },
+ {
+  "group": "ui",
+  "en": "Japanese sets",
+  "kind": "exact",
+  "ctx": "Collection › Packs: heading and jump button for the Japanese (OCG) card sets"
+ },
+ {
+  "group": "ui",
+  "en": "Custom packs",
+  "kind": "exact",
+  "ctx": "Collection › Packs: heading and jump button for the packs made for this game"
+ },
+ {
+  "group": "ui",
+  "en": "Video game packs",
+  "kind": "exact",
+  "ctx": "Collection › Packs: heading and jump button for packs taken from older Yu-Gi-Oh! video games"
+ },
+ {
+  "group": "ui",
+  "en": "Starter Decks",
+  "kind": "exact",
+  "ctx": "Collection › Packs: heading and jump button, official product name"
+ },
+ {
+  "group": "ui",
+  "en": "Structure Decks",
+  "kind": "exact",
+  "ctx": "Collection › Packs: heading and jump button, official product name"
+ },
+ {
+  "group": "ui",
+  "en": "Packs from mods",
+  "kind": "exact",
+  "ctx": "Collection › Packs: heading and jump button for packs that a mod adds"
+ },
+ {
+  "group": "ui",
+  "en": "Kinds of packs",
+  "kind": "exact",
+  "ctx": "screen reader label of the row of jump buttons on Collection › Packs"
+ },
+ {
+  "group": "ui",
+  "en": "Kinds of relics",
+  "kind": "exact",
+  "ctx": "screen reader label of the row of jump buttons on Collection › Relics"
+ },
+ {
+  "group": "ui",
+  "en": "Jump to a letter",
+  "kind": "exact",
+  "ctx": "screen reader label of the A-Z strip on Collection › Cards"
+ },
+ {
+  "group": "ui",
+  "en": "{0} / {1} registered",
+  "kind": "pattern",
+  "ctx": "Collection › Cards: how many cards of the game the player has registered; existed in English only (Arabic has it)"
+ },
+ {
+  "group": "ui",
+  "en": "Send a Flag",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 44: button in a duel's Options and title of the window where the player reports a problem (was 'Flag behaviour')"
+ },
+ {
+  "group": "ui",
+  "en": "Bug",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 44: button, kind of problem: an error in the game"
+ },
+ {
+  "group": "ui",
+  "en": "CPU misplay",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 44: button, kind of problem: the CPU made a bad move"
+ },
+ {
+  "group": "ui",
+  "en": "Kind of flag",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 44: screen reader name of the three buttons Bug, CPU misplay, Other"
+ },
+ {
+  "group": "ui",
+  "en": "Describe what happened",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 44: label above the text box"
+ },
+ {
+  "group": "ui",
+  "en": "Describe what happened first.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 44: shown when the player sends an empty report"
+ },
+ {
+  "group": "ui",
+  "en": "That report expired. Open Send a Flag again.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 44: Tag Duel, the report window stayed open too long"
+ },
+ {
+  "group": "ui",
+  "en": "A card effect ran into an error and may not have worked. Please report it with Options → Send a Flag.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 44: message in a duel"
+ },
+ {
+  "group": "ui",
+  "en": "During a singleplayer duel, open Options, then Send a Flag. Choose Bug, CPU misplay or Other and describe what happened. The game attaches the replay up to that moment. Send unsent flags when you are back online.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 44: How to Play page, section 'Flag a CPU mistake' (assets/data/tutorial.json)"
+ },
+ {
+  "group": "ui",
+  "en": "Save and quit",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 45.3: button in a duel's Options, saves the duel and goes to the main menu"
+ },
+ {
+  "group": "ui",
+  "en": "Duel saved. Resume it with Continue.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 45.3: short message on the main menu after Save and quit; 'Continue' is the main menu entry"
+ },
+ {
+  "group": "ui",
+  "en": "Hold to surrender",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 46.3: button that works only when held for a second, gives up the duel"
+ },
+ {
+  "group": "ui",
+  "en": "Opponent relic",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 43: small line on the card of a relic the opponent holds, opened from its icon beside the board"
+ },
+ {
+  "group": "ui",
+  "en": "Choose 1 card",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Choose {0} cards",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Discard 1 card",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Discard {0} cards",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Banish 1 card",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Banish {0} cards",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Send 1 card to the GY",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Send {0} cards to the GY",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Return 1 card to the hand",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Return {0} cards to the hand",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Add 1 card to your hand",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Add {0} cards to your hand",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Return 1 card to the Deck",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Return {0} cards to the Deck",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Special Summon 1 card",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Special Summon {0} cards",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Set 1 card",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Set {0} cards",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Choose 1 Fusion Material",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Choose {0} Fusion Materials",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Equip 1 card",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Equip {0} cards",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Reveal 1 card",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Reveal {0} cards",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Place 1 card on the field",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Place {0} cards on the field",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "Choose 1 target",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
+ },
+ {
+  "group": "ui",
+  "en": "Choose {0} targets",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
+ },
+ {
+  "group": "ui",
+  "en": "You lose {0} LP",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 39.2: duel log line; {0} = amount"
+ },
+ {
+  "group": "ui",
+  "en": "Opponent loses {0} LP",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 39.2: duel log line; {0} = amount"
+ },
+ {
+  "group": "ui",
+  "en": "{0} attacks directly",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 39.2: duel log line; why LP were lost; {0} = card name"
+ },
+ {
+  "group": "ui",
+  "en": "Battle: {0} against {1}",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 39.2: duel log line; why LP were lost; {0} = attacking card, {1} = card it battles"
+ },
+ {
+  "group": "ui",
+  "en": "You activate {0}.",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 39.2: duel log line; {0} = card name"
+ },
+ {
+  "group": "ui",
+  "en": "Opponent activates {0}.",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 39.2: duel log line; {0} = card name"
+ },
+ {
+  "group": "ui",
+  "en": "New records",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 49.2: run complete screen, fold-out with the records this run set"
+ },
+ {
+  "group": "ui",
+  "en": "Fastest win",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 49.2: run complete screen, fold-out with the records this run set"
+ },
+ {
+  "group": "ui",
+  "en": "Most damage in a run",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 49.2: run complete screen, fold-out with the records this run set"
+ },
+ {
+  "group": "ui",
+  "en": "Most relics at the end",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 49.2: run complete screen, fold-out with the records this run set"
+ },
+ {
+  "group": "ui",
+  "en": "before: {0}",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 49.2: run complete screen, fold-out with the records this run set; {0} = the earlier best (a number or a time like 1 h 31 min)"
+ },
+ {
+  "group": "ui",
+  "en": "Choose another duelist",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 50.3: button below New Run on the defeat screen"
+ },
+ {
+  "group": "ui",
+  "en": "Who can join",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
+ },
+ {
+  "group": "ui",
+  "en": "Everyone",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
+ },
+ {
+  "group": "ui",
+  "en": "With the code",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
+ },
+ {
+  "group": "ui",
+  "en": "Room name",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
+ },
+ {
+  "group": "ui",
+  "en": "Optional",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
+ },
+ {
+  "group": "ui",
+  "en": "Save slot",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
+ },
+ {
+  "group": "ui",
+  "en": "Only the host keeps the save.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
+ },
+ {
+  "group": "ui",
+  "en": "Whoever joins plays Player 2 and continues their deck.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
+ },
+ {
+  "group": "ui",
+  "en": "The new run replaces the run in this slot.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
+ },
+ {
+  "group": "ui",
+  "en": "Open the room",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
+ },
+ {
+  "group": "ui",
+  "en": "Paste",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 55.2: Join a room, the code field"
+ },
+ {
+  "group": "ui",
+  "en": "Enter the code of the room you want to watch.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 55.2: Join a room, the code field"
+ },
+ {
+  "group": "ui",
+  "en": "The copied text has no room code in it.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 55.2: Join a room, the code field"
+ },
+ {
+  "group": "ui",
+  "en": "The clipboard could not be read. Hold the code field and choose Paste.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 55.2: Join a room, the code field"
+ },
+ {
+  "group": "ui",
+  "en": "Room not found or expired.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 55.2: Join a room, the code field"
+ },
+ {
+  "group": "ui",
+  "en": "Search duelists",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 61.1: Free Duels and Watch CPU duel, search field above the duelists"
+ },
+ {
+  "group": "ui",
+  "en": "Search decks",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 61.1: Free Duels and Watch CPU duel, search field above the duelists"
+ },
+ {
+  "group": "ui",
+  "en": "Nothing matches this search.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 61.1: Free Duels and Watch CPU duel, search field above the duelists"
+ },
+ {
+  "group": "ui",
+  "en": "Teams",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "Duelists",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "Mode",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "Single",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "Line-up",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "Choose myself",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "Deck tier",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "Mixed",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "New line-up",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "Tap a duelist to choose another one.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "Empty slots are drawn at random at the start.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
+ },
+ {
+  "group": "ui",
+  "en": "Victories",
+  "kind": "exact",
+  "ctx": "Dec 26, UI ideas 70.1 and 70.2: Run History in columns with relic pictures"
+ },
+ {
+  "group": "ui",
+  "en": "Coins",
+  "kind": "exact",
+  "ctx": "Dec 26, UI ideas 70.1 and 70.2: Run History in columns with relic pictures"
+ },
+ {
+  "group": "ui",
+  "en": "Loop {0}",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI ideas 70.1 and 70.2: Run History in columns with relic pictures"
+ },
+ {
+  "group": "ui",
+  "en": "Tag with {0}",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI ideas 70.1 and 70.2: Run History in columns with relic pictures"
+ },
+ {
+  "group": "ui",
+  "en": "Player",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 76.1: the Gallery's player bar (read out by screen readers)"
+ },
+ {
+  "group": "ui",
+  "en": "Playback position",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 76.1: the Gallery's player bar (read out by screen readers)"
+ },
+ {
+  "group": "ui",
+  "en": "Example",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 80.1: Settings > Display, label (screen reader) of the example card and text under the size steps"
+ },
+ {
+  "group": "ui",
+  "en": "Everything",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 81.1: Settings > Effects, preset button: every visual effect on"
+ },
+ {
+  "group": "ui",
+  "en": "All effects on",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 81.1: Settings > Effects, line under the preset Everything"
+ },
+ {
+  "group": "ui",
+  "en": "Calm",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 81.1: Settings > Effects, preset button: no shaking or flashing"
+ },
+ {
+  "group": "ui",
+  "en": "No shake, flashes or flames",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 81.1: Settings > Effects, line under the preset Calm"
+ },
+ {
+  "group": "ui",
+  "en": "Smoothest on old phones",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 81.1: Settings > Effects, line under the preset Off"
+ },
+ {
+  "group": "ui",
+  "en": "Hotkey groups",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 82.1: Settings > Hotkeys, label (screen reader) of the row of buttons that jump to a group of hotkeys"
+ },
+ {
+  "group": "ui",
+  "en": "A guided duel, about ten steps",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 85.1: Settings > About and Tutorial, line under the tile Tutorial Duel"
+ },
+ {
+  "group": "ui",
+  "en": "{0} short topics to read",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 85.1: Settings > About and Tutorial, line under the tile How to Play; {0} = number of topics"
+ },
+ {
+  "group": "ui",
+  "en": "Add",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 86.2: Music per Screen, button of a track that is not chosen yet: add this track to the screen (Added once chosen)"
+ },
+ {
+  "group": "ui",
+  "en": "Back up now",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 83.2: Settings > Devices & App > Cloud Save, button: send the save to the cloud at once"
+ },
+ {
+  "group": "ui",
+  "en": "Press Back up now before you change phones.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 83.2: Cloud Save, small line under the last backup; names the button Back up now"
+ },
+ {
+  "group": "ui",
+  "en": "No backup yet",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 83.2: Cloud Save, status: nothing was uploaded so far"
+ },
+ {
+  "group": "ui",
+  "en": "Backing up…",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 83.2: Cloud Save, status while the save is being sent"
+ },
+ {
+  "group": "ui",
+  "en": "Keep the game open.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 83.2: Cloud Save, small line while the save is being sent"
+ },
+ {
+  "group": "ui",
+  "en": "Backed up just now",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 83.2: Cloud Save, status: the upload has just finished"
+ },
+ {
+  "group": "ui",
+  "en": "Everything is backed up",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 83.2: Cloud Save, status: nothing changed since the last upload"
+ },
+ {
+  "group": "ui",
+  "en": "{0} · safe to change phones",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 83.2: Cloud Save, small line after a backup; {0} = date and time of the backup"
+ },
+ {
+  "group": "ui",
+  "en": "Not backed up",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 83.2: Cloud Save, status: the upload did not work; the reason stands below"
+ },
+ {
+  "group": "ui",
+  "en": "You are offline. Connect to the internet and try again.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 83.2: Cloud Save, why the backup did not work"
+ },
+ {
+  "group": "ui",
+  "en": "There is no progress to back up yet. Start a run first.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 83.2: Cloud Save, why the backup did not work: a new player without any progress"
+ },
+ {
+  "group": "ui",
+  "en": "of {0} replays saved",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 84.1: Settings > Replays & Stats, stands right after a large number: 63 | of 100 replays saved; {0} = the most that are kept"
+ },
+ {
+  "group": "ui",
+  "en": "The oldest one is from {0}",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 84.1: Settings > Replays & Stats, under the number of saved replays; {0} = date"
+ },
+ {
+  "group": "ui",
+  "en": "Your next duels are saved here.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 84.1: Settings > Replays & Stats, instead of the oldest date while no replay is saved"
+ },
+ {
+  "group": "ui",
+  "en": "Watch replays",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 84.1: Settings > Replays & Stats, button to Run History, where each run lists its saved duels"
+ },
+ {
+  "group": "ui",
+  "en": "Where are my replays kept?",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 84.2: Settings > Replays & Stats, line that opens the explanation of where replays are stored"
+ },
+ {
+  "group": "ui",
+  "en": "You can close this after saving the code.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 87.1: Cloud save code window, beside the button Done while it is locked"
+ },
+ {
+  "group": "ui",
+  "en": "Save found",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 88.1: Restore from code, heading of the save found for the code, beside This device"
+ },
+ {
+  "group": "ui",
+  "en": "Replaced save",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 88.1: Restore from code, heading of the older save that is kept on this device after it was replaced"
+ },
+ {
+  "group": "ui",
+  "en": "Runs: {0}",
+  "kind": "pattern",
+  "ctx": "Dec 26, UI idea 88.1: Restore from code and the choice between two saves, how many runs a save has; {0} = number"
+ },
+ {
+  "group": "ui",
+  "en": "Use the save I found",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 88.1: Restore from code, main button: replace this device's save with the found one"
+ },
+ {
+  "group": "ui",
+  "en": "This is my first device",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.1: Link devices, heading of the box that makes a code"
+ },
+ {
+  "group": "ui",
+  "en": "Add another device",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.1: Link devices, heading of the box that makes a code when this device is already linked"
+ },
+ {
+  "group": "ui",
+  "en": "Make a code here and type it on the other one.",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.1: Link devices, first box: make a code on this device and type it on the other device"
+ },
+ {
+  "group": "ui",
+  "en": "Shared",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.2: Link devices, heading of the list of what both devices share"
+ },
+ {
+  "group": "ui",
+  "en": "Stays on this device",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.2: Link devices, heading of the list of what is not shared"
+ },
+ {
+  "group": "ui",
+  "en": "Characters and achievements",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.2: Link devices, shared: unlocked duelists and completed achievements"
+ },
+ {
+  "group": "ui",
+  "en": "Card sleeves and challenge levels",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.2: Link devices, shared"
+ },
+ {
+  "group": "ui",
+  "en": "Shadow Betting (most progress wins)",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.2: Link devices, shared: of two Shadow Betting saves the one with the most progress is kept"
+ },
+ {
+  "group": "ui",
+  "en": "Your current run and its cards",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.2: Link devices, not shared"
+ },
+ {
+  "group": "ui",
+  "en": "Ultimate Collector duelists",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.2: Link devices, not shared: the player's own Ultimate Collector duelists"
+ },
+ {
+  "group": "ui",
+  "en": "Device statistics",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 89.2: Link devices, not shared: the statistics counted on this device"
+ },
+ {
+  "group": "ui",
+  "en": "Keep my progress",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 90.3: Delete all progress?, the button that cancels"
+ },
+ {
+  "group": "ui",
+  "en": "Hold to delete everything",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 90.3: Delete all progress?, button that deletes only when it is held for three seconds"
+ },
+ {
+  "group": "ui",
+  "en": "The Tutorial Duel",
+  "kind": "exact",
+  "ctx": "How to Play page: How to play Yu-Gi-Oh!, section title"
+ },
+ {
+  "group": "ui",
+  "en": "A short guided duel shows the field, your hand, Summoning, Setting, Tributes and attacks. Nothing in it is saved, and you can play it as often as you like.",
+  "kind": "exact",
+  "ctx": "How to Play page: How to play Yu-Gi-Oh!, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Bring your opponent's Life Points (LP) down to 0. A player who has to draw a card from an empty Deck also loses the duel.",
+  "kind": "exact",
+  "ctx": "How to Play page: How to play Yu-Gi-Oh!, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Draw a card, then use your Main Phase to Summon or Set monsters and to play Spells and Traps. Attack in your Battle Phase. Main Phase 2 comes after it, and then you end your turn.",
+  "kind": "exact",
+  "ctx": "How to Play page: How to play Yu-Gi-Oh!, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Duel controls",
+  "kind": "exact",
+  "ctx": "How to Play page: topic title"
+ },
+ {
+  "group": "ui",
+  "en": "Play a card",
+  "kind": "exact",
+  "ctx": "How to Play page: Duel controls, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Tap one of your cards to see what it can do now, such as Summon, Set, Activate or Attack. You can also drag a card from your hand onto your field, or drag a monster onto the monster it should attack.",
+  "kind": "exact",
+  "ctx": "How to Play page: Duel controls, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Read a card",
+  "kind": "exact",
+  "ctx": "How to Play page: Duel controls, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Tap a card to preview it. Hold it, or right-click it with a mouse, to open its window. Against the CPU, the duel waits until you close that window.",
+  "kind": "exact",
+  "ctx": "How to Play page: Duel controls, section text"
+ },
+ {
+  "group": "ui",
+  "en": "The Chain button",
+  "kind": "exact",
+  "ctx": "How to Play page: Duel controls, section title"
+ },
+ {
+  "group": "ui",
+  "en": "This button decides how often the game asks if you want to respond. Every duel starts on Chain sometimes, which asks at the important moments. Chain asks whenever you can respond, and No chain does not ask.",
+  "kind": "exact",
+  "ctx": "How to Play page: Duel controls, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Options and Log",
+  "kind": "exact",
+  "ctx": "How to Play page: Duel controls, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Options holds your relics, the Log, the coin bonuses and Settings. The Log lists every action of the duel. Tap an action to see its cards.",
+  "kind": "exact",
+  "ctx": "How to Play page: Duel controls, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Keyboard and controller",
+  "kind": "exact",
+  "ctx": "How to Play page: Duel controls, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Space goes to the next phase, Enter confirms and X cancels. You can change these keys in Settings, under Hotkeys. Controllers work too.",
+  "kind": "exact",
+  "ctx": "How to Play page: Duel controls, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Press New Run and pick a duelist. Each one has their own signature cards, booster packs and starting relic. A locked duelist shows how to unlock them.",
+  "kind": "exact",
+  "ctx": "How to Play page: Starting a run, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Choose how hard it is",
+  "kind": "exact",
+  "ctx": "How to Play page: Starting a run, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Start a normal run, play on Easy, or pick a challenge level. Challenge levels add rules that make the run harder. Beat one to open the next level for that duelist. Easy has no boss curses, more healing and more coins, but it does not unlock anything.",
+  "kind": "exact",
+  "ctx": "How to Play page: Starting a run, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Open your first booster packs and reveal their cards. You keep every card for this run.",
+  "kind": "exact",
+  "ctx": "How to Play page: Starting a run, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Tap cards to add or remove them. You start with at least 20 Main Deck cards. Each boss you beat raises the minimum by 10, up to 40. You can use up to 3 copies of a card, and Fusion Monsters go in the Extra Deck. If your deck is too small, the arrow button offers cards to fill it.",
+  "kind": "exact",
+  "ctx": "How to Play page: Starting a run, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Opponents and bosses",
+  "kind": "exact",
+  "ctx": "How to Play page: topic title"
+ },
+ {
+  "group": "ui",
+  "en": "A run has 9 duels. Before each normal duel you choose one of several opponents. Their SHOP BOOST and GUARANTEED PACK show what the next shop will sell if you beat them. You still pay for it there.",
+  "kind": "exact",
+  "ctx": "How to Play page: Opponents and bosses, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Your LP carry over",
+  "kind": "exact",
+  "ctx": "How to Play page: Opponents and bosses, section title"
+ },
+ {
+  "group": "ui",
+  "en": "You keep your LP from duel to duel. Beating a boss heals 2,000 LP. If you lose a duel, your run is over.",
+  "kind": "exact",
+  "ctx": "How to Play page: Opponents and bosses, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Every third duel is a boss. Bosses bring curses, which are rules that work against you. Tap the track of your run to see the next boss and read its curses early.",
+  "kind": "exact",
+  "ctx": "How to Play page: Opponents and bosses, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Endless Mode",
+  "kind": "exact",
+  "ctx": "How to Play page: Opponents and bosses, section title"
+ },
+ {
+  "group": "ui",
+  "en": "After 9 wins you can go on. Beat the World Champion to start another loop with your cards, coins and relics. Obelisk the Tormentor takes that place in later loops. Each loop gives enemies 100 more ATK and DEF and 2,000 more LP, and their decks get stronger.",
+  "kind": "exact",
+  "ctx": "How to Play page: Opponents and bosses, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Rewards and shop",
+  "kind": "exact",
+  "ctx": "How to Play page: topic title"
+ },
+ {
+  "group": "ui",
+  "en": "Earn coins",
+  "kind": "exact",
+  "ctx": "How to Play page: Rewards and shop, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Every win gives coins. You get more for what you do in the duel and for winning quickly. Duels that last longer than 10 turns pay less. During a duel, Options shows all coin bonuses.",
+  "kind": "exact",
+  "ctx": "How to Play page: Rewards and shop, section text"
+ },
+ {
+  "group": "ui",
+  "en": "After a win you get a random card from your opponent's deck, and 5 cards after a boss. Tap a slot to spin it. You can reroll a slot for 15 coins. Press Confirm when you are happy.",
+  "kind": "exact",
+  "ctx": "How to Play page: Rewards and shop, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Buy cards, packs and relics",
+  "kind": "exact",
+  "ctx": "How to Play page: Rewards and shop, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Tap everything you want, then press BUY to pay for it all at once. New cards go to your collection for this run. Use Edit deck to put them in your deck.",
+  "kind": "exact",
+  "ctx": "How to Play page: Rewards and shop, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Reroll the shop",
+  "kind": "exact",
+  "ctx": "How to Play page: Rewards and shop, section title"
+ },
+ {
+  "group": "ui",
+  "en": "REROLL replaces everything on sale. It costs more each time and becomes cheap again after your next duel. A relic that you lock stays in the shop until you buy or unlock it.",
+  "kind": "exact",
+  "ctx": "How to Play page: Rewards and shop, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Find a card",
+  "kind": "exact",
+  "ctx": "How to Play page: Rewards and shop, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Card lookup finds any card in the game and shows which booster packs it is in.",
+  "kind": "exact",
+  "ctx": "How to Play page: Rewards and shop, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Relics change the rules for your run. They can boost cards, heal you or change rewards. You start with one and find more in the shop. Hold a relic, or right-click it, to read it. You can sell a relic in the shop for half its price.",
+  "kind": "exact",
+  "ctx": "How to Play page: Relics and Shadow Relics, section text"
+ },
+ {
+  "group": "ui",
+  "en": "After the first two bosses of each loop, choose 1 of 3 shadow relics. Each has a benefit and a drawback, and it stays with you for the run. You get one reroll of the choices. On Easy you can skip this choice.",
+  "kind": "exact",
+  "ctx": "How to Play page: Relics and Shadow Relics, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Some relics are Fusion Material. When you own every relic of a set, they become one new relic. The window of a relic shows how many of the set you own.",
+  "kind": "exact",
+  "ctx": "How to Play page: Relics and Shadow Relics, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Find other players",
+  "kind": "exact",
+  "ctx": "How to Play page: Online, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Host a room and share its code, pick a room from the list, or press Quick Match to be paired with another player. You can also watch rooms.",
+  "kind": "exact",
+  "ctx": "How to Play page: Online, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Tag Duels: play a run together",
+  "kind": "exact",
+  "ctx": "How to Play page: Online, section title"
+ },
+ {
+  "group": "ui",
+  "en": "You and a friend play one run as a team against two CPU duelists at a time. You share LP, coins, relics and the shop. Each of you builds your own deck, and you can trade cards.",
+  "kind": "exact",
+  "ctx": "How to Play page: Online, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Draft Duels: build and battle",
+  "kind": "exact",
+  "ctx": "How to Play page: Online, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Open booster packs, build a deck and duel another player. After each duel you both pick a relic and more packs, and the loser picks first. The minimum deck grows from 20 to 30 to 40 cards. The first to win 3 duels wins the match.",
+  "kind": "exact",
+  "ctx": "How to Play page: Online, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Ultimate Collector: risk your collection",
+  "kind": "exact",
+  "ctx": "How to Play page: Online, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Turn a saved run into an Ultimate Collector. The run leaves your save slots. Build a deck of 40 to 60 cards and play best-of-three matches. The winner takes 5 cards, and the loser's collector is deleted for good. Your other saves are safe.",
+  "kind": "exact",
+  "ctx": "How to Play page: Online, section text"
+ },
+ {
+  "group": "ui",
+  "en": "More ways to play",
+  "kind": "exact",
+  "ctx": "How to Play page: topic title"
+ },
+ {
+  "group": "ui",
+  "en": "Duel with any deck, any relics and against any opponent. Nothing is saved. Free Duels open after your first won run. Easy runs do not count.",
+  "kind": "exact",
+  "ctx": "How to Play page: More ways to play, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Pick two decks and watch the CPU play both sides. You can also run a tournament of 4 to 32 duelists, here or in Free Duels.",
+  "kind": "exact",
+  "ctx": "How to Play page: More ways to play, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Choose how your cards, sleeves and duels look. Tap a locked sleeve to see how to get it.",
+  "kind": "exact",
+  "ctx": "How to Play page: More ways to play, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Mods add new cards, relics, duelists and more. Open them with the Mods button on the main menu.",
+  "kind": "exact",
+  "ctx": "How to Play page: More ways to play, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Collection shows every card, pack and relic of the game. Cards you have owned have a colored frame. Use Registered to see them and Missing to see what is left.",
+  "kind": "exact",
+  "ctx": "How to Play page: Collection, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Watch your duels again",
+  "kind": "exact",
+  "ctx": "How to Play page: Collection, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Run History lists your runs. Open the Details of a run and tap the picture of an opponent to watch that duel again. Your latest 100 duels are kept on this device.",
+  "kind": "exact",
+  "ctx": "How to Play page: Collection, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Save the deck of a finished run, or build a new one. You can play your saved decks in Free Duels.",
+  "kind": "exact",
+  "ctx": "How to Play page: Collection, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Achievements shows your progress and how to unlock every duelist.",
+  "kind": "exact",
+  "ctx": "How to Play page: Collection, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Settings and help",
+  "kind": "exact",
+  "ctx": "How to Play page: topic title"
+ },
+ {
+  "group": "ui",
+  "en": "Back up your progress",
+  "kind": "exact",
+  "ctx": "How to Play page: Settings and help, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Turn on Cloud Save in Settings, under Devices & App. It keeps an encrypted backup that only your code can open. Write the code down, because nobody can recover it for you.",
+  "kind": "exact",
+  "ctx": "How to Play page: Settings and help, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Play on two devices",
+  "kind": "exact",
+  "ctx": "How to Play page: Settings and help, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Link Devices is in the same place. Create a code on one device and enter it on the other within 24 hours. This shares your unlocks, achievements and sleeves. Runs and Ultimate Collectors stay on their own device.",
+  "kind": "exact",
+  "ctx": "How to Play page: Settings and help, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Make the game run faster",
+  "kind": "exact",
+  "ctx": "How to Play page: Settings and help, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Settings, under Display, has Performance Mode and Simple Backgrounds. Both also save battery.",
+  "kind": "exact",
+  "ctx": "How to Play page: Settings and help, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Report a problem in a duel",
+  "kind": "exact",
+  "ctx": "How to Play page: Settings and help, section title"
+ },
+ {
+  "group": "ui",
+  "en": "Open Options, then Send a Flag. Choose what kind of problem it is and describe what happened. The replay of the duel is sent with it. If you are offline, you can send it later.",
+  "kind": "exact",
+  "ctx": "How to Play page: Settings and help, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Use the Discord button on the main menu to ask questions, report bugs or suggest changes.",
+  "kind": "exact",
+  "ctx": "How to Play page: Settings and help, section text"
+ },
+ {
+  "group": "ui",
+  "en": "Play the Tutorial Duel",
+  "kind": "exact",
+  "ctx": "How to Play page: button under a topic's title"
+ },
+ {
+  "group": "ui",
+  "en": "Open Tag Duels",
+  "kind": "exact",
+  "ctx": "How to Play page: button under a topic's title"
+ },
+ {
+  "group": "ui",
+  "en": "Open Draft Duels",
+  "kind": "exact",
+  "ctx": "How to Play page: button under a topic's title"
+ },
+ {
+  "group": "ui",
+  "en": "Open Ultimate Collector",
+  "kind": "exact",
+  "ctx": "How to Play page: button under a topic's title"
+ },
+ {
+  "group": "ui",
+  "en": "Open Free Duels",
+  "kind": "exact",
+  "ctx": "How to Play page: button under a topic's title"
+ },
+ {
+  "group": "ui",
+  "en": "Watch a CPU duel",
+  "kind": "exact",
+  "ctx": "How to Play page: button under a topic's title"
+ },
+ {
+  "group": "ui",
+  "en": "Open Collection",
+  "kind": "exact",
+  "ctx": "How to Play page: button under a topic's title"
+ },
+ {
+  "group": "ui",
+  "en": "Open Cosmetics",
+  "kind": "exact",
+  "ctx": "How to Play page: button under a topic's title"
+ },
+ {
+  "group": "ui",
+  "en": "Keep holding",
+  "kind": "exact",
+  "ctx": "How to Play page and others: hold-to-confirm button, hint after a tap that was too short"
+ },
+ {
+  "group": "ui",
+  "en": "Press again to confirm",
+  "kind": "exact",
+  "ctx": "How to Play page and others: hold-to-confirm button, hint when a controller or screen reader pressed it once"
+ },
+ {
+  "group": "ui",
   "en": "Show code",
   "kind": "exact",
   "ctx": "Dec 23, secret codes: cloud save and room codes hidden until Show"
@@ -40680,1407 +42084,243 @@
   "ctx": "relic (relics_dec24)"
  },
  {
+  "group": "relic",
+  "en": "Deck Master",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Choose 1 monster in your Deck; it becomes your Deck Master. During your 5th Standby Phase of each Duel: Special Summon your Deck Master from your hand, Deck, Extra Deck or GY, ignoring its Summoning conditions. If it leaves the field after being Summoned this way, your coin rewards for that Duel are reduced by 500.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Choose a monster in your Deck: it is Special Summoned during your 5th Standby Phase, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "If it leaves the field, your coin rewards for that Duel are reduced by 500.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Lich's Mastery",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, if your LP would become 0: They become 1 instead, then banish all cards in your Deck face-down, except the bottom card. During your first Standby Phase of each Duel: Banish the top half of your Deck face-down (rounded down).",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Once per Duel, if your LP would become 0, they become 1 instead.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "When it saves you, your Deck is banished except its bottom card. Your first Standby Phase banishes the top half of your Deck.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Millennium Puzzlebox",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "When you acquire this relic: Add 1 copy of every card in your character's pack to your card pool. From now until the end of this run, the CPU plays your Duels for you.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Add 1 copy of every card in your character's pack to your card pool.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "The CPU plays your Duels for you until the end of the run.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Straight Field",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Monsters you control gain ATK/DEF equal to their Level × 100. You cannot control more than 1 monster of each Level. If you control 5 monsters whose Levels are in sequence (for example 1-2-3-4-5) at the end of your turn, and still do during the End Phase of your opponent's next turn: You win the Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Your monsters gain ATK/DEF equal to their Level × 100, and a straight of 5 Levels wins the Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "You cannot control more than 1 monster of each Level.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Sacrifices Must Be Made",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "During each player's End Phase: That player sends 1 card they control to the GY. If they cannot, they lose the Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "During your opponent's End Phase they must send 1 card they control to the GY, or they lose.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "During your End Phase you must send 1 card you control to the GY, or you lose.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Disposable Cards",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "All cards and booster packs in the shop cost 1 coin. After each Duel: Each time you activated or Summoned a card during it, there is a 50% chance 1 copy of that card is removed from your card pool.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "All cards and booster packs in the shop cost 1 coin.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Each card you activate or Summon has a 50% chance to leave your card pool after the Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Bonz Voyage",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone; it targets no card, and if it leaves the field, banish it. If you do, Special Summon 1 \"Skull Servant\" from outside the Deck.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "During each of your Standby Phases, Special Summon 1 \"Skull Servant\".",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "A dead \"Call of the Haunted\" takes one of your Spell & Trap Zones first.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Reversed Duel",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Battle damage either player would take, except from direct attacks, is inflicted to the other player instead.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Battle damage you would take, except from direct attacks, goes to your opponent.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Battle damage your opponent would take, except from direct attacks, goes to you.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Naughty or Nice",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of each Duel: Toss a coin. Heads (Nice): Draw 2 cards. Tails (Naughty): Shuffle 10 random cards from the \"Stinkers\" pack into your Deck; they are only in your Deck for this Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "At the start of each Duel, toss a coin. Heads: Draw 2 cards.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "Tails: 10 random \"Stinkers\" cards are shuffled into your Deck for that Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
   "group": "ui",
-  "en": "Tip {0} of {1} · Tap for the next one",
+  "en": "Choose 1 monster in your Deck as your Deck Master. During your 5th Standby Phase of each Duel, it is Special Summoned.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "ui",
+  "en": "Removed from your card pool: {0}",
   "kind": "pattern",
-  "ctx": "Dec 26, UI idea 3.3: loading screens, label above the tip; {0} = its number, {1} = how many tips"
+  "ctx": "relic (relics_dec26)"
  },
  {
   "group": "ui",
-  "en": "Current",
+  "en": "Victory by the effect of \"Straight Field\"",
   "kind": "exact",
-  "ctx": "Dec 26, UI idea 4.1: Language window, small label under the language in use"
+  "ctx": "relic (relics_dec26)"
  },
  {
   "group": "ui",
-  "en": "Drop a mod's .zip file here",
+  "en": "Victory by the effect of \"Sacrifices Must Be Made\"",
   "kind": "exact",
-  "ctx": "Dec 26, UI idea 6.2: Mods window, the area a mod's .zip file is dragged onto"
- },
- {
-  "group": "ui",
-  "en": "Not cleared",
-  "kind": "exact",
-  "ctx": "Character select: filter over the duelists that keeps those without a won run bright"
- },
- {
-  "group": "ui",
-  "en": "Cleared",
-  "kind": "exact",
-  "ctx": "Character select: filter that keeps the duelists with a won run bright"
- },
- {
-  "group": "ui",
-  "en": "Filter duelists",
-  "kind": "exact",
-  "ctx": "Character select: name of the filter row for screen readers"
- },
- {
-  "group": "ui",
-  "en": "These packs come first on this character's shop shelf. Tap + to add one.",
-  "kind": "exact",
-  "ctx": "Character settings: under the heading Favourite packs; the + is the button that opens the list of packs"
- },
- {
-  "group": "ui",
-  "en": "No packs match.",
-  "kind": "exact",
-  "ctx": "Character settings: no booster pack fits the search text"
- },
- {
-  "group": "ui",
-  "en": "Reveal for {0} coins?",
-  "kind": "pattern",
-  "ctx": "Opponent select: question on an unknown opponent's tile, with a tick and a cross under it; keep it very short ({0} = the price in coins)"
- },
- {
-  "group": "ui",
-  "en": "Reveal for {0} LP?",
-  "kind": "pattern",
-  "ctx": "Opponent select: question on an unknown opponent's tile, with a tick and a cross under it; keep it very short ({0} = the price in Life Points)"
- },
- {
-  "group": "ui",
-  "en": "Reveal for free?",
-  "kind": "exact",
-  "ctx": "Opponent select: question on an unknown opponent's tile, with a tick and a cross under it; keep it very short (this reveal costs nothing)"
- },
- {
-  "group": "ui",
-  "en": "Replace",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 15.1: Saved decks window, button on a slot that already holds a deck: saves the deck being edited over it (a question follows)"
- },
- {
-  "group": "ui",
-  "en": "Fusions you have started",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 25.3: Run relics window, heading over the relic fusions of which the player owns at least one piece"
- },
- {
-  "group": "ui",
-  "en": "English sets",
-  "kind": "exact",
-  "ctx": "Collection › Packs: heading and jump button for the English (TCG) card sets"
- },
- {
-  "group": "ui",
-  "en": "Japanese sets",
-  "kind": "exact",
-  "ctx": "Collection › Packs: heading and jump button for the Japanese (OCG) card sets"
- },
- {
-  "group": "ui",
-  "en": "Custom packs",
-  "kind": "exact",
-  "ctx": "Collection › Packs: heading and jump button for the packs made for this game"
- },
- {
-  "group": "ui",
-  "en": "Video game packs",
-  "kind": "exact",
-  "ctx": "Collection › Packs: heading and jump button for packs taken from older Yu-Gi-Oh! video games"
- },
- {
-  "group": "ui",
-  "en": "Starter Decks",
-  "kind": "exact",
-  "ctx": "Collection › Packs: heading and jump button, official product name"
- },
- {
-  "group": "ui",
-  "en": "Structure Decks",
-  "kind": "exact",
-  "ctx": "Collection › Packs: heading and jump button, official product name"
- },
- {
-  "group": "ui",
-  "en": "Packs from mods",
-  "kind": "exact",
-  "ctx": "Collection › Packs: heading and jump button for packs that a mod adds"
- },
- {
-  "group": "ui",
-  "en": "Kinds of packs",
-  "kind": "exact",
-  "ctx": "screen reader label of the row of jump buttons on Collection › Packs"
- },
- {
-  "group": "ui",
-  "en": "Kinds of relics",
-  "kind": "exact",
-  "ctx": "screen reader label of the row of jump buttons on Collection › Relics"
- },
- {
-  "group": "ui",
-  "en": "Jump to a letter",
-  "kind": "exact",
-  "ctx": "screen reader label of the A-Z strip on Collection › Cards"
- },
- {
-  "group": "ui",
-  "en": "{0} / {1} registered",
-  "kind": "pattern",
-  "ctx": "Collection › Cards: how many cards of the game the player has registered; existed in English only (Arabic has it)"
- },
- {
-  "group": "ui",
-  "en": "Send a Flag",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 44: button in a duel's Options and title of the window where the player reports a problem (was 'Flag behaviour')"
- },
- {
-  "group": "ui",
-  "en": "Bug",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 44: button, kind of problem: an error in the game"
- },
- {
-  "group": "ui",
-  "en": "CPU misplay",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 44: button, kind of problem: the CPU made a bad move"
- },
- {
-  "group": "ui",
-  "en": "Kind of flag",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 44: screen reader name of the three buttons Bug, CPU misplay, Other"
- },
- {
-  "group": "ui",
-  "en": "Describe what happened",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 44: label above the text box"
- },
- {
-  "group": "ui",
-  "en": "Describe what happened first.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 44: shown when the player sends an empty report"
- },
- {
-  "group": "ui",
-  "en": "That report expired. Open Send a Flag again.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 44: Tag Duel, the report window stayed open too long"
- },
- {
-  "group": "ui",
-  "en": "A card effect ran into an error and may not have worked. Please report it with Options → Send a Flag.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 44: message in a duel"
- },
- {
-  "group": "ui",
-  "en": "During a singleplayer duel, open Options, then Send a Flag. Choose Bug, CPU misplay or Other and describe what happened. The game attaches the replay up to that moment. Send unsent flags when you are back online.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 44: How to Play page, section 'Flag a CPU mistake' (assets/data/tutorial.json)"
- },
- {
-  "group": "ui",
-  "en": "Save and quit",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 45.3: button in a duel's Options, saves the duel and goes to the main menu"
- },
- {
-  "group": "ui",
-  "en": "Duel saved. Resume it with Continue.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 45.3: short message on the main menu after Save and quit; 'Continue' is the main menu entry"
- },
- {
-  "group": "ui",
-  "en": "Hold to surrender",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 46.3: button that works only when held for a second, gives up the duel"
- },
- {
-  "group": "ui",
-  "en": "Opponent relic",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 43: small line on the card of a relic the opponent holds, opened from its icon beside the board"
- },
- {
-  "group": "ui",
-  "en": "Choose 1 card",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Choose {0} cards",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Discard 1 card",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Discard {0} cards",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Banish 1 card",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Banish {0} cards",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Send 1 card to the GY",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Send {0} cards to the GY",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Return 1 card to the hand",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Return {0} cards to the hand",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Add 1 card to your hand",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Add {0} cards to your hand",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Return 1 card to the Deck",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Return {0} cards to the Deck",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Special Summon 1 card",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Special Summon {0} cards",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Set 1 card",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Set {0} cards",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Choose 1 Fusion Material",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Choose {0} Fusion Materials",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Equip 1 card",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Equip {0} cards",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Reveal 1 card",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Reveal {0} cards",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Place 1 card on the field",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Place {0} cards on the field",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "Choose 1 target",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from"
- },
- {
-  "group": "ui",
-  "en": "Choose {0} targets",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 36.1: heading of the window that lists cards to choose from; {0} = a number or a range like 1–3"
- },
- {
-  "group": "ui",
-  "en": "You lose {0} LP",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 39.2: duel log line; {0} = amount"
- },
- {
-  "group": "ui",
-  "en": "Opponent loses {0} LP",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 39.2: duel log line; {0} = amount"
- },
- {
-  "group": "ui",
-  "en": "{0} attacks directly",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 39.2: duel log line; why LP were lost; {0} = card name"
- },
- {
-  "group": "ui",
-  "en": "Battle: {0} against {1}",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 39.2: duel log line; why LP were lost; {0} = attacking card, {1} = card it battles"
- },
- {
-  "group": "ui",
-  "en": "You activate {0}.",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 39.2: duel log line; {0} = card name"
- },
- {
-  "group": "ui",
-  "en": "Opponent activates {0}.",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 39.2: duel log line; {0} = card name"
- },
- {
-  "group": "ui",
-  "en": "New records",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 49.2: run complete screen, fold-out with the records this run set"
- },
- {
-  "group": "ui",
-  "en": "Fastest win",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 49.2: run complete screen, fold-out with the records this run set"
- },
- {
-  "group": "ui",
-  "en": "Most damage in a run",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 49.2: run complete screen, fold-out with the records this run set"
- },
- {
-  "group": "ui",
-  "en": "Most relics at the end",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 49.2: run complete screen, fold-out with the records this run set"
- },
- {
-  "group": "ui",
-  "en": "before: {0}",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 49.2: run complete screen, fold-out with the records this run set; {0} = the earlier best (a number or a time like 1 h 31 min)"
- },
- {
-  "group": "ui",
-  "en": "Choose another duelist",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 50.3: button below New Run on the defeat screen"
- },
- {
-  "group": "ui",
-  "en": "Who can join",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
- },
- {
-  "group": "ui",
-  "en": "Everyone",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
- },
- {
-  "group": "ui",
-  "en": "With the code",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
- },
- {
-  "group": "ui",
-  "en": "Room name",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
- },
- {
-  "group": "ui",
-  "en": "Optional",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
- },
- {
-  "group": "ui",
-  "en": "Save slot",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
- },
- {
-  "group": "ui",
-  "en": "Only the host keeps the save.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
- },
- {
-  "group": "ui",
-  "en": "Whoever joins plays Player 2 and continues their deck.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
- },
- {
-  "group": "ui",
-  "en": "The new run replaces the run in this slot.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
- },
- {
-  "group": "ui",
-  "en": "Open the room",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 51.2: Tag Duels, Host window"
- },
- {
-  "group": "ui",
-  "en": "Paste",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 55.2: Join a room, the code field"
- },
- {
-  "group": "ui",
-  "en": "Enter the code of the room you want to watch.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 55.2: Join a room, the code field"
- },
- {
-  "group": "ui",
-  "en": "The copied text has no room code in it.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 55.2: Join a room, the code field"
- },
- {
-  "group": "ui",
-  "en": "The clipboard could not be read. Hold the code field and choose Paste.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 55.2: Join a room, the code field"
- },
- {
-  "group": "ui",
-  "en": "Room not found or expired.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 55.2: Join a room, the code field"
- },
- {
-  "group": "ui",
-  "en": "Search duelists",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 61.1: Free Duels and Watch CPU duel, search field above the duelists"
- },
- {
-  "group": "ui",
-  "en": "Search decks",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 61.1: Free Duels and Watch CPU duel, search field above the duelists"
- },
- {
-  "group": "ui",
-  "en": "Nothing matches this search.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 61.1: Free Duels and Watch CPU duel, search field above the duelists"
- },
- {
-  "group": "ui",
-  "en": "Teams",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "Duelists",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "Mode",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "Single",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "Line-up",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "Choose myself",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "Deck tier",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "Mixed",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "New line-up",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "Tap a duelist to choose another one.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "Empty slots are drawn at random at the start.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 63.3: Tournament, everything on one page"
- },
- {
-  "group": "ui",
-  "en": "Victories",
-  "kind": "exact",
-  "ctx": "Dec 26, UI ideas 70.1 and 70.2: Run History in columns with relic pictures"
- },
- {
-  "group": "ui",
-  "en": "Coins",
-  "kind": "exact",
-  "ctx": "Dec 26, UI ideas 70.1 and 70.2: Run History in columns with relic pictures"
- },
- {
-  "group": "ui",
-  "en": "Loop {0}",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI ideas 70.1 and 70.2: Run History in columns with relic pictures"
- },
- {
-  "group": "ui",
-  "en": "Tag with {0}",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI ideas 70.1 and 70.2: Run History in columns with relic pictures"
- },
- {
-  "group": "ui",
-  "en": "Player",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 76.1: the Gallery's player bar (read out by screen readers)"
- },
- {
-  "group": "ui",
-  "en": "Playback position",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 76.1: the Gallery's player bar (read out by screen readers)"
- },
- {
-  "group": "ui",
-  "en": "Example",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 80.1: Settings > Display, label (screen reader) of the example card and text under the size steps"
- },
- {
-  "group": "ui",
-  "en": "Everything",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 81.1: Settings > Effects, preset button: every visual effect on"
- },
- {
-  "group": "ui",
-  "en": "All effects on",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 81.1: Settings > Effects, line under the preset Everything"
- },
- {
-  "group": "ui",
-  "en": "Calm",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 81.1: Settings > Effects, preset button: no shaking or flashing"
- },
- {
-  "group": "ui",
-  "en": "No shake, flashes or flames",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 81.1: Settings > Effects, line under the preset Calm"
- },
- {
-  "group": "ui",
-  "en": "Smoothest on old phones",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 81.1: Settings > Effects, line under the preset Off"
- },
- {
-  "group": "ui",
-  "en": "Hotkey groups",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 82.1: Settings > Hotkeys, label (screen reader) of the row of buttons that jump to a group of hotkeys"
- },
- {
-  "group": "ui",
-  "en": "A guided duel, about ten steps",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 85.1: Settings > About and Tutorial, line under the tile Tutorial Duel"
- },
- {
-  "group": "ui",
-  "en": "{0} short topics to read",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 85.1: Settings > About and Tutorial, line under the tile How to Play; {0} = number of topics"
- },
- {
-  "group": "ui",
-  "en": "Add",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 86.2: Music per Screen, button of a track that is not chosen yet: add this track to the screen (Added once chosen)"
- },
- {
-  "group": "ui",
-  "en": "Back up now",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 83.2: Settings > Devices & App > Cloud Save, button: send the save to the cloud at once"
- },
- {
-  "group": "ui",
-  "en": "Press Back up now before you change phones.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 83.2: Cloud Save, small line under the last backup; names the button Back up now"
- },
- {
-  "group": "ui",
-  "en": "No backup yet",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 83.2: Cloud Save, status: nothing was uploaded so far"
- },
- {
-  "group": "ui",
-  "en": "Backing up…",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 83.2: Cloud Save, status while the save is being sent"
- },
- {
-  "group": "ui",
-  "en": "Keep the game open.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 83.2: Cloud Save, small line while the save is being sent"
- },
- {
-  "group": "ui",
-  "en": "Backed up just now",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 83.2: Cloud Save, status: the upload has just finished"
- },
- {
-  "group": "ui",
-  "en": "Everything is backed up",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 83.2: Cloud Save, status: nothing changed since the last upload"
- },
- {
-  "group": "ui",
-  "en": "{0} · safe to change phones",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 83.2: Cloud Save, small line after a backup; {0} = date and time of the backup"
- },
- {
-  "group": "ui",
-  "en": "Not backed up",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 83.2: Cloud Save, status: the upload did not work; the reason stands below"
- },
- {
-  "group": "ui",
-  "en": "You are offline. Connect to the internet and try again.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 83.2: Cloud Save, why the backup did not work"
- },
- {
-  "group": "ui",
-  "en": "There is no progress to back up yet. Start a run first.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 83.2: Cloud Save, why the backup did not work: a new player without any progress"
- },
- {
-  "group": "ui",
-  "en": "of {0} replays saved",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 84.1: Settings > Replays & Stats, stands right after a large number: 63 | of 100 replays saved; {0} = the most that are kept"
- },
- {
-  "group": "ui",
-  "en": "The oldest one is from {0}",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 84.1: Settings > Replays & Stats, under the number of saved replays; {0} = date"
- },
- {
-  "group": "ui",
-  "en": "Your next duels are saved here.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 84.1: Settings > Replays & Stats, instead of the oldest date while no replay is saved"
- },
- {
-  "group": "ui",
-  "en": "Watch replays",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 84.1: Settings > Replays & Stats, button to Run History, where each run lists its saved duels"
- },
- {
-  "group": "ui",
-  "en": "Where are my replays kept?",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 84.2: Settings > Replays & Stats, line that opens the explanation of where replays are stored"
- },
- {
-  "group": "ui",
-  "en": "You can close this after saving the code.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 87.1: Cloud save code window, beside the button Done while it is locked"
- },
- {
-  "group": "ui",
-  "en": "Save found",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 88.1: Restore from code, heading of the save found for the code, beside This device"
- },
- {
-  "group": "ui",
-  "en": "Replaced save",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 88.1: Restore from code, heading of the older save that is kept on this device after it was replaced"
- },
- {
-  "group": "ui",
-  "en": "Runs: {0}",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 88.1: Restore from code and the choice between two saves, how many runs a save has; {0} = number"
- },
- {
-  "group": "ui",
-  "en": "Use the save I found",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 88.1: Restore from code, main button: replace this device's save with the found one"
- },
- {
-  "group": "ui",
-  "en": "This is my first device",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.1: Link devices, heading of the box that makes a code"
- },
- {
-  "group": "ui",
-  "en": "Add another device",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.1: Link devices, heading of the box that makes a code when this device is already linked"
- },
- {
-  "group": "ui",
-  "en": "Make a code here and type it on the other one.",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.1: Link devices, first box: make a code on this device and type it on the other device"
- },
- {
-  "group": "ui",
-  "en": "Shared",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.2: Link devices, heading of the list of what both devices share"
- },
- {
-  "group": "ui",
-  "en": "Stays on this device",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.2: Link devices, heading of the list of what is not shared"
- },
- {
-  "group": "ui",
-  "en": "Characters and achievements",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.2: Link devices, shared: unlocked duelists and completed achievements"
- },
- {
-  "group": "ui",
-  "en": "Card sleeves and challenge levels",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.2: Link devices, shared"
- },
- {
-  "group": "ui",
-  "en": "Shadow Betting (most progress wins)",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.2: Link devices, shared: of two Shadow Betting saves the one with the most progress is kept"
- },
- {
-  "group": "ui",
-  "en": "Your current run and its cards",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.2: Link devices, not shared"
- },
- {
-  "group": "ui",
-  "en": "Ultimate Collector duelists",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.2: Link devices, not shared: the player's own Ultimate Collector duelists"
- },
- {
-  "group": "ui",
-  "en": "Device statistics",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 89.2: Link devices, not shared: the statistics counted on this device"
- },
- {
-  "group": "ui",
-  "en": "Keep my progress",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 90.3: Delete all progress?, the button that cancels"
- },
- {
-  "group": "ui",
-  "en": "Hold to delete everything",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 90.3: Delete all progress?, button that deletes only when it is held for three seconds"
- },
- {
-  "group": "ui",
-  "en": "The Tutorial Duel",
-  "kind": "exact",
-  "ctx": "How to Play page: How to play Yu-Gi-Oh!, section title"
- },
- {
-  "group": "ui",
-  "en": "A short guided duel shows the field, your hand, Summoning, Setting, Tributes and attacks. Nothing in it is saved, and you can play it as often as you like.",
-  "kind": "exact",
-  "ctx": "How to Play page: How to play Yu-Gi-Oh!, section text"
- },
- {
-  "group": "ui",
-  "en": "Bring your opponent's Life Points (LP) down to 0. A player who has to draw a card from an empty Deck also loses the duel.",
-  "kind": "exact",
-  "ctx": "How to Play page: How to play Yu-Gi-Oh!, section text"
- },
- {
-  "group": "ui",
-  "en": "Draw a card, then use your Main Phase to Summon or Set monsters and to play Spells and Traps. Attack in your Battle Phase. Main Phase 2 comes after it, and then you end your turn.",
-  "kind": "exact",
-  "ctx": "How to Play page: How to play Yu-Gi-Oh!, section text"
- },
- {
-  "group": "ui",
-  "en": "Duel controls",
-  "kind": "exact",
-  "ctx": "How to Play page: topic title"
- },
- {
-  "group": "ui",
-  "en": "Play a card",
-  "kind": "exact",
-  "ctx": "How to Play page: Duel controls, section title"
- },
- {
-  "group": "ui",
-  "en": "Tap one of your cards to see what it can do now, such as Summon, Set, Activate or Attack. You can also drag a card from your hand onto your field, or drag a monster onto the monster it should attack.",
-  "kind": "exact",
-  "ctx": "How to Play page: Duel controls, section text"
- },
- {
-  "group": "ui",
-  "en": "Read a card",
-  "kind": "exact",
-  "ctx": "How to Play page: Duel controls, section title"
- },
- {
-  "group": "ui",
-  "en": "Tap a card to preview it. Hold it, or right-click it with a mouse, to open its window. Against the CPU, the duel waits until you close that window.",
-  "kind": "exact",
-  "ctx": "How to Play page: Duel controls, section text"
- },
- {
-  "group": "ui",
-  "en": "The Chain button",
-  "kind": "exact",
-  "ctx": "How to Play page: Duel controls, section title"
- },
- {
-  "group": "ui",
-  "en": "This button decides how often the game asks if you want to respond. Every duel starts on Chain sometimes, which asks at the important moments. Chain asks whenever you can respond, and No chain does not ask.",
-  "kind": "exact",
-  "ctx": "How to Play page: Duel controls, section text"
- },
- {
-  "group": "ui",
-  "en": "Options and Log",
-  "kind": "exact",
-  "ctx": "How to Play page: Duel controls, section title"
- },
- {
-  "group": "ui",
-  "en": "Options holds your relics, the Log, the coin bonuses and Settings. The Log lists every action of the duel. Tap an action to see its cards.",
-  "kind": "exact",
-  "ctx": "How to Play page: Duel controls, section text"
- },
- {
-  "group": "ui",
-  "en": "Keyboard and controller",
-  "kind": "exact",
-  "ctx": "How to Play page: Duel controls, section title"
- },
- {
-  "group": "ui",
-  "en": "Space goes to the next phase, Enter confirms and X cancels. You can change these keys in Settings, under Hotkeys. Controllers work too.",
-  "kind": "exact",
-  "ctx": "How to Play page: Duel controls, section text"
- },
- {
-  "group": "ui",
-  "en": "Press New Run and pick a duelist. Each one has their own signature cards, booster packs and starting relic. A locked duelist shows how to unlock them.",
-  "kind": "exact",
-  "ctx": "How to Play page: Starting a run, section text"
- },
- {
-  "group": "ui",
-  "en": "Choose how hard it is",
-  "kind": "exact",
-  "ctx": "How to Play page: Starting a run, section title"
- },
- {
-  "group": "ui",
-  "en": "Start a normal run, play on Easy, or pick a challenge level. Challenge levels add rules that make the run harder. Beat one to open the next level for that duelist. Easy has no boss curses, more healing and more coins, but it does not unlock anything.",
-  "kind": "exact",
-  "ctx": "How to Play page: Starting a run, section text"
- },
- {
-  "group": "ui",
-  "en": "Open your first booster packs and reveal their cards. You keep every card for this run.",
-  "kind": "exact",
-  "ctx": "How to Play page: Starting a run, section text"
- },
- {
-  "group": "ui",
-  "en": "Tap cards to add or remove them. You start with at least 20 Main Deck cards. Each boss you beat raises the minimum by 10, up to 40. You can use up to 3 copies of a card, and Fusion Monsters go in the Extra Deck. If your deck is too small, the arrow button offers cards to fill it.",
-  "kind": "exact",
-  "ctx": "How to Play page: Starting a run, section text"
- },
- {
-  "group": "ui",
-  "en": "Opponents and bosses",
-  "kind": "exact",
-  "ctx": "How to Play page: topic title"
- },
- {
-  "group": "ui",
-  "en": "A run has 9 duels. Before each normal duel you choose one of several opponents. Their SHOP BOOST and GUARANTEED PACK show what the next shop will sell if you beat them. You still pay for it there.",
-  "kind": "exact",
-  "ctx": "How to Play page: Opponents and bosses, section text"
- },
- {
-  "group": "ui",
-  "en": "Your LP carry over",
-  "kind": "exact",
-  "ctx": "How to Play page: Opponents and bosses, section title"
- },
- {
-  "group": "ui",
-  "en": "You keep your LP from duel to duel. Beating a boss heals 2,000 LP. If you lose a duel, your run is over.",
-  "kind": "exact",
-  "ctx": "How to Play page: Opponents and bosses, section text"
- },
- {
-  "group": "ui",
-  "en": "Every third duel is a boss. Bosses bring curses, which are rules that work against you. Tap the track of your run to see the next boss and read its curses early.",
-  "kind": "exact",
-  "ctx": "How to Play page: Opponents and bosses, section text"
- },
- {
-  "group": "ui",
-  "en": "Endless Mode",
-  "kind": "exact",
-  "ctx": "How to Play page: Opponents and bosses, section title"
- },
- {
-  "group": "ui",
-  "en": "After 9 wins you can go on. Beat the World Champion to start another loop with your cards, coins and relics. Obelisk the Tormentor takes that place in later loops. Each loop gives enemies 100 more ATK and DEF and 2,000 more LP, and their decks get stronger.",
-  "kind": "exact",
-  "ctx": "How to Play page: Opponents and bosses, section text"
- },
- {
-  "group": "ui",
-  "en": "Rewards and shop",
-  "kind": "exact",
-  "ctx": "How to Play page: topic title"
- },
- {
-  "group": "ui",
-  "en": "Earn coins",
-  "kind": "exact",
-  "ctx": "How to Play page: Rewards and shop, section title"
- },
- {
-  "group": "ui",
-  "en": "Every win gives coins. You get more for what you do in the duel and for winning quickly. Duels that last longer than 10 turns pay less. During a duel, Options shows all coin bonuses.",
-  "kind": "exact",
-  "ctx": "How to Play page: Rewards and shop, section text"
- },
- {
-  "group": "ui",
-  "en": "After a win you get a random card from your opponent's deck, and 5 cards after a boss. Tap a slot to spin it. You can reroll a slot for 15 coins. Press Confirm when you are happy.",
-  "kind": "exact",
-  "ctx": "How to Play page: Rewards and shop, section text"
- },
- {
-  "group": "ui",
-  "en": "Buy cards, packs and relics",
-  "kind": "exact",
-  "ctx": "How to Play page: Rewards and shop, section title"
- },
- {
-  "group": "ui",
-  "en": "Tap everything you want, then press BUY to pay for it all at once. New cards go to your collection for this run. Use Edit deck to put them in your deck.",
-  "kind": "exact",
-  "ctx": "How to Play page: Rewards and shop, section text"
- },
- {
-  "group": "ui",
-  "en": "Reroll the shop",
-  "kind": "exact",
-  "ctx": "How to Play page: Rewards and shop, section title"
- },
- {
-  "group": "ui",
-  "en": "REROLL replaces everything on sale. It costs more each time and becomes cheap again after your next duel. A relic that you lock stays in the shop until you buy or unlock it.",
-  "kind": "exact",
-  "ctx": "How to Play page: Rewards and shop, section text"
- },
- {
-  "group": "ui",
-  "en": "Find a card",
-  "kind": "exact",
-  "ctx": "How to Play page: Rewards and shop, section title"
- },
- {
-  "group": "ui",
-  "en": "Card lookup finds any card in the game and shows which booster packs it is in.",
-  "kind": "exact",
-  "ctx": "How to Play page: Rewards and shop, section text"
- },
- {
-  "group": "ui",
-  "en": "Relics change the rules for your run. They can boost cards, heal you or change rewards. You start with one and find more in the shop. Hold a relic, or right-click it, to read it. You can sell a relic in the shop for half its price.",
-  "kind": "exact",
-  "ctx": "How to Play page: Relics and Shadow Relics, section text"
- },
- {
-  "group": "ui",
-  "en": "After the first two bosses of each loop, choose 1 of 3 shadow relics. Each has a benefit and a drawback, and it stays with you for the run. You get one reroll of the choices. On Easy you can skip this choice.",
-  "kind": "exact",
-  "ctx": "How to Play page: Relics and Shadow Relics, section text"
- },
- {
-  "group": "ui",
-  "en": "Some relics are Fusion Material. When you own every relic of a set, they become one new relic. The window of a relic shows how many of the set you own.",
-  "kind": "exact",
-  "ctx": "How to Play page: Relics and Shadow Relics, section text"
- },
- {
-  "group": "ui",
-  "en": "Find other players",
-  "kind": "exact",
-  "ctx": "How to Play page: Online, section title"
- },
- {
-  "group": "ui",
-  "en": "Host a room and share its code, pick a room from the list, or press Quick Match to be paired with another player. You can also watch rooms.",
-  "kind": "exact",
-  "ctx": "How to Play page: Online, section text"
- },
- {
-  "group": "ui",
-  "en": "Tag Duels: play a run together",
-  "kind": "exact",
-  "ctx": "How to Play page: Online, section title"
- },
- {
-  "group": "ui",
-  "en": "You and a friend play one run as a team against two CPU duelists at a time. You share LP, coins, relics and the shop. Each of you builds your own deck, and you can trade cards.",
-  "kind": "exact",
-  "ctx": "How to Play page: Online, section text"
- },
- {
-  "group": "ui",
-  "en": "Draft Duels: build and battle",
-  "kind": "exact",
-  "ctx": "How to Play page: Online, section title"
- },
- {
-  "group": "ui",
-  "en": "Open booster packs, build a deck and duel another player. After each duel you both pick a relic and more packs, and the loser picks first. The minimum deck grows from 20 to 30 to 40 cards. The first to win 3 duels wins the match.",
-  "kind": "exact",
-  "ctx": "How to Play page: Online, section text"
- },
- {
-  "group": "ui",
-  "en": "Ultimate Collector: risk your collection",
-  "kind": "exact",
-  "ctx": "How to Play page: Online, section title"
- },
- {
-  "group": "ui",
-  "en": "Turn a saved run into an Ultimate Collector. The run leaves your save slots. Build a deck of 40 to 60 cards and play best-of-three matches. The winner takes 5 cards, and the loser's collector is deleted for good. Your other saves are safe.",
-  "kind": "exact",
-  "ctx": "How to Play page: Online, section text"
- },
- {
-  "group": "ui",
-  "en": "More ways to play",
-  "kind": "exact",
-  "ctx": "How to Play page: topic title"
- },
- {
-  "group": "ui",
-  "en": "Duel with any deck, any relics and against any opponent. Nothing is saved. Free Duels open after your first won run. Easy runs do not count.",
-  "kind": "exact",
-  "ctx": "How to Play page: More ways to play, section text"
- },
- {
-  "group": "ui",
-  "en": "Pick two decks and watch the CPU play both sides. You can also run a tournament of 4 to 32 duelists, here or in Free Duels.",
-  "kind": "exact",
-  "ctx": "How to Play page: More ways to play, section text"
- },
- {
-  "group": "ui",
-  "en": "Choose how your cards, sleeves and duels look. Tap a locked sleeve to see how to get it.",
-  "kind": "exact",
-  "ctx": "How to Play page: More ways to play, section text"
- },
- {
-  "group": "ui",
-  "en": "Mods add new cards, relics, duelists and more. Open them with the Mods button on the main menu.",
-  "kind": "exact",
-  "ctx": "How to Play page: More ways to play, section text"
- },
- {
-  "group": "ui",
-  "en": "Collection shows every card, pack and relic of the game. Cards you have owned have a colored frame. Use Registered to see them and Missing to see what is left.",
-  "kind": "exact",
-  "ctx": "How to Play page: Collection, section text"
- },
- {
-  "group": "ui",
-  "en": "Watch your duels again",
-  "kind": "exact",
-  "ctx": "How to Play page: Collection, section title"
- },
- {
-  "group": "ui",
-  "en": "Run History lists your runs. Open the Details of a run and tap the picture of an opponent to watch that duel again. Your latest 100 duels are kept on this device.",
-  "kind": "exact",
-  "ctx": "How to Play page: Collection, section text"
- },
- {
-  "group": "ui",
-  "en": "Save the deck of a finished run, or build a new one. You can play your saved decks in Free Duels.",
-  "kind": "exact",
-  "ctx": "How to Play page: Collection, section text"
- },
- {
-  "group": "ui",
-  "en": "Achievements shows your progress and how to unlock every duelist.",
-  "kind": "exact",
-  "ctx": "How to Play page: Collection, section text"
- },
- {
-  "group": "ui",
-  "en": "Settings and help",
-  "kind": "exact",
-  "ctx": "How to Play page: topic title"
- },
- {
-  "group": "ui",
-  "en": "Back up your progress",
-  "kind": "exact",
-  "ctx": "How to Play page: Settings and help, section title"
- },
- {
-  "group": "ui",
-  "en": "Turn on Cloud Save in Settings, under Devices & App. It keeps an encrypted backup that only your code can open. Write the code down, because nobody can recover it for you.",
-  "kind": "exact",
-  "ctx": "How to Play page: Settings and help, section text"
- },
- {
-  "group": "ui",
-  "en": "Play on two devices",
-  "kind": "exact",
-  "ctx": "How to Play page: Settings and help, section title"
- },
- {
-  "group": "ui",
-  "en": "Link Devices is in the same place. Create a code on one device and enter it on the other within 24 hours. This shares your unlocks, achievements and sleeves. Runs and Ultimate Collectors stay on their own device.",
-  "kind": "exact",
-  "ctx": "How to Play page: Settings and help, section text"
- },
- {
-  "group": "ui",
-  "en": "Make the game run faster",
-  "kind": "exact",
-  "ctx": "How to Play page: Settings and help, section title"
- },
- {
-  "group": "ui",
-  "en": "Settings, under Display, has Performance Mode and Simple Backgrounds. Both also save battery.",
-  "kind": "exact",
-  "ctx": "How to Play page: Settings and help, section text"
- },
- {
-  "group": "ui",
-  "en": "Report a problem in a duel",
-  "kind": "exact",
-  "ctx": "How to Play page: Settings and help, section title"
- },
- {
-  "group": "ui",
-  "en": "Open Options, then Send a Flag. Choose what kind of problem it is and describe what happened. The replay of the duel is sent with it. If you are offline, you can send it later.",
-  "kind": "exact",
-  "ctx": "How to Play page: Settings and help, section text"
- },
- {
-  "group": "ui",
-  "en": "Use the Discord button on the main menu to ask questions, report bugs or suggest changes.",
-  "kind": "exact",
-  "ctx": "How to Play page: Settings and help, section text"
- },
- {
-  "group": "ui",
-  "en": "Play the Tutorial Duel",
-  "kind": "exact",
-  "ctx": "How to Play page: button under a topic's title"
- },
- {
-  "group": "ui",
-  "en": "Open Tag Duels",
-  "kind": "exact",
-  "ctx": "How to Play page: button under a topic's title"
- },
- {
-  "group": "ui",
-  "en": "Open Draft Duels",
-  "kind": "exact",
-  "ctx": "How to Play page: button under a topic's title"
- },
- {
-  "group": "ui",
-  "en": "Open Ultimate Collector",
-  "kind": "exact",
-  "ctx": "How to Play page: button under a topic's title"
- },
- {
-  "group": "ui",
-  "en": "Open Free Duels",
-  "kind": "exact",
-  "ctx": "How to Play page: button under a topic's title"
- },
- {
-  "group": "ui",
-  "en": "Watch a CPU duel",
-  "kind": "exact",
-  "ctx": "How to Play page: button under a topic's title"
- },
- {
-  "group": "ui",
-  "en": "Open Collection",
-  "kind": "exact",
-  "ctx": "How to Play page: button under a topic's title"
- },
- {
-  "group": "ui",
-  "en": "Open Cosmetics",
-  "kind": "exact",
-  "ctx": "How to Play page: button under a topic's title"
- },
- {
-  "group": "ui",
-  "en": "Keep holding",
-  "kind": "exact",
-  "ctx": "How to Play page and others: hold-to-confirm button, hint after a tap that was too short"
- },
- {
-  "group": "ui",
-  "en": "Press again to confirm",
-  "kind": "exact",
-  "ctx": "How to Play page and others: hold-to-confirm button, hint when a controller or screen reader pressed it once"
+  "ctx": "relic (relics_dec26)"
  }
 ]

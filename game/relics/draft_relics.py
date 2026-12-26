@@ -67,6 +67,9 @@ NOT_IN_DUEL = frozenset(
         "take_it_steady",  # victory coins (relics_dec24b)
         "gun",  # an instant win has no place in a PvP Draft (relics_dec24b)
         "cursed_spin_to_win",  # victory coins (relics_dec25)
+        "cursed_deck_master",  # a card chosen in the campaign (relics_dec26)
+        "cursed_millennium_puzzlebox",  # card pool copies, and the CPU would play a human's match (relics_dec26)
+        "cursed_disposable_cards",  # shop prices and the card pool (relics_dec26)
     }
 )
 

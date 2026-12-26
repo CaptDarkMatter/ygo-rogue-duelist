@@ -2232,7 +2232,12 @@ CATEGORY_RELICS = {
         "hearts_and_wings",
         "blissfully_unaware",
     ),
-    "midlevel": ("village_banner", "echo_glass", "stars_aligned"),
+    "midlevel": (
+        "village_banner",
+        "echo_glass",
+        "stars_aligned",
+        "cursed_straight_field",
+    ),
     "burn": ("flame", "burn_proficiency", "static_coil", "cursed_kamikaze_attack"),
     "heal": ("healing_echo", "spring", "quiet_library", "ring_of_defense"),
     "stall": (
@@ -2246,8 +2251,15 @@ CATEGORY_RELICS = {
         "blissfully_unaware",
         "impossible_shuffle",
         "take_it_steady",
+        "cursed_lichs_mastery",
     ),
-    "direct": ("pierce", "battle_proficiency", "seal", "feral_instinct"),
+    "direct": (
+        "pierce",
+        "battle_proficiency",
+        "seal",
+        "feral_instinct",
+        "cursed_reversed_duel",
+    ),
     "draw": (
         "eye",
         "second_wind",
@@ -2262,6 +2274,7 @@ CATEGORY_RELICS = {
         "weighted_dice",
         "gun",
         "cursed_spin_to_win",
+        "cursed_naughty_or_nice",
     ),
     "jar": ("cyber_jar", "jar_of_echoes"),
     "negation": ("solemn_relic", "boss_monster"),
@@ -2277,6 +2290,7 @@ CATEGORY_RELICS = {
         "illusionary_tribute",
         "cursed_bloodletting",
         "cursed_kamikaze_attack",
+        "cursed_sacrifices_must_be_made",
     ),
     "spell_counter": ("counterweight", "spell_provider", "mage"),
     "search": (
@@ -2287,7 +2301,7 @@ CATEGORY_RELICS = {
         "regenerating_limbs",
     ),
     "banish": ("third_gate", "exile_standard"),
-    "graveyard": ("grave_lantern", "the_creator", "epitaph"),
+    "graveyard": ("grave_lantern", "the_creator", "epitaph", "cursed_bonz_voyage"),
     "destruction": ("grave_lantern", "the_creator"),
     "summon": (
         "the_creator",
@@ -2300,6 +2314,7 @@ CATEGORY_RELICS = {
         "cursed_bloodletting",
         "hearts_and_wings",
         "rapid_morph",
+        "cursed_deck_master",
     ),
     "control": ("loyalty", "tribute_dividend", "cursed_mass_confusion"),
     "bounce": ("returning_tide", "jar_of_echoes", "riptide", "crump_card"),
@@ -2443,7 +2458,7 @@ CATEGORY_TIERS = {
         ("gate_calling", "jin_trio", "tailwind"),
     ),
     "Zombie": (
-        ("bone", "restless_dead"),
+        ("bone", "restless_dead", "cursed_bonz_voyage"),
         ("grave_lantern", "the_creator", "dark"),
         ("attribute_dark", "epitaph"),
     ),
