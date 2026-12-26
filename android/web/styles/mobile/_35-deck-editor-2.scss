@@ -151,17 +151,6 @@
 .field-selection-panel .prompt-relic {
   max-width: 100%;
   justify-content: center;
-} /* Shadow relic choice after a boss: the VICTORIES band under the header, inset like the portrait shop pill (Discord, Septarium, 2026-11-21). */
-.cursed-reward > .run-strip {
-  width: min(1100px, 100%);
-  margin: 0 auto 10px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .cursed-reward > .run-strip {
-    margin-bottom: 5px;
-  }
 }
 /* Drag to attack (attack-drag.js, user 2026-11-21). Outlines and transforms only, so a drag stays cheap on old phones. */
 .duel .zone.can-attack,
@@ -315,44 +304,7 @@
   justify-content: flex-start;
   margin: 8px 0 0;
 }
-.cursed-options .fusion-hint small {
-  color: #c9b3bd;
-}
-/* Portrait shadow relic offers (survey, 2026-11-25): the fusion line goes in the text column under the drawback, with the
-   artwork reaching down beside it, instead of its own row squeezed into the 68px artwork column under the button. */
-@media (orientation: portrait) {
-  .cursed-options article > .fusion-hint {
-    grid-column: 2;
-    margin: 0;
-    padding-top: 4px;
-    max-width: none;
-    justify-content: flex-start;
-    gap: 7px;
-    font-size: 12px;
-    line-height: 1.25;
-  }
-  .cursed-options article > .fusion-hint img {
-    width: 28px;
-    height: 28px;
-  }
-  .cursed-options article > .fusion-hint small {
-    display: inline;
-    font-size: 10px;
-  }
-  .cursed-options article > .fusion-hint b {
-    display: inline;
-    margin-left: 5px;
-  }
-  .cursed-options article > .fusion-hint em {
-    font-size: 11px;
-  }
-  .cursed-options article:has(> .fusion-hint) > .relic-artwork {
-    grid-row: 2 / span 3;
-  }
-  .cursed-options article > button {
-    grid-row: auto;
-  }
-}
+
 /* Deck editor Monster/Spell/Trap counts with card-frame icons (deck-counts.js, user 2026-11-22). */
 .deck-kinds {
   display: inline-flex;

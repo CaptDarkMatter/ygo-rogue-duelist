@@ -51,13 +51,6 @@
   margin: 3px 0;
   line-height: 1.4;
 }
-.cursed-options article {
-  overflow: auto;
-}
-.cursed-options article > button {
-  position: sticky;
-  bottom: 0;
-}
 /* Basket summary, collection nav, active relic strip, run timeline. */
 .basket-summary {
   border: 1px solid transparent;
@@ -168,9 +161,6 @@
   }
   .collection-nav select {
     max-width: 120px;
-  }
-  .cursed-options article {
-    padding: 10px;
   }
   .relic-benefit,
   .relic-drawback {
