@@ -7956,5 +7956,12 @@
  "MP1": "MP1",
  "BP": "BP",
  "MP2": "MP2",
- "EP": "EP"
+ "EP": "EP",
+ "Cannot be Special Summoned": "Kann nicht als Spezialbeschwörung beschworen werden",
+ "Deck Editor": "Deck-Editor",
+ "Mods folder": "Mods-Ordner",
+ "Mods folder:": "Mods-Ordner:",
+ "Attack Position": "Angriffsposition",
+ "Defense Position": "Verteidigungsposition",
+ "{0} installed.": "{0} installiert."
 }

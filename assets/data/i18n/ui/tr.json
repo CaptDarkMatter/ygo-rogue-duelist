@@ -7962,5 +7962,12 @@
  "MP1": "MP1",
  "BP": "BP",
  "MP2": "MP2",
- "EP": "EP"
+ "EP": "EP",
+ "Cannot be Special Summoned": "Özel Çağırılamaz",
+ "Deck Editor": "Deste düzenleyici",
+ "Mods folder": "Mod klasörü",
+ "Mods folder:": "Mod klasörü:",
+ "Attack Position": "Saldırı Konumu",
+ "Defense Position": "Savunma Konumu",
+ "{0} installed.": "{0} yüklendi."
 }
