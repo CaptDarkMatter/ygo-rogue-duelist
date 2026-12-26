@@ -333,7 +333,8 @@ for (const seat of [0, 1]) {
 
     it("c05c6a03: Paralyzing Potion only goes on their monster", () => {
       const make = (theirs) => {
-        const b = board(seat);
+        // Our Main Phase 2: the Potion only stops attacks (cpu-decks forum review Dec 25, w6).
+        const b = board(seat, { phase: 0x100 });
         const potion = b.put("Paralyzing Potion", b.me, L.HAND);
         const mine = b.put("Lord of the Lamp", b.me, L.MZONE);
         const target = theirs && b.put(theirs, b.foe, L.MZONE);

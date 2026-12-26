@@ -51,6 +51,7 @@ const NEGATE_BAIT_SCORE_MARGIN = 20;
 const TYPE_TOKEN = 0x4000;
 const TYPE_FIELD = 0x80000; // a Field Spell
 const TYPE_FLIP = 0x200000;
+const TYPE_EQUIP_SPELL = 0x40002; // TYPE_SPELL | TYPE_EQUIP
 const TYPE_RITUAL_MONSTER = 0x81; // TYPE_MONSTER | TYPE_RITUAL
 const TYPE_RITUAL_SPELL = 0x82; // TYPE_SPELL | TYPE_RITUAL
 // Relic cue hints from passives.py: RELIC_HINT + relic index (the relic acted), RELIC_ASK_HINT + index (it is about to
@@ -1964,6 +1965,22 @@ export class MobileDuel extends DuelEngine {
     if (blowToZero && m.player === 1) this.events.push(this.finalBlow());
     if (m.type === M.TOSS_DICE)
       this.visuals.push({ kind: "dice", results: m.results, player: m.player });
+    // cpu-decks forum review Dec 25 (w3, Mr. Karita): the last dice toss, for Dice Re-Roll's redo choice (smart.diceRedo). A
+    // toss for both players (Dice Jar) comes as two messages in a row, one per player; they are kept together.
+    if (m.type === M.TOSS_DICE) {
+      const code = this.resolvingChain || this.effect?.code || 0,
+        roll = { player: m.player, results: [...(m.results || [])] },
+        last = this.lastDice;
+      if (
+        last?.open &&
+        last.turn === this.turn &&
+        last.code === code &&
+        last.rolls.every((r) => r.player !== m.player)
+      )
+        last.rolls.push(roll);
+      else this.lastDice = { code, turn: this.turn, rolls: [roll], open: true };
+    } else if (this.lastDice?.open && m.type !== M.HINT)
+      this.lastDice.open = false;
     // Time Wizard's toss is shown as its roulette wheel (time-wizard-wheel.js); the result is the same coin.
     // The last coin toss and coin call, for Second Coin Toss's redo choice (smart.coinRedo).
     if (m.type === M.TOSS_COIN)
@@ -3224,6 +3241,7 @@ export class MobileDuel extends DuelEngine {
     if (!card) return false;
     const cardName = this.name(card.code);
     if (this.mushroomKept(card, player, cardName)) return true;
+    if (cardName === "Mucus Yolk" && this.mucusYolkWaits(player)) return true;
     /* cpu-decks forum review 2026-12-14 (dark group, Xaddgx's Wattkid deck): Electric Virus stays in hand for its effect (discard it: take a Machine or Dragon of theirs, which DNA Surgery declaring Machine makes of any monster) while a DNA Surgery is in our hand or Spell & Trap Zone and we have another monster out; it was Set or summoned 46 times beside a Set DNA Surgery. */ if (
       cardName === "Electric Virus" &&
       [...this.query(player, L.HAND), ...this.query(player, L.SZONE)].some(
@@ -3289,6 +3307,31 @@ export class MobileDuel extends DuelEngine {
   // hand, but only while they will hold a Mushroom Man #2 through their turn (its burn is the progress; without it the hold
   // stalled game 32 into a deck-out at 11500 LP), and never for our first Stealth Bird (the other burn). Only a player with
   // a face-up Kaiser Colosseum, or Mushroom Man #2 itself, is affected.
+  // cpu-decks forum review Dec 25 (w5, Xaddgx's Mucus Yolk deck: "only Normal Summon this card if A Legendary Ocean, Umiiruka,
+  // or Umi are face-up on the field, or the AI has an Equip Spell card in its hand", and never Set it). Without them it has
+  // 0 ATK and cannot grow, so it waits in hand while a Umi, A Legendary Ocean or Terraforming is still in our hand or Deck;
+  // it was Set as a 0 DEF wall 27 times in 55 duels and the deck's only win condition died.
+  mucusYolkWaits(player) {
+    const named = (names) => (x) => x && names.includes(this.name(x.code));
+    const oceans = ["Umi", "A Legendary Ocean"];
+    const faceUpOcean = [0, 1].some((side) =>
+      this.query(side, L.SZONE).some((x) => named(oceans)(x) && x.position & 5),
+    );
+    const hand = this.query(player, L.HAND);
+    if (
+      faceUpOcean ||
+      hand.some(
+        (x) =>
+          x &&
+          ((this.data[x.code]?.type || 0) & TYPE_EQUIP_SPELL) ===
+            TYPE_EQUIP_SPELL,
+      )
+    )
+      return false;
+    return [...hand, ...this.query(player, L.DECK)].some(
+      named([...oceans, "Terraforming"]),
+    );
+  }
   mushroomKept(card, player, cardName) {
     if (this.cpuReviewRules?.mushroom === false) return false;
     const mine = this.query(player, L.MZONE).filter(Boolean),
@@ -6255,6 +6298,16 @@ export class MobileDuel extends DuelEngine {
       );
       if (yes) this.coinRedoTurn = { ...this.coinRedoTurn, [p]: this.turn };
       return { type: R.SELECT_EFFECTYN, yes };
+    }
+    // cpu-decks forum review Dec 25 (w3, Mr. Karita): Dice Re-Roll asks after the roll whether to roll again; the default yes
+    // threw away a Dicephoon 5 and winning Dice Jar rolls. Declining keeps the redo for a later roll this turn.
+    if (
+      m.type === M.SELECT_YESNO &&
+      m.description !== undefined &&
+      this.name(Number(BigInt(m.description) >> 20n)) === "Dice Re-Roll"
+    ) {
+      const yes = smart.diceRedo(this.lastDice);
+      if (yes !== null) return { type: R.SELECT_YESNO, yes };
     }
     if (m.type === M.SELECT_EFFECTYN) {
       if (this.effectYesRepeats(m))
