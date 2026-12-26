@@ -4,12 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Stand-ins for the parts of the page that encounter-reveal.js and the question touch.
 const listeners = new Map();
-globalThis.document ??= {
+// The opponent's tile; null once another screen is shown.
+let tileElement;
+globalThis.document = {
   documentElement: {
     classList: { toggle() {}, add() {}, remove() {} },
     style: {},
   },
-  querySelector: () => null,
+  querySelector: () => tileElement,
   querySelectorAll: () => [],
   addEventListener() {},
   createElement: () => ({ style: {}, classList: { add() {} } }),
@@ -39,6 +41,11 @@ const tile = (change = {}, options) =>
 describe("the question on an unknown opponent's tile", () => {
   const redraw = vi.fn();
   beforeEach(() => {
+    tileElement = {
+      contains: () => false,
+      querySelector: () => null,
+      focus() {},
+    };
     closeRevealQuestion();
     redraw.mockClear();
     vi.useFakeTimers({ toFake: ["performance"] });
@@ -77,6 +84,13 @@ describe("the question on an unknown opponent's tile", () => {
     expect(revealAsked()).toBe(false);
     expect(redraw).toHaveBeenCalledTimes(2);
     expect(listeners.has("click")).toBe(false);
+    expect(closeRevealQuestion()).toBe(false);
+  });
+
+  it("does not use up a Back press on another screen", () => {
+    askReveal(OPPONENT, redraw);
+    tileElement = null;
+    expect(revealAsked()).toBe(false);
     expect(closeRevealQuestion()).toBe(false);
   });
 

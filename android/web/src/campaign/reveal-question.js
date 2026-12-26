@@ -7,10 +7,8 @@ const DOUBLE_TAP_MS = 350;
 // The open question: { opponent, redraw(opponent), askedAt }, or null.
 let question = null;
 
-// True while this opponent's tile asks; revealAsked: while any does.
+// True while this opponent's tile asks.
 export const asksReveal = (opponent) => question?.opponent === opponent;
-
-export const revealAsked = () => question !== null;
 
 // The question in full, so it is one text for the translations.
 const questionText = ({ amount, unit }) =>
@@ -20,9 +18,12 @@ const questionText = ({ amount, unit }) =>
 export const revealQuestionMarkup = (cost, attrs, disabled) =>
   `<p>${questionText(cost)}</p><div class="reveal-answers"><button type="button" class="main-action reveal-yes" ${attrs} data-confirmed="1" ${disabled ? "disabled" : ""} aria-label="Reveal">✓</button><button type="button" class="reveal-no" aria-label="Cancel">✕</button></div>`;
 
-// The tile of one opponent under `root`.
-const tileOf = (opponent, root = document) =>
-  root.querySelector(`[data-encounter="${opponent}"] .encounter-hero`);
+// The tile of one opponent on the page.
+const tileOf = (opponent) =>
+  document.querySelector(`[data-encounter="${opponent}"] .encounter-hero`);
+
+// True while a question is on the screen; one left behind on another screen (a hotkey changed it) does not count.
+export const revealAsked = () => !!question && !!tileOf(question.opponent);
 
 // Draws one tile again from fresh markup; nothing happens when the screen was left.
 export function redrawTile(opponent, markup) {
@@ -50,16 +51,17 @@ export function askReveal(opponent, redraw) {
     ?.focus({ preventScroll: true });
 }
 
-// Takes the question back; returns false when none was open. `refocus` puts the selection back on the tile, for the
-// keyboard and controllers.
+// Takes the question back; returns false when none was on the screen. `refocus` puts the selection back on the tile, for
+// the keyboard and controllers.
 export function closeRevealQuestion({ refocus = false } = {}) {
   if (!question) return false;
-  const { opponent, redraw } = question;
+  const { opponent, redraw } = question,
+    onScreen = revealAsked();
   question = null;
   window.removeEventListener("click", onPress, true);
   redraw(opponent);
   if (refocus) tileOf(opponent)?.focus({ preventScroll: true });
-  return true;
+  return onScreen;
 }
 
 // The tick was pressed: true closes the question so the reveal can run, false for the second half of a double tap.
