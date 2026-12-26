@@ -119,10 +119,6 @@
   align-content: start;
   grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
 }
-/* Collection rows keep the tiles' own height on a tall window (Discord 2026-11-28: a maximized PC window stretched them). */
-.collection-nav ~ .cardgrid {
-  align-content: start;
-}
 .deck-preview-overlay > .deck-inspect {
   display: grid;
   grid-template-columns: minmax(80px, 28%) minmax(0, 1fr);

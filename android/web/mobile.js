@@ -207,8 +207,27 @@ releaseEmbeddedOrientation();
 import {
   sortRelicCollection,
   isShadowRelic,
+  relicEffectGroups,
   relicKinds,
 } from "./src/relics/relic-collection.js";
+import { nameOrder, lettersOf } from "./src/collection/letter-index.js";
+import {
+  letterBar,
+  markLetter,
+  watchLetterBar,
+} from "./src/collection/letter-bar.js";
+import {
+  cardListMarkup,
+  startCardList,
+  turnPage,
+} from "./src/collection/card-list.js";
+import {
+  PACK_KINDS,
+  deckKind,
+  groupedList,
+  listGroups,
+  packKind,
+} from "./src/collection/list-groups.js";
 
 import {
   applyCommandUpdate,
@@ -1102,8 +1121,6 @@ const TYPE_EFFECT = 0x20;
 const TYPE_FUSION = 0x40;
 const TYPE_RITUAL = 0x80;
 const TYPE_TOKEN = 0x4000;
-// Collection screen: tiles per page.
-const COLLECTION_PAGE_SIZE = 36;
 // Blood Toll (a shadow relic): shop prices are paid in LP, this many LP per gold.
 const LP_PER_GOLD = 10;
 // EDOPro position bits: POS_FACEUP_ATTACK | POS_FACEUP_DEFENSE.
@@ -3770,7 +3787,6 @@ document.addEventListener("click", async (e) => {
     draftTab = "All";
     renderDraft();
   } else if (key === "collection") {
-    collectionPage = 0;
     renderCollection();
   } else {
     tagUI.deckFilter = "All";
@@ -7031,7 +7047,7 @@ function renderStats() {
 
 // Tab bar of the Collection screens.
 function collectionNavigation(active) {
-  return `<div class="collection-nav">${COLLECTION_TABS.map(([kind, label]) => btn(label, "collection-kind", `data-kind="${kind}"`, kind === active ? "primary" : "")).join("")}</div>`;
+  return `<div class="collection-nav collection-tabs">${COLLECTION_TABS.map(([kind, label]) => btn(label, "collection-kind", `data-kind="${kind}"`, kind === active ? "primary" : "")).join("")}</div>`;
 }
 
 // Achievements sort (user, 2026-11-14): kept per device; sorts within each group.
@@ -7175,7 +7191,6 @@ let collectionKind = "cards",
   relicTab = "Normal Relics",
   relicTabCounts = {},
   collectionQuery = "",
-  collectionPage = 0,
   collectionType = "All types",
   collectionAttribute = "All attributes",
   collectionEffect = "Any effect",
@@ -7239,7 +7254,6 @@ let collectionSort = "Default";
 document.addEventListener("change", (e) => {
   if (e.target.matches("[data-collection-sort]")) {
     collectionSort = e.target.value;
-    collectionPage = 0;
     renderCollection();
   }
 });
@@ -7318,7 +7332,7 @@ const fusedTotal = () => liveFused().length,
       .length;
 // Tab buttons for the relic kinds in the Collection.
 function relicTabButtons() {
-  return `<span class="relic-tabs" role="tablist">${relicKinds.map((kind) => btn(`<span>${kind}</span>${collectionQuery ? ` <small>${relicTabCounts[kind] || 0}</small>` : ""}`, "relic-tab", `data-tab="${kind}" role="tab" aria-selected="${kind === relicTab}"`, kind === relicTab ? "primary" : "")).join("")}</span>${relicTab === "Fused Relics" ? `<small class="registration-progress">${fusedFound()} / ${fusedTotal()} discovered</small>` : ""}`;
+  return `<span class="relic-tabs" role="tablist">${relicKinds.map((kind) => btn(`<span>${kind}</span>${collectionQuery ? ` <small>${relicTabCounts[kind] || 0}</small>` : ""}`, "relic-tab", `data-tab="${kind}" role="tab" aria-selected="${kind === relicTab}"`, kind === relicTab ? "primary" : "")).join("")}</span>`;
 }
 // Collection › My decks (Discord Dec 23, TricMagic; dev: "also allow players to make new custom decks from there"):
 // the saved decks of Free Duels and Watch CPU duel, opened in the deck editor (collection-decks.js).
@@ -7367,126 +7381,263 @@ function renderCollection() {
     renderRunHistory();
     return;
   }
-  let rows =
-    collectionKind === "cards"
-      ? collectionCards().map((cardInfo) => ({
-          id: cardInfo.id,
-          name: cardInfo.name,
-          img: image(cardInfo.id),
-        }))
-      : collectionKind === "packs"
-        ? [
-            ...content.packs.map((pack) => ({
-              id: pack.id,
-              name: pack.name,
-              img: "assets/packs/" + pack.id + ".jpg",
-            })),
-            ...collectionDecks().map((deck) => ({
-              id: "deck:" + deck.id,
-              name: deck.name,
-              img: "assets/decks/" + deck.art + ".jpg",
-            })),
-          ]
-        : Object.entries(content.artifacts)
-            .filter(([id]) => !(content.retiredArtifacts || []).includes(id))
-            .map(([id, relic]) => ({
-              id,
-              name: relic[0],
-              img: relicImage(content.artifactInfo[id].art),
-              locked:
-                (content.fusedRelics || []).includes(id) &&
-                !(state.profile?.fused_relics || []).includes(id),
-            }));
-  if (collectionKind === "packs") {
-    loadActiveFavourites();
-    if (collectionFavouritePacks)
-      rows = rows.filter((row) => isFavouritePack(row.id));
-    if (collectionPackCards) {
-      for (const row of rows)
-        row.matches = String(row.id).startsWith("deck:")
-          ? 0
-          : packFilterCount(content, row.id, collectionPackCards);
-      rows = rows
-        .filter((row) => row.matches)
-        .sort((a, b) => b.matches - a.matches);
-    }
-    rows = favouritesFirst(rows, (row) => row.id);
-  }
-  rows = rows.filter(
-    (row) =>
-      (collectionKind === "cards"
-        ? cardMatchesQuery(card(row.id), collectionQuery)
-        : collectionKind === "relics"
-          ? row.locked
-            ? row.name.toLowerCase().includes(collectionQuery.toLowerCase())
-            : relicMatchesQuery(row.id, collectionQuery)
-          : row.name.toLowerCase().includes(collectionQuery.toLowerCase()) ||
-            (collectionKind === "packs" &&
-              packHoldsCard(row.id, collectionQuery))) &&
-      (collectionKind !== "cards" ||
-        (matchesFilters(
-          card(row.id),
+  if (collectionKind === "packs") renderPackCollection();
+  else if (collectionKind === "relics") renderRelicCollection();
+  else renderCardCollection();
+}
+
+let collectionList = null,
+  collectionListKey = "";
+// Draws a Collection page: tabs, one line of search and filters, the list. Returns where the list stood when the same
+// list was only drawn again (a starred pack, a newly registered card), so it can go back there; else null.
+function drawCollectionPage(tools, list) {
+  const key = JSON.stringify([
+      collectionKind,
+      relicTab,
+      collectionQuery,
+      collectionType,
+      collectionAttribute,
+      collectionRegistration,
+      collectionSort,
+      collectionFavouritePacks,
+      collectionPackCards,
+      deckSearches.collection,
+      currentLanguage(),
+    ]),
+    old = app.querySelector("[data-page-list]"),
+    place =
+      old && key === collectionListKey
+        ? (collectionList?.place() ?? { scrollTop: old.scrollTop })
+        : null;
+  collectionListKey = key;
+  collectionList?.stop();
+  collectionList = null;
+  shell(
+    "Collection",
+    `${collectionNavigation(collectionKind)}<div class="collection-tools">${tools}</div>${list}`,
+  );
+  return place;
+}
+// The search field of a Collection page with its button.
+const collectionSearchField = (placeholder) =>
+  `<span class="collection-search"><input id="collection-search" type="search" placeholder="${placeholder}" aria-label="${placeholder}" value="${esc(collectionQuery)}">${btn("Search", "collection-search")}</span>`;
+const nameMatchesCollection = (name) =>
+  name.toLowerCase().includes(collectionQuery.toLowerCase());
+
+// Collection › Cards: what Sort can compare; ties keep the Default order (Discord, 2026-11-16: Spells and Traps mixed).
+const collectionSorts = {
+  Default: () => 0,
+  Name: (a, b, rank) => rank.get(a.id) - rank.get(b.id),
+  ATK: (a, b) => (b.atk || 0) - (a.atk || 0),
+  DEF: (a, b) => (b.defense || 0) - (a.defense || 0),
+  Level: (a, b) =>
+    (b.level || 0) - (a.level || 0) || (b.atk || 0) - (a.atk || 0),
+};
+const REGISTRATION_FILTERS = ["All cards", "Registered", "Missing"];
+// The cards that pass the search and the filters, sorted.
+function collectionCardRows({ rank }) {
+  const compare = collectionSorts[collectionSort];
+  return collectionCards()
+    .map((cardInfo) => card(cardInfo.id))
+    .filter(
+      (cardInfo) =>
+        cardMatchesQuery(cardInfo, collectionQuery) &&
+        matchesFilters(
+          cardInfo,
           collectionType,
           collectionAttribute,
           "Any effect",
         ) &&
-          matchesSearch(card(row.id), "collection"))),
-  );
-  if (collectionKind === "cards" && collectionRegistration !== "All cards")
-    rows = rows.filter(
-      (row) =>
-        registeredCard(row.id) === (collectionRegistration === "Registered"),
-    );
-  if (collectionKind === "cards")
-    rows.sort(
-      (a, b) =>
-        (collectionSort === "Default"
-          ? 0
-          : collectionSort === "Name"
-            ? a.name.localeCompare(b.name)
-            : collectionSort === "ATK"
-              ? (card(b.id).atk || 0) - (card(a.id).atk || 0)
-              : collectionSort === "DEF"
-                ? (card(b.id).defense || 0) - (card(a.id).defense || 0)
-                : (card(b.id).level || 0) - (card(a.id).level || 0) ||
-                  (card(b.id).atk || 0) - (card(a.id).atk || 0)) ||
-        frameLevelName(card(a.id), card(b.id)),
-    ); // Ties keep the Default order, so Spells and Traps no longer mix (Discord, 2026-11-16).
-  if (collectionKind === "relics") {
-    rows = sortRelicCollection(
-      rows,
-      content.artifacts,
-      content.fusedRelics,
-      content.artifactInfo,
-    ).map((row) =>
-      row.locked ? { ...row, effectGroup: "Not discovered yet" } : row,
-    );
-    relicTabCounts = Object.fromEntries(
-      relicKinds.map((kind) => [
-        kind,
-        rows.filter((row) => row.relicKind === kind).length,
-      ]),
-    );
-    rows = rows
-      .filter((row) => row.relicKind === relicTab)
-      .sort((a, b) => !!a.locked - !!b.locked);
+        matchesSearch(cardInfo, "collection") &&
+        (collectionRegistration === "All cards" ||
+          registeredCard(cardInfo.id) ===
+            (collectionRegistration === "Registered")),
+    )
+    .sort((a, b) => compare(a, b, rank) || frameLevelName(a, b));
+}
+function collectionCardTools(shown) {
+  const all = collectionCards(),
+    registered = all.filter((cardInfo) => registeredCard(cardInfo.id)).length,
+    options = (values, current) =>
+      values
+        .map(
+          (value) =>
+            `<option value="${value}" ${value === current ? "selected" : ""}>${value}</option>`,
+        )
+        .join("");
+  return `${collectionSearchField("Search collection")}${searchButton("collection")}${collectionFilters()}<label>Sort<select data-collection-sort>${options(Object.keys(collectionSorts), collectionSort)}</select></label><select data-collection-filter="registration" aria-label="Registration">${options(REGISTRATION_FILTERS, collectionRegistration)}</select><span class="collection-count">${shown < all.length ? `<small>${shown} cards</small>` : ""}<small class="registration-progress">${registered} / ${all.length} registered</small></span>`;
+}
+// The name is written in the game's language at once: a tile that changed its height later would move the list.
+const collectionCardTile = (id, name) =>
+  `<button class="cardbtn ${registeredCard(id) ? "card-registered" : ""}" data-inspect="${id}"><img loading="lazy" src="${image(id)}">${shinyFoil(id)}<span>${esc(name)}</span></button>`;
+// Collection › Cards: an endless list with a strip of letters beside it (user, 2026-12-25).
+function renderCardCollection() {
+  const order = nameOrder(collectionCards()),
+    rows = collectionCardRows(order),
+    place = drawCollectionPage(
+      collectionCardTools(rows.length),
+      `<div class="collection-body">${cardListMarkup(rows.length ? "" : '<p class="collection-empty">No cards match these filters.</p>')}${letterBar(lettersOf(rows, order))}</div>`,
+    ),
+    letters = app.querySelector(".letter-bar");
+  collectionList = startCardList(app.querySelector("[data-page-list]"), {
+    count: rows.length,
+    tile: (index) =>
+      collectionCardTile(rows[index].id, order.name.get(rows[index].id)),
+    letterAt: (index) =>
+      collectionSort === "Name" ? order.letter.get(rows[index].id) : null,
+    onLetter: (letter) => markLetter(letters, letter),
+    place,
+  });
+  watchLetterBar(letters, showCollectionLetter);
+}
+// Shows the cards of one letter; that needs the list in name order.
+function showCollectionLetter(letter) {
+  if (collectionSort !== "Name") {
+    const onStrip = document.activeElement?.closest?.(".letter-bar");
+    collectionSort = "Name";
+    renderCollection();
+    // The page was drawn anew: the keyboard stays on the letter it pressed.
+    if (onStrip)
+      app
+        .querySelector(`[data-letter="${letter}"]`)
+        ?.focus({ preventScroll: true });
   }
-  /* one sub-tab per relic kind; undiscovered fused relics: one group at the end, so no effect group shows what they do */ const pages =
-    Math.max(1, Math.ceil(rows.length / COLLECTION_PAGE_SIZE));
-  collectionPage = Math.min(collectionPage, pages - 1);
-  shell(
-    "Collection",
-    `<div class="collection-nav">${COLLECTION_TABS.map(([kind, label]) => btn(label, "collection-kind", `data-kind="${kind}"`, kind === collectionKind ? "primary" : "")).join("")}<input id="collection-search" placeholder="${collectionKind === "packs" ? "Search packs or cards" : "Search collection"}" value="${esc(collectionQuery)}">${btn("Search", "collection-search")}${collectionKind === "packs" ? btn('<span aria-hidden="true">★</span> <span>Favourites</span>', "collection-favourite-packs", `aria-pressed="${collectionFavouritePacks}"`, collectionFavouritePacks ? "primary" : "") + packCardsFilter() : ""}${collectionKind === "cards" ? searchButton("collection") + collectionFilters() + `<label>Sort<select data-collection-sort>${["Default", "Name", "ATK", "DEF", "Level"].map((sort) => `<option value="${sort}" ${sort === collectionSort ? "selected" : ""}>${sort}</option>`).join("")}</select></label><label>Registration<select data-collection-filter="registration">${["All cards", "Registered", "Missing"].map((x) => `<option value="${x}" ${x === collectionRegistration ? "selected" : ""}>${x}</option>`).join("")}</select></label><small class="registration-progress">${collectionCards().filter((cardInfo) => registeredCard(cardInfo.id)).length} / ${collectionCards().length} registered</small>` : ""}${collectionKind === "relics" ? relicTabButtons() : ""}</div><div class="scroll cardgrid">${collectionKind === "packs" && collectionFavouritePacks && !rows.length ? '<p class="collection-empty">No favourite packs yet. Tap ☆ on a pack here or in the shop.</p>' : ""}${rows
-      .slice(collectionPage * COLLECTION_PAGE_SIZE, (collectionPage + 1) * 36)
-      .map(
-        (row, index) =>
-          `${collectionKind === "relics" && (index === 0 || rows[collectionPage * COLLECTION_PAGE_SIZE + index - 1].relicKind !== row.relicKind || rows[collectionPage * COLLECTION_PAGE_SIZE + index - 1].effectGroup !== row.effectGroup) ? `<h3 class="relic-group-heading">${row.effectGroup}</h3>` : ""}${collectionKind === "packs" && !String(row.id).startsWith("deck:") ? `<div class="collection-pack${isFavouritePack(row.id) ? " favourite-pack" : ""}">` : ""}${row.locked ? `<div class="cardbtn relic-undiscovered" title="Not discovered yet"><div class="collection-relic-art">${relicArtwork(row.img, 'loading="lazy"')}</div><span>${esc(row.name)}</span></div>` : `<button class="cardbtn ${collectionKind === "cards" && registeredCard(row.id) ? "card-registered" : ""}" ${collectionKind === "cards" ? `data-inspect="${row.id}"` : `data-do="collection-item" data-id="${row.id}"`}>${collectionKind === "relics" ? `<div class="collection-relic-art">${relicArtwork(row.img)}</div>` : `<img loading="lazy" src="${row.img}">${collectionKind === "cards" ? shinyFoil(row.id) : ""}`}<span>${esc(row.name)}</span>${row.matches ? `<small class="pack-match-count" title="Matching cards in this pack">${row.matches}</small>` : ""}</button>`}${collectionKind === "packs" && !String(row.id).startsWith("deck:") ? packStar(row.id, row.name, "collection-pack-fav") + "</div>" : ""}`,
-      )
-      .join(
-        "",
-      )}</div><footer>${btn("Previous", "collection-prev", collectionPage ? "" : "disabled")} ${rows.length} entries · ${collectionPage + 1} / ${pages} ${btn("Next", "collection-next", collectionPage + 1 < pages ? "" : "disabled")}</footer>`,
+  collectionList?.showLetter(letter);
+}
+
+// Draws a Collection page whose tiles stand under headings, with a button per heading on top.
+function drawGroupedPage(tools, groups, tile, barName, empty) {
+  const place = drawCollectionPage(
+      tools,
+      groupedList(groups, tile, barName, empty),
+    ),
+    list = app.querySelector("[data-page-list]");
+  if (place) list.scrollTop = place.scrollTop;
+  watchJumpBar(list.querySelector(".jump-bar"));
+}
+// The boosters and preconstructed decks that pass the search and the filters, each with its kind as its group.
+function collectionPackRows() {
+  loadActiveFavourites();
+  const rows = [
+    ...content.packs.map((pack) => ({
+      id: pack.id,
+      name: pack.name,
+      img: `assets/packs/${pack.id}.jpg`,
+      group: isFavouritePack(pack.id) ? "Favourite packs" : packKind(pack),
+      matches: collectionPackCards
+        ? packFilterCount(content, pack.id, collectionPackCards)
+        : 0,
+    })),
+    ...collectionDecks().map((deck) => ({
+      id: "deck:" + deck.id,
+      name: deck.name,
+      img: `assets/decks/${deck.art}.jpg`,
+      group: deckKind(deck),
+      deck: true,
+      matches: 0,
+    })),
+  ].filter(
+    (row) =>
+      (!collectionFavouritePacks || isFavouritePack(row.id)) &&
+      (!collectionPackCards || row.matches) &&
+      (nameMatchesCollection(row.name) ||
+        packHoldsCard(row.id, collectionQuery)),
+  );
+  return rows.sort((a, b) => b.matches - a.matches);
+}
+function collectionPackTile(row) {
+  const tile = `<button class="cardbtn" data-do="collection-item" data-id="${row.id}"><img loading="lazy" src="${row.img}"><span>${esc(row.name)}</span>${row.matches ? `<small class="pack-match-count" title="Matching cards in this pack">${row.matches}</small>` : ""}</button>`;
+  return row.deck
+    ? tile
+    : `<div class="collection-pack${isFavouritePack(row.id) ? " favourite-pack" : ""}">${tile}${packStar(row.id, row.name, "collection-pack-fav")}</div>`;
+}
+// Collection › Packs.
+function renderPackCollection() {
+  drawGroupedPage(
+    `${collectionSearchField("Search packs or cards")}${btn('<span aria-hidden="true">★</span> <span>Favourites</span>', "collection-favourite-packs", `aria-pressed="${collectionFavouritePacks}"`, collectionFavouritePacks ? "primary" : "")}${packCardsFilter()}`,
+    listGroups(collectionPackRows(), PACK_KINDS),
+    collectionPackTile,
+    "Kinds of packs",
+    `<p class="collection-empty">${collectionFavouritePacks ? "No favourite packs yet. Tap ☆ on a pack here or in the shop." : "No packs match."}</p>`,
   );
 }
+
+// Undiscovered fused relics: one group at the end, so no effect group shows what they do.
+const UNDISCOVERED = "Not discovered yet";
+// The relics that pass the search, each with its effect group; counts them per relic tab on the way.
+function collectionRelicRows() {
+  const fused = content.fusedRelics || [],
+    found = state.profile?.fused_relics || [],
+    rows = sortRelicCollection(
+      Object.entries(content.artifacts)
+        .filter(([id]) => !(content.retiredArtifacts || []).includes(id))
+        .map(([id, relic]) => ({
+          id,
+          name: relic[0],
+          locked: fused.includes(id) && !found.includes(id),
+        }))
+        .filter((row) =>
+          row.locked
+            ? nameMatchesCollection(row.name)
+            : relicMatchesQuery(row.id, collectionQuery),
+        ),
+      content.artifacts,
+      fused,
+      content.artifactInfo,
+    );
+  relicTabCounts = Object.fromEntries(
+    relicKinds.map((kind) => [
+      kind,
+      rows.filter((row) => row.relicKind === kind).length,
+    ]),
+  );
+  return rows
+    .filter((row) => row.relicKind === relicTab)
+    .map((row) => ({
+      ...row,
+      group: row.locked ? UNDISCOVERED : row.effectGroup,
+    }));
+}
+function collectionRelicTile({ id, name, locked }) {
+  const art = `<div class="collection-relic-art">${relicArtwork(relicImage(content.artifactInfo[id].art), 'loading="lazy"')}</div><span>${esc(name)}</span>`;
+  return locked
+    ? `<div class="cardbtn relic-undiscovered" title="Not discovered yet">${art}</div>`
+    : `<button class="cardbtn" data-do="collection-item" data-id="${id}">${art}</button>`;
+}
+// Collection › Relics: one sub-tab per relic kind.
+function renderRelicCollection() {
+  const groups = listGroups(collectionRelicRows(), [
+    ...relicEffectGroups,
+    UNDISCOVERED,
+  ]);
+  drawGroupedPage(
+    `${relicTabButtons()}${collectionSearchField("Search relics")}${relicTab === "Fused Relics" ? `<span class="collection-count"><small class="registration-progress">${fusedFound()} / ${fusedTotal()} discovered</small></span>` : ""}`,
+    groups,
+    collectionRelicTile,
+    "Kinds of relics",
+    '<p class="collection-empty">No matching relics.</p>',
+  );
+}
+// Turns the page of an endless Collection list: Page Up, Page Down, Home and End, and a controller's triggers.
+// Returns the first tile then on show, so a controller's selection can go there.
+function turnCollectionPage(direction) {
+  const list = !modal.open && app.querySelector("[data-page-list]");
+  return list ? turnPage(list, direction) : null;
+}
+const PAGE_KEYS = { PageUp: -1, PageDown: 1 };
+document.addEventListener("keydown", (e) => {
+  const list = !modal.open && app.querySelector("[data-page-list]");
+  if (!list || e.target.matches?.("input,select,textarea")) return;
+  if (PAGE_KEYS[e.key]) turnPage(list, PAGE_KEYS[e.key]);
+  else if (e.key === "Home")
+    collectionList ? collectionList.showStart() : (list.scrollTop = 0);
+  else if (e.key === "End")
+    collectionList
+      ? collectionList.showEnd()
+      : (list.scrollTop = list.scrollHeight);
+  else return;
+  e.preventDefault();
+});
 
 let tutorialPage = 0,
   tutorialReturn = "title";
@@ -15975,7 +16126,6 @@ async function action(a, el = { dataset: {} }, silent = false) {
   // Toggles the Collection's favourite-packs-only view.
   if (a === "collection-favourite-packs") {
     collectionFavouritePacks = !collectionFavouritePacks;
-    collectionPage = 0;
     renderCollection();
     return;
   }
@@ -17089,7 +17239,6 @@ async function action(a, el = { dataset: {} }, silent = false) {
   // Switches the relic tab of the Collection.
   if (a === "relic-tab") {
     relicTab = el.dataset.tab;
-    collectionPage = 0;
     renderCollection();
     return;
   }
@@ -17123,7 +17272,6 @@ async function action(a, el = { dataset: {} }, silent = false) {
   // Switches the Collection tab.
   if (a === "collection-kind") {
     collectionKind = el.dataset.kind;
-    collectionPage = 0;
     renderCollection();
     return;
   }
@@ -17134,16 +17282,9 @@ async function action(a, el = { dataset: {} }, silent = false) {
     renderStats();
     return;
   }
-  // Applies the Collection search text and shows the first page.
+  // Applies the Collection search text.
   if (a === "collection-search") {
     collectionQuery = document.querySelector("#collection-search").value;
-    collectionPage = 0;
-    renderCollection();
-    return;
-  }
-  // Collection page buttons.
-  if (a === "collection-prev" || a === "collection-next") {
-    collectionPage += a === "collection-next" ? 1 : -1;
     renderCollection();
     return;
   }
@@ -19060,7 +19201,6 @@ document.addEventListener("input", (e) => {
     const focused = document.activeElement === box,
       at = [box.selectionStart, box.selectionEnd];
     collectionQuery = box.value;
-    collectionPage = 0;
     renderCollection();
     const next = document.querySelector("#collection-search");
     if (!focused || !next) return;
@@ -20553,7 +20693,7 @@ function collectionFilters() {
   ]
     .map(
       ([key, value, choices]) =>
-        `<label>${key}<select data-collection-filter="${key}">${choices.map((x) => `<option value="${x}" ${x === value ? "selected" : ""}>${x}</option>`).join("")}</select></label>`,
+        `<select data-collection-filter="${key}" aria-label="${key}">${choices.map((x) => `<option value="${x}" ${x === value ? "selected" : ""}>${x}</option>`).join("")}</select>`,
     )
     .join("");
 }
@@ -20567,7 +20707,6 @@ document.addEventListener("change", (e) => {
   if (key === "effect") collectionEffect = e.target.value;
   if (key === "registration") collectionRegistration = e.target.value;
   if (key === "pack-cards") collectionPackCards = e.target.value;
-  collectionPage = 0;
   renderCollection();
 });
 
@@ -21197,7 +21336,7 @@ function renderRunHistory() {
   const rows = state.history || state.profile.run_history || [];
   shell(
     "Collection",
-    `<div class="collection-nav">${COLLECTION_TABS.map(([kind, label]) => btn(label, "collection-kind", `data-kind="${kind}"`, kind === "history" ? "primary" : "")).join("")}</div><div class="history-views">${[
+    `${collectionNavigation("history")}<div class="history-views">${[
       ["runs", "Runs"],
       ["records", "Records"],
     ]
@@ -21252,7 +21391,6 @@ document.addEventListener("click", (e) => {
   if (x && ["draft", "collection"].includes(x.dataset.effectSearchClear)) {
     clearSearch(x.dataset.effectSearchClear);
     if (x.dataset.effectSearchClear === "draft") resetDraftFilters();
-    collectionPage = 0;
     screen === "draft" ? renderDraft() : renderCollection();
     return;
   }
@@ -21264,7 +21402,6 @@ document.addEventListener("click", (e) => {
       ? state.run.pool.map(card)
       : content.cards,
     () => {
-      collectionPage = 0;
       screen === "draft" ? renderDraft() : renderCollection();
     },
   );
@@ -23194,7 +23331,7 @@ const padControl = installGamepad({
       )
         ? [[["lb", "rb"], "Tabs"]]
         : [],
-      pages = area.querySelector('[data-do="collection-next"],.card-nav-next')
+      pages = area.querySelector("[data-page-list],.card-nav-next")
         ? [[["lt", "rt"], "Page"]]
         : [];
     if (top)
@@ -23412,15 +23549,14 @@ const padControl = installGamepad({
   },
   // RB / LB: the next and previous tab (Settings, Collection, Stats, the deck editor's card kinds, windows with tabs).
   tabs: (dir, from) => !busy && stepTab(dir, from),
-  // RT / LT: the next and previous page (Collection pages, the card window's Previous / Next).
-  page: (dir) =>
-    !busy &&
-    pressVisible(
-      dir > 0
-        ? '[data-do="collection-next"],.card-nav-next'
-        : '[data-do="collection-prev"],.card-nav-prev',
-      modal.open ? modal : app,
-    ),
+  // RT / LT: the next and previous page (a screen of the Collection's list, the card window's Previous / Next).
+  // Returns the tile to select, if the page has one.
+  page: (dir) => {
+    if (busy) return null;
+    if (modal.open)
+      pressVisible(dir > 0 ? ".card-nav-next" : ".card-nav-prev", modal);
+    return turnCollectionPage(dir);
+  },
 });
 
 installMouseDetails(
