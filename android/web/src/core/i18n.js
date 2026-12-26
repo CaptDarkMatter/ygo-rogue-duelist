@@ -265,8 +265,19 @@ export function randomCardText(text) {
   if (whole !== undefined) return whole;
   return randomText(fullText) ?? fullText;
 }
-// The translation of one whitespace-normalized text run, or undefined. Order: exact entry, the " — " tail rule,
-// the "{0}" patterns (heaviest first), then fallback(). Results are memoized (cleared past 20,000 entries).
+// A coin bonus of the reward screen, "+8 Win without taking damage" (juice.js rewardText): amount, then a label of two
+// or more words. A single word is a unit ("+2 cards") and keeps its pattern, as some languages put the unit first.
+const COIN_LINE = /^(\+[\d,]+ )(\S+ .+)$/;
+// The translation of a coin bonus whose label has its own entry, or undefined. Tried before the patterns: "{0} damage"
+// and "{0} turns" took the label's first words as their value and left them in English.
+function coinLine(text) {
+  const [, amount, label] = COIN_LINE.exec(text) ?? [];
+  const translation = label && exact(label);
+  return translation && amount + translation;
+}
+// The translation of one whitespace-normalized text run, or undefined. Order: exact entry, the " — " tail rule, a coin
+// bonus's label, the "{0}" patterns (heaviest first), then fallback(). Results are memoized (cleared past 20,000
+// entries).
 function lookup(text) {
   if (keptEnglish.has(text)) {
     // a whole translation (a real card's own text), or the randomized-card table; never a partial one
@@ -287,6 +298,8 @@ function lookup(text) {
       translation = (lookup(head) ?? head) + " " + tail;
     }
   }
+  if (translation === undefined && text.startsWith("+"))
+    translation = coinLine(text);
   if (translation === undefined) {
     for (const pattern of patterns) {
       if (pattern.anchor && !text.includes(pattern.anchor)) continue;
@@ -294,11 +307,10 @@ function lookup(text) {
       if (!match) continue;
       translation = pattern.local.replace(/\{(\d+)\}/g, (_, number) => {
         const value = (match[pattern.order.indexOf(+number) + 1] ?? "").trim();
-        return value === "s"
-          ? ""
-          : value === text
-            ? value
-            : (lookup(value) ?? value);
+        if (value === "s") return "";
+        // A number has nothing to translate, and "7" is also a card, written "７" in Japanese.
+        if (value === text || !LETTER.test(value)) return value;
+        return lookup(value) ?? value;
       });
       break;
     }
