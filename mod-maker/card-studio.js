@@ -22,6 +22,15 @@ import {
 import { renderCard, renderCardJPEG, swapCardArt } from "./card-art.js";
 import { gameURL } from "./test-in-game.js";
 import { tokenText } from "./tokens.js";
+import {
+  NO_VERB_FIRST,
+  isModBlock,
+  joinSteps,
+  say,
+  setModBlockHelpers,
+  specOf,
+  withDuration,
+} from "./mod-block-text.js";
 import { cpuSection } from "./cpu-hints-editor.js";
 import { chainAskBox } from "./chain-ask.js";
 import {
@@ -246,6 +255,9 @@ const TO_VERB = {
   grave: "send",
   deck: "shuffle",
   decktop: "place",
+  deckbottom: "place",
+  banish_down: "banish",
+  give: "give control of",
   facedown: "turn face-down",
   defense: "change to Defense Position",
   attack: "change to Attack Position",
@@ -259,6 +271,9 @@ const TO_DEST = {
   grave: " to the GY",
   deck: " into the Deck",
   decktop: " on top of the Deck",
+  deckbottom: " on the bottom of the Deck",
+  banish_down: " face-down",
+  give: " to the other player",
 };
 const PILES = ["gy", "deck", "banished", "deck_gy"];
 // True when the card moves from the GY, Deck or banished pile to the hand: the text says "add" instead of "return".
@@ -351,6 +366,9 @@ function moveSelectText(block) {
       banish: `banish ${filter}`,
       deck: `shuffle ${filter} into the Deck`,
       decktop: `place ${filter} on top of the Deck`,
+      deckbottom: `place ${filter} on the bottom of the Deck`,
+      banish_down: `banish ${filter} face-down`,
+      give: `give control of ${filter} to the other player`,
       destroy: `destroy ${filter}`,
       facedown: `change ${filter} to face-down Defense Position`,
       defense: `change ${filter} to Defense Position`,
@@ -369,6 +387,18 @@ const bareFilter = (f) =>
       /\s+(?:from|in) (?:your|the) (?:hand|Deck|GY|Graveyard|banished cards)(?:,? (?:or|and\/or|and)? ?(?:your )?(?:hand|Deck|GY|Graveyard|banished cards))*$/,
       "",
     );
+// What a targeted ATK/DEF change does (randomizer._stat_effect_text): "it gains 500 ATK", "its DEF becomes 0".
+function statEffectText(block) {
+  const amount = Number(block.n) || 0,
+    stat = block.stat || "ATK",
+    mode = block.mode;
+  if (mode === "set") return `its ${stat} becomes ${amount}`;
+  if (mode === "half") return "its original ATK becomes half its original ATK";
+  if (mode === "sub" || amount < 0)
+    return `it loses ${Math.abs(amount)} ${stat}`;
+  if (mode === "add" || amount > 0) return `it gains ${amount} ${stat}`;
+  return "changes its stats";
+}
 // Fills a block's text template with its parameters, as the game's randomizer._fmt does (the preview only; the game writes the real text).
 function fillBlock(text, block) {
   if (block.k === "move_select") return moveSelectText(block);
@@ -436,6 +466,7 @@ function fillBlock(text, block) {
             : " monster" + (count > 1 ? "s" : "")),
       verb: FROM_PILE(block) ? "add" : TO_VERB[block.to] || "destroy",
       stat: block.stat || "ATK",
+      effect: statEffectText(block),
       extreme:
         { high: "highest", low: "lowest" }[block.extreme] ||
         block.extreme ||
@@ -634,37 +665,49 @@ const oneShot = (card) =>
 // A card's whole text when the mod leaves it empty: its Fusion Materials or Ritual line, then its effects.
 export const cardText = (card) =>
   [summonText(card), effectText(card.effects, card)].filter(Boolean).join("\n");
+// A block's row in game-data.json.
+const blockDef = (category, key) =>
+  game.blocks[category]?.find((def) => def.key === key);
+// One block in words: its text, or with field "tclause" its target ("target 1 monster on the field").
+function blockWords(category, block, field = "text") {
+  const meta = blockDef(category, block.k);
+  if (specOf(block)) return modBlockWords(meta, block, field);
+  let text = fillBlock(
+    meta?.[field] || (field === "text" ? block.k : ""),
+    block,
+  ).replace(/\b(\d+) \1\b/g, "$1");
+  // Movement blocks name only the verb ("return it"): where the card goes comes from the block's own setting.
+  // No "except" filter: the game destroys all other cards on the field (randomizer.lua; Puddin' on Discord, Dec 11: Demise).
+  if (
+    category === "acts" &&
+    field === "text" &&
+    block.k === "destroy_all_except_sel" &&
+    !String(block.filter || "").trim()
+  )
+    text = "destroy all other cards on the field";
+  if (
+    category === "acts" &&
+    field === "text" &&
+    meta?.example &&
+    block.to &&
+    !text.includes(TO_DEST[block.to] || "\n") &&
+    !/ to (the|your|its owner's) (hand|GY)| into (the|your|its owner's) Deck| on top of/.test(
+      text,
+    )
+  )
+    text += FROM_PILE(block) ? " to your hand" : TO_DEST[block.to] || "";
+  return tokenText(withDuration(text, block), block);
+}
+// The Mod Maker's own blocks, and older ones with a setting they gained, say their settings themselves. An always-on one
+// is a sentence.
+function modBlockWords(meta, block, field) {
+  const text = field === "tclause" && !meta?.tclause ? "" : say(block, field);
+  return isAlways(block) ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+setModBlockHelpers({ words: blockWords });
 // The text the game would write for a card's effect blocks, as a preview.
 export function effectText(effects, card) {
-  const blockDef = (category, key) =>
-    game.blocks[category]?.find((def) => def.key === key);
-  const fill = (category, block, field = "text") => {
-    const meta = blockDef(category, block.k);
-    let text = fillBlock(
-      meta?.[field] || (field === "text" ? block.k : ""),
-      block,
-    ).replace(/\b(\d+) \1\b/g, "$1");
-    // Movement blocks name only the verb ("return it"): where the card goes comes from the block's own setting.
-    // No "except" filter: the game destroys all other cards on the field (randomizer.lua; Puddin' on Discord, Dec 11: Demise).
-    if (
-      category === "acts" &&
-      field === "text" &&
-      block.k === "destroy_all_except_sel" &&
-      !String(block.filter || "").trim()
-    )
-      text = "destroy all other cards on the field";
-    if (
-      category === "acts" &&
-      field === "text" &&
-      meta?.example &&
-      block.to &&
-      !/ to (the|your|its owner's) (hand|GY)| into (the|your|its owner's) Deck| on top of/.test(
-        text,
-      )
-    )
-      text += FROM_PILE(block) ? " to your hand" : TO_DEST[block.to] || "";
-    return tokenText(text, block);
-  };
+  const fill = blockWords;
   const part = (category, list) =>
     (list || []).map((block) => fill(category, block)).filter(Boolean);
   // As the game writes it (randomizer._deal_text): costs and the first action's target before the semicolon ("Target 1
@@ -683,6 +726,7 @@ export function effectText(effects, card) {
             : fill("acts", block),
         )
         .filter(Boolean),
+      steps: list || [],
     };
   };
   const order = { rule: 0, continuous: 1, activated: 2 };
@@ -738,23 +782,44 @@ export function effectText(effects, card) {
                 ).replace(/\.$/, ""),
         )
         .filter(Boolean);
-      const conds = part("conds", effect.conds),
+      // A timing opens the sentence ("When ...:"); a condition follows it ("..., if ...:"), or stands alone before the
+      // effect of a card used once ("Activate only if ....") and before an always-on one ("While ..., ...").
+      const isTiming = (cond) => blockDef("conds", cond.k)?.event;
+      const alwaysOn = isAlways((effect.acts || [])[0]);
+      const conds = part("conds", (effect.conds || []).filter(isTiming)),
+        states = joinAnd(
+          part(
+            "conds",
+            (effect.conds || []).filter((cond) => !isTiming(cond)),
+          ),
+        ),
+        statesFirst =
+          states && !alwaysOn && oneShot(card) && !conds.length
+            ? `Activate only if ${states}. `
+            : "",
         costs = part("costs", effect.costs),
-        { target, acts } = actText(ownActs),
+        { target, acts, steps } = actText(ownActs),
         others = part("others", rest);
       const pre =
         costs.join(", ") + (costs.length && target ? ", then " : "") + target;
-      let effects = [...acts, ...others].join(", then ");
+      let effects = [
+        acts.length === steps.length
+          ? joinSteps(steps, acts)
+          : acts.join(", then "),
+        ...others,
+      ]
+        .filter(Boolean)
+        .join(", then ");
       if (wrap)
         effects = wrapText(
           wrap,
           effect.acts || [],
           effects,
           (list) =>
-            (list || [])
-              .map((block) => fill("acts", block))
-              .filter(Boolean)
-              .join(", then "),
+            joinSteps(
+              list || [],
+              (list || []).map((block) => fill("acts", block)),
+            ),
           (list) => part("costs", list),
         );
       // After "When ...:" the effect starts with a capital, as on real cards ("FLIP: Target 1 monster ...").
@@ -764,6 +829,7 @@ export function effectText(effects, card) {
       const leads = [
         ...(limitKeys.includes("opt") ? ["Once per turn"] : []),
         ...(conds.length ? [conds.join(", ")] : []),
+        ...(states && !alwaysOn && !statesFirst ? ["if " + states] : []),
       ];
       let body = (pre ? pre + "; " : "") + effects,
         lead = leads.length
@@ -796,6 +862,7 @@ export function effectText(effects, card) {
             "the",
             "at",
           ].includes(first) ||
+            (isModBlock(steps[0]?.k) && NO_VERB_FIRST.includes(first)) ||
             /^\d/.test(first))
         )
           body = "activate this effect; " + effects;
@@ -813,9 +880,13 @@ export function effectText(effects, card) {
             ": ";
           body = when[2];
         }
-        if (!once && !forced) body = "You can " + lowFirst(body);
+        const setsFirst = body.startsWith("Set ") && isModBlock(steps[0]?.k);
+        if (!once && !forced)
+          body = "You can " + (setsFirst ? body : lowFirst(body));
       }
-      let text = lead + body.charAt(0).toUpperCase() + body.slice(1);
+      if (states && alwaysOn) body = `While ${states}, ${lowFirst(body)}`;
+      let text =
+        statesFirst + lead + body.charAt(0).toUpperCase() + body.slice(1);
       text = text.charAt(0).toUpperCase() + text.slice(1);
       if (text && !/[.!]$/.test(text)) text += ".";
       if (!body.trim()) text = "";

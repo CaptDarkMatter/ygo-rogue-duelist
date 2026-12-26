@@ -17,6 +17,7 @@ import re
 from collections import Counter, defaultdict
 
 import game_path
+import mod_blocks
 from game_types import Card, Rng
 
 ROOT = game_path.ROOT
@@ -13480,7 +13481,12 @@ _TOGGLE_WORDS = (
 
 def _fmt(text: str, p, card: Card):
     """A block's text with the values of piece p filled in; a mod's token wording is applied last."""
+    spec = mod_blocks.spec_of(p)
+    if spec:  # an older block with a new setting has a text of its own for it
+        text = text if p["k"] in mod_blocks.BLOCKS else spec["text"]
+        return mod_blocks.say(text, mod_blocks.filled(p), spec)
     out = _token_text(_fmt_base(text, p, card), p)
+    out = mod_blocks.with_duration(out, p)
     if p.get("to") == "toggle" and not p.get("verb"):
         for rx, sub in _TOGGLE_WORDS:
             out = rx.sub(sub, out)
@@ -13607,7 +13613,7 @@ def _fmt_base(text: str, p, card: Card):
                 p.get("extreme"), "highest"
             ),
             stat=p.get("stat", "ATK"),
-            duration_text=STAT_DURATIONS.get(
+            duration_text=mod_blocks.DURATIONS["words"].get(
                 p.get("duration"), STAT_DURATIONS["end_phase"]
             ),
             constraint=p.get("constraint", ""),
@@ -13625,6 +13631,9 @@ def _fmt_base(text: str, p, card: Card):
                 "banish": "banish",
                 "deck": "shuffle",
                 "decktop": "place",
+                "deckbottom": "place",
+                "banish_down": "banish",
+                "give": "give control of",
                 "facedown": "turn face-down",
                 "defense": "change to Defense Position",
                 "attack": "change to Attack Position",
@@ -13895,6 +13904,9 @@ def _move_select_text(p):
         "banish": f"banish {filter_text}",
         "deck": f"shuffle {filter_text} into the Deck",
         "decktop": f"place {filter_text} on top of the Deck",
+        "deckbottom": f"place {filter_text} on the bottom of the Deck",
+        "banish_down": f"banish {filter_text} face-down",
+        "give": f"give control of {filter_text} to the other player",
         "destroy": f"destroy {filter_text}",
         "facedown": f"change {filter_text} to face-down Defense Position",
         "defense": f"change {filter_text} to Defense Position",
@@ -14004,9 +14016,13 @@ def _act_text(p, card: Card, mult: bool = False, no_attack_clause: bool = True):
         "deck": " into the Deck",
         "grave": " to the GY",
         "decktop": " on top of the Deck",
+        "deckbottom": " on the bottom of the Deck",
+        "banish_down": " face-down",
+        "give": " to the other player",
     }.get(p.get("to"))
     if (
         dest
+        and dest not in out
         and meta.get("templates")
         and not re.search(
             r" to (?:the|your|its owner\'s) (hand|GY)| into (?:the|your|its owner\'s) Deck| on top of",
@@ -14016,6 +14032,9 @@ def _act_text(p, card: Card, mult: bool = False, no_attack_clause: bool = True):
         out += dest
     # Real-card block texts are written as sentences; inside "..., then ..." they start lower-case (not a name or Type).
     word = out.split(" ")[0] if out else ""
+    # A Mod Maker block is written lower-case already; an always-on one is a sentence.
+    if mod_blocks.spec_of(p):
+        return out[:1].upper() + out[1:] if p["k"] in AURAS else out
     if (
         p["k"] not in AURAS
         and word[:1].isupper()
@@ -14195,7 +14214,9 @@ def effect_text(card: Card):
             not one_shot
             and not pre
             and (
-                first
+                first in mod_blocks.NO_VERB_FIRST
+                and acts[0]["k"] in mod_blocks.BLOCKS
+                or first
                 in (
                     "this",
                     "your",
@@ -14242,7 +14263,8 @@ def effect_text(card: Card):
             )
             body = when.group(2)
         if not one_shot and not forced:
-            body = "You can " + lower_first(body)
+            set_first = body.startswith("Set ") and acts[0]["k"] in mod_blocks.BLOCKS
+            body = "You can " + (body if set_first else lower_first(body))
         # After "When ...:" the effect starts with a capital, as on real cards ("...: Destroy it.").
         lines.append(prefix + capitalize(body).rstrip(".") + ".")
         what = "card" if one_shot else "effect"
@@ -15279,6 +15301,27 @@ def card_script(card: Card):
     return script
 
 
+def _piece_bits(piece):
+    """The piece with its Types and Attributes as engine bits instead of names."""
+    if isinstance(piece.get("race"), str):
+        piece["race"] = RACES.get(piece["race"], 0)
+    if isinstance(piece.get("exclude_race"), str):
+        piece["exclude_race"] = RACES.get(piece["exclude_race"], 0)
+    if isinstance(piece.get("races"), list):
+        piece["race"] = sum(RACES.get(race_name, 0) for race_name in piece.pop("races"))
+    if isinstance(piece.get("attr"), str):
+        piece["attr"] = ATTRIBUTES.get(piece["attr"], 0)
+    if isinstance(piece.get("tk_race"), str):
+        piece["tk_race"] = RACES.get(piece["tk_race"], 0)
+    if isinstance(piece.get("tk_attr"), str):
+        piece["tk_attr"] = ATTRIBUTES.get(piece["tk_attr"], 0)
+    if isinstance(piece.get("attrs"), list):
+        piece["attr"] = sum(
+            ATTRIBUTES.get(attr_name, 0) for attr_name in piece.pop("attrs")
+        )
+    return piece
+
+
 def _deal_script(card: Card) -> str:
     """The Lua script of a dealt card: a table of its effects (Types and Attributes as engine bits) for
     Randomizer.BuildReal."""
@@ -15288,32 +15331,24 @@ def _deal_script(card: Card) -> str:
             category: [dict(piece) for piece in effect.get(category, [])]
             for category in CATEGORIES
         }
-        for piece in [
-            piece for category in CATEGORIES for piece in engine_effect[category]
-        ] + [
-            outcome
-            for wrap in engine_effect["others"]
-            for outcome in wrap.get("tails_acts", [])
-            + [act for band in wrap.get("bands", []) for act in band["acts"]]
-        ]:
-            if isinstance(piece.get("race"), str):
-                piece["race"] = RACES.get(piece["race"], 0)
-            if isinstance(piece.get("exclude_race"), str):
-                piece["exclude_race"] = RACES.get(piece["exclude_race"], 0)
-            if isinstance(piece.get("races"), list):
-                piece["race"] = sum(
-                    RACES.get(race_name, 0) for race_name in piece.pop("races")
-                )
-            if isinstance(piece.get("attr"), str):
-                piece["attr"] = ATTRIBUTES.get(piece["attr"], 0)
-            if isinstance(piece.get("tk_race"), str):
-                piece["tk_race"] = RACES.get(piece["tk_race"], 0)
-            if isinstance(piece.get("tk_attr"), str):
-                piece["tk_attr"] = ATTRIBUTES.get(piece["tk_attr"], 0)
-            if isinstance(piece.get("attrs"), list):
-                piece["attr"] = sum(
-                    ATTRIBUTES.get(attr_name, 0) for attr_name in piece.pop("attrs")
-                )
+        for category in CATEGORIES:
+            engine_effect[category] = [
+                mod_blocks.engine_piece(piece, _piece_bits)
+                for piece in engine_effect[category]
+            ]
+        for wrap in engine_effect["others"]:
+            if wrap.get("tails_acts"):
+                wrap["tails_acts"] = [
+                    mod_blocks.engine_piece(piece, _piece_bits)
+                    for piece in wrap["tails_acts"]
+                ]
+            for band in wrap.get("bands", []):
+                for category in ("acts", "costs", "limits"):
+                    if band.get(category):
+                        band[category] = [
+                            mod_blocks.engine_piece(piece, _piece_bits)
+                            for piece in band[category]
+                        ]
         rand["effects"].append(engine_effect)
     if card.get("materials"):
         rand["mats"] = [
@@ -15332,7 +15367,8 @@ def _deal_script(card: Card) -> str:
     return (
         f"--{card['name']} (randomized card, dealt by randomizer.py)\n"
         'if not Randomizer then Duel.LoadScript("randomizer.lua") end\n'
-        "local s,id=GetID()\n"
+        + (mod_blocks.LOAD_LUA if mod_blocks.uses_blocks(card["effects"]) else "")
+        + "local s,id=GetID()\n"
         f"s.rand={_lua(rand)}\n"
         "function s.initial_effect(c) Randomizer.BuildReal(c,s,id) end\n"
     )
@@ -18818,6 +18854,9 @@ def _shell_ok(sh) -> bool:
         for piece in effect.get(category, [])
     )
 
+
+# The Mod Maker's own blocks join the tables above (never dealt to randomized cards).
+mod_blocks.install(__import__(__name__))
 
 # Last on purpose: a randomizer.json mod patches the tables above, so everything must exist first.
 import mod_randomizer as _mod_randomizer
