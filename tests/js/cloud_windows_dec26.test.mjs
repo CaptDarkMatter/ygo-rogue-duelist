@@ -9,7 +9,7 @@ function memoryStorage(entries = {}) {
     removeItem: (key) => items.delete(key),
   };
 }
-let cloud, linkDevicesMarkup, backUpNow, createBackupClient;
+let cloud, linkDevicesMarkup, backUpNow, createBackupClient, newCloudCode;
 beforeAll(async () => {
   // Modules that look at the page while they load.
   vi.stubGlobal("localStorage", memoryStorage());
@@ -17,7 +17,7 @@ beforeAll(async () => {
   vi.stubGlobal("window", { addEventListener() {} });
   vi.stubGlobal("document", { hidden: false, addEventListener() {} });
   cloud = await import("../../android/web/src/platform/cloud-save-ui.js");
-  ({ createBackupClient } =
+  ({ createBackupClient, newCloudCode } =
     await import("../../android/web/src/platform/device-backup.js"));
   ({ linkDevicesMarkup } =
     await import("../../android/web/src/platform/device-sync-ui.js"));
@@ -67,6 +67,44 @@ describe("Back up now", () => {
     expect(await reason({ ok: false, pending: {} })).toMatch(/are different/);
     const readSave = () => Promise.reject(Error("broken"));
     expect(await reason({}, { readSave })).toMatch(/could not upload/);
+  });
+  it("uploads through the game's own cloud save client", async () => {
+    let time = 1_000_000;
+    const saves = [],
+      cloudClient = createBackupClient({
+        storage: memoryStorage({
+          "ygo-cloud-saves-enabled": "true",
+          "ygo-cloud-save-code-v1": newCloudCode(),
+        }),
+        online: () => true,
+        visible: () => true,
+        enabled: true,
+        version: "test",
+        platform: () => "Web",
+        now: () => time,
+        setTimer: () => 0,
+        clearTimer: () => {},
+        request: async (url, options = {}) => {
+          if (url === "multiplayer-config.json")
+            return Response.json({ signalingUrl: "https://rooms.test" });
+          if (url.endsWith("/load")) return new Response("{}", { status: 404 });
+          saves.push(options.body);
+          return Response.json({ updatedAt: 77 });
+        },
+      }),
+      save = (wins) =>
+        JSON.stringify({
+          "profile.json": JSON.stringify({ wins, unlocked: [0, 1, 2] }),
+        });
+    const send = (wins) =>
+      press({}, { client: cloudClient, readSave: async () => save(wins) });
+    expect(await send(1)).toEqual({ step: "done" });
+    expect(saves).toHaveLength(1);
+    expect(cloudClient.status().updatedAt).toBe(77);
+    // The same save again, past the server's 20 seconds: nothing to send, and it is still backed up.
+    time += 30_000;
+    expect(await send(1)).toEqual({ step: "done" });
+    expect(saves).toHaveLength(1);
   });
   it("shows how it is getting on", () => {
     const status = { updatedAt: Date.now(), error: "" },
