@@ -280,7 +280,7 @@ img.price-lp {
 .gallery-voice:hover {
   background: #173a46;
 }
-.gallery-track[aria-pressed="true"],
+.gallery-track[aria-current="true"],
 .gallery-voice[aria-pressed="true"] {
   border-color: var(--ui-accent);
   background: linear-gradient(90deg, #2b4b57, #173a46);
@@ -305,6 +305,80 @@ img.price-lp {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* The player bar under the lists (src/audio/gallery-player.js). Upright phones put the progress in a second line. */
+.gallery-player {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: #0f2a36;
+}
+.gallery-player[hidden] {
+  display: none;
+}
+.gallery-player > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+}
+.gallery-player > .gallery-player-play {
+  width: 46px;
+  height: 46px;
+  background: var(--ui-accent);
+  color: #0b2230;
+}
+.gallery-player svg {
+  width: 22px;
+  height: 22px;
+}
+.gallery-player > .gallery-track-text {
+  width: 230px;
+  margin-left: 8px;
+}
+.gallery-player > input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--ui-accent);
+}
+.gallery-player > time {
+  min-width: 86px;
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .gallery-player {
+    flex-wrap: wrap;
+    gap: 0 6px;
+    margin: 6px 8px;
+    padding: 8px 12px 2px;
+  }
+  .gallery-player > .gallery-track-text {
+    /* The buttons take 160px; the name fills the rest of the first line. */
+    flex: 1 1 calc(100% - 160px);
+    width: auto;
+  }
+  .gallery-player > input {
+    order: 1;
+    flex: 1 1 50%;
+  }
+  .gallery-player > time {
+    order: 1;
+  }
 }
 /* A play triangle; a pause sign while that line or track is playing. */
 .gallery-play {

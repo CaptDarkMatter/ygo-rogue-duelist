@@ -1034,6 +1034,11 @@ import {
   routesTourAfterRender,
   closeRoutesTour,
 } from "./src/campaign/routes-tour.js";
+import {
+  installGalleryPlayer,
+  playerBarMarkup,
+  trackBeside,
+} from "./src/audio/gallery-player.js";
 import { installRouteRelicHover } from "./src/campaign/route-relic-hover.js";
 import { runRowMarkup, toggleRunDetails } from "./src/campaign/run-history.js";
 import { installHandDrag, resetHandDrag } from "./src/duel/hand-drag.js";
@@ -2369,7 +2374,7 @@ function track(name, advance = false) {
           swap();
           musicLevel = 0;
           balancedVolume(music, (state.settings.music / 100) * 0.01);
-          if (!audioSuspended) music.play().catch(() => {});
+          if (musicPlays()) music.play().catch(() => {});
           fadeMusic(1, 500);
         });
       else {
@@ -2383,7 +2388,7 @@ function track(name, advance = false) {
     music,
     (state.settings.music / 100) * Math.max(0.01, musicLevel),
   );
-  if (state.settings.music && !audioSuspended) music.play().catch(() => {});
+  if (musicPlays()) music.play().catch(() => {});
   else music.pause();
 }
 
@@ -2396,14 +2401,7 @@ let musicRecoveryAt = 0;
 
 // Restarts music after the browser suspended audio (tab hidden, phone call); no-op when music is off.
 function recoverMusic() {
-  if (
-    !state ||
-    !state.settings.music ||
-    audioSuspended ||
-    document.hidden ||
-    !musicContext
-  )
-    return;
+  if (!state || !musicPlays() || document.hidden || !musicContext) return;
 
   resumeBalancedAudio();
 
@@ -2484,7 +2482,11 @@ function packSound(name) {
 }
 
 let audioSuspended = false,
+  galleryPaused = false,
   packPresentation = false;
+// False with Music at 0%, while the page is hidden and while the Gallery's player is paused.
+const musicPlays = () =>
+  !!state.settings.music && !audioSuspended && !galleryPaused;
 
 configureCounterAudio(() =>
   audioSuspended ? 0 : (state?.settings?.sound || 0) / 100,
@@ -4511,7 +4513,8 @@ let copycatTaps = 0,
 // Gallery (user, 2026-11-25): an Audio tab with the soundtrack and every voice line, and an Images tab with every sleeve,
 // shown zoomed in a little. It only points at files the game already ships: content.soundtrack and content.summonVoices
 // come from tools/build_android.py, the rest from the lists the duels use. A track plays on the menu music player
-// (screenMusic returns it while the Gallery is open); voice lines play one at a time at the Voice volume.
+// (screenMusic returns it while the Gallery is open) with a player bar under the lists (gallery-player.js); voice lines
+// play one at a time at the Voice volume.
 // Sub tabs (user, 2026-11-30): Audio splits into Soundtrack and Voice Lines, Images into Portraits, Sleeves and Backgrounds.
 // Like the sleeves and voice lines, the Gallery shows every portrait and background whether or not it is unlocked yet.
 let galleryTab = "audio",
@@ -4520,6 +4523,7 @@ let galleryTab = "audio",
   galleryVoicePath = "",
   galleryViewItems = [];
 const gallerySub = { audio: "soundtrack", images: "portraits" };
+const MUSIC_OFF_NOTE = "Music is at 0% in Settings.";
 const GALLERY_SUBTABS = {
   audio: [
     ["soundtrack", "Soundtrack"],
@@ -4648,7 +4652,7 @@ function galleryAudioPane() {
   const voice = gallerySub.audio === "voices",
     off = voice
       ? !state.settings.voice && "Voice Lines are at 0% in Settings."
-      : !state.settings.music && "Music is at 0% in Settings.";
+      : !state.settings.music && MUSIC_OFF_NOTE;
   const note = off ? `<p class="gallery-note">${esc(off)}</p>` : "";
   if (voice)
     return (
@@ -4664,7 +4668,7 @@ function galleryAudioPane() {
   const tracks = (content.soundtrack || [])
     .map(
       (track) =>
-        `<button type="button" class="gallery-track" data-do="gallery-music" data-track="${esc(track.id)}" aria-pressed="${track.id === galleryTrack}"><span class="gallery-play" aria-hidden="true"></span><span class="gallery-track-text"><b>${esc(track.title)}</b><small>${esc(track.game)}</small></span></button>`,
+        `<button type="button" class="gallery-track" data-do="gallery-music" data-track="${esc(track.id)}"><span class="gallery-play" aria-hidden="true"></span><span class="gallery-track-text"><b>${esc(track.title)}</b><small>${esc(track.game)}</small></span></button>`,
     )
     .join("");
   return `${note}<section class="gallery-section"><div class="gallery-tracks">${tracks}</div></section>`;
@@ -4734,16 +4738,39 @@ function renderGallery() {
   ];
   shell(
     "Gallery",
-    `<div class="gallery-page"><nav class="gallery-tabs" role="tablist" aria-label="Gallery sections">${tabs.map(([tabKey, label]) => `<button type="button" role="tab" data-do="gallery-tab" data-tab="${tabKey}" aria-selected="${tabKey === galleryTab}" class="${tabKey === galleryTab ? "active" : ""}">${esc(label)}</button>`).join("")}</nav><div class="scroll gallery-pane" role="tabpanel"><nav class="duel-set-tabs gallery-subtabs" role="tablist" aria-label="Gallery categories">${GALLERY_SUBTABS[galleryTab].map(([tabKey, label]) => `<button type="button" role="tab" data-do="gallery-sub" data-sub="${tabKey}" aria-selected="${tabKey === gallerySub[galleryTab]}" class="${tabKey === gallerySub[galleryTab] ? "active" : ""}">${esc(label)}</button>`).join("")}</nav>${galleryTab === "images" ? galleryImagesPane() : galleryAudioPane()}</div></div>`,
+    `<div class="gallery-page"><nav class="gallery-tabs" role="tablist" aria-label="Gallery sections">${tabs.map(([tabKey, label]) => `<button type="button" role="tab" data-do="gallery-tab" data-tab="${tabKey}" aria-selected="${tabKey === galleryTab}" class="${tabKey === galleryTab ? "active" : ""}">${esc(label)}</button>`).join("")}</nav><div class="scroll gallery-pane" role="tabpanel"><nav class="duel-set-tabs gallery-subtabs" role="tablist" aria-label="Gallery categories">${GALLERY_SUBTABS[galleryTab].map(([tabKey, label]) => `<button type="button" role="tab" data-do="gallery-sub" data-sub="${tabKey}" aria-selected="${tabKey === gallerySub[galleryTab]}" class="${tabKey === gallerySub[galleryTab] ? "active" : ""}">${esc(label)}</button>`).join("")}</nav>${galleryTab === "images" ? galleryImagesPane() : galleryAudioPane()}</div>${playerBarMarkup}</div>`,
     "",
     "gallery-screen",
   );
+  syncGalleryPlaying();
 }
-// Marks which Gallery music button is playing (aria-pressed).
+const syncGalleryPlayer = installGalleryPlayer(music, () =>
+  screen === "gallery"
+    ? {
+        bar: app.querySelector(".gallery-player"),
+        track: content.soundtrack?.find((track) => track.id === galleryTrack),
+        playing: galleryPlays(),
+      }
+    : null,
+);
+const galleryPlays = () => !galleryPaused && !!state.settings.music;
+// Plays a song of the Gallery's list; paused: keeps it loaded and silent.
+function playGalleryTrack(id, paused = false) {
+  if (!state.settings.music) toast(MUSIC_OFF_NOTE);
+  galleryTrack = id;
+  galleryPaused = paused;
+  track(screenMusic());
+  syncGalleryPlaying();
+}
+// Marks the Gallery's song (aria-current), what plays (aria-pressed) and redraws the player bar.
 function syncGalleryPlaying() {
   if (screen !== "gallery") return;
-  for (const b of app.querySelectorAll('[data-do="gallery-music"]'))
-    b.setAttribute("aria-pressed", String(b.dataset.track === galleryTrack));
+  for (const b of app.querySelectorAll('[data-do="gallery-music"]')) {
+    const chosen = b.dataset.track === galleryTrack;
+    b.setAttribute("aria-current", String(chosen));
+    b.setAttribute("aria-pressed", String(chosen && galleryPlays()));
+  }
+  syncGalleryPlayer();
   for (const b of app.querySelectorAll('[data-do="gallery-voice"]'))
     b.setAttribute("aria-pressed", String(b.dataset.path === galleryVoicePath));
 }
@@ -4862,6 +4889,7 @@ function openGalleryViewer(index) {
 // Leaving the Gallery hands the music back to the screen and stops a voice line.
 function leaveGallery() {
   galleryTrack = null;
+  galleryPaused = false;
   if (galleryVoicePath) stopGalleryVoice();
 }
 // Stops a Gallery voice line when the tab is hidden.
@@ -16637,11 +16665,17 @@ async function action(a, el = { dataset: {} }, silent = false) {
     renderGallery();
     return;
   }
-  // Plays or stops a Gallery music track.
-  if (a === "gallery-music") {
-    galleryTrack = galleryTrack === el.dataset.track ? null : el.dataset.track;
-    track(screenMusic());
-    syncGalleryPlaying();
+  // Plays a Gallery song, or pauses and resumes the one that is chosen.
+  if (a === "gallery-music" || a === "gallery-play") {
+    const id = el.dataset.track || galleryTrack;
+    playGalleryTrack(id, id === galleryTrack && !galleryPaused);
+    return;
+  }
+  // The player bar's Previous and Next.
+  if (a === "gallery-step") {
+    playGalleryTrack(
+      trackBeside(content.soundtrack, galleryTrack, +el.dataset.step),
+    );
     return;
   }
   // Plays a Gallery voice line.
