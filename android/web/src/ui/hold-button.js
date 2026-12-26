@@ -32,7 +32,10 @@ export function installHoldButtons(root = globalThis.window) {
   let held = null,
     timer = 0,
     lastPress = -Infinity;
-  const release = () => {
+  const target = (event) => event?.target?.closest?.("[data-hold]");
+  const release = (event) => {
+    // The click that follows a release belongs to it, however long the button was held.
+    if (target(event)) lastPress = event.timeStamp;
     clearTimeout(timer);
     held?.classList.remove("holding");
     held = null;
@@ -50,8 +53,6 @@ export function installHoldButtons(root = globalThis.window) {
     button.classList.add("holding");
     timer = setTimeout(() => run(button), +button.dataset.hold);
   };
-  const target = (event) => event.target?.closest?.("[data-hold]");
-
   root.addEventListener("pointerdown", (event) => {
     // A controller sends made-up pointer events: they are a press, not a hold.
     if (!event.isTrusted || !target(event)) return;

@@ -10,13 +10,13 @@ import { jumpBar } from "../../android/web/src/ui/jump-bar.js";
 const HOLD_MS = 1000;
 
 // A page with one hold button, as small as the module needs: listeners by event name and phase.
-function page() {
+function page(holdMs = HOLD_MS) {
   const listeners = [];
   const label = { textContent: "Hold to surrender" };
   const classes = new Set();
   let ran = 0;
   const button = {
-    dataset: { hold: String(HOLD_MS) },
+    dataset: { hold: String(holdMs) },
     isConnected: true,
     disabled: false,
     classList: {
@@ -79,6 +79,19 @@ describe("hold button", () => {
     expect(p.label.textContent).toBe("Keep holding");
     vi.advanceTimersByTime(5000);
     expect(p.label.textContent).toBe("Hold to surrender");
+  });
+
+  it("letting go of a long hold too early, then tapping, does nothing", () => {
+    const p = page(3000);
+    p.send("pointerdown");
+    vi.advanceTimersByTime(2500);
+    p.send("pointerup");
+    p.send("click");
+    expect(p.label.textContent).toBe("Keep holding");
+    p.send("pointerdown");
+    p.send("pointerup");
+    p.send("click");
+    expect(p.ran()).toBe(0);
   });
 
   it("two quick taps still do nothing", () => {

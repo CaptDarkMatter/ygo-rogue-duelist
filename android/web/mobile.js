@@ -252,7 +252,11 @@ import {
   markChangedSettings,
   resetSettingRow,
 } from "./src/ui/setting-defaults.js";
-import { helpTile, settingsPaneHead } from "./src/ui/settings-panes.js";
+import {
+  helpTile,
+  replayBox,
+  settingsPaneHead,
+} from "./src/ui/settings-panes.js";
 import {
   drawSizeSteps,
   sizeExampleMarkup,
@@ -349,6 +353,7 @@ import {
   cloudCodeMarkup,
   cloudRestoreMarkup,
   cloudFoundMarkup,
+  cloudStatusMarkup,
   cloudFirstBootMarkup,
   cloudSyncMarkup,
   copyCloudCode,
@@ -531,6 +536,8 @@ import {
 import { playLegendarySummon } from "./src/duel/legendary-summon.js";
 
 import { DeviceSync } from "./src/platform/device-sync.js";
+import { linkDevicesMarkup } from "./src/platform/device-sync-ui.js";
+import { backUpNow } from "./src/platform/cloud-backup-now.js";
 import { quotaPausedUntil } from "./src/core/quota-pause.js";
 // Cloud save that cannot upload says so on the main menu (Discord, 2026-11-16: a player on a browser that clears its data
 // lost hours of progress while the servers were at their daily limit).
@@ -764,6 +771,8 @@ import {
 import {
   uploadReplays,
   replayRows,
+  replayCount,
+  KEPT_DUELS,
   saveRecording,
   captureBehaviour,
   uploadBehaviour,
@@ -8933,6 +8942,17 @@ async function resetSavedSettings(tab) {
   track(screenMusic());
   renderSettings();
 }
+// Counts the saved replays for the box at the top of Replays & Stats.
+async function fillReplayBox() {
+  const kept = await replayCount().catch(() => null),
+    box = app.querySelector("[data-replay-box]");
+  if (!kept || !box) return;
+  const date = new Date(kept.oldest).toLocaleDateString(
+    document.documentElement.lang || undefined,
+    { day: "numeric", month: "short", year: "numeric" },
+  );
+  box.outerHTML = replayBox(kept, KEPT_DUELS, esc(date), btn);
+}
 // The two ways to learn the game, as picture tiles in About and Tutorial.
 const HELP_ART = {
   lesson: 46986414, // Dark Magician
@@ -8962,7 +8982,7 @@ function renderSettings() {
     // Saved Data lives in the Devices & App tab (2026-11-06).
     saves: `<h3 class="saved-data-head">Saved Data</h3><p class="muted">Your progress is always saved on this device, and updating the app keeps it.</p><div class="set-group">${cloudSettingsMarkup({ enabled: deviceBackup.isEnabled(), ...deviceBackup.status() }, btn, esc)}</div><details class="set-group"><summary>Other recovery options</summary><label class="set-file">Import a save file <input id="device-recovery-file" type="file" accept=".json,application/json"></label><p class="muted">A save backup exported from the browser version, or a recovery file from the admin.</p>${damagedCopyKept() ? `<p class="muted">A damaged save is kept on this device.</p><div class="settings-actions"><button type="button" data-damaged-save>${window.ShadowNative ? "Copy the damaged save" : "Download the damaged save"}</button></div>` : ""}</details><details class="set-group settings-danger"><summary>Reset Progress</summary><p>Remove all saved progress on this device.</p>${btn("Delete All Progress", "reset-progress", "", "danger")}${deviceBackup.status().code ? `<p>Remove your cloud save from the server. Progress on this device stays.</p>${btn("Delete My Cloud Save", "cloud-delete", "", "danger")}` : ""}</details>`,
     devices: `${settingsPaneHead("Devices &amp; App", "devices")}<p class="muted">Link Devices shares unlocks, achievements, card sleeves and challenge levels between your devices.</p><div class="settings-actions">${window.ShadowNative?.openUpdate ? btn("Check for Updates", "android-update") : window.ShadowDesktop?.checkForUpdates ? btn("Check for Updates", "desktop-update") : ""}${btn("Link Devices", "device-sync-open")}</div>${autoUpdateSetting(settingToggle)}${dataFolderSection()}`,
-    replays: `${settingsPaneHead("Replays &amp; Stats", "replays")}<div class="set-row"><span class="set-text"><b>Duel Replays</b><small>Your last 100 duels. Uploading them helps improve the CPU; no account details are sent.</small></span>${btn("Upload Replays", "upload-replays")}</div><p id="replay-status" role="status" aria-live="polite"></p>${settingToggle("Save Replays on This Device", "Keeps your last 100 duels for Run History and uploading. Off, new duels are not saved; the ones already saved stay.", "data-local-replays", localReplaysOn())}<p class="muted">${esc("Replays are kept in the game's own storage on this device. The Windows, Linux and Android apps also save each duel as a file in their Replays folder. Clearing the game's data deletes the replays kept in the game. They are only uploaded when you press Upload Replays or send a flag.")}</p>${settingToggle("Share Global Statistics", "Anonymous totals only.", "data-usage-stats", statsEnabled())}`,
+    replays: `${settingsPaneHead("Replays &amp; Stats", "replays")}${replayBox(null, KEPT_DUELS, "", btn)}<div class="set-row"><span class="set-text"><b>Duel Replays</b><small>Your last 100 duels. Uploading them helps improve the CPU; no account details are sent.</small></span>${btn("Upload Replays", "upload-replays")}</div><p id="replay-status" role="status" aria-live="polite"></p>${settingToggle("Save Replays on This Device", "Keeps your last 100 duels for Run History and uploading. Off, new duels are not saved; the ones already saved stay.", "data-local-replays", localReplaysOn())}<details class="set-group"><summary>Where are my replays kept?</summary><p class="muted">${esc("Replays are kept in the game's own storage on this device. The Windows, Linux and Android apps also save each duel as a file in their Replays folder. Clearing the game's data deletes the replays kept in the game. They are only uploaded when you press Upload Replays or send a flag.")}</p></details>${settingToggle("Share Global Statistics", "Anonymous totals only.", "data-usage-stats", statsEnabled())}`,
     about: `${settingsPaneHead("About and Tutorial", "about")}<div class="help-tiles">${helpTiles()}</div><div class="settings-actions">${btn("Credits", "credits")}</div><p class="notice settings-about">Yu-Gi-Oh: Rogue Duelist · A private fan experiment.<br>Card and character artwork © Konami. Duel rules: Project Ignis / ocgcore-wasm.</p><details class="set-group settings-advanced"><summary>Advanced</summary><label for="cheat-code">Testing Code</label><div class="settings-code"><input id="cheat-code" placeholder="Enter code">${btn("Apply", "cheat")}</div></details>`,
   };
   panes.devices += panes.saves;
@@ -8992,11 +9012,15 @@ function renderSettings() {
   markSettings();
   if (settingsTab === "hotkeys")
     watchJumpBar(app.querySelector(".settings-pane .jump-bar"));
+  if (settingsTab === "replays") void fillReplayBox();
   if (settingsTab === "devices") {
     void fillDataFolder();
     void fillAutoUpdate().then(markSettings);
   }
 }
+
+// How long "Hold to delete everything" is held (Settings › Devices & App › Reset Progress).
+const RESET_HOLD_MS = 3000;
 
 let shadowVictoryKey = null,
   viewedRun = null;
@@ -17875,25 +17899,16 @@ async function action(a, el = { dataset: {} }, silent = false) {
     return;
   }
 
-  // First step of resetting all progress (asks to confirm twice more).
+  // Resetting all progress: one window whose delete button works only when held (user, 2026-12-25, UI ideas 90.3).
   if (a === "reset-progress") {
     dialog(
       "Delete all progress?",
-      `<p>Your run, achievements and all unlocks will be erased.</p>${btn("Continue to final confirmation", "reset-progress-confirm")}`,
+      `<p>Your run, achievements and all unlocks will be erased.</p><p>This permanently deletes all progress. You will start again with Yugi and Kaiba.</p><div class="reset-progress-actions">${btn("Keep my progress", "close", "", "primary")}${holdButton("Hold to delete everything", "reset-progress-final", RESET_HOLD_MS)}</div>`,
     );
     return;
   }
 
-  // Second step of resetting progress.
-  if (a === "reset-progress-confirm") {
-    dialog(
-      "Are you absolutely certain?",
-      `<p>This permanently deletes all progress. You will start again with Yugi and Kaiba.</p>${btn("Delete all progress permanently", "reset-progress-final")}`,
-    );
-    return;
-  }
-
-  // Last step: wipes the profile.
+  // The button was held: wipes the profile.
   if (a === "reset-progress-final") {
     clearTimeout(aiTimer);
     if (engine) {
@@ -18026,6 +18041,13 @@ async function action(a, el = { dataset: {} }, silent = false) {
   }
 
   // Uploads saved replays to the replay server.
+  // Watch replays in Settings: Run History, where each run lists its saved duels.
+  if (a === "replays-open") {
+    collectionKind = "history";
+    historyView = "runs";
+    go("collection");
+    return;
+  }
   if (a === "upload-replays") {
     const button = document.querySelector('[data-do="upload-replays"]'),
       status = document.querySelector("#replay-status");
@@ -18059,19 +18081,41 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "cloud-copy-code" || a === "cloud-save-code-file") {
     // Settings has its own status line beside its Copy code button (codes hidden on screen, 2026-12-23).
     const code = deviceBackup.status().code,
-      status =
-        modal.querySelector(".cloud-code-status") ||
-        document.querySelector(".cloud-code-status");
+      place = modal.open ? modal : app,
+      say = (text) => {
+        const status = place.querySelector(".cloud-code-status");
+        if (status) status.textContent = text;
+      };
     if (!code) return;
     try {
-      const text =
-        a === "cloud-copy-code"
-          ? await copyCloudCode(code)
-          : await saveCloudCode(code);
-      if (status) status.textContent = text;
+      if (a === "cloud-copy-code") {
+        const { copied, text } = await copyCloudCode(code);
+        say(text);
+        // A device that refuses to copy shows the code, so it can be written down.
+        if (!copied)
+          place
+            .querySelector('.secret-code-toggle[aria-pressed="false"]')
+            ?.click();
+      } else say(await saveCloudCode(code));
     } catch (error) {
-      if (status) status.textContent = error.message;
+      say(error.message);
     }
+    // Also after a failure: nobody stays locked in the window.
+    place.querySelector("[data-cloud-done]")?.removeAttribute("disabled");
+    return;
+  }
+
+  // Back up now, beside the last backup in Settings.
+  if (a === "cloud-backup-now") {
+    drawCloudStatus({ step: "busy" });
+    drawCloudStatus(
+      await backUpNow({
+        client: deviceBackup,
+        readSave: () => py.saves(),
+        online: navigator.onLine,
+        paused: quotaPausedUntil("backup"),
+      }),
+    );
     return;
   }
 
@@ -18079,7 +18123,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "cloud-replaced-open") {
     try {
       cloudRestore = await deviceBackup.openReplaced();
-      dialog("Restore from code", cloudFoundMarkup(cloudRestore, btn, esc));
+      await showFoundSave();
     } catch (error) {
       dialog("Cloud save", `<p>${esc(error.message)}</p>`);
     }
@@ -18111,7 +18155,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
     say("Looking for your save…", true);
     try {
       cloudRestore = await deviceBackup.fetchSave(input?.value);
-      dialog("Restore from code", cloudFoundMarkup(cloudRestore, btn, esc));
+      await showFoundSave();
     } catch (error) {
       let reason = "";
       try {
@@ -18152,7 +18196,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
     localStorage.setItem(CLOUD_ASKED, "true");
     deviceBackup.setEnabled(true);
     queueCloudSave();
-    showCloudCode("Cloud save is on. Your code:");
+    showCloudCode("Cloud save is on. Your code:", { fresh: true });
     return;
   }
 
@@ -18208,10 +18252,13 @@ async function action(a, el = { dataset: {} }, silent = false) {
       );
       await showDeviceSync(
         result.code
-          ? `<p>Enter this code on your other device:</p><p class="device-link-code">${esc(result.code)}</p><p>Expires in 24 hours. Each code can be used once.</p>`
-          : a === "device-sync-unlink"
-            ? "<p>Device disconnected. Your unlocks have been kept.</p>"
-            : "<p>Unlocks synced.</p>",
+          ? { code: result.code }
+          : {
+              message:
+                a === "device-sync-unlink"
+                  ? "Device disconnected. Your unlocks have been kept."
+                  : "Unlocks synced.",
+            },
       );
     } catch (error) {
       dialog(
@@ -22519,7 +22566,7 @@ const deviceSync = new DeviceSync(command, {
 });
 
 // Opens the Link Devices window with the link's status and last sync time.
-async function showDeviceSync(message = "") {
+async function showDeviceSync({ code, message } = {}) {
   const { linked, group, last } = await deviceSync.run("status");
   const when = last?.at
     ? new Date(last.at).toLocaleString([], {
@@ -22530,13 +22577,23 @@ async function showDeviceSync(message = "") {
       })
     : "—";
   // Link ID: two devices showing different IDs are on different links (Sir Renity, 2026-11-26).
-  const info = linked
-    ? `<p class="muted" data-no-i18n>${translateWith("Link ID {0} · Last sync {1}", esc(String(group).slice(0, 4).toUpperCase()), esc(when))}${last?.error ? `<br>${translateWith("Last error: {0}", esc(last.error))}` : ""}</p>`
-    : "";
-
+  const link = linked && {
+    id: String(group).slice(0, 4).toUpperCase(),
+    when,
+    error: last?.error,
+  };
   dialog(
     "Link devices",
-    `<p>Sync unlocked characters, completed achievements, card sleeves, challenge levels and secret unlocks. Runs, cards, Ultimate Collector duelists and device statistics stay on this device.</p>${state.profile?.shadow_betting_unlocked ? "<p>Shadow Betting progress syncs too. The save with the most progress is kept.</p>" : ""}${message}<p>${linked ? "This device is linked. Unlocks sync automatically while online in menus." : "Generate a code here, then enter it on your other device."}</p>${info}${btn("Generate code", "device-sync-create")}${linked ? btn("Sync now", "device-sync-now") + btn("Disconnect this device", "device-sync-unlink") : ""}<label>${linked ? "Or join another device's link with its code" : "Code from your other device"} <input id="device-link-code" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>${btn("Link Devices", "device-sync-join")}`,
+    linkDevicesMarkup(
+      {
+        link,
+        code,
+        message,
+        betting: !!state.profile?.shadow_betting_unlocked,
+      },
+      btn,
+      esc,
+    ),
   );
 }
 
@@ -22661,10 +22718,25 @@ const storePlayedSave = async (data) => {
 // that explains it. cloudRestore holds a found save until the player confirms.
 const CLOUD_ASKED = "ygo-cloud-save-asked";
 let cloudRestore = null;
-// Shows the player's cloud save code window.
-function showCloudCode(intro) {
+// Shows the player's cloud save code window. options.fresh: the code is new, so Done waits until it is kept somewhere.
+function showCloudCode(intro, options) {
   const code = deviceBackup.status().code;
-  if (code) dialog("Cloud save code", cloudCodeMarkup(code, intro, btn, esc));
+  if (code)
+    dialog("Cloud save code", cloudCodeMarkup(code, intro, btn, esc, options));
+}
+// Draws the box with the last backup again; view: how Back up now is getting on.
+function drawCloudStatus(view) {
+  const box = app.querySelector("[data-cloud-status]");
+  if (box)
+    box.outerHTML = cloudStatusMarkup(deviceBackup.status(), btn, esc, view);
+}
+// The found (or replaced) save in cloudRestore beside this device's, which a broken save here must not stop.
+async function showFoundSave() {
+  const device = await py
+    .saves()
+    .then((text) => deviceBackup.deviceSummary(text))
+    .catch(() => null);
+  dialog("Restore from code", cloudFoundMarkup(cloudRestore, device, btn, esc));
 }
 // Firefox notice (user, 2026-11-13): every time the game opens in Firefox, explain that Compatibility Mode is on there
 // because effects flickered a lot otherwise, and suggest another browser. Shown after any startup dialog closes.
@@ -23581,7 +23653,7 @@ document.addEventListener("change", (e) => {
   renderSettings();
   if (e.target.checked) {
     queueCloudSave();
-    showCloudCode("Cloud save is on. Your code:");
+    showCloudCode("Cloud save is on. Your code:", { fresh: true });
   }
 });
 

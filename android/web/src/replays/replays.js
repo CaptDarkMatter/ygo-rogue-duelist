@@ -31,7 +31,7 @@ const DUEL_SCRIPT_ARG = 8;
 // IndexedDB version of "ygo-duel-replays" (3 added the "flags" store).
 const DB_VERSION = 3;
 // Duel rows kept on the device; older ones are deleted.
-const KEPT_DUELS = 100;
+export const KEPT_DUELS = 100;
 // A duel is saved this long (ms) after its last response.
 const SAVE_DELAY_MS = 500;
 // Replays per upload bundle, and the bundle's base64 budget (characters) under the Worker's 280 kB body.
@@ -167,6 +167,25 @@ export async function replayRows() {
     request.onsuccess = () =>
       resolve(request.result.sort((a, b) => b.at - a.at));
     request.onerror = () => reject(request.error);
+  });
+}
+// How many duels are kept on this device and when the oldest one was played (0 without any), for Settings › Replays & Stats.
+export async function replayCount() {
+  const kept = { count: 0, oldest: 0 };
+  if (!globalThis.indexedDB) return kept;
+  await saveQueue;
+  const replayDb = await db();
+  return new Promise((resolve, reject) => {
+    const tx = replayDb.transaction("duels"),
+      store = tx.objectStore("duels");
+    store.count().onsuccess = (event) => {
+      kept.count = event.target.result;
+    };
+    store.index("at").openKeyCursor().onsuccess = (event) => {
+      kept.oldest = event.target.result?.key || 0;
+    };
+    tx.oncomplete = () => resolve(kept);
+    tx.onerror = () => reject(tx.error);
   });
 }
 // meta links a duel to its run for Run History playback; it stays on this device and is never uploaded.
