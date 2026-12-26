@@ -570,7 +570,9 @@ button.navigation-icon-button > .navigation-icon {
   z-index: 1100;
 }
 .duel .hand > button[data-hand] {
-  transition: scale 160ms ease-out;
+  transition:
+    scale 160ms ease-out,
+    translate 160ms ease-out;
   transform-origin: center center;
 }
 .duel .hand > button.mouse-hand-hover {

@@ -12,6 +12,7 @@ import {
   summonWayCard,
 } from "./prompt-sources.js";
 import { statCapRules, statText } from "./stat-cap.js";
+import { activationLine, lossLine } from "./log-lines.js";
 import {
   startRecording,
   recordResponse,
@@ -411,6 +412,10 @@ export class DuelEngine {
     const legacy = this.cards.get(Number(number >> 4n));
     return legacy?.strings?.[Number(number & 15n)] || "";
   }
+  // What the LP damage being dealt comes from, for the log: "" here, MobileDuel knows the attack and the effect.
+  lossCause() {
+    return "";
+  }
   // Runs the core until it needs an answer (up to MAX_STEPS steps), processing each message into LP, turn, phase, log and
   // pending. An unanswerable optional chain is declined automatically. Returns the new snapshot.
   advance() {
@@ -443,7 +448,9 @@ export class DuelEngine {
         if (m.type === M.DAMAGE || m.type === M.PAY_LPCOST) {
           this.lp[m.player] = Math.max(0, this.lp[m.player] - m.amount);
           this.logs.unshift(
-            `${m.player === 0 ? "You" : "Opponent"} ${m.type === M.DAMAGE ? "take" : "pay"}${m.player === 0 ? "" : "s"} ${statText(m.amount)} LP.`,
+            m.type === M.DAMAGE
+              ? lossLine(m.player, statText(m.amount), this.lossCause())
+              : `${m.player === 0 ? "You pay" : "Opponent pays"} ${statText(m.amount)} LP.`,
           );
         }
         if (m.type === M.RECOVER) {
@@ -482,7 +489,12 @@ export class DuelEngine {
           );
         }
         if (m.type === M.CHAINING)
-          this.logs.unshift(`${this.name(m.code)} activates.`);
+          this.logs.unshift(
+            activationLine(
+              m.triggering_controller ?? m.player ?? m.controller,
+              this.name(m.code),
+            ),
+          );
         // Dec 23b: a win by a card effect carries the cards that won and the animation the script named (win-source.js).
         if (m.type === M.WIN) {
           const w = this.winSource;

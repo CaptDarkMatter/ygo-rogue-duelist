@@ -4,6 +4,7 @@ import { rankedDecision } from "../ai/cpu-ranking.js";
 import { tributeSelection } from "../ai/cpu-card-plans.js";
 import { trackEffectTargets } from "../duel/selection-feedback.js";
 import { forcedSourceCode, battleLockState } from "./prompt-sources.js";
+import { battleCause } from "./log-lines.js";
 import { relicGrants } from "../duel/effect-chooser.js";
 import { dnaSurgeryRace } from "../ai/dna-surgery-policy.js";
 import { warlordsKeep } from "../ai/warlords-policy.js";
@@ -2783,6 +2784,20 @@ export class MobileDuel extends DuelEngine {
         this.resolvingChain || this.effect?.code || this.resolutionSource || 0,
       battle: false,
     };
+  }
+  // What the LP damage being dealt comes from (the duel log): the resolving effect's card, the attack, or "" when unknown.
+  lossCause() {
+    const monster = (at) => {
+      if (at?.location !== L.MZONE) return "";
+      if (this.maskedMonsters?.isMasked(at, L)) return "a monster";
+      const code = this.query(at.controller, L.MZONE)[at.sequence]?.code;
+      return code ? this.name(code) : "";
+    };
+    const attacker =
+      !this.resolvingChain && this.inDamageStep && monster(this.attackCard);
+    if (attacker) return battleCause(attacker, monster(this.attackTarget));
+    const code = this.resolvingChain || this.effect?.code;
+    return code ? this.name(code) : "";
   }
   query(player, location) {
     const key = player + ":" + location;

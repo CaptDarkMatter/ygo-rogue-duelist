@@ -594,8 +594,22 @@ dialog.card-lookup::backdrop {
   color: var(--paper-text, #111) !important;
   text-shadow: none !important;
 }
-:root[data-duel-theme="paper"] .duel-log .log-action {
+:root[data-duel-theme="paper"]
+  .duel-log
+  .log-action:not(.log-you, .log-opponent) {
   background: #fff6;
+}
+// The look clears the background of every text in a window; who acted stays visible.
+:root:not(#_)[data-duel-theme="paper"] #modal .log-event {
+  &.log-you {
+    background-color: #3b82d952 !important;
+  }
+  &.log-opponent {
+    background-color: #d1485752 !important;
+  }
+}
+:root[data-duel-theme="paper"] .revealed-text .badges {
+  color: var(--paper-text, #111) !important;
 }
 :root[data-duel-theme="paper"] .duel-log .log-action small {
   color: var(--paper-text, #111);

@@ -1114,7 +1114,8 @@ button.t-face:hover {
     right: 5px;
     z-index: 1;
   }
-  .selection-dialog > .prompt:not(:has(> .prompt-card, > .prompt-relic)) > h3 {
+  .selection-dialog > .prompt:not(:has(> .prompt-card, > .prompt-relic)) > h3,
+  .selection-dialog > .prompt:not(:has(> .prompt-relic)) > .pick-heading {
     padding-right: 80px;
   }
   :is(.prompt, .field-selection-panel) .prompt-relic {

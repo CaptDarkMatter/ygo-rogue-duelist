@@ -476,6 +476,12 @@ import { spinToWinMarkup, playSpinToWin } from "./src/rewards/spin-to-win.js";
 
 import { duelLogMarkup } from "./src/duel/duel-log-ui.js";
 import { duelOptionsMarkup, surrenderMarkup } from "./src/duel/duel-options.js";
+import { lowerHandCard, raiseHandCard } from "./src/duel/hand-raise.js";
+import { pickHeadingMarkup, pickTitle } from "./src/duel/pick-heading.js";
+import {
+  pickRevealedCard,
+  revealedCardsMarkup,
+} from "./src/duel/revealed-cards.js";
 import {
   chosenFlagKind,
   flagDescription,
@@ -900,7 +906,7 @@ import {
   relicFreeText,
 } from "./src/campaign/challenge-level.js";
 
-import { promptContext } from "./src/engine/prompt-context.js";
+import { promptContext, reactionContext } from "./src/engine/prompt-context.js";
 
 import { TagUI } from "./src/multiplayer/tag-ui.js";
 import {
@@ -4021,6 +4027,12 @@ function pileLocation(element) {
   return seq < 0 ? null : [+player, loc, seq];
 }
 
+// What the window of revealed cards (revealed-cards.js) draws a card with.
+const revealedCardsUi = {
+  image,
+  name: (code) => esc(card(code)?.name || "Card"),
+  details: (code) => (card(code) ? cardFactsMarkup(card(code)) : ""),
+};
 // Markup of the card preview panel: card text plus live board facts (current ATK/DEF, counters, effects).
 function previewMarkup() {
   let cardInfo = card(preview);
@@ -4063,7 +4075,11 @@ function previewMarkup() {
 
   if (!cardInfo)
     return "<p>Tap a card to inspect it. Tap it again or choose an action to play.</p>";
-  return `<img src="${image(cardInfo.id)}">${shinyFoil(cardInfo.id, inspectOwner())}<h3>${esc(cardInfo.name)}</h3><div class="badges">${cardBadges(cardInfo)}</div>${cardInfo.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${cardInfo.level}<br>ATK ${cardInfo.atk < 0 ? "?" : statText(cardInfo.atk)} / DEF ${cardInfo.defense < 0 ? "?" : statText(cardInfo.defense)}${cardInfo.summoned && (cardInfo.summoned.atk !== cardInfo.atk || cardInfo.summoned.defense !== cardInfo.defense) ? `<br><span class="summoned-stats">${cardInfo.summoned.faceUp ? `Face-up: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}` : `On the field: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}`}</span>` : ""}${cardInfo.activeEffects || ""}</div>` : ""}${genreIcons(cardInfo)}<div class="card-text">${esc(displayCardText(cardInfo.desc))}</div>`;
+  return `<img src="${image(cardInfo.id)}">${shinyFoil(cardInfo.id, inspectOwner())}${cardFactsMarkup(cardInfo)}`;
+}
+// A card's name, type line, Level, ATK/DEF and text, for the preview beside the field and the revealed cards.
+function cardFactsMarkup(cardInfo) {
+  return `<h3>${esc(cardInfo.name)}</h3><div class="badges">${cardBadges(cardInfo)}</div>${cardInfo.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${cardInfo.level}<br>ATK ${cardInfo.atk < 0 ? "?" : statText(cardInfo.atk)} / DEF ${cardInfo.defense < 0 ? "?" : statText(cardInfo.defense)}${cardInfo.summoned && (cardInfo.summoned.atk !== cardInfo.atk || cardInfo.summoned.defense !== cardInfo.defense) ? `<br><span class="summoned-stats">${cardInfo.summoned.faceUp ? `Face-up: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}` : `On the field: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}`}</span>` : ""}${cardInfo.activeEffects || ""}</div>` : ""}${genreIcons(cardInfo)}<div class="card-text">${esc(displayCardText(cardInfo.desc))}</div>`;
 }
 
 // Relic and Field Spell bonuses apply only on the field, so a monster in hand also shows the stats it would be summoned with.
@@ -10160,6 +10176,7 @@ document.addEventListener("click", selectEquipMarker, true);
 // Closes the small action popup (Summon / Set / Activate ...) next to a card, if one is open.
 function removeActions() {
   document.querySelector(".action-pop")?.remove();
+  lowerHandCard();
 }
 
 // Capture the tap before any field/control handler can stop propagation.
@@ -10625,6 +10642,8 @@ function openEffectChooser(acts, code, where) {
   };
   pop.append(cancel);
   document.body.append(pop);
+  if (where?.controller === 0 && where.location === L.HAND)
+    raiseHandCard(app.querySelector(`.hand > [data-hand="${where.sequence}"]`));
   pop.style.left = Math.max(3, (pageWidth() - pop.offsetWidth) / 2) + "px";
   pop.style.top = Math.max(4, (pageHeight() - pop.offsetHeight) / 2) + "px";
   lesson?.coach.sync();
@@ -10720,7 +10739,7 @@ function showCardActions(el, player, loc, seq, code) {
   if (!pop.children.length) return;
   document.body.append(pop);
   const rect = pageRect(el),
-    height = pop.offsetHeight;
+    height = pop.offsetHeight + raiseHandCard(el);
   pop.style.left =
     Math.max(
       3,
@@ -10880,10 +10899,13 @@ function randomTarget() {
   });
 }
 // Status line and confirm/cancel buttons under a card-selection prompt.
-function selectionControls(pending) {
+// counted: the window's heading already says how many are picked (pick-heading.js).
+function selectionControls(pending, counted = false) {
   const status = materialStatus(pending, pickSet, engine, M);
   return (
-    `<div class="selection-status" role="status">${esc(status.text)}</div>` +
+    (counted
+      ? ""
+      : `<div class="selection-status" role="status">${esc(status.text)}</div>`) +
     (pending.type === M.SELECT_UNSELECT_CARD
       ? `${pending.can_finish || pending.can_cancel ? (pending.can_finish ? duelConfirm("Confirm materials", "unselect-done") : duelCancel("Cancel", "unselect-done")) : ""}`
       : `${randomPickAllowed(pending) ? btn("Random", "random-target", 'aria-label="Choose one at random" title="Choose one at random"', "random-pick") : ""}${duelConfirm("Confirm selection", "confirm-target", status.valid ? "" : "disabled")}${pending.can_cancel ? duelCancel("Cancel", "cancel-target") : ""}`)
@@ -12639,7 +12661,10 @@ async function playDuelCue(
     duelSfx.cue(cue);
     dialog(
       cue.text,
-      `<div class="cardgrid">${cue.cards.map((entry) => cardButton(entry.code, `data-inspect="${entry.code}"`)).join("")}</div>`,
+      revealedCardsMarkup(
+        cue.cards.map((entry) => entry.code),
+        revealedCardsUi,
+      ),
     );
     const hold = tagUI?.watching ? tagUI.revealHold() : null,
       shut =
@@ -13597,9 +13622,9 @@ function reactionMarkup(pending) {
     ? entries.filter((x) => reactionGroup.includes(x.index))
     : [];
 
-  const context = promptContext(engine, pending);
+  const context = reactionContext(engine, pending);
 
-  return `<div class="field-reaction" role="group" aria-label="${chain ? "Chain" : "Activate"} effect"><div class="reaction-context">${esc(context)}</div><div class="reaction-buttons">${btn("✓", "choice-confirm", `aria-label="Confirm activation" title="Confirm" ${chosen ? "" : "disabled"}`, "reaction-confirm")}${btn("✕", "reaction-decline", `aria-label="${chain ? "Do not chain" : "Do not activate"}" title="${chain ? "Do not chain" : "Do not activate"}" ${decline ? "" : "disabled"}`, "reaction-decline")}</div></div><button class="reaction-orb reaction-available" aria-label="Choose an effect from another location" title="Available effects from other locations" hidden>✦</button>${choices.length ? `<div class="reaction-picker" role="group" aria-label="Choose effect">${choices.map((x) => btn(`<img src="${image(x.choice.code || x.source?.code)}" alt=""><span>${esc(x.choice.label)}</span>`, "reaction-pick", `data-reaction-index="${x.index}"`, reactionSelected(x) ? "reaction-picked" : "")).join("")}${btn("Close", "reaction-close")}</div>` : ""}`;
+  return `<div class="field-reaction" role="group" aria-label="${chain ? "Chain" : "Activate"} effect">${context ? `<div class="reaction-context">${esc(context)}</div>` : ""}<div class="reaction-buttons">${btn("✓", "choice-confirm", `aria-label="Confirm activation" title="Confirm" ${chosen ? "" : "disabled"}`, "reaction-confirm")}${btn("✕", "reaction-decline", `aria-label="${chain ? "Do not chain" : "Do not activate"}" title="${chain ? "Do not chain" : "Do not activate"}" ${decline ? "" : "disabled"}`, "reaction-decline")}</div></div><button class="reaction-orb reaction-available" aria-label="Choose an effect from another location" title="Available effects from other locations" hidden>✦</button>${choices.length ? `<div class="reaction-picker" role="group" aria-label="Choose effect">${choices.map((x) => btn(`<img src="${image(x.choice.code || x.source?.code)}" alt=""><span>${esc(x.choice.label)}</span>`, "reaction-pick", `data-reaction-index="${x.index}"`, reactionSelected(x) ? "reaction-picked" : "")).join("")}${btn("Close", "reaction-close")}</div>` : ""}`;
 }
 
 let promptHidden = false,
@@ -13658,6 +13683,45 @@ function relicTag(pending) {
   if (!name) return "";
   const art = content.artifactInfo?.[key]?.art;
   return `<span class="prompt-relic" data-relic-prompt="${esc(key)}">${art ? `<img src="${relicImage(art)}" alt="" decoding="async">` : ""}<small>${isShadowRelic(key, content.artifactInfo) ? "Shadow relic effect" : "Relic effect"}</small><b>${esc(name)}</b></span>`;
+}
+// The heading of a window that lists cards to pick (pick-heading.js): what to pick, for which card, and how many so far.
+function cardPickHeading(pending, subject) {
+  const list = pending.type === M.SELECT_CARD,
+    notice = promptNotice(pending);
+  // A relic that asks has its own line above the heading (relicTag).
+  const code = relicTag(pending)
+    ? 0
+    : subject ||
+      (list
+        ? Number(
+            engine.resolvingChain || engine.forcedSource || engine.effect?.code,
+          )
+        : 0);
+  const title = {
+    [M.SELECT_CARD]: () =>
+      pickTitle({
+        hint: engine.description(pending.description)
+          ? 0
+          : Number(engine.selectionHint),
+        text: notice,
+        min: pending.min,
+        max: pending.max,
+      }),
+    // Names the zones the materials come from and the total they need.
+    [M.SELECT_SUM]: () =>
+      sumMaterialsText(pending.selects, L, pending.amount, pending.select_max),
+    [M.SELECT_TRIBUTE]: () => notice || "Choose tribute(s)",
+    [M.SELECT_UNSELECT_CARD]: () => notice || "Choose materials",
+  }[pending.type]();
+  return pickHeadingMarkup({
+    title: esc(title),
+    source: code && {
+      code,
+      name: esc(card(code)?.name || engine.name(code)),
+      image: image(code),
+    },
+    count: list && [pickSet.size, pending.max],
+  });
 }
 // Builds the prompt panel for the engine message `m` (card selection, yes/no, options, announce, counters ...); '' when nothing is asked of the player or the board itself is the prompt.
 function promptMarkup(pending) {
@@ -13733,10 +13797,6 @@ function promptMarkup(pending) {
     return `<section class="prompt"><h3>Attack directly?</h3><p>Attack your opponent's LP directly</p>${duelConfirm("Confirm direct attack", "response", 'data-response="0"')}${duelCancel("No — choose monster", "response", 'data-response="1"')}</section>`;
 
   const names = {
-    [M.SELECT_CARD]: "Choose card(s)",
-    [M.SELECT_TRIBUTE]: "Choose tribute(s)",
-    [M.SELECT_SUM]: "Choose materials",
-    [M.SELECT_UNSELECT_CARD]: "Choose materials",
     [M.SELECT_CHAIN]: engine.chainDepth
       ? "Chain a response?"
       : "Activate a card?",
@@ -13762,7 +13822,7 @@ function promptMarkup(pending) {
     controls = "";
 
   if ([M.SELECT_CARD, M.SELECT_TRIBUTE, M.SELECT_SUM].includes(pending.type))
-    body = `<p>${pending.type === M.SELECT_SUM ? sumMaterialsText(pending.selects, L, pending.amount, pending.select_max) /* Dec 23b: names the allowed zones */ : `Choose ${pending.min}–${pending.max} cards.`}</p><div class="cardgrid">${pending.selects.map((c, i) => `<button class="cardbtn ${pickSet.has(i) ? "selected" : ""}" data-target="${i}" ${targetKnown(c) ? `data-preview="${c.code}"` : ""}><img src="${targetKnown(c) ? image(c.code) : "assets/card-back.jpg"}">${placeBadge(c)}<span>${targetKnown(c) ? esc(card(c.code)?.name || engine.name(c.code)) : "Face-down card"}${pending.type === M.SELECT_SUM ? `<br>Value ${c.amount & 65535}${c.amount >>> 16 ? " / " + (c.amount >>> 16) : ""}` : ""}</span></button>`).join("")}</div>`;
+    body = `<div class="cardgrid">${pending.selects.map((c, i) => `<button class="cardbtn ${pickSet.has(i) ? "selected" : ""}" data-target="${i}" ${targetKnown(c) ? `data-preview="${c.code}"` : ""}><img src="${targetKnown(c) ? image(c.code) : "assets/card-back.jpg"}">${placeBadge(c)}<span>${targetKnown(c) ? esc(card(c.code)?.name || engine.name(c.code)) : "Face-down card"}${pending.type === M.SELECT_SUM ? `<br>Value ${c.amount & 65535}${c.amount >>> 16 ? " / " + (c.amount >>> 16) : ""}` : ""}</span></button>`).join("")}</div>`;
   else if (pending.type === M.SELECT_UNSELECT_CARD)
     body = `<div class="cardgrid">${selectionEntries(pending)
       .map(
@@ -13828,15 +13888,15 @@ function promptMarkup(pending) {
       .join("")}</div>`;
   }
 
-  if (
-    [
-      M.SELECT_CARD,
-      M.SELECT_TRIBUTE,
-      M.SELECT_SUM,
-      M.SELECT_UNSELECT_CARD,
-    ].includes(pending.type)
-  )
-    controls = selectionControls(pending);
+  const listsCards = [
+    M.SELECT_CARD,
+    M.SELECT_TRIBUTE,
+    M.SELECT_SUM,
+    M.SELECT_UNSELECT_CARD,
+  ].includes(pending.type);
+  // The heading of a card list counts the picks; the others say more (Levels, tribute value) under the window.
+  if (listsCards)
+    controls = selectionControls(pending, pending.type === M.SELECT_CARD);
 
   if (
     pending.type === M.SELECT_CHAIN ||
@@ -13871,7 +13931,10 @@ function promptMarkup(pending) {
   // Dec 25 (Mana, Discord): the window to pick a die result covered the opponent's monsters, whose Levels decide the pick.
   // A number prompt sits over the hand instead (.number-prompt), so the whole field stays visible.
   const place = pending.type === M.ANNOUNCE_NUMBER ? " number-prompt" : "";
-  const panel = `<section class="prompt${place}">${btn("View field", "view-field", "", "view-field-button")}${relicTag(pending)}<h3>${wizardCall ? "Call heads or tails" : summonWayChoice(pending) ? `Choose how to ${engine.summonAsk?.set ? "Set" : "Summon"}` : names[pending.type] || "Resolve effect"}</h3>${[M.SELECT_CHAIN, M.SELECT_EFFECTYN].includes(pending.type) ? `<p class="prompt-context">${esc(promptContext(engine, pending))}</p>` : ""}${subject && !confirmation ? `<img class="prompt-card" data-preview="${subject}" src="${image(subject)}" alt="${esc(card(subject)?.name || "Card")}">` : ""}<p class="notice">${esc(promptNotice(pending))}</p>${body}</section>`;
+  const heading = listsCards
+    ? cardPickHeading(pending, subject)
+    : `<h3>${wizardCall ? "Call heads or tails" : summonWayChoice(pending) ? `Choose how to ${engine.summonAsk?.set ? "Set" : "Summon"}` : names[pending.type] || "Resolve effect"}</h3>${[M.SELECT_CHAIN, M.SELECT_EFFECTYN].includes(pending.type) ? `<p class="prompt-context">${esc(promptContext(engine, pending))}</p>` : ""}${subject && !confirmation ? `<img class="prompt-card" data-preview="${subject}" src="${image(subject)}" alt="${esc(card(subject)?.name || "Card")}">` : ""}<p class="notice">${esc(promptNotice(pending))}</p>`;
+  const panel = `<section class="prompt${place}">${btn("View field", "view-field", "", "view-field-button")}${relicTag(pending)}${heading}${body}</section>`;
 
   return controls
     ? `<div class="selection-dialog">${panel}<div class="selection-actions">${controls}</div></div>`
@@ -15210,7 +15273,7 @@ function showPile(player, kind) {
     if (!summons.length) return toast("This pile is hidden.");
     return dialog(
       "Special Summon from your Deck",
-      `<div class="cardgrid pile-inspection">${summons
+      `<div class="cardgrid pile-inspection pile-pictures">${summons
         .map(
           (entry) =>
             `<div>${cardButton(entry.code, `data-inspect="${entry.code}"`)}${legalCardActions(
@@ -15247,7 +15310,7 @@ function showPile(player, kind) {
         { extra: "Extra Deck", grave: "Graveyard", banished: "Banished cards" }[
           kind
         ],
-      `<div class="cardgrid pile-inspection">${cards
+      `<div class="cardgrid pile-inspection pile-pictures">${cards
         .map((entry) =>
           player === 0 ||
           watching ||
@@ -16195,6 +16258,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
     await openBehaviourReport(null, { kind: "Bug", text: stallNote });
     return;
   }
+  // Shows another of several revealed cards large.
+  if (a === "revealed-pick") return pickRevealedCard(el, revealedCardsUi);
   // Chooses what kind of flag it is (flag-window.js).
   if (a === "flag-kind") return toggleFlagKind(el);
 

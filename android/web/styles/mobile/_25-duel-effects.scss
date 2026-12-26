@@ -720,11 +720,22 @@ html.performance-mode .zone.pile > .fx-pile-glow {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* Who acted: light blue behind the player's rows, light red behind the opponent's (user, UI idea 39.2). */
+.duel-log .log-event {
+  margin: 5px 0;
+  border-radius: 5px;
+}
 .duel-log .log-you {
-  border-left: 3px solid #6fb7e0;
+  background: #3b82d952;
 }
 .duel-log .log-opponent {
-  border-left: 3px solid #d9727a;
+  background: #d1485752;
+}
+.duel-log .log-event:is(.log-you, .log-opponent, .log-loss) {
+  color: #ffffff;
+}
+.duel-log .log-loss b {
+  margin-right: 6px;
 }
 /* Text selection and input defaults; card inspect sources. */
 body {

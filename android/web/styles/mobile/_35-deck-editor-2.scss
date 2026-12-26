@@ -541,7 +541,8 @@
 .duel .hand.hand-reordering > [data-hand] {
   transition:
     transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1),
-    scale 160ms ease-out;
+    scale 160ms ease-out,
+    translate 160ms ease-out;
 }
 .duel .zone.hand-drag-legal {
   outline: 2px dashed rgba(var(--ui-accent-rgb), 0.8);
