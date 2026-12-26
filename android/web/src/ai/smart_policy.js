@@ -185,6 +185,15 @@ const STATUS_DISABLED = 0x1;
 const STATUS_SET_TURN = 0x10;
 const STATUS_BATTLE_DESTROYED = 0x4000;
 const STATUS_SUMMONED_THIS_TURN = 0x40000800; // STATUS_SPSUMMON_TURN | STATUS_SUMMON_TURN
+// cpu-decks forum review Dec 25 (w3, Mr. Karita): the die results of each dice card that favour the player who rolled
+// (diceRedo, Dice Re-Roll's redo choice).
+const DICE_GOOD_RESULTS = {
+  Dicephoon: [2, 3, 4, 5], // 1 or 6: 1000 damage to the roller
+  "Graceful Dice": [4, 5, 6],
+  "Skull Dice": [4, 5, 6],
+  "Dangerous Machine Type-6": [2, 3, 5], // 1 discard, 4 their draw, 6 destroys itself
+  "Dark Master - Zorc": [1, 2, 3, 4, 5], // 6 destroys all of the roller's monsters
+};
 // cpu-decks forum review Dec 24 (g7): the numbers on the cards forumDec24BombActivation judges.
 const SELF_DESTRUCT_GAP = 7000; // Self-Destruct Button: our LP at least this far below theirs
 const SELF_DESTRUCT_LOW_LP = 2000; // our LP at which any burn of theirs may end the Duel
@@ -259,6 +268,7 @@ const INFERNO_FIRE_BLAST_DAMAGE = 2400; // Red-Eyes Black Dragon's original ATK
 const SWORDS_CONCEALING_MIN_ATK = 1500; // one face-up monster this strong is worth Swords of Concealing Light
 const DARK_SNAKE_LEAD = 1500; // LP lead before Dark Snake Syndrome's equal damage favours us
 const ARMED_LV7_MIN_GAIN = 1000; // value destroyed minus half the ATK of the monster sent
+const ARMED_LV7_KEEP = 10000; // Armed Dragon LV5's cost: an Armed Dragon LV7 in hand is the last monster sent
 const HAND_CARD_WORTH = 600; // a card in hand, for Ocean Dragon Lord - Neo-Daedalus's hand-and-field wipe
 // Names of the three Egyptian God cards.
 export const egyptianGods = new Set([
@@ -718,6 +728,25 @@ export function smartContext(e, p, L, prompt = null) {
     [...hand, ...q(p, L.DECK), ...back.filter((x) => !face(x))].some(
       (x) => name(x) === "Bad Reaction to Simochi",
     );
+  // cpu-decks forum review Dec 25 (w2, Old Man Dentures): true when a Set Rescue Cat flipped now pays a Tribute Summon: two
+  // Level 3 or lower Beasts in the Deck, zones for both after the Cat leaves, and a Level 5+ monster in hand that can be
+  // Normal Summoned (flipUseful).
+  const rescueCatTributeReady = () => {
+    const beasts = q(p, L.DECK).filter(
+      (c) => data(c).type & TYPE_MONSTER && race(c) === "Beast" && lvl(c) <= 3,
+    );
+    return (
+      beasts.length >= 2 &&
+      5 - own.length + 1 >= 2 &&
+      hand.some(
+        (x) =>
+          data(x).type & TYPE_MONSTER &&
+          !(data(x).type & TYPE_TOKEN_FUSION_OR_RITUAL) &&
+          effectiveLevel(x, true) >= 5 &&
+          !/cannot be Normal Summoned/i.test(e.cards.get(x.code)?.desc || ""),
+      )
+    );
+  };
   // True when the CPU should Set/hold Rescue Cat for its Special Summon line: see the dated notes inside.
   const rescueCatReady = () => {
     /* Rescue Cat and Last Will kept together for the OTK while it is not lethal yet (cpu-combos rescueCatHold; Rescue Cat OTK deck review, 2026-11-30). */ /* Or Rescue Cat > Last Will > Hand of Nephthys > Sacred Phoenix of Nephthys (cpu-combos phoenixCatReady; Cats deck review, 2026-12-08). */ if (
@@ -4634,6 +4663,8 @@ export function smartContext(e, p, L, prompt = null) {
     source ??=
       [...hand, ...back, ...own].find((x) => name(x) === removalName) || null;
     let list = enemy.filter((c) => !reservedForRemoval(c));
+    // cpu-decks forum review Dec 25 (w5, Shotaro Akaboshi): Offerings to the Doomed targets a face-up monster only. With just
+    // their Set monster counted, it took our own Giant Red Seasnake (in answer to Dust Tornado, and in our Main Phase at 145).
     if (
       [
         "Fissure",
@@ -4642,6 +4673,7 @@ export function smartContext(e, p, L, prompt = null) {
         "Dark Core",
         "Trap Hole",
         "Bottomless Trap Hole",
+        "Offerings to the Doomed",
       ].includes(removalName)
     )
       list = list.filter(face);
@@ -7308,6 +7340,49 @@ export function smartContext(e, p, L, prompt = null) {
         .sort((a, b) => atk(a) - atk(b))[0] || null
     );
   }
+  // cpu-decks forum review Dec 25 (w2, Old Man Dentures): Bite Shoes' FLIP changes the battle position of 1 face-up monster.
+  // What switching their face-up monster `target` gains in our turn before battle: an Attack Position one that one of our
+  // ready attackers then beats by its DEF (or pierces for more), a Defense Position one that an attacker then beats by its
+  // ATK. Returns the ATK of the monster we can now destroy, or the extra damage; 0 with no gain.
+  function biteShoesGain(target) {
+    if (!face(target) || !enemy.some((x) => same(x, target))) return 0;
+    const attackers = remainingAttackers();
+    if (target.position & POS_FACEUP_ATTACK)
+      return attackers.some(
+        (a) =>
+          atk(a) > def(target) &&
+          (atk(a) <= atk(target) || (pierce(a) && def(target) < atk(target))),
+      )
+        ? Math.max(1, atk(target))
+        : 0;
+    const best = Math.max(0, ...attackers.map(atk));
+    return best > atk(target) && best <= def(target)
+      ? best - Math.max(0, atk(target))
+      : 0;
+  }
+  // Same review: Bite Shoes' target score (targetScore), see the rule there. Our monsters are picked only when nothing of
+  // theirs is face-up, since the switch is mandatory.
+  function biteShoesTargetScore(cand) {
+    const attacking = (x) => face(x) && x.position & POS_FACEUP_ATTACK;
+    if (enemy.some((x) => same(x, cand))) {
+      if (e.player === p) {
+        const gain = biteShoesGain(cand);
+        return gain ? 300000 + gain : attacking(cand) ? 60000 : 40000;
+      }
+      return attacking(cand) && !(cand.attack_count > 0)
+        ? 200000 + atk(cand)
+        : 20000 + atk(cand);
+    }
+    if (e.player === p)
+      return name(cand) === "Bite Shoes" && attacking(cand)
+        ? 100000
+        : -100000 - atk(cand);
+    // Their turn: our Attack Position monster that loses to their strongest one goes to Defense Position.
+    const threatAtk = Math.max(0, ...enemy.filter(attacking).map(atk));
+    return attacking(cand) && atk(cand) < threatAtk
+      ? 50000 - atk(cand)
+      : -100000 - atk(cand);
+  }
   // Same review: Manticore of Darkness's payment, the cheapest Beast, Beast-Warrior or Winged Beast in hand (lowest ATK),
   // else on our field, and only one worth less than the 2300 ATK Manticore it brings back. Score for targetScore.
   const MANTICORE_RACES = ["Beast", "Beast-Warrior", "Winged Beast"];
@@ -7736,6 +7811,26 @@ export function smartContext(e, p, L, prompt = null) {
       return v[heads] < [1, 3, 3, 1].reduce((s, o, h) => s + o * v[h], 0) / 8;
     }
     return heads * 2 < results.length;
+  }
+  // cpu-decks forum review Dec 25 (w3, Mr. Karita): should Dice Re-Roll roll this toss again? The roll reaches us before the
+  // prompt (duel.js lastDice): we redo a roll of ours that missed DICE_GOOD_RESULTS and a roll of theirs that hit them,
+  // and a Dice Jar roll we lose. Null for other cards (the old default yes).
+  function diceRedo(toss) {
+    if (!toss?.rolls?.length || toss.turn !== e.turn) return null;
+    const card = name({ code: toss.code }),
+      die = (player) =>
+        toss.rolls.find((r) => r.player === player)?.results?.[0];
+    // Dice Jar: both players roll, the lower roll takes the damage (a tie is rolled again by the card itself).
+    if (card === "Dice Jar") {
+      const mine = die(p),
+        theirs = die(1 - p);
+      return mine !== undefined && theirs !== undefined ? mine < theirs : null;
+    }
+    const good = DICE_GOOD_RESULTS[card],
+      roller = toss.rolls[0].player,
+      result = toss.rolls[0].results?.[0];
+    if (!good || result === undefined) return null;
+    return good.includes(result) !== (roller === p);
   }
   // cpu-decks forum review 2026-12-14 (dice group, Shane Jordan T1 / Duke Devlin Endless): Gambler of Legend and Sand
   // Gambler toss 3 coins; both were only ever Set (Kyky's note: "the CPU never uses their effect"). coinGambleOutcomes prices
@@ -8968,6 +9063,11 @@ export function smartContext(e, p, L, prompt = null) {
         (ownTurn && e.phase === PHASE_END)
       ))
         return -1;
+      // cpu-decks forum review Dec 25 (w5, Shotaro Akaboshi): a second copy skips the same Battle Phase. Both were chained
+      // together (their Main Phase 1, our End Phase). Ours from our End Phase (the turn before theirs) counts too.
+      const ours = (turn) =>
+        e.activationCounts?.get(`${turn}:${p}:${c.code}`) || 0;
+      if (ours(e.turn) || (theirTurn && ours(e.turn - 1))) return -1;
       return enemy.some((x) => face(x) && atk(x) > 0) &&
         incomingDamage(null, false) >= 800
         ? 86
@@ -9814,6 +9914,25 @@ export function smartContext(e, p, L, prompt = null) {
       if (!best || gain > best.gain) best = { card: fodder, gain };
     }
     return best;
+  }
+  // cpu-decks forum review Dec 25 (w1, Johnny Gale, trace0 game 33 turn 4): Armed Dragon LV5's cost went to the Armed Dragon
+  // LV7 it levels up into, while a Machine King in hand also reached their 1300 Bowganian. Its cost: the weakest monster in
+  // hand that still destroys the best face-up monster of theirs the hand can reach (the target its rule in deck_policy.js
+  // aims at); an Armed Dragon LV7 only when nothing else reaches. Null when nothing does.
+  function armedLv5Cost() {
+    const fodder = hand.filter(
+      (x) => data(x).type & TYPE_MONSTER && !exodiaPieces.has(x.code),
+    );
+    const reach = Math.max(0, ...fodder.map(atk));
+    const target = enemy
+      .filter((x) => face(x) && atk(x) <= reach)
+      .sort((a, b) => targetValue(b) - targetValue(a))[0];
+    if (!target) return null;
+    const keep = (x) =>
+      (name(x) === "Armed Dragon LV7" ? ARMED_LV7_KEEP : 0) + atk(x);
+    return fodder
+      .filter((x) => atk(x) >= atk(target))
+      .sort((a, b) => keep(a) - keep(b))[0];
   }
   // Pyro Clock of Destiny's pick: our Final Countdown, else their Swords of Revealing Light; never a count of theirs that
   // helps them or one of ours that would end our own lock sooner.
@@ -21937,6 +22056,35 @@ export function smartContext(e, p, L, prompt = null) {
       e.lp[p] + IMMORTAL_LP_GAIN <= IMMORTAL_LP_LOSS
     )
       return false;
+    // cpu-decks forum review Dec 25 (w2, Old Man Dentures): a Set Bite Shoes was Flip Summoned 2 times in 55 duels (Set 47
+    // times). Flipped in our Main Phase 1 when switching one of their face-up monsters lets an attacker of ours win a battle
+    // it could not (biteShoesGain).
+    if (
+      cardName === "Bite Shoes" &&
+      field &&
+      !face(field) &&
+      field.location === L.MZONE &&
+      effectsEnabled(p) &&
+      e.player === p &&
+      e.phase === PHASE_MAIN1 &&
+      enemy.some((x) => biteShoesGain(x) > 0)
+    )
+      return true;
+    // Same review: a Set Rescue Cat was Flip Summoned 3 times in 47 Main Phases it sat Set (it was Tributed for Manticore of
+    // Darkness instead). Flipped in our Main Phase 1 while the Normal Summon is free, two Level 3 or lower Beasts are in the
+    // Deck with zones for them, and a Level 5+ monster in hand can take them as Tributes (cpu-combos fodderLine plays it).
+    if (
+      cardName === "Rescue Cat" &&
+      field &&
+      !face(field) &&
+      field.location === L.MZONE &&
+      effectsEnabled(p) &&
+      e.player === p &&
+      e.phase === PHASE_MAIN1 &&
+      e.normalSummonTurn?.[p] !== e.turn &&
+      rescueCatTributeReady()
+    )
+      return true;
     // cpu-decks forum review Dec 24 (g7, Curator Kanekura): a Set 8-Claws Scorpion is Flip Summoned to attack their face-down
     // Defense Position monster with 2400 ATK.
     if (
@@ -23327,6 +23475,21 @@ export function smartContext(e, p, L, prompt = null) {
     );
   }
   // Special attack restrictions of single cards (Flash Assailant, Drillago, Panther Warrior, Dark Elf, Serket ...): false when attacking with `attacker` is pointless or harmful. direct = attacking the player.
+  // cpu-decks forum review Dec 25 (w1, Johnny Gale, trace0 game 21 turn 22): Ultimate Obedient Fiend attacks only while it is
+  // the only card on its controller's field and that hand is empty. Counted as a 3500 attacker, it was Tribute Summoned with
+  // our Red Gadget and Stone Armadiller while Red Gadget alone was lethal (their 500 LP behind a 300 ATK Rescue Cat), and then
+  // it could not attack. From the hand, its Tributes leave the field, but every other card in hand and every Spell/Trap stays.
+  function obedientFiendAlone(fiend) {
+    const side = fiend.controller ?? p,
+      otherHand = q(side, L.HAND).filter((x) => !same(x, fiend)).length,
+      otherMonsters =
+        fiend.location === L.MZONE
+          ? q(side, L.MZONE).filter((x) => x && !same(x, fiend)).length
+          : 0;
+    return (
+      !otherHand && !otherMonsters && !q(side, L.SZONE).filter(Boolean).length
+    );
+  }
   function attackAllowed(attacker, direct) {
     const attackerName = name(attacker);
     if (
@@ -23378,6 +23541,12 @@ export function smartContext(e, p, L, prompt = null) {
       !q(attacker.controller ?? p, L.SZONE).some(
         (x) => face(x) && name(x) === "Temple of the Kings",
       )
+    )
+      return false;
+    if (
+      attackerName === "Ultimate Obedient Fiend" &&
+      !drawbackOff(attacker) &&
+      !obedientFiendAlone(attacker)
     )
       return false;
     if (attackBlocked(attacker, attacker.controller ?? p)) return false;
@@ -24539,6 +24708,10 @@ export function smartContext(e, p, L, prompt = null) {
       const pick = armedLv7Pick();
       return pick && same(pick.card, cand) ? 100000 : -100000 - atk(cand);
     }
+    if (effectName === "Armed Dragon LV5" && cand.location === L.HAND) {
+      const pick = armedLv5Cost();
+      return pick && same(pick, cand) ? 100000 : -100000 - atk(cand);
+    }
     // Crimson Ninja's FLIP destroys a Trap: theirs, a face-up one first (a Set card may be a Spell and stays).
     if (effectName === "Crimson Ninja" && cand.location === L.SZONE)
       return cand.controller !== p
@@ -24914,6 +25087,13 @@ export function smartContext(e, p, L, prompt = null) {
         : same(cand, e.attackCard) || same(cand, e.attackTarget)
           ? 100000
           : 1000 + atk(cand);
+    // cpu-decks forum review Dec 25 (w2, Old Man Dentures): Bite Shoes had no target rule and switched our own strongest
+    // monster in 11 of 45 uses (trace0 game 14 turn 7: Enraged Battle Ox to Defense Position beside their 1600/0 Dragon
+    // Zombie; game 02 turn 8, their turn: our Manticore of Darkness instead of their Shining Angel). In our turn their
+    // monster whose switch wins a battle (biteShoesGain), else Bite Shoes itself out of Attack Position; in theirs, their
+    // strongest face-up Attack Position monster that has not attacked yet (it cannot attack in Defense Position).
+    if (effectName === "Bite Shoes" && cand.location === L.MZONE)
+      return biteShoesTargetScore(cand);
     // Catnipped Kitty (Animal March review, 2026-11-29): their face-up Defense Position monster with the highest DEF.
     if (effectName === "Catnipped Kitty")
       return cand.controller === p
@@ -26764,7 +26944,21 @@ export function smartContext(e, p, L, prompt = null) {
       !(x.position & POS_FACEUP_ATTACK) &&
       enemy.some(face) &&
       enemy.filter(face).every((monster) => atk(monster) <= def(x));
-    return Math.max(expendable(x), holds ? def(x) : 0);
+    return Math.max(expendable(x), holds ? def(x) : 0, chickPrice(x));
+  }
+  // cpu-decks forum review Dec 25 (w1, Bob McGuire, trace0 game 23 turn 2): our face-up Black Dragon's Chick sends itself for
+  // the Red-Eyes Black Dragon in hand, so as a cost it is worth that Red-Eyes: Share the Pain Tributed it (88 over the Chick's
+  // own 85) and the Red-Eyes stayed in hand. 0 for any other monster.
+  function chickPrice(x) {
+    if (
+      name(x) !== "Black Dragon's Chick" ||
+      !face(x) ||
+      x.is_disabled ||
+      !effectsEnabled(p)
+    )
+      return 0;
+    const redEyes = hand.find((c) => name(c) === "Red-Eyes Black Dragon");
+    return redEyes ? projectedAttack(redEyes) : 0;
   }
   // Back to Square One's targets. Fish Force deck review round 2, 2026-11-30b (Nazz): it costs two cards and they draw the
   // monster again, so in our Main Phase 1 not a monster our attackers destroy in battle this turn anyway (a Set Lady Ninja Yae
@@ -27015,6 +27209,7 @@ export function smartContext(e, p, L, prompt = null) {
     lethalUpkeep,
     releaseUpkeep,
     coinRedo,
+    diceRedo,
     ownLossPick,
     statSources,
     attackLocked,

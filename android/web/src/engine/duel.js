@@ -1964,6 +1964,22 @@ export class MobileDuel extends DuelEngine {
     if (blowToZero && m.player === 1) this.events.push(this.finalBlow());
     if (m.type === M.TOSS_DICE)
       this.visuals.push({ kind: "dice", results: m.results, player: m.player });
+    // cpu-decks forum review Dec 25 (w3, Mr. Karita): the last dice toss, for Dice Re-Roll's redo choice (smart.diceRedo). A
+    // toss for both players (Dice Jar) comes as two messages in a row, one per player; they are kept together.
+    if (m.type === M.TOSS_DICE) {
+      const code = this.resolvingChain || this.effect?.code || 0,
+        roll = { player: m.player, results: [...(m.results || [])] },
+        last = this.lastDice;
+      if (
+        last?.open &&
+        last.turn === this.turn &&
+        last.code === code &&
+        last.rolls.every((r) => r.player !== m.player)
+      )
+        last.rolls.push(roll);
+      else this.lastDice = { code, turn: this.turn, rolls: [roll], open: true };
+    } else if (this.lastDice?.open && m.type !== M.HINT)
+      this.lastDice.open = false;
     // Time Wizard's toss is shown as its roulette wheel (time-wizard-wheel.js); the result is the same coin.
     // The last coin toss and coin call, for Second Coin Toss's redo choice (smart.coinRedo).
     if (m.type === M.TOSS_COIN)
@@ -6255,6 +6271,16 @@ export class MobileDuel extends DuelEngine {
       );
       if (yes) this.coinRedoTurn = { ...this.coinRedoTurn, [p]: this.turn };
       return { type: R.SELECT_EFFECTYN, yes };
+    }
+    // cpu-decks forum review Dec 25 (w3, Mr. Karita): Dice Re-Roll asks after the roll whether to roll again; the default yes
+    // threw away a Dicephoon 5 and winning Dice Jar rolls. Declining keeps the redo for a later roll this turn.
+    if (
+      m.type === M.SELECT_YESNO &&
+      m.description !== undefined &&
+      this.name(Number(BigInt(m.description) >> 20n)) === "Dice Re-Roll"
+    ) {
+      const yes = smart.diceRedo(this.lastDice);
+      if (yes !== null) return { type: R.SELECT_YESNO, yes };
     }
     if (m.type === M.SELECT_EFFECTYN) {
       if (this.effectYesRepeats(m))
