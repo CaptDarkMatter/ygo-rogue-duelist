@@ -502,16 +502,22 @@ import {
 
 import {
   encounterCard,
+  encounterPortrait,
   swordsIcon,
   bossBanner,
   bossControls,
   bossRerollPrice,
   playEncounterReveal,
   playPortraitReveal,
-  revealCost,
-  revealCostLabel,
   hasSpyglass,
 } from "./src/campaign/encounter-reveal.js";
+import {
+  acceptReveal,
+  askReveal,
+  closeRevealQuestion,
+  redrawTile,
+  revealAsked,
+} from "./src/campaign/reveal-question.js";
 
 import { playLegendarySummon } from "./src/duel/legendary-summon.js";
 
@@ -17349,17 +17355,16 @@ async function action(a, el = { dataset: {} }, silent = false) {
     return;
   }
 
-  // Tapping an unknown portrait asks first; only the dialog's Reveal button spends the cost.
+  // Tapping an unknown portrait asks first; only the tick on it spends the cost.
   if (a === "reveal-opponent") {
     const id = +el.dataset.opponent;
     if (!el.dataset.confirmed) {
-      dialog(
-        "Confirm Reveal",
-        `<div class="settings-actions">${btn(`Reveal · <span class="reveal-cost-inline">${revealCostLabel(revealCost(state.run))}</span>`, "reveal-opponent", `data-opponent="${id}" data-confirmed="1"`, "primary")}${btn("Cancel", "close")}</div>`,
+      askReveal(id, (opponent) =>
+        redrawTile(opponent, encounterPortrait(content, state.run, opponent)),
       );
       return;
     }
-    closeDialog();
+    if (!acceptReveal()) return;
     busy = true;
     try {
       await playPortraitReveal({
@@ -18702,6 +18707,7 @@ function escapeTarget() {
       if (other.dispatchEvent(new Event("cancel", { cancelable: true })))
         other.close();
     };
+  if (revealAsked()) return () => closeRevealQuestion({ refocus: true });
   if (!MENU_SCREENS.includes(screen) || tagUI || lesson) return null;
   const back = [
     ...app.querySelectorAll(
@@ -18974,6 +18980,7 @@ window.androidBack = () => {
     removeActions();
     return;
   }
+  if (closeRevealQuestion()) return;
   const reminder = document.querySelector(".replay-upload-reminder[open]");
   if (reminder) {
     reminder.close();
@@ -23309,6 +23316,7 @@ const padControl = installGamepad({
   // B steps back from the screens a main-menu card opens, from the Online submenu, and from the opponent screen.
   screenBack: () => {
     if (modal.open || busy) return false;
+    if (closeRevealQuestion({ refocus: true })) return true;
     const tour = document.querySelector(
       '.lesson-coach.shop-tour [data-tour="close"]',
     );

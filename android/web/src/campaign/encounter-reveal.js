@@ -13,6 +13,7 @@ import {
   INTRO_MS,
 } from "../mods/mod-boss-intro.js";
 import { packStarMark } from "../cards/card-marks.js";
+import { asksReveal, revealQuestionMarkup } from "./reveal-question.js";
 // Favourite packs show a star on the opponent's guaranteed pack (Discord, Nov 15: players opened each pack to check).
 // Favourite packs show a star on the opponent's guaranteed pack (Discord, Nov 15: players opened each pack to check).
 // Under Blood Toll a reveal costs this many LP per coin of its price.
@@ -92,7 +93,8 @@ export const revealCostLabel = (cost) =>
     : cost.unit === "LP"
       ? `<img class="price-lp" src="assets/icons/yugipedia/genres-reduce-life-points.png" alt="LP">${cost.amount}`
       : `<img src="assets/ui/coins.png" alt="coins">${cost.amount}`;
-// An unknown opponent's portrait is itself the reveal button, with the cost on the frame (2026-10-29).
+// An unknown opponent's portrait is itself the reveal button, with the cost on the frame (2026-10-29). Tapped, it asks
+// before anything is paid (reveal-question.js).
 // Tag passes tag:true so its own handler answers the reveal; data-do reached the solo one (Discord 2026-11-08).
 export function encounterPortrait(
   content,
@@ -109,8 +111,12 @@ export function encounterPortrait(
     (run.revealed_opponents || []).includes(opponent)
   )
     return `<div data-tier="${tier}" class="duelist-hero encounter-hero" style="background-image:url('assets/${esc(character.background || "character-backgrounds/" + opponent + ".jpg")}')"><img src="assets/${esc(character.sprite)}" alt="${esc(character.name)}"><h2>${esc(character.name)}</h2>${character.ultimate_collector || run.fallen_routes?.[opponent] ? ucTag : ""}</div>`;
-  const cost = revealCost(run);
-  return `<button type="button" data-tier="${tier}" class="duelist-hero encounter-hero encounter-mystery encounter-reveal" ${tag ? "data-tag" : "data-do"}="reveal-opponent" ${revealAttr}="${opponent}" ${!cost.can || disabled ? "disabled" : ""} aria-label="Unknown opponent. Reveal for ${cost.amount === 0 ? "free" : cost.amount + " " + cost.unit}"><span>?</span><b class="reveal-cost"><span>Reveal</span><span class="reveal-sep"> · </span><span>${revealCostLabel(cost)}</span></b></button>`;
+  const cost = revealCost(run),
+    attrs = `${tag ? "data-tag" : "data-do"}="reveal-opponent" ${revealAttr}="${opponent}"`,
+    locked = !cost.can || disabled;
+  if (asksReveal(opponent))
+    return `<div data-tier="${tier}" class="duelist-hero encounter-hero encounter-mystery reveal-question" role="group">${revealQuestionMarkup(cost, attrs, locked)}</div>`;
+  return `<button type="button" data-tier="${tier}" class="duelist-hero encounter-hero encounter-mystery encounter-reveal" ${attrs} ${locked ? "disabled" : ""} aria-label="Unknown opponent. Reveal for ${cost.amount === 0 ? "free" : cost.amount + " " + cost.unit}"><span>?</span><b class="reveal-cost"><span>Reveal</span><span class="reveal-sep"> · </span><span>${revealCostLabel(cost)}</span></b></button>`;
 }
 // The crossed swords mark every "start the next duel" control; the rows show only the swords, the text stays for the
 // button's name.

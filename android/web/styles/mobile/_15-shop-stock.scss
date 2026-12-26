@@ -858,8 +858,7 @@ button.encounter-reveal:disabled {
   white-space: nowrap;
   pointer-events: none;
 }
-.encounter-reveal .reveal-cost img,
-.reveal-cost-inline img {
+.encounter-reveal .reveal-cost img {
   width: 14px;
   height: 14px;
   vertical-align: -2px;
@@ -867,6 +866,79 @@ button.encounter-reveal:disabled {
 }
 .encounter-reveal:disabled .reveal-cost {
   color: #c8b48a;
+}
+/* The same tile while it asks: the question, a tick and a cross (reveal-question.js). */
+.routes .opponent .encounter-mystery.reveal-question {
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px;
+  border-color: var(--ui-accent);
+  box-shadow: 0 0 0 1px var(--ui-accent);
+  text-align: center;
+}
+.reveal-question > p {
+  margin: 0;
+  color: #ffffff;
+  font:
+    700 15px/1.2 Arial,
+    sans-serif;
+  text-wrap: balance;
+}
+.reveal-answers {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.reveal-answers > button {
+  flex: 0 1 64px;
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  font-size: 18px;
+}
+@media (orientation: portrait) {
+  .routes .opponent .encounter-mystery.reveal-question {
+    gap: 5px;
+    padding: 2px;
+  }
+  .reveal-question > p {
+    font-size: 13px;
+  }
+  .reveal-answers {
+    gap: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .reveal-question > p {
+    font-size: 11px;
+  }
+  .reveal-answers > button {
+    min-height: 34px;
+  }
+}
+/* Tag Duels has smaller tiles on phones: the question takes the whole height of the row, and on a phone held sideways it
+   lies over the lines below the tile, which stay where they are. */
+@media (orientation: portrait) {
+  .page:not(.boss) .tag-routes .opponent .encounter-mystery.reveal-question {
+    grid-row: 1 / -1;
+    align-self: stretch;
+    height: auto;
+    max-height: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .page:not(.boss) .tag-routes .opponent .encounter-mystery.reveal-question {
+    position: relative;
+    z-index: 7;
+    height: 96px;
+    max-height: none;
+    margin-bottom: -45px;
+  }
+  .tag-routes .reveal-question > p {
+    font-size: 12px;
+  }
 }
 @media (orientation: portrait) {
   .routes .opponent .encounter-reveal .reveal-cost {

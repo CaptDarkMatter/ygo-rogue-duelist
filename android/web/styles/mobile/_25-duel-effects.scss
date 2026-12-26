@@ -1389,6 +1389,31 @@ textarea,
     .reveal-sep {
     display: none;
   }
+  /* The question needs the place of the shop boost here: text and answers in one line. !important like the tile's own
+     place above. */
+  :where(.short-screen)
+    .page:not(.boss)
+    .routes:not(.tag-routes)
+    .opponent
+    .encounter-hero.reveal-question {
+    grid-column: 1 / 3 !important;
+    flex-direction: row;
+    gap: 14px;
+  }
+  :where(.short-screen)
+    .routes:not(.tag-routes)
+    .reveal-question
+    > .reveal-answers {
+    flex: none;
+    width: 136px;
+  }
+  :where(.short-screen)
+    .page:not(.boss)
+    .routes:not(.tag-routes)
+    .opponent:has(> .reveal-question)
+    > .shop-category {
+    visibility: hidden;
+  }
 }
 @media (orientation: portrait) {
   :where(.wide-rows) .page:not(.boss) .routes:not(.tag-routes) .opponent {
