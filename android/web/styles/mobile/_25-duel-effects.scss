@@ -766,6 +766,12 @@ textarea,
   object-fit: contain;
   image-rendering: auto;
 }
+/* The offers line up from row to row (user, 2026-12-25, UI ideas 19): every pack picture takes the same width whatever its
+   shape, so the names under each other start at the same place. */
+.page:not(.boss) .routes:not(.tag-routes) .opponent > .encounter-pack img {
+  aspect-ratio: 3/5;
+  object-fit: contain;
+}
 /* Portrait next-opponent rows: the rewards set each row's height, so a View deck button takes room from the portrait instead of the row. */
 :where(:root:not(.wide-rows)) .page:not(.boss) .routes:not(.tag-routes) {
   flex: 1;
@@ -789,6 +795,7 @@ textarea,
   --hero: 92px;
   --pad: 6px;
   --deck: 22px;
+  --pack-height: clamp(40px, 6.5dvh, 60px);
   position: relative;
   grid-template-columns: var(--hero) minmax(0, 1fr) 60px;
   grid-template-rows: auto minmax(0, 1fr);
@@ -842,9 +849,18 @@ textarea,
   .page:not(.boss)
   .routes:not(.tag-routes)
   .opponent
+  > .reward:not(.encounter-pack) {
+  gap: 8px;
+  padding-left: 4px;
+}
+/* The boost icon stands centred over the pack picture, and both texts start at the same place. */
+:where(:root:not(.wide-rows))
+  .page:not(.boss)
+  .routes:not(.tag-routes)
+  .opponent
   > .reward:not(.encounter-pack)
   img {
-  width: 28px !important;
+  width: calc(var(--pack-height) * 0.6) !important;
   height: 28px !important;
   flex: none;
 }
@@ -860,7 +876,7 @@ textarea,
   min-height: 0;
   height: auto;
   margin-top: 4px;
-  padding: 3px 6px;
+  padding: 3px 4px;
 }
 :where(:root:not(.wide-rows))
   .page:not(.boss)
@@ -885,7 +901,7 @@ textarea,
   > .encounter-pack
   img {
   width: auto !important;
-  height: clamp(40px, 6.5dvh, 60px) !important;
+  height: var(--pack-height) !important;
   flex: none;
 }
 :where(:root:not(.wide-rows))
@@ -959,6 +975,7 @@ textarea,
   .page:not(.boss) .routes:not(.tag-routes) .opponent {
     --hero: 78px;
     --pad: 4px;
+    --pack-height: 36px;
     min-height: 92px;
     gap: 0 6px;
     grid-template-columns: var(--hero) minmax(0, 1fr) 52px;
@@ -971,11 +988,7 @@ textarea,
     .opponent
     > .reward:not(.encounter-pack)
     img {
-    width: 20px !important;
     height: 20px !important;
-  }
-  .page:not(.boss) .routes:not(.tag-routes) .opponent > .encounter-pack img {
-    height: 36px !important;
   }
   .page:not(.boss) .routes:not(.tag-routes) .opponent > button.primary {
     width: 52px !important;
@@ -1001,6 +1014,7 @@ textarea,
     --hero: 62px;
     --pad: 3px;
     --deck: 18px;
+    --pack-height: 32px;
     min-height: 74px;
     grid-template-columns: var(--hero) minmax(0, 1fr) 44px;
   }
@@ -1011,18 +1025,20 @@ textarea,
   .page:not(.boss)
     .routes:not(.tag-routes)
     .opponent
+    > .reward:not(.encounter-pack) {
+    gap: 5px;
+  }
+  .page:not(.boss)
+    .routes:not(.tag-routes)
+    .opponent
     > .reward:not(.encounter-pack)
     img {
-    width: 16px !important;
     height: 16px !important;
   }
   .page:not(.boss) .routes:not(.tag-routes) .opponent > .encounter-pack {
     gap: 5px;
     margin-top: 2px;
     padding: 1px 4px;
-  }
-  .page:not(.boss) .routes:not(.tag-routes) .opponent > .encounter-pack img {
-    height: 32px !important;
   }
   .page:not(.boss)
     .routes:not(.tag-routes)
@@ -1153,8 +1169,18 @@ textarea,
   min-width: 0;
   margin: 0;
 }
-/* Challenge LV route rows (Discord 2026-11-28): the relic preview follows the SHOP BOOST text instead of floating at the
-  column's far edge, and the route curses line up under the boost icon. */
+/* The relics stand in one column (user, 2026-12-25, UI ideas 19): the SHOP BOOST text has the same width on every row, wide
+   enough for most names, so the relic is still next to the text and not at the column's far edge (Discord 2026-11-28).
+   The route curses line up under the boost icon. */
+:where(.wide-rows)
+  .page:not(.boss)
+  .routes:not(.tag-routes)
+  .opponent
+  > .reward.has-relic-chip
+  > span {
+  flex: 0 1 15em;
+  min-width: 0;
+}
 :where(.wide-rows)
   .page:not(.boss)
   .routes:not(.tag-routes)
@@ -1362,6 +1388,31 @@ textarea,
     .encounter-reveal
     .reveal-sep {
     display: none;
+  }
+  /* The question needs the place of the shop boost here: text and answers in one line. !important like the tile's own
+     place above. */
+  :where(.short-screen)
+    .page:not(.boss)
+    .routes:not(.tag-routes)
+    .opponent
+    .encounter-hero.reveal-question {
+    grid-column: 1 / 3 !important;
+    flex-direction: row;
+    gap: 14px;
+  }
+  :where(.short-screen)
+    .routes:not(.tag-routes)
+    .reveal-question
+    > .reveal-answers {
+    flex: none;
+    width: 136px;
+  }
+  :where(.short-screen)
+    .page:not(.boss)
+    .routes:not(.tag-routes)
+    .opponent:has(> .reveal-question)
+    > .shop-category {
+    visibility: hidden;
   }
 }
 @media (orientation: portrait) {
@@ -1604,14 +1655,57 @@ textarea,
   font-weight: 700;
   white-space: nowrap;
 }
-/* Tips on the loading screens. */
+/* Tips on the loading screens: a tap shows the next one (public/loading-tips.js). The panel keeps room for a long tip,
+   so nothing around it moves when the text changes. */
 .loading-tip {
-  max-width: min(520px, 86vw);
-  margin: 14px auto 0;
-  font-size: 14px;
-  line-height: 1.4;
-  text-align: center;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: min(560px, 88vw);
+  min-height: 112px;
+  margin: 12px auto;
+  padding: 14px 24px;
+  border: 1px solid #ffffff1f;
+  border-radius: 14px;
+  background: #06151fa6;
   color: #ffffff;
+  text-align: center;
+}
+.loading-tip small {
+  color: var(--ui-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.loading-tip b {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+@media (max-width: 480px) {
+  .loading-tip {
+    min-height: 132px;
+    padding: 12px 16px;
+  }
+  .loading-tip b {
+    font-size: 18px;
+  }
+}
+@media (max-height: 480px) {
+  .loading-tip {
+    min-height: 82px;
+    margin: 6px auto;
+    padding: 8px 20px;
+  }
+  .loading-tip small {
+    font-size: 11px;
+  }
+  .loading-tip b {
+    font-size: 16px;
+  }
 }
 /* Run history: the portrait opens the run card. */
 .run-history-card {

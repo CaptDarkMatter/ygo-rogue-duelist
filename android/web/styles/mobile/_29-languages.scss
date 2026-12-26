@@ -55,9 +55,14 @@
   width: 36px;
   flex: none;
 }
-.language-list button.active {
-  border-color: var(--ui-accent);
-  box-shadow: 0 0 0 1px var(--ui-accent);
+.language-list button.active small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+.language-tick {
+  margin-left: auto;
+  font-size: 20px;
 }
 /* Tag shared screens (2026-11-08): who picked what, and two-player lock-ins. Static styles only: no looping animation. */
 .tag-routes .tag-opponent {
@@ -256,6 +261,7 @@ button.tag-trade-vote:disabled {
   gap: 6px 12px;
   width: 100%;
   max-width: none;
+  max-height: none;
   height: auto;
   min-height: 0;
   margin: 0;
@@ -356,11 +362,102 @@ button.tag-trade-vote:disabled {
   .page.tag-page.boss .routes.tag-routes {
     grid-template-columns: minmax(0, 1fr);
   }
-  .page.tag-page.boss .routes.tag-routes .opponent {
-    grid-template-columns: 110px minmax(0, 1fr);
-  }
   .page.tag-page.boss .routes.tag-routes .opponent .encounter-hero {
     min-height: 130px;
+  }
+}
+/* On phones and low windows View deck and Reroll share a row, so both bosses fit on the screen (user, 2026-12-25, UI
+   ideas 20). */
+@media (max-height: 700px), (orientation: portrait) and (max-width: 650px) {
+  .page.tag-page.boss .routes.tag-routes .opponent {
+    grid-template-columns: minmax(100px, 30%) minmax(0, 2fr) minmax(0, 3.4fr);
+    gap: 4px 6px;
+    padding: 6px;
+  }
+  .page.tag-page.boss
+    .routes.tag-routes
+    .opponent
+    > :not(.encounter-hero):not(.tag-pick-badges):not([data-tag="peek-deck"]) {
+    grid-column: 2 / -1;
+  }
+  .page.tag-page.boss
+    .routes.tag-routes
+    .opponent
+    > button.tag-boss-reroll:not(.encounter-reveal):not(.primary) {
+    grid-column: 3;
+    gap: 7px;
+    padding: 2px 4px;
+  }
+  .page.tag-page.boss
+    .routes.tag-routes
+    .opponent
+    > button[data-tag="peek-deck"]:not(.encounter-reveal) {
+    padding: 2px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .tag-boss-reroll > .boss-reroll-label {
+    gap: 4px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .tag-boss-reroll > .boss-reroll-label > span {
+    font-size: 16px;
+  }
+  .tag-boss-reroll > .boss-reroll-price {
+    gap: 2px;
+    padding: 0;
+    border: 0;
+  }
+  .tag-boss-reroll > .boss-reroll-price strong {
+    font-size: 16px;
+  }
+}
+/* The lowest phones held sideways: the bar above says which duel it is. */
+@media (orientation: landscape) and (max-height: 390px) {
+  .page.tag-page.boss .routes.tag-routes .opponent > small {
+    display: none;
+  }
+  .page.tag-page.boss .routes.tag-routes {
+    padding-block: 2px;
+  }
+  .page.tag-page.boss .routes.tag-routes .opponent {
+    row-gap: 2px;
+    padding-block: 3px;
+  }
+  .page.tag-page.boss .tag-lock-in {
+    padding-block: 2px;
+  }
+}
+/* Shorter phones held upright: the coins move into the line above the bosses, as on a phone held sideways. */
+@media (orientation: portrait) and (max-width: 650px) and (max-height: 800px) {
+  .page.tag-page.boss .boss-economy {
+    display: none;
+  }
+  .page.tag-page.boss .tag-boss-coins {
+    display: inline;
+  }
+  .page.tag-page.boss .boss-banner {
+    padding: 2px;
+  }
+  .page.tag-page.boss .boss-banner h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+  .page.tag-page.boss .routes.tag-routes {
+    gap: 6px;
+    padding: 4px 8px;
+  }
+  .page.tag-page.boss .routes.tag-routes .opponent > .reward {
+    min-height: 0;
+    font-size: 11px;
+  }
+  .page.tag-page.boss .routes.tag-routes .opponent > .reward img {
+    height: 26px;
+  }
+  .page.tag-page.boss .routes.tag-routes .opponent .curse-icon {
+    width: 28px;
+    height: 28px;
   }
 }
 .tag-shop .tag-shop-turn {

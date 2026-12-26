@@ -7,6 +7,7 @@ import { MARKS } from "../cards/card-marks.js";
 import { markAllMarkup } from "../cards/mark-all.js";
 import { cardMatchesQuery } from "../core/i18n.js";
 import { matchesSearch } from "../cards/card-search.js";
+import { favouritePacksRow } from "./favourite-packs-row.js";
 import {
   deckBarRow,
   deckQuickTypes,
@@ -205,7 +206,7 @@ export function characterPane(
 ${sharedRow}${keepRow}${perRow}${loadoutRows}
 ${split ? "" : `<div class="set-row char-marks-row"><span class="set-text"><b>Saved card marks</b><small>${shared ? "Every new run starts with these marks. You can still change them during the run." : "Every new run with this character starts with these marks. You can still change them during the run."}</small><small class="char-marks-count"><span class="char-mark-sample yes">★</span> ${yes} <span class="char-mark-sample no">✕</span> ${no}</small></span><span class="char-marks-actions"><button type="button" data-do="char-marks-edit" data-char-index="${listKey}">Edit card marks</button>${yes || no ? `<button type="button" data-do="char-marks-clear" data-char-index="${listKey}">Clear</button>` : ""}</span></div>`}
 <div class="set-row char-music-row"><span class="set-text"><b>Your music</b><small>One track that plays in every duel with this duelist, except boss duels.</small><small class="char-music-now">${settings?.characterMusic?.[String(index)] ? esc(trackTitle(settings.characterMusic[String(index)])) : "None"}</small></span><button type="button" data-do="character-music" data-char-index="${index}">Choose track</button></div>
-<div class="set-row char-packs-row"><span class="set-text"><b>Favourite packs</b><small>Packs starred for this character go first on its shop shelf. Star them in the shop or in Collection.</small></span>${packs.length ? `<span class="char-marks-actions char-packs-actions"><span class="char-fav-packs">${packs.map((id) => `<img class="char-fav-pack" loading="lazy" src="assets/packs/${esc(id)}.jpg" alt="${esc(packName(id))}" title="${esc(packName(id))}">`).join("")}</span><button type="button" data-do="char-packs-clear" data-char-index="${index}">Clear</button></span>` : '<small class="muted">None yet.</small>'}</div></div>`;
+${favouritePacksRow(index, packs, packName)}</div>`;
 }
 
 // The card marks editor: every card in the game, searchable, filtered by mark, a page at a time.

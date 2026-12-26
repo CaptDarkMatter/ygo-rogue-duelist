@@ -164,7 +164,7 @@ import {
   changesStats,
   mergeStatSources,
 } from "./src/cards/active-effects.js";
-import { loadingTip } from "./src/core/loading-tips.js";
+import { openDuelCard } from "./src/campaign/duel-loading.js";
 import { relicEyeIcon } from "./src/relics/relic-eye-icon.js";
 import { installRelicSiteBridge } from "./src/relics/relic-site-bridge.js";
 import { CREDITS_HTML } from "./src/core/credits.js";
@@ -407,6 +407,12 @@ import {
   explainNetworkError,
 } from "./src/multiplayer/online-status.js";
 import { mountRunProgress } from "./src/campaign/run-progress.js";
+import { runSlotsMarkup } from "./src/campaign/run-slots.js";
+import {
+  applyRosterFilter,
+  duelistStanding,
+  rosterFilterMarkup,
+} from "./src/campaign/roster-filter.js";
 // A mod's run timeline (timeline.json, run_timeline.py): the run's length, bosses, duel names and closed shops.
 import {
   runLength,
@@ -496,16 +502,22 @@ import {
 
 import {
   encounterCard,
+  encounterPortrait,
   swordsIcon,
   bossBanner,
   bossControls,
   bossRerollPrice,
   playEncounterReveal,
   playPortraitReveal,
-  revealCost,
-  revealCostLabel,
   hasSpyglass,
 } from "./src/campaign/encounter-reveal.js";
+import {
+  acceptReveal,
+  askReveal,
+  closeRevealQuestion,
+  redrawTile,
+  revealAsked,
+} from "./src/campaign/reveal-question.js";
 
 import { playLegendarySummon } from "./src/duel/legendary-summon.js";
 
@@ -616,6 +628,7 @@ import { pagedGrid, redrawKeepingImages } from "./src/deck/deck-paging.js";
 import { autoMore } from "./src/ui/auto-more.js";
 import { holdButton, installHoldButtons } from "./src/ui/hold-button.js";
 import { jumpBar, watchJumpBar } from "./src/ui/jump-bar.js";
+import { languageListMarkup } from "./src/ui/language-list.js";
 import {
   MARKS,
   cardMark,
@@ -653,6 +666,10 @@ import {
   favouriteCharacters,
   migrateFavouritePacks,
 } from "./src/campaign/character-settings.js";
+import {
+  refreshFavouritePacksRow,
+  togglePackPicker,
+} from "./src/campaign/favourite-packs-row.js";
 import {
   openPatchNotes,
   maybeShowNewPatchNotes,
@@ -813,7 +830,6 @@ import { installShopGestures } from "./src/shop/shop-gestures.js";
 
 import {
   victoryRewardsMarkup,
-  lastPlayed,
   packSummary,
   cursedMarkup,
   curseIcons,
@@ -5252,10 +5268,10 @@ function renderCharacters() {
         .join("")
     : `<img src="assets/card-back.jpg" style="--n:1" alt="${duelist.copycat ? "Borrowed deck" : duelist.engine_deck ? "Victory deck choices" : "Random boosters"}"><span>${duelist.copycat ? "Borrowed deck" : duelist.engine_deck ? "Victory deck choices" : "4 random packs"}</span>`;
 
-  const markup = `<div class="char-layout"><div class="roster${content.playable.length > 36 ? " roster-many" : ""}" style="--roster-rows:${Math.min(6, Math.ceil(content.playable.length / 6))}">${content.playable
+  const markup = `<div class="char-layout has-roster-filters">${rosterFilterMarkup(state.profile, content.playable)}<div class="roster${content.playable.length > 36 ? " roster-many" : ""}" style="--roster-rows:${Math.min(6, Math.ceil(content.playable.length / 6))}">${content.playable
     .map((i) => {
       const x = content.characters[i];
-      return `<button class="portrait ${i === selected ? "selected" : ""} ${(state.profile.character_levels?.[i] ?? -1) >= 5 ? "golden-complete" : ""} ${state.profile.unlocked.includes(i) ? "" : "locked"}" data-character="${i}" data-completed-level="${Math.min(6, state.profile.character_levels?.[i] ?? -1)}" aria-label="${esc(x.name)}${(state.profile.character_levels?.[i] ?? -1) >= 5 ? " — Level " + state.profile.character_levels[i] + " completed" : ""}"><img loading="lazy" src="assets/${x.sprite}" alt="">${hasReliclessClear(state.profile, i) ? '<i class="relicless-clear-star" role="img" aria-label="Challenge Level -1 completed" title="Challenge Level -1 completed">&#9733;</i>' : ""}${hasEasyClear(state.profile, i) ? '<i class="easy-clear-flower" role="img" aria-label="Completed in Easy mode" title="Completed in Easy mode"></i>' : ""}<span>${esc(x.name)}</span></button>`;
+      return `<button class="portrait ${i === selected ? "selected" : ""} ${(state.profile.character_levels?.[i] ?? -1) >= 5 ? "golden-complete" : ""} ${state.profile.unlocked.includes(i) ? "" : "locked"}" data-character="${i}" data-standing="${duelistStanding(state.profile, i)}" data-completed-level="${Math.min(6, state.profile.character_levels?.[i] ?? -1)}" aria-label="${esc(x.name)}${(state.profile.character_levels?.[i] ?? -1) >= 5 ? " — Level " + state.profile.character_levels[i] + " completed" : ""}"><img loading="lazy" src="assets/${x.sprite}" alt="">${hasReliclessClear(state.profile, i) ? '<i class="relicless-clear-star" role="img" aria-label="Challenge Level -1 completed" title="Challenge Level -1 completed">&#9733;</i>' : ""}${hasEasyClear(state.profile, i) ? '<i class="easy-clear-flower" role="img" aria-label="Completed in Easy mode" title="Completed in Easy mode"></i>' : ""}<span>${esc(x.name)}</span></button>`;
     })
     .join(
       "",
@@ -5303,16 +5319,7 @@ function showRunSlots(
   newRun = false,
   title = newRun ? "Choose a save slot" : "Resume a saved run",
 ) {
-  dialog(
-    title,
-    `<div class="save-slot-grid">${state.slots
-      .map((slot) => {
-        const run = slot.run,
-          duelist = run ? content.characters[run.character] : null;
-        return `<button class="save-slot" data-do="${newRun ? "new-slot" : "load-slot"}" data-slot="${slot.slot}" ${!newRun && !run ? "disabled" : ""}><span class="slot-number">Slot ${slot.slot}${duelist ? " · " + esc(duelist.name) : ""}</span><span class="slot-portrait">${duelist ? `<img src="assets/${duelist.sprite}" alt="${esc(duelist.name)}">` : ""}</span><span class="slot-detail">${run ? `Loop ${(run.loop || 0) + 1} · Duel ${Math.min(runLength(run), (run.round || 0) + 1)}/${runLength(run)}<br>${Number(run.lp || 0).toLocaleString()} LP<br><small>Last played: ${esc(lastPlayed(run.last_played_at))}</small>` : "Empty"}</span><b class="slot-action">${newRun ? (run ? "Replace this run" : "Start here") : run ? "Resume" : "Empty"}</b></button>`;
-      })
-      .join("")}</div>`,
-  );
+  dialog(title, runSlotsMarkup(state.slots, { content, newRun }));
 }
 
 // Difficulty before the save slot (user's pick 2026-11-24, option D): Normal is the main choice on the right; Easy
@@ -5324,7 +5331,7 @@ async function newRun() {
   const level = selectedLevels[selected] || 0;
   dialog(
     "New run",
-    `<div class="difficulty-choice">${easyRowMarkup(content)}${modeRowsMarkup(content)}<div class="difficulty-or" role="separator">or</div><div class="difficulty-normal-row"><button class="difficulty-level" data-do="difficulty-level" title="Choose challenge level" aria-label="Choose challenge level">${levelBadge(level, { colored: true })}<small>Challenge level</small></button><button class="difficulty-normal primary" data-do="difficulty" data-easy="0">Start a normal run</button></div></div>`,
+    `<div class="difficulty-choice">${easyRowMarkup(content)}${modeRowsMarkup(content)}<div class="difficulty-or" role="separator">or</div><div class="difficulty-normal-row"><button class="difficulty-level" data-do="difficulty-level" title="Choose challenge level" aria-label="Choose challenge level">${levelBadge(level)}<small>Challenge level</small></button><button class="difficulty-normal primary" data-do="difficulty" data-easy="0">Start a normal run</button></div></div>`,
   );
 }
 // Warns that Easy mode disables unlocks and achievements before starting the run.
@@ -6602,7 +6609,6 @@ function renderRoutes() {
       content,
       collectors: run.fallen_routes,
       opponents: run.routes,
-      slot: true,
       ...(spinOff() ? { reduced: true } : {}),
       sound: duelSound,
       tickSound: slotTickSound,
@@ -8491,19 +8497,22 @@ const duelCharacter = () => {
   const run = snapshot?.tag ? tagUI?.view?.run : state.run;
   return Number.isInteger(run?.character) ? run.character : null;
 };
+// A duelist's settings: the content of the character settings window and of the duel's Character tab.
+const characterPaneFor = (index) =>
+  characterPane(
+    state.settings,
+    index,
+    content.characters[index]?.name || "",
+    packName,
+    (id) => soundtrackById(id)?.title || id,
+    paneLoadouts(index),
+  );
 // Character settings pane shown in the duel settings window.
 function duelCharacterPane() {
   const i = duelCharacter();
   return i === null
     ? '<p class="muted">No character in this duel.</p>'
-    : characterPane(
-        state.settings,
-        i,
-        content.characters[i]?.name || "",
-        packName,
-        (id) => soundtrackById(id)?.title || id,
-        paneLoadouts(i),
-      );
+    : characterPaneFor(i);
 }
 // Sends state.settings to the backend to persist character settings changes.
 async function saveCharacterSettings() {
@@ -8561,17 +8570,7 @@ const paneLoadouts = (index) => {
 // Opens a duelist's settings window (marks, favourite packs); `from` says where to return on close.
 function openCharacterSettings(index, from = "select") {
   charEditor = null;
-  dialog(
-    `${content.characters[index]?.name || "Character"} · Settings`,
-    characterPane(
-      state.settings,
-      index,
-      content.characters[index]?.name || "",
-      packName,
-      (id) => soundtrackById(id)?.title || id,
-      paneLoadouts(index),
-    ),
-  );
+  dialog("Character settings", characterPaneFor(index));
   modal.dataset.characterFrom = from;
 }
 // Redraws every open character settings pane for that duelist.
@@ -8579,14 +8578,42 @@ function refreshCharacterPanes(index) {
   for (const box of modal.querySelectorAll(
     `.character-settings[data-char-index="${index}"]`,
   ))
-    box.outerHTML = characterPane(
-      state.settings,
-      index,
-      content.characters[index]?.name || "",
-      packName,
-      (id) => soundtrackById(id)?.title || id,
-      paneLoadouts(index),
+    box.outerHTML = characterPaneFor(index);
+}
+// Shows the favourite packs of an open character settings pane again and saves them.
+function favouritePacksChanged(row) {
+  loadActiveFavourites();
+  refreshFavouritePacksRow(
+    row,
+    packsFor(state.settings, +row.dataset.charIndex),
+    packName,
+  );
+  void saveCharacterSettings();
+}
+// The favourite packs of a character settings pane: its + (Done), a tap on a pack, and Clear.
+function favouritePacksAction(action, button) {
+  const row = button.closest(".char-packs-row"),
+    index = +row.dataset.charIndex,
+    favourites = () => packsFor(state.settings, index);
+  if (action === "char-packs-add") {
+    const { start, rest } = packSources(
+      content.characters[index],
+      content.packs,
     );
+    togglePackPicker(row, {
+      allPacks: [...start, ...rest],
+      favourites,
+      holdsCard: packHoldsCard,
+      packName,
+    });
+    return;
+  }
+  if (action === "char-packs-clear") clearPackFavourites(state.settings, index);
+  else {
+    const { pack } = button.dataset;
+    setPackFavourite(state.settings, index, pack, !favourites().includes(pack));
+  }
+  favouritePacksChanged(row);
 }
 let marksCardIndex = null;
 // Card id -> card map for the marks editor (rebuilt only when the content changes).
@@ -9217,7 +9244,12 @@ async function startLesson(returnTo = "title") {
   if (lesson || tagUI || busy) return;
   busy = true;
   lessonAsked();
-  app.innerHTML = `<section class="loading"><img class="loading-wizard" src="assets/time-wizard.png" alt="Time Wizard"><h1>ENTERING THE DUEL</h1><p>Loading the offline EDOPro core…</p></section>`;
+  const card = openVersus({
+    players: [content.characters[LESSON_PLAYER]],
+    opponents: [content.characters[LESSON_OPPONENT]],
+    lp: [LESSON_LP, LESSON_LP],
+    tip: false,
+  });
   const saved = state;
   try {
     if (!engine || engine.tagFacade)
@@ -9268,6 +9300,7 @@ async function startLesson(returnTo = "title") {
     previewLocation = null;
     document.body.classList.add("lesson-predraw");
     render();
+    await card.close();
     await lesson?.coach.intro();
     if (!lesson) return;
     engine.visuals = cues;
@@ -9279,6 +9312,7 @@ async function startLesson(returnTo = "title") {
     scheduleAI();
   } catch (e) {
     console.error(e);
+    card.remove();
     await leaveLesson();
     toast("Tutorial could not start: " + engineErrorText(e, engine));
   } finally {
@@ -9457,6 +9491,23 @@ async function startTestDuel(scenario) {
     bothSides: scenario.both === true,
   });
 }
+// Who stands on the versus card of a free duel. The World Champion's deck (-1) has no character of its own: Yami Yugi's
+// portrait and the champion's name, as in the campaign.
+function freeDuelSides(setup) {
+  const face = (id) =>
+    Number(id) < 0
+      ? { ...content.characters[0], name: "World Champion" }
+      : content.characters[id] ||
+        content.cpuWatchOpponents?.[id] ||
+        content.characters[0];
+  // A Tag Duel's setup seats you, opponent 1, your partner, opponent 2.
+  const [you, rival, partner, secondRival] = setup.characters;
+  return {
+    players: (setup.tag ? [you, partner] : [you]).map(face),
+    opponents: (setup.tag ? [rival, secondRival] : [rival]).map(face),
+    lp: setup.destiny?.lp || setup.lp || [8000, 8000],
+  };
+}
 // Builds both decks from the sandbox setup and starts that free duel.
 async function startSandbox(setup) {
   if (sandbox || lesson || tagUI || busy) return;
@@ -9482,7 +9533,7 @@ async function startSandbox(setup) {
         .filter(isRandomId),
     );
   }
-  app.innerHTML = `<section class="loading"><img class="loading-wizard" src="assets/time-wizard.png" alt="Time Wizard"><h1>ENTERING THE DUEL</h1><p>Loading the offline EDOPro core…</p><p class="loading-tip">${esc(loadingTip())}</p></section>`;
+  const card = openVersus(freeDuelSides(setup));
   const saved = state;
   try {
     // A Mod Maker test duel (startTestDuel) sets who starts, the LP, the opening hands, the allowed relics and its own Lua.
@@ -9503,7 +9554,7 @@ async function startSandbox(setup) {
       first,
       allowed: setup.allowed || content.sandboxRelics || null,
     });
-    if (sandbox || lesson || tagUI) return;
+    if (sandbox || lesson || tagUI) return card.remove();
     // A Tag Duel (free-tag-duel.js; setup seats you, opponent 1, partner, opponent 2) runs on its own Tag engine, and a
     // plain Free Duel never reuses one.
     const tag =
@@ -9641,6 +9692,7 @@ async function startSandbox(setup) {
         : "Coin toss: heads - you start.",
     );
     render();
+    await card.close();
     if (snapshot.finished) {
       busy = false;
       await finishSandbox(snapshot.finished.player);
@@ -9653,6 +9705,7 @@ async function startSandbox(setup) {
     scheduleAI();
   } catch (e) {
     console.error("Sandbox duel could not start", e);
+    card.remove();
     busy = false;
     if (setup.modDuel) setup.modDuel.error = engineErrorText(e, engine);
     if (sandbox) await leaveSandbox(setup.tournament ? "bracket" : "setup");
@@ -9919,16 +9972,39 @@ async function askCopycat(run) {
     modal.addEventListener("close", resolve, { once: true }),
   );
 }
-// Starts (or resumes) the run's duel: shows the loading screen, creates the engine, applies relics and draws the board.
+// Opens the versus card (duel-loading.js) over an empty loading page; the duel loads behind it.
+function openVersus(options) {
+  app.innerHTML = '<section class="loading"></section>';
+  return openDuelCard({ sound: duelSound, ...options });
+}
+// A duelist of the campaign for the versus card, with the Ultimate Collector tag where the opponent screen shows it.
+const versusFace = (run, id) => ({
+  ...content.characters[id],
+  collector: !!run.fallen_routes?.[id],
+});
+// Which duel of the run it is, as the opponent screen's title says it.
+const duelLabel = (run) =>
+  `Loop ${(run.loop || 0) + 1} · Duel ${(run.round || 0) + 1} / ${runLength(run)}`;
+// Starts (or resumes) the run's duel: shows the versus card, creates the engine, applies relics and draws the board.
 async function startDuel(resume = false, opponent = null) {
   if (!resume) await askCopycat(state.run);
   busy = true;
-  app.innerHTML = `<section class="loading"><img class="loading-wizard" src="assets/time-wizard.png" alt="Time Wizard"><h1>ENTERING THE DUEL</h1><p>Loading the offline EDOPro core…</p><p class="loading-tip">${esc(loadingTip())}</p></section>`;
+  const rival = resume ? state.run.opponent : opponent,
+    resumed = resume && state.run.mobile_duel;
+  const card = openVersus({
+    players: [versusFace(state.run, state.run.character)],
+    opponents: [versusFace(state.run, rival)],
+    lp: resumed ? [resumed.lp, resumed.enemyLP] : null,
+    label: duelLabel(state.run),
+    entrance: !resume,
+    active: () => screen === "routes" || screen === "ending",
+  });
   try {
     if (!resume) {
       resetChainMode();
       await command("choose", opponent);
       await command("begin");
+      card.showLP([state.run.mobile_duel.lp, state.run.mobile_duel.enemyLP]);
       warmOpponents([state.run.opponent]);
       warmDeckArt(
         [
@@ -9936,18 +10012,6 @@ async function startDuel(resume = false, opponent = null) {
           ...(state.run.mobile_duel?.enemyExtra || []),
         ].slice(0, 80),
       );
-      await playEncounterReveal({
-        content,
-        run: state.run,
-        collectors: state.run.fallen_routes,
-        players: [state.run.character],
-        opponents: [state.run.opponent],
-        lp: [state.run.mobile_duel.lp, state.run.mobile_duel.enemyLP],
-        sound: duelSound,
-        tickSound: slotTickSound,
-        stopTick: () => slotTick.pause(),
-        active: () => screen === "routes" || screen === "ending",
-      });
     }
 
     if (!engine)
@@ -9965,6 +10029,8 @@ async function startDuel(resume = false, opponent = null) {
     duelAnimations.delete(engine);
     if (!resume) summonMusic.delete(engine);
     engine.humanSeats = [0];
+    // Starting the core holds the page for a moment: not while the duelists are still coming in.
+    await card.entered();
     snapshot = engine.start(
       saved.deck,
       saved.enemy,
@@ -9996,17 +10062,19 @@ async function startDuel(resume = false, opponent = null) {
     lastLP = [...snapshot.lp];
     lastPhase = snapshot.phase;
     equipSelection = null;
+    await card.ready();
     screen = "duel";
     duelEnding = false;
     preview = state.run.pool[0];
+    if (resume) engine.visuals = [];
+    render();
+    await card.close();
     if (!resume)
       toast(
         state.run.first_player === 1
           ? "Coin toss: tails - opponent starts."
           : "Coin toss: heads - you start.",
       );
-    if (resume) engine.visuals = [];
-    render();
     if (!resume) modDuelStartLine(content, state.run);
     if (resume) await updateCoinMilestones(true);
     if (snapshot.finished) {
@@ -10038,6 +10106,7 @@ async function startDuel(resume = false, opponent = null) {
       }
     }
     console.error("Duel could not start", e);
+    card.remove();
     toast("Duel could not start: " + message);
     screen = "routes";
     render();
@@ -16353,13 +16422,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
     void saveCharacterSettings();
     return;
   }
-  // Clears the duelist's favourite packs.
-  if (a === "char-packs-clear") {
-    const i = +el.dataset.charIndex;
-    clearPackFavourites(state.settings, i);
-    loadActiveFavourites();
-    refreshCharacterPanes(i);
-    void saveCharacterSettings();
+  if (["char-packs-add", "char-packs-clear", "char-pack-toggle"].includes(a)) {
+    favouritePacksAction(a, el);
     return;
   }
   // Turns the page of the marks editor.
@@ -16652,6 +16716,10 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "choose-variant") {
     selectedVariants[selected] = +el.dataset.variant;
     renderCharacters();
+    return;
+  }
+  if (a === "roster-filter") {
+    applyRosterFilter(el);
     return;
   }
   // Opens the challenge level list.
@@ -17213,10 +17281,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
 
   // Language picker (title screen flag): native names are never translated; the screen redraws in the new language.
   if (a === "language") {
-    dialog(
-      "Language",
-      `<div class="language-list">${LANGUAGES.map(([code, name]) => `<button data-do="set-language" data-lang="${code}" class="${code === currentLanguage() ? "active" : ""}" data-no-i18n>${flagSvg(code)}<span>${name}</span></button>`).join("")}</div>`,
-    );
+    dialog("Language", languageListMarkup());
     return;
   }
   // Applies the chosen language.
@@ -17329,17 +17394,16 @@ async function action(a, el = { dataset: {} }, silent = false) {
     return;
   }
 
-  // Tapping an unknown portrait asks first; only the dialog's Reveal button spends the cost.
+  // Tapping an unknown portrait asks first; only the tick on it spends the cost.
   if (a === "reveal-opponent") {
     const id = +el.dataset.opponent;
     if (!el.dataset.confirmed) {
-      dialog(
-        "Confirm Reveal",
-        `<div class="settings-actions">${btn(`Reveal · <span class="reveal-cost-inline">${revealCostLabel(revealCost(state.run))}</span>`, "reveal-opponent", `data-opponent="${id}" data-confirmed="1"`, "primary")}${btn("Cancel", "close")}</div>`,
+      askReveal(id, (opponent) =>
+        redrawTile(opponent, encounterPortrait(content, state.run, opponent)),
       );
       return;
     }
-    closeDialog();
+    if (!acceptReveal()) return;
     busy = true;
     try {
       await playPortraitReveal({
@@ -18682,6 +18746,7 @@ function escapeTarget() {
       if (other.dispatchEvent(new Event("cancel", { cancelable: true })))
         other.close();
     };
+  if (revealAsked()) return () => closeRevealQuestion({ refocus: true });
   if (!MENU_SCREENS.includes(screen) || tagUI || lesson) return null;
   const back = [
     ...app.querySelectorAll(
@@ -18954,6 +19019,7 @@ window.androidBack = () => {
     removeActions();
     return;
   }
+  if (closeRevealQuestion()) return;
   const reminder = document.querySelector(".replay-upload-reminder[open]");
   if (reminder) {
     reminder.close();
@@ -19145,12 +19211,6 @@ async function boot() {
 
     document.querySelector("#loading-status").textContent =
       "Step 1 of 6 · Reading game data and saved progress…";
-    {
-      const tip = document.createElement("p");
-      tip.className = "loading-tip";
-      tip.textContent = loadingTip();
-      document.querySelector("#loading-status").after(tip);
-    }
 
     await installDesktopStorage();
     // Cloud save on two devices (2026-12-01): compare with the cloud save while the game loads (cloudSyncBeforeLoad).
@@ -19869,27 +19929,44 @@ function pvpStatModifiers(view) {
     enemyAttack: 0,
   };
 }
-// Draws one step of an online (or watched) duel from the room's snapshot `s` and plays its cues; `owner` is the room UI that must still be current.
+// The versus card of a Tag Duel that just began; null once it was shown, and for the rooms without one.
+function tagVersusCard(board, owner) {
+  if (owner.isCollector || (board.tag.responseNumber || 0) !== 0) return null;
+  const { run, characters, opponents } = owner.view,
+    key = JSON.stringify([run.round, opponents]);
+  if (owner.introKey === key) return null;
+  owner.introKey = key;
+  resetChainMode();
+  return openDuelCard({
+    players: characters.map((id) => content.characters[id]),
+    opponents: opponents
+      .filter((id) => id != null)
+      .map((id) => content.characters[id]),
+    lp: board.lp,
+    label: duelLabel(run),
+    entrance: true,
+    sound: duelSound,
+    active: () => tagUI === owner && owner.alive,
+  });
+}
+// Draws one step of an online (or watched) duel from the room's snapshot `board` and plays its cues; `owner` is the room UI that must still be current.
 async function showTagDuel(board, cues, owner = tagUI) {
   if (!owner || tagUI !== owner || owner.view?.phase !== "duel") return;
-  if (!owner.isCollector && (board.tag.responseNumber || 0) === 0) {
-    const key = JSON.stringify([owner.view.run.round, owner.view.opponents]);
-    if (owner.introKey !== key) {
-      owner.introKey = key;
-      resetChainMode();
-      await playEncounterReveal({
-        content,
-        run: owner.view.run,
-        players: owner.view.characters,
-        opponents: owner.view.opponents.filter((i) => i != null),
-        lp: board.lp,
-        sound: duelSound,
-        tickSound: slotTickSound,
-        stopTick: () => slotTick.pause(),
-        active: () => tagUI === owner && owner.alive,
-      });
+  const card = tagVersusCard(board, owner);
+  try {
+    if (card) {
+      // The card database loads while the card is up.
+      if (!engine?.tagFacade) await loadEngineData();
+      await card.ready();
+      if (tagUI !== owner || owner.view?.phase !== "duel") return;
     }
+    await drawTagDuel(board, cues, owner, card);
+  } finally {
+    card?.remove();
   }
+}
+// showTagDuel's drawing; `card` is the versus card still lying over the page, or null.
+async function drawTagDuel(board, cues, owner, card) {
   const resumedPresentation =
     !engine?.tagFacade && (board.tag.responseNumber || 0) > 0 && !cues.length;
   snapshot = board;
@@ -19954,6 +20031,7 @@ async function showTagDuel(board, cues, owner = tagUI) {
     !cues.some((cue) => cue.kind === "coin" || cue.kind === "dice")
   )
     renderDuel();
+  await card?.close();
 
   if (resumedPresentation) await updateCoinMilestones(true);
   await playDuelCues(board.player === 0);
@@ -23295,6 +23373,7 @@ const padControl = installGamepad({
   // B steps back from the screens a main-menu card opens, from the Online submenu, and from the opponent screen.
   screenBack: () => {
     if (modal.open || busy) return false;
+    if (closeRevealQuestion({ refocus: true })) return true;
     const tour = document.querySelector(
       '.lesson-coach.shop-tour [data-tour="close"]',
     );

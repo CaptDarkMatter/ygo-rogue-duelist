@@ -85,10 +85,13 @@ import {
   bossRerollPrice,
   playEncounterReveal,
   playPortraitReveal,
-  revealCost,
-  revealCostLabel,
   swordsIcon,
 } from "../campaign/encounter-reveal.js";
+import {
+  acceptReveal,
+  askReveal,
+  redrawTile,
+} from "../campaign/reveal-question.js";
 
 import { shopRerollPrice, lastPlayed } from "../packs/experience-ui.js";
 
@@ -777,6 +780,15 @@ export class TagUI {
     );
   }
 
+  // The portrait of one opponent on the draft and boss screens; an unknown one is the reveal button.
+  opponentPortrait(opponent) {
+    return encounterPortrait(this.content, this.view.run, opponent, {
+      revealAttr: "data-id",
+      disabled: this.view.paused || !this.session.connected,
+      tag: true,
+    });
+  }
+
   // Chooses what to draw for the current phase of the view (lobby, draft, shop, trade, duel results ...).
   renderContent(skipTrade = false) {
     if (!this.view || this.view.phase === "lobby") {
@@ -939,7 +951,7 @@ export class TagUI {
           ? `<button class="tag-boss-reroll" data-tag="boss-reroll" data-id="${i}" ${waiting || this.working || picked || taken || run.gold < bossCost ? "disabled" : ""} aria-label="Reroll ${name} for ${bossCost} coins"><span class="boss-reroll-label"><span aria-hidden="true">↻</span> REROLL</span><span class="boss-reroll-price"><img src="assets/ui/coins.png" alt="Coins"><strong>${bossCost}</strong></span></button>`
           : "";
         const swords = `<button class="primary tag-swords ${picked ? "locked" : ""}" data-tag="lock-opponent" data-id="${i}" aria-pressed="${picked}" aria-label="${picked ? "Unlock " + name : taken ? partnerName + " is locked in on " + name : "Lock in " + name}" ${waiting || this.working || taken ? "disabled" : ""}>${swordsIcon("start-swords")}<span class="start-label">${picked ? "Locked in ✓" : taken ? "Teammate’s pick" : "Lock in"}</span></button>`;
-        return `<section data-encounter="${i}" class="opponent tag-opponent ${picked ? "selected" : ""} ${taken ? "teammate-pick" : ""}">${encounterPortrait(this.content, run, i, { revealAttr: "data-id", disabled: waiting, tag: true })}${badges}<small>${run.challenge_level >= 1 ? "Challenge LVL " + run.challenge_level + " · 8,000 LP" : run.round === 0 ? "Practice duel · 3,000 LP" : "Duel " + (run.round + 1)}</small><div class="reward shop-category${reward?.relic ? " has-relic-chip" : ""}"${shopCategoryAttrs(reward)}><img class="boost-icon" src="${rewardIcon(reward?.key)}" alt=""><span>SHOP BOOST<br><b>${esc(reward?.label || "")}</b>${shopCategoryHint(reward)}</span>${routeRelicChip(this.content, reward)}</div>${pack ? `<div class="reward"><img data-tag="pack" data-pack="${pack.id}" src="assets/packs/${pack.id}.jpg" alt="${esc(pack.name)}"><span>GUARANTEED PACK<br>${esc(pack.name)}${isFavouritePack(pack.id) ? ' <span class="pack-fav-mark" title="Favourite pack" aria-label="Favourite pack">★</span>' : ""}${packStarMark(this.content.packs, run, pack.id)}</span></div>` : ""}${curseIcons(this.content, run.route_curses?.[i] || [], true)}${known(i) ? button("View deck", "peek-deck", `data-id="${i}"`) : ""}${reroll}${swords}</section>`;
+        return `<section data-encounter="${i}" class="opponent tag-opponent ${picked ? "selected" : ""} ${taken ? "teammate-pick" : ""}">${this.opponentPortrait(i)}${badges}<small>${run.challenge_level >= 1 ? "Challenge LVL " + run.challenge_level + " · 8,000 LP" : run.round === 0 ? "Practice duel · 3,000 LP" : "Duel " + (run.round + 1)}</small><div class="reward shop-category${reward?.relic ? " has-relic-chip" : ""}"${shopCategoryAttrs(reward)}><img class="boost-icon" src="${rewardIcon(reward?.key)}" alt=""><span>SHOP BOOST<br><b>${esc(reward?.label || "")}</b>${shopCategoryHint(reward)}</span>${routeRelicChip(this.content, reward)}</div>${pack ? `<div class="reward"><img data-tag="pack" data-pack="${pack.id}" src="assets/packs/${pack.id}.jpg" alt="${esc(pack.name)}"><span>GUARANTEED PACK<br>${esc(pack.name)}${isFavouritePack(pack.id) ? ' <span class="pack-fav-mark" title="Favourite pack" aria-label="Favourite pack">★</span>' : ""}${packStarMark(this.content.packs, run, pack.id)}</span></div>` : ""}${curseIcons(this.content, run.route_curses?.[i] || [], true)}${known(i) ? button("View deck", "peek-deck", `data-id="${i}"`) : ""}${reroll}${swords}</section>`;
       })
       .join("");
     const wallet = `<div class="boss-economy"><div class="boss-wallet" aria-label="${coinLabel(run.gold)} coins"><img src="assets/ui/coins.png" alt=""><div><small>TEAM COINS</small><strong>${coinLabel(run.gold)}</strong></div></div></div>`;
@@ -1028,7 +1040,6 @@ export class TagUI {
           run: run,
           voice: bossNameVoice,
           opponents: fresh.length ? fresh : run.routes,
-          slot: true,
           ...(this.spinOff() ? { reduced: true } : {}),
           sound: this.sound,
           tickSound: this.tickSound,
@@ -2953,18 +2964,19 @@ export class TagUI {
       return;
     }
 
+    // The tile asks first; only the tick on it spends the team's coins.
+    if (action === "reveal-opponent") {
+      if (!el.dataset.confirmed)
+        return askReveal(id, (opponent) =>
+          redrawTile(opponent, this.opponentPortrait(opponent)),
+        );
+      if (!acceptReveal()) return;
+    }
+
     this.working = true;
 
     try {
-      if (action === "reveal-opponent" && !el.dataset.confirmed) {
-        this.dialog(
-          "Confirm Reveal",
-          `<div class="settings-actions">${button(`Reveal · <span class="reveal-cost-inline">${revealCostLabel(revealCost(this.view.run))}</span>`, "reveal-opponent", `data-id="${id}" data-confirmed="1" class="primary"`)}${button("Cancel", "cancel-exit")}</div>`,
-        );
-        return;
-      }
       if (action === "reveal-opponent") {
-        document.querySelector("#modal")?.close();
         await playPortraitReveal({
           before: this.root.querySelector(
             `[data-encounter="${id}"] .encounter-hero`,

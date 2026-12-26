@@ -655,6 +655,7 @@ def run_slots():
                     "loop",
                     "stage",
                     "lp",
+                    "gold",
                     "challenge_level",
                     "easy",
                     "last_played_at",
@@ -664,11 +665,14 @@ def run_slots():
             if isinstance(run, dict)
             else None
         )
-        # A mod's run timeline (run_timeline.py): the slot shows "Duel n/<its length>" (run-shape.js runLength reads it).
+        # A mod's run timeline (run_timeline.py): the slot shows "Duel n/<its length>" and its own bosses (run-shape.js).
         if summary and run.get("journey"):
             import run_timeline
 
             summary["length"] = run_timeline.length(run)
+            if journey := run_timeline.journey(run):
+                duels = [{"boss": bool(duel.get("boss"))} for duel in journey["duels"]]
+                summary["journey"] = {"duels": duels}
         slots.append(
             dict(slot=slot, run=summary, occupied=occupied and run is not None)
         )

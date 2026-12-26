@@ -161,10 +161,10 @@ export function challengeLevelStrip(level) {
   const rows = levels
     .map(
       (rowLevel) =>
-        `<li${rowLevel === level ? ' class="current"' : ""}>${levelBadge(rowLevel, { colored: true })}<span>${esc(levelDescription(rowLevel))}</span></li>`,
+        `<li${rowLevel === level ? ' class="current"' : ""}>${levelBadge(rowLevel)}<span>${esc(levelDescription(rowLevel))}</span></li>`,
     )
     .join("");
-  return `<details class="run-challenge-level"${levelOpen() ? " open" : ""}><summary>${levelBadge(level, { colored: true })}<b>Challenge level</b></summary><ul>${rows}</ul></details>`;
+  return `<details class="run-challenge-level"${levelOpen() ? " open" : ""}><summary>${levelBadge(level)}<b>Challenge level</b></summary><ul>${rows}</ul></details>`;
 }
 document.addEventListener(
   "toggle",

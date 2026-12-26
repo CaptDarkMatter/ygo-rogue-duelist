@@ -73,14 +73,15 @@
     font-size: 16px;
   }
 }
-@media (max-width: 340px) {
+/* The narrowest phones: six buttons beside the LP, and the last one hung over the edge. */
+@media (max-width: 380px) {
   .page > header .tools {
     gap: 3px;
   }
   .route-page > header h2 {
     font-size: 13px;
   }
-  .route-page > header .tools > button {
+  .route-page > header .tools > button:has(svg, img) {
     width: 40px;
     min-width: 40px;
     height: 40px;
