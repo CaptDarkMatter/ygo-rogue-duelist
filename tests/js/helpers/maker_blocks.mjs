@@ -1,5 +1,5 @@
 // The Mod Maker's block editor and preview without a page: Blockly headless, game-data.json as the Maker loads it.
-// Used by mod_block_text.test.mjs and mod_maker_blocks.test.mjs.
+// Used by mod_maker_blocks.test.mjs and mod_maker_blocks.test.mjs.
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";

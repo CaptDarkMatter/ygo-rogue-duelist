@@ -2,7 +2,7 @@
 
 randomizer.py calls install() so these blocks stand in its tables beside the real cards' blocks; randomized cards never
 get them (real_only). mod-blocks.lua plays them. mod-maker/mod-block-text.js writes the same texts for the Mod Maker's
-preview: change both together (tests/js/mod_block_text.test.mjs compares them).
+preview: change both together (tests/js/mod_maker_blocks.test.mjs compares them).
 """
 
 import json

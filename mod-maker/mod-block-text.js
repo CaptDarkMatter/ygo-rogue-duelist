@@ -1,6 +1,6 @@
 // The Mod Maker's own effect blocks and the settings the older blocks gained (assets/data/mod-blocks.json, exported as
 // game-data.json "modBlocks"): defaults, card text and what the block helper (mod-blocks.lua) reads.
-// The same as game/cards/mod_blocks.py: change both together (tests/js/mod_block_text.test.mjs compares them).
+// The same as game/cards/mod_blocks.py: change both together (tests/js/mod_maker_blocks.test.mjs compares them).
 // Used by card-studio.js (text), blocks-editor.js (fields, splits) and edopro.js (scripts).
 
 const HELD_KINDS = ["acts", "conds", "costs"];

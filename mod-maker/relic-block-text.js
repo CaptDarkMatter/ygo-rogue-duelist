@@ -1,7 +1,7 @@
 // The settings the relic blocks gained, in words, for the text under the relic editor: which cards a moment is about,
 // how many cards an action takes and from where, coins, limits, "and if you do". The same as
 // game/modding/relic_options.py, which writes the text players read: change both together
-// (tests/js/mod_block_text.test.mjs compares them). Used by blocks-editor.js.
+// (tests/js/mod_maker_blocks.test.mjs compares them). Used by blocks-editor.js.
 import { article, countWords, fromWords, noun } from "./mod-block-text.js";
 
 const MONSTER = { kind: "monster" };
