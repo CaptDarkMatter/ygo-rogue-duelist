@@ -83,12 +83,15 @@ def twice_resolve() -> str:
     again" (Duel.ChangeChainOperation). Costs and targets were chosen at activation, so they are not asked again; a
     target that left the field the first time is simply gone the second time. Tried in the engine 2026-12-25: Pot of
     Greed draws 4, Hinotama deals 1000, Mystical Space Typhoon and Monster Reborn still hit their single target.
+    Some card scripts expect a state the first time changed (Bait Doll clears its own target when it activates the Trap),
+    so the second time runs in pcall: it does what it still can, and a card script error there stays silent (relic
+    stress sim, 2026-12-26).
     """
     return _once(
         "SR_TWICE_RESOLVE",
         """local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_CHAIN_SOLVING)
 e:SetOperation(function(e,tp,eg,ep,ev,re) local op=re:GetOperation() if not op then return end --[[relic-hint]]
- Duel.ChangeChainOperation(ev,function(...) op(...) Duel.BreakEffect() op(...) end) end)
+ Duel.ChangeChainOperation(ev,function(...) op(...) Duel.BreakEffect() pcall(op,...) end) end)
 Duel.RegisterEffect(e,0)""",
     )
 

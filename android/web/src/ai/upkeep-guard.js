@@ -28,12 +28,17 @@ const fieldCount = (duel, side) =>
 
 /** The CPU's move under Sacrifices Must Be Made: `decision` itself, or a move that keeps a card on its field. */
 export function keepSacrifice(duel, m, decision) {
+  // From Main Phase 1 the Battle Phase may end the turn too: when the opponent goes first, its first Battle Phase is
+  // skipped (the coin toss in passives.script) and the turn goes straight to the End Phase (relic stress sim 2026-12-26).
+  const idleEnding =
+    m?.type === M.SELECT_IDLECMD &&
+    (decision?.action === I.TO_EP || decision?.action === I.TO_BP);
   const ending =
-    decision?.action === (m?.type === M.SELECT_IDLECMD ? I.TO_EP : B.TO_EP) &&
-    (m.type === M.SELECT_IDLECMD || m.type === M.SELECT_BATTLECMD);
+    idleEnding ||
+    (m?.type === M.SELECT_BATTLECMD && decision?.action === B.TO_EP);
   if (!ending || !relicOn(duel) || fieldCount(duel, m.player) > 0)
     return decision;
-  if (m.type === M.SELECT_IDLECMD && decision?.action === I.TO_EP) {
+  if (idleEnding) {
     const place = IDLE_PLACES.find(([list]) => m[list]?.length);
     return place
       ? { type: R.SELECT_IDLECMD, action: place[1], index: 0 }

@@ -36,6 +36,9 @@ const BEWD = id("Blue-Eyes White Dragon");
 const WALL = id("Labyrinth Wall");
 const POT = id("Pot of Greed");
 const HINOTAMA = id("Hinotama");
+const BAIT_DOLL = id("Bait Doll");
+const JAR = id("Jar of Greed");
+const CHARITY = id("Graceful Charity");
 const WALLS = 5;
 
 // Each relic's duel script, as passives.script writes it for a run that owns only that relic.
@@ -136,6 +139,34 @@ describe("Dec 25 wish shadow relics in the core", () => {
       plan: activateOnce(HINOTAMA),
     });
     expect(duel.lp[1]).toBe(START_LP - 2 * 500);
+  });
+
+  // Relic stress sim 2026-12-26: Bait Doll clears its own target when it activates the Trap, so the second run of its
+  // operation found no target and raised a script error (the player saw the error toast).
+  it("You're Getting Triggered: a second run that finds no target ends quietly", () => {
+    const onTurn3 = activateOnce(BAIT_DOLL);
+    play("cursed_youre_getting_triggered", {
+      setup: `${toHand(BAIT_DOLL)} Duel.MoveToField(Duel.CreateToken(1,${JAR}),1,1,LOCATION_SZONE,POS_FACEDOWN,true)`,
+      turns: 3,
+      plan: (m) => (duel.turn === 3 ? onTurn3(m) : null),
+    });
+    expect(count(JAR, 1, L.SZONE)).toBe(0);
+  });
+
+  it("You're Getting Triggered: a prompt in the second run still works (Graceful Charity)", () => {
+    const handAfter = (key) => {
+      play(key, { setup: toHand(CHARITY), plan: activateOnce(CHARITY) });
+      return [
+        duel.query(0, L.HAND).filter(Boolean).length,
+        duel.query(0, L.GRAVE).filter(Boolean).length,
+      ];
+    };
+    const [hand, grave] = handAfter("");
+    // Twice: draw 3 and discard 2 again (1 more card in the hand, which the End Phase then discards down to 6).
+    expect(handAfter("cursed_youre_getting_triggered")).toEqual([
+      hand,
+      grave + 3,
+    ]);
   });
 
   it("Mass Confusion: the End Phase hands face-up monsters to random players", () => {
