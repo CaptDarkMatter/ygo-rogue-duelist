@@ -301,8 +301,27 @@ Member`) and Fusion materials by archetype follow the code by themselves; card e
   card name, and the locks `no_bp`, `no_ss` and `self_no_attack` for the rest of the turn. Only activated effects
   toss or roll, once per effect. In the Mod Maker these are the blocks under "Others", with slots for the Tails
   actions and for each range's actions, costs and limits.
-- **How long an ATK/DEF change lasts:** `stat_mod_all` takes a `duration`: `end_phase` (when left out),
-  `opp_turn` (until the end of your opponent's turn), `battle_phase` or `permanent`.
+- **How long an ATK/DEF change lasts:** `stat_mod_all`, `stat_mod_target` and the other blocks that end "until the End
+  Phase" take a `duration`: `end_phase` (when left out), `opp_turn` (until the end of your opponent's turn),
+  `battle_phase`, `your_standby` (until your next Standby Phase), `your_next_turn` or `permanent`.
+- **Which cards:** the newer blocks (`count_cards`, `banish_cards`, `target_negate`...; the full list with every setting
+  is `data/mod-blocks.json`) take the same filter, every part optional: `kind` (`monster`, `spell`, `trap`, `st`),
+  `frame` (`normal`, `effect`, `fusion`, `ritual`, `flip`, `spirit`, `toon`, `union`), `stype` (`quick`, `continuous`,
+  `equip`, `field`, `counter`...), `attr`, `race`, `setcode`, `names`, `level_eq`/`level_min`/`level_max`,
+  `atk_min`/`atk_max`, `def_min`/`def_max`, `pos`, `faceup`. `{"k": "banish_cards", "n": 2, "race": "Zombie",
+"level_max": 4}` is "banish 2 Level 4 or lower Zombie monsters from your GY".
+- **You can activate 1 of these effects:** the action `choose_effect` holds 2 to 5 `branches`, each a small effect of its
+  own with `conds`, `costs` and `acts`: `{"k": "choose_effect", "branches": [{"acts": [{"k": "draw", "n": 1}]}, {"costs":
+[{"k": "lp", "n": 500}], "acts": [{"k": "damage", "n": 800}]}]}`. A branch that cannot be done is not offered, and
+  the CPU takes the one that does the most for it. `pick`: `one` (when left out), `each_once` (each only once per turn)
+  or `both_if` with `both_conds` ("or if ..., you can activate all of them, in sequence"). `who`: `you`, `opp` (your
+  opponent chooses) or `random`.
+- **Actions inside an effect:** `do_if` (`conds`, `acts`, `else_acts`: "if ..., ... Otherwise, ..."), `do_later`
+  (`when`, `acts`), `do_after_paying` (`costs`, `acts`: "you can ..., and if you do, ...") and `reveal_top_card`.
+  `"link": "if_done"` on an action writes "and if you do" before it instead of "then", and it only happens when the
+  action before it did something.
+- **Split a big block:** the block editor's "Split into smaller blocks" button rebuilds a block that does several things
+  from smaller ones you can change one by one. The old blocks keep working as they are.
 - **Effects with code:** `cards/scripts/c<id>.lua`, an EDOPro card script. Lua is code: players are asked to trust
   the mod. A script also replaces an official card's script. How to write one: "Writing Lua card scripts" below; a
   block the game is missing: "Writing a new effect block".
@@ -921,6 +940,10 @@ Example: `examples/relic-sample`.
     coin: the actions only on heads) and `dice_at_least` (roll a die: only on `n` or higher), not under `always`, summon
     procedures or the moments outside duels; `it_level_at_least`, `it_level_at_most`, `it_atk_at_least` (`n`), `it_is` (`monster`): about
     "it", the monster of the moment (see below).
+  - Card blocks work in relics too, as `"c:<block>"`: conditions and costs in `if` (a cost needs `you_choose` before
+    it), timings in `when`, actions and `choose_effect` in `do` (blocks held inside one are written without `c:`).
+    `once_per_turn` and `once_per_duel` take `times` (up to that many times), `coin_heads` takes `coins` and `heads`, the moments
+    take `cards` (a filter as on cards), and random or chosen cards take `many` and `cards`.
   - `do` (in order): `gain_lp`, `lose_lp`, `set_lp`, `damage`, `damage_both`, `opponent_gain_lp`, `draw`,
     `opponent_draw`, `mill_opponent`, `mill_self`, `gy_to_deck` (`n`); `discard_random`, `opponent_discard_random`;
     `search_deck`, `recover_gy`, `revive`, `summon_from_deck` (`monster`); `search_spell`, `search_trap`,

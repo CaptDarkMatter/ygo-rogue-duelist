@@ -34,6 +34,7 @@ import {
 } from "../cosmetics/sleeve-metrics.js";
 import { withGrowth, GROWTH_HINT } from "../duel/time-wizard-growth.js";
 import { statText } from "./stat-cap.js";
+import { pickEffectChoice } from "./effect-choices.js";
 // The engine constants (message types M, response types R, action ids I, battle ids B, locations L, positions P)
 // are re-exported so screens and tests import them from here. Imported by mobile.js, tag-duel.js, tag-session.js,
 // watch-duel.js, hotseat-duel.js, cpu-viewer.js, duel-replay-viewer.js, edopro-adapter.js, mod-deck-test(.js/-worker.js)
@@ -3555,7 +3556,8 @@ export class MobileDuel extends DuelEngine {
     // rank: the sort comparer for scored options (cpu-ranking.js).
     const rank = rankedDecision(this, m);
     if (m.type === M.SELECT_OPTION) {
-      const index = smart.resourceOption(m.options);
+      const index =
+        pickEffectChoice(this, m.options, p) ?? smart.resourceOption(m.options);
       if (index !== null) return { type: R.SELECT_OPTION, index };
     }
     if (

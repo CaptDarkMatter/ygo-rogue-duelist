@@ -1095,8 +1095,23 @@ export function check(game) {
       if (!e.do?.length && !procedure)
         err(`Relic ${r.key}: a block effect has no action.`);
       // Summon procedures (mod_relic_blocks.check): costs go with them only, "it" blocks need a summoned monster, card names exist.
-      if (!procedure && (e.if || []).some((b) => b.k?.startsWith("cost_")))
-        err(`Relic ${r.key}: costs only go with "You can Special Summon".`);
+      const isCost = (b) =>
+        b.k?.startsWith("cost_") ||
+        (game.relicBlocks.cardCosts || []).includes(
+          String(b.k).replace(/^c:/, ""),
+        );
+      if (
+        !procedure &&
+        (e.if || []).some(isCost) &&
+        !e.if.some((b) => b.k === "you_choose")
+      )
+        err(
+          `Relic ${r.key}: costs go with "You can Special Summon", or with "if you choose to".`,
+        );
+      if (procedure && (e.if || []).some((b) => isCost(b) && /^c:/.test(b.k)))
+        err(
+          `Relic ${r.key}: "You can Special Summon" takes only the relic costs, not a card's.`,
+        );
       // "It" is the monster of the moment: summoned, attacking or attacked, in a battle, or one that left the field (Dec 12).
       const itWhens = game.relicBlocks.itWhens || [
         "summon",
@@ -1136,12 +1151,12 @@ export function check(game) {
       for (const b of [e.when, ...(e.if || [])])
         if (b && "card" in b && !names.has(b.card))
           err(`Relic ${r.key}: no card is named "${b.card}".`);
-      // Card blocks in a relic ("c:<key>", mod_relic_blocks.card_blocks) are in cardActs / cardConds, and never a moment.
+      // Card blocks in a relic ("c:<key>", mod_relic_blocks.card_blocks) are in cardActs / cardConds, or cardWhens.
       const cardOk = (part, k) =>
         String(k || "").startsWith("c:") &&
         (
           game.relicBlocks[
-            part === "do" ? "cardActs" : part === "if" ? "cardConds" : "none"
+            { do: "cardActs", if: "cardConds", when: "cardWhens" }[part]
           ] || []
         ).includes(k.slice(2));
       for (const [part, list] of [

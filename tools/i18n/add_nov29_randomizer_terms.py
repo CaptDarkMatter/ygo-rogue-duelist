@@ -121,6 +121,8 @@ def build(out_dir=None):
         }
         if lang == "ja":
             bundle["digits"] = "fullwidth"
+        # The words of the Mod Maker's newer blocks (data/i18n/blocks/README.md, android/web/src/cards/block-text.js).
+        bundle["blocks"] = _read(SOURCE.parent / f"blocks/{lang}.json", None)
         _dump(out_dir / f"{lang}.json", bundle, compact=True)
         report[lang] = {
             "clauses": len(good),

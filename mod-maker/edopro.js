@@ -12,6 +12,11 @@
 // - "Export for EDOPro": the mod's own cards as an EDOPro card pack to unzip in an EDOPro folder: expansions/<mod>.cdb
 //   (cdb-writer.js), expansions/pics/<id>.jpg and expansions/script/c<id>.lua, plus randomizer.lua for cards made from
 //   blocks (their script is the same as the game writes, randomizer._deal_script, and loads that helper).
+import {
+  enginePiece,
+  setModBlockHelpers,
+  usesModBlocks,
+} from "./mod-block-text.js";
 import { project, file, saveSoon } from "./store.js";
 import { readDeckText } from "./deck-rules.js";
 import { el } from "./form.js";
@@ -1231,6 +1236,14 @@ function luaReadable(value, pad = "") {
 }
 // The five effect block groups (same as blocks-editor.js CATS keys).
 const CATS = ["conds", "costs", "acts", "limits", "others"];
+setModBlockHelpers({ races: RACES, attributes: ATTRIBUTES });
+// Loaded by a script whose blocks need the second library (mod_blocks.LOAD_LUA).
+const LOAD_MOD_BLOCKS = `if not Randomizer.mod_blocks then Duel.LoadScript("mod-blocks.lua") end\n`;
+// EDOPro reads the words of a choice from the card's own strings (16 in a .cdb): string n of a card is id << 20 | n.
+// The "or" block asks for string first_id + its number: 1 to 5 for an effect, 6 for "all of them" (mod-blocks.lua).
+const CARD_STRINGS = 16;
+const STRING_ID_STEP = 2 ** 20;
+const STRINGS_PER_CHOICE = 6;
 // Spell sub-type -> the game's randomizer slot name (s_*).
 const SPELL_SLOTS = {
   Normal: "s_normal",
@@ -1304,7 +1317,9 @@ const frameOf = (card) =>
       : "");
 // The Lua script of a block-made card, equal to what the game generates.
 export function blockScript(card) {
-  return `--${card.name} (made from blocks in the YGO Rogue Duelist Mod Maker)\nif not Randomizer then Duel.LoadScript("randomizer.lua") end\nlocal s,id=GetID()\ns.rand=${lua(blockRand(card))}\nfunction s.initial_effect(c) Randomizer.BuildReal(c,s,id) end\n`;
+  const rand = blockRand(card);
+  nameChoices(card, rand);
+  return `--${card.name} (made from blocks in the YGO Rogue Duelist Mod Maker)\nif not Randomizer then Duel.LoadScript("randomizer.lua") end\n${usesModBlocks(card.effects || []) ? LOAD_MOD_BLOCKS : ""}local s,id=GetID()\ns.rand=${lua(rand)}\nfunction s.initial_effect(c) Randomizer.BuildReal(c,s,id) end\n`;
 }
 // A card made from blocks as a Lua script to edit (user, Dec 12: "allow players to edit the lua of a card's effect
 // even if that effect was built with blocks"). It does exactly what the blocks did: the game's block helper builds the
@@ -1321,7 +1336,7 @@ export function editableBlockScript(card) {
 if not Randomizer then
     Duel.LoadScript("randomizer.lua")
 end
-
+${usesModBlocks(card.effects || []) ? LOAD_MOD_BLOCKS : ""}
 local s, id = GetID()
 s.rand = ${luaReadable(blockRand(card))}
 
@@ -1331,6 +1346,55 @@ function s.initial_effect(card)
 end
 `;
 }
+// Every "or" block of a card's effects, those inside other blocks too, in reading order.
+const choicesIn = (value) =>
+  !value || typeof value !== "object"
+    ? []
+    : [
+        ...(value.k === "choose_effect" ? [value] : []),
+        ...Object.values(value).flatMap(choicesIn),
+      ];
+// Gives each "or" block its place among the card's strings and returns those strings.
+function nameChoices(card, rand = blockRand(card)) {
+  const strings = [...(card.strings || [])];
+  for (const choice of choicesIn(rand.effects)) {
+    const first = strings.length;
+    if (first + STRINGS_PER_CHOICE > CARD_STRINGS) break;
+    choice.first_id = Number(card.id) * STRING_ID_STEP + first - 1;
+    for (let i = 0; i < STRINGS_PER_CHOICE - 1; i++)
+      strings.push(choice.texts[i] || "");
+    strings.push(choice.both_text);
+  }
+  return strings;
+}
+// A block with its Types and Attributes as engine numbers (randomizer._piece_bits).
+function pieceBits(block) {
+  if (typeof block.race === "string") block.race = RACES[block.race] || 0;
+  if (typeof block.exclude_race === "string")
+    block.exclude_race = RACES[block.exclude_race] || 0;
+  if (Array.isArray(block.races)) {
+    block.race = block.races.reduce(
+      (total, name) => total + (RACES[name] || 0),
+      0,
+    );
+    delete block.races;
+  }
+  if (typeof block.attr === "string") block.attr = ATTRIBUTES[block.attr] || 0;
+  if (typeof block.tk_race === "string")
+    block.tk_race = RACES[block.tk_race] || 0;
+  if (typeof block.tk_attr === "string")
+    block.tk_attr = ATTRIBUTES[block.tk_attr] || 0;
+  if (Array.isArray(block.attrs)) {
+    block.attr = block.attrs.reduce(
+      (total, name) => total + (ATTRIBUTES[name] || 0),
+      0,
+    );
+    delete block.attrs;
+  }
+  return block;
+}
+export const engineBlock = (block) => enginePiece(block, pieceBits);
+const enginePieces = (blocks) => (blocks || []).map(engineBlock);
 function blockRand(card) {
   const effects = splitAlwaysOn(
     (card.effects || []).map((effect) => ({
@@ -1348,42 +1412,20 @@ function blockRand(card) {
     frame: frameOf(card),
     effects: effects.map((effect) => {
       const copy = Object.fromEntries(
-        CATS.map((group) => [
-          group,
-          (effect[group] || []).map((block) => ({ ...block })),
-        ]),
+        CATS.map((group) => [group, enginePieces(effect[group])]),
       );
-      const nested = copy.others.flatMap((wrapper) => [
-        ...(wrapper.tails_acts || []),
-        ...(wrapper.bands || []).flatMap((block) => block.acts || []),
-      ]);
-      for (const block of [
-        ...CATS.flatMap((group) => copy[group]),
-        ...nested,
-      ]) {
-        if (typeof block.race === "string") block.race = RACES[block.race] || 0;
-        if (typeof block.exclude_race === "string")
-          block.exclude_race = RACES[block.exclude_race] || 0;
-        if (Array.isArray(block.races)) {
-          block.race = block.races.reduce(
-            (total, name) => total + (RACES[name] || 0),
-            0,
-          );
-          delete block.races;
-        }
-        if (typeof block.attr === "string")
-          block.attr = ATTRIBUTES[block.attr] || 0;
-        if (typeof block.tk_race === "string")
-          block.tk_race = RACES[block.tk_race] || 0;
-        if (typeof block.tk_attr === "string")
-          block.tk_attr = ATTRIBUTES[block.tk_attr] || 0;
-        if (Array.isArray(block.attrs)) {
-          block.attr = block.attrs.reduce(
-            (total, name) => total + (ATTRIBUTES[name] || 0),
-            0,
-          );
-          delete block.attrs;
-        }
+      for (const wrapper of copy.others) {
+        if (wrapper.tails_acts)
+          wrapper.tails_acts = enginePieces(wrapper.tails_acts);
+        if (wrapper.bands)
+          wrapper.bands = wrapper.bands.map((band) => ({
+            ...band,
+            ...Object.fromEntries(
+              ["acts", "costs", "limits"]
+                .filter((group) => band[group])
+                .map((group) => [group, enginePieces(band[group])]),
+            ),
+          }));
       }
       return copy;
     }),
@@ -1473,7 +1515,7 @@ function cdbRow(card) {
     category: 0,
     name: card.name || "",
     desc: card.desc || cardText(card) || "",
-    strings: card.strings || [],
+    strings: builtFromBlocks(card) ? nameChoices(card) : card.strings || [],
   };
 }
 // "Export for EDOPro": builds the ZIP described in the file header and downloads it. Only the mod's own cards (ids 201,000,000 - 299,999,999) are exported; cards taken from EDOPro or the game are already there.
@@ -1532,6 +1574,20 @@ export async function exportEdopro() {
       "expansions/script/randomizer.lua",
       new Uint8Array(await response.arrayBuffer()),
     );
+    // The newer blocks' library, only when a card uses it.
+    if (cards.some((card) => usesModBlocks(card.effects || []))) {
+      const library = await fetch("game/lua/mod-blocks.lua");
+      if (!library.ok) {
+        toast("The block helper (mod-blocks.lua) could not be loaded.", {
+          level: "error",
+        });
+        return;
+      }
+      out.set(
+        "expansions/script/mod-blocks.lua",
+        new Uint8Array(await library.arrayBuffer()),
+      );
+    }
   }
   out.set(
     "README.txt",
@@ -1544,7 +1600,7 @@ export async function exportEdopro() {
         "by name or ID in the deck editor.",
         "",
         blocks
-          ? "Cards made from effect blocks load expansions/script/randomizer.lua, the game's helper for them. Keep it with them."
+          ? "Cards made from effect blocks load expansions/script/randomizer.lua (and mod-blocks.lua, when it is there), the game's helpers for them. Keep them together."
           : "",
         noScript.length
           ? `These cards have no script yet, so they have no effect in EDOPro: ${noScript.join(", ")}.`

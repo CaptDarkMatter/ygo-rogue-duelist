@@ -13,6 +13,7 @@ import {
 } from "./prompt-sources.js";
 import { statCapRules, statText } from "./stat-cap.js";
 import { activationLine, lossLine } from "./log-lines.js";
+import { effectChoice, isEffectChoice } from "./effect-choices.js";
 import {
   startRecording,
   recordResponse,
@@ -392,6 +393,7 @@ export class DuelEngine {
   description(id) {
     if (id === undefined || id === null) return "";
     const number = BigInt(id);
+    if (isEffectChoice(number)) return effectChoice(this, number).text;
     const way = summonWayCard(id);
     if (way)
       return `${way.set ? "Set" : "Normal Summon"} (${this.name(way.code)})`;
@@ -579,18 +581,22 @@ export class DuelEngine {
     return this.relicProbe(relicForecastProbe(player, location, sequence));
   }
   relicProbe(code) {
-    if (!this.relicFx || !this.h || typeof this.core?.loadScript !== "function")
-      return [];
+    if (!this.relicFx) return [];
+    return parseRelicStats(this.askLua("shadow-relic-stats.lua", code));
+  }
+  // Runs Lua that changes nothing in the duel and returns the lines it writes with Debug.Message.
+  askLua(name, code) {
+    if (!this.h || typeof this.core?.loadScript !== "function") return [];
     const lines = [];
     this.probe = lines;
     try {
-      this.core.loadScript(this.h, "shadow-relic-stats.lua", code);
+      this.core.loadScript(this.h, name, code);
     } catch {
       return [];
     } finally {
       this.probe = null;
     }
-    return parseRelicStats(lines);
+    return lines;
   }
   // The cards in one zone as objects (code, position, attack, defense, level, counters, status, ...) plus controller,
   // location and sequence; empty zones are null.
