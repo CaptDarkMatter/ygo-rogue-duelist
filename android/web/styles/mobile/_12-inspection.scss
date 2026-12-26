@@ -312,20 +312,24 @@
 }
 .settings-v2.duel-options-sound .set-row {
   flex-wrap: nowrap;
+  min-width: 0;
   gap: 12px;
   padding: 0;
   border: 0;
 }
-.duel-options-sound .set-slider .set-text {
-  flex: 0 0 104px;
+/* The name stands above its slider: beside the speaker button both would not fit on a phone. */
+.settings-v2.duel-options-sound .set-slider {
+  flex-wrap: wrap;
+  gap: 0;
 }
+.duel-options-sound .set-slider .set-text,
 .duel-options-sound .set-control {
-  flex: 1 1 0;
+  flex: 1 0 100%;
   min-width: 0;
 }
 .duel-options-sound input[type="range"] {
   min-width: 0;
-  height: 40px;
+  height: 34px;
 }
 .duel-options-sound output {
   min-width: 44px;
