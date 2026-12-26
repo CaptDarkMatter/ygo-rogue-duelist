@@ -1,11 +1,15 @@
 // The Duel log window: turns the engine's text log into tappable rows. A row whose text names cards shows their
 // thumbnails and opens those cards. Imported by mobile.js (the "Duel log" dialog) and tested by test_effect_options.mjs.
-// Classes used by mobile.css: duel-log, log-turn, log-action, log-event, log-you, log-opponent, log-thumbs, log-text.
+// Rows are light blue for what the player did and light red for what the opponent did (user, 2026-12-25, UI idea 39.2).
+// Classes used by mobile.css: duel-log, log-turn, log-action, log-event, log-loss, log-you, log-opponent, log-thumbs,
+// log-text.
+import { isBattleCause, lossPart } from "../engine/log-lines.js";
 // Resolve only card names already present in the player-visible log text.
 // Never consult hidden engine zones to enrich an entry.
 // Per card list: the name->id map and the name regex, built once because logs are re-read on every open.
 const indexes = new WeakMap();
 const MAX_THUMBS = 3;
+const TURN = /^Turn \d+ · /;
 // Escapes regex characters so a card name can be matched literally.
 const escapePattern = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const esc = (text) =>
@@ -58,6 +62,29 @@ const side = (text) =>
     : /^Opponent\b/.test(text)
       ? " log-opponent"
       : "";
+// The same for lost LP, where the line starts with who lost them: an attack is the turn player's, an effect belongs to
+// whoever activated its card. logs run from new to old, so what happened before line i comes after it. "" when unknown.
+function lossSide(logs, i, cause) {
+  if (!cause) return "";
+  const older = logs.slice(i + 1);
+  if (isBattleCause(cause)) {
+    const turn = older.find((text) => TURN.test(text));
+    return !turn
+      ? ""
+      : turn.endsWith("Your turn")
+        ? " log-you"
+        : " log-opponent";
+  }
+  return side(
+    older.find((text) => /activates? /.test(text) && text.includes(cause)) ||
+      "",
+  );
+}
+// A row about lost LP: how much, then what did it.
+function lossRow(logs, i, loss) {
+  const cause = logs[i].slice(loss.length).replace(/^ · /, "");
+  return `<p class="log-event log-loss${lossSide(logs, i, cause)}"><b>${esc(loss)}</b>${cause ? ` <span>${esc(cause)}</span>` : ""}</p>`;
+}
 // Up to three card pictures for a log row.
 const thumbs = (ids, image) =>
   `<span class="log-thumbs">${ids
@@ -73,8 +100,9 @@ export function duelLogMarkup(logs, cards, image = null, codes = []) {
   return `<div class="duel-log"><p class="log-help">Tap a highlighted action to read the cards involved.</p>${
     logs
       .map((text, i) => {
-        if (/^Turn \d+ · /.test(text))
-          return `<h4 class="log-turn">${esc(text)}</h4>`;
+        if (TURN.test(text)) return `<h4 class="log-turn">${esc(text)}</h4>`;
+        const loss = lossPart(text);
+        if (loss) return lossRow(logs, i, loss);
         const ids = logCards(text, cards, codes?.[i]);
         return ids.length
           ? `<button class="log-action${side(text)}" data-do="log-action" data-cards="${ids.join(",")}">${image ? thumbs(ids, image) : ""}<span class="log-text">${esc(text)}</span><small>›</small></button>`

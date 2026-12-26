@@ -301,12 +301,12 @@ export function victoryRewardsMarkup(
       : "";
   };
   const row = ([label, value]) =>
-    `<p class="row"><span><span>${safe(label)}</span>${note(label)}</span><b>${value > 0 ? "+" : ""}${value}</b></p>`;
+    `<p class="row reward-line"><span><span>${safe(label)}</span>${note(label)}</span><b>${value > 0 ? "+" : ""}${value}</b></p>`;
   const hidden = earned
     .filter(([label]) => secret.has(label))
     .map(
       ([label, value]) =>
-        `<p class="row secret-feat"><span><small>Hidden feat!</small>${safe(label)}</span><b>+${value}</b></p>`,
+        `<p class="row reward-line secret-feat"><span><small>Hidden feat!</small>${safe(label)}</span><b>+${value}</b></p>`,
     )
     .join("");
   const ordinary = earned

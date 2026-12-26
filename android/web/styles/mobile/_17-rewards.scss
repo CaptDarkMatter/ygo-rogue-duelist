@@ -610,10 +610,13 @@ dialog:has(> .reward-tally) {
   font-size: clamp(24px, 6vw, 36px);
   color: #ffe19c;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .reward-tally-lines {
   max-height: 45dvh;
   overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   min-height: 0;
 }
 .reward-tally > button {

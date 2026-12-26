@@ -1753,7 +1753,14 @@ const count = (value) => Number(value || 0).toLocaleString("en-US");
 // their start and end: the wall clock is shown only when it could be one sitting (at most 4 hours); a longer one spans
 // sessions and is left out, as there is no record of how long was actually played.
 export const LEGACY_RUN_TIME_MAX = 4 * 3600;
-// "12 min" or "2 h 5 min" for the run, or "" when unknown.
+// "12 min" or "2 h 5 min" for a number of seconds.
+export function playTime(seconds) {
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  return minutes < 60
+    ? `${minutes} min`
+    : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+// The run's play time, or "" when unknown.
 export function runTime(run) {
   let seconds = Number(run.active_seconds);
   if (run.active_seconds == null || !Number.isFinite(seconds)) {
@@ -1762,10 +1769,7 @@ export function runTime(run) {
     if (!start || end <= start || end - start > LEGACY_RUN_TIME_MAX) return "";
     seconds = end - start;
   }
-  const minutes = Math.max(1, Math.round(seconds / 60));
-  return minutes < 60
-    ? `${minutes} min`
-    : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  return playTime(seconds);
 }
 // Monsters by ATK (highest first), then spells, then traps, as in deck-image.js. Copies of a card sit together
 // (user, 2026-11-18: Spell and Trap copies were scattered in pool order): ties go by name, then id.

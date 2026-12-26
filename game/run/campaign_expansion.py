@@ -2636,6 +2636,10 @@ def install(g) -> None:
                     if p.get(key):
                         run["personal_bests"].append(label)
                     p[key] = value
+            if run["stage"] == "complete" and not run.get("secret_challenge"):
+                import run_records
+
+                run_records.observe(p, run)
             storage.write(storage.ROOT / "profile.json", p)
         if run["stage"] in ("complete", "gameover"):
             run["finished_at"] = time.time()

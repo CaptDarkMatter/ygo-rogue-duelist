@@ -714,10 +714,7 @@ def dispatch(raw):
             import secret_challenge
 
             run = secret_challenge.return_after_win(g, run)
-    elif action == "active-curses":
-        import challenge_levels
 
-        result = challenge_levels.active_modifiers(run or {})
     elif action == "peek-deck":
         import deck_view
 
@@ -934,7 +931,6 @@ def dispatch(raw):
     else:
         raise ValueError("Unknown mobile action")
     if action in {
-        "active-curses",
         "peek-deck",
         "tag-view",
         "tag-receipt",

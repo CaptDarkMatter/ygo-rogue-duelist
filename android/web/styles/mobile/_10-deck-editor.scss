@@ -948,14 +948,36 @@ dialog:has(.inspect) .inspect {
   flex: 1;
 }
 
-/* Battle bonuses list. */
+/* Coins earned, one line per reason (victoryRewardsMarkup): every amount, the bonuses' sum too, ends in one column on the
+   right (user, 2026-12-25, UI idea 47.3). The bonuses have no scroll area of their own, which would shift theirs. */
+.reward-line,
+.battle-bonuses summary {
+  padding-inline: 10px;
+}
+.reward-line {
+  justify-content: space-between;
+  margin: 0;
+  padding-block: 7px;
+  line-height: 1.35;
+  & > span {
+    min-width: 0;
+  }
+}
+.reward-line + .reward-line {
+  border-top: 1px solid #ffffff1f;
+}
+.reward-line > b,
+.battle-bonuses summary > b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 .battle-bonuses {
   border-top: 1px solid #688993;
   padding-top: 5px;
 }
 .battle-bonuses summary {
   cursor: pointer;
-  padding: 8px 0;
+  padding-block: 8px;
   min-height: 40px;
   color: #ffe1a2;
 }
@@ -966,35 +988,16 @@ dialog:has(.inspect) .inspect {
   margin-right: 8px;
 }
 .battle-bonus-list {
-  max-height: clamp(80px, 23dvh, 210px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 4px 8px;
   background: #071b2499;
-  border: 1px solid transparent;
   border-radius: 6px;
-  scrollbar-gutter: stable;
 }
-.battle-bonus-list .row {
-  align-items: flex-start;
-  gap: 12px;
-  font-size: 12px;
-  line-height: 1.35;
-  margin: 7px 0;
-}
-.battle-bonus-list b {
-  white-space: nowrap;
-}
-.battle-bonus-list span {
-  min-width: 0;
+.battle-bonus-list .reward-line {
+  font-size: 13px;
 }
 /* Short landscape overrides, second pass. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .battle-bonus-list {
-    max-height: 90px;
-  }
   .battle-bonuses summary {
-    padding: 5px 0;
+    padding-block: 5px;
     min-height: 32px;
   }
 }

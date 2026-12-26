@@ -121,9 +121,9 @@ export function relicCard(
     kind = relicKind(content, id);
   return `<article class="relic-card ${kind}${negated ? " negated" : ""}" data-relic-card="${esc(id)}"><div class="relic-card-art">${relicArtwork(relicImage(info.art))}${relicBadge(info, count)}</div><h3>${esc(name)}</h3>${status ? `<b class="relic-card-status">${status}</b>` : ""}${price ? `<span class="relic-card-price">${price}</span>` : ""}<div class="relic-card-text">${kind === "cursed" ? cursedMarkup(id, text, info.parts) : kind === "fused" ? effectLines(text) : `<p>${esc(text)}</p>`}</div>${pureChaosMarkup(id)}${extra}${fusionHint(content, id)}${action}</article>`;
 }
-// Challenge Level 6 curses stay for the whole run, so the Relics window lists them after the relics between duels
-// (user request, 2026-11-11), marked as curses so they are not taken for bought relics. In a duel the Curses window
-// shows them instead. keys: run.persistent_curses, repeats counted. describe: key -> curse text.
+// Challenge Level 6 curses stay for the whole run, so the Relics window lists them after the relics (user request,
+// 2026-11-11), marked as curses so they are not taken for bought relics. The curses of this duel alone are the icons
+// beside the board. keys: run.persistent_curses, repeats counted. describe: key -> curse text.
 export function permanentCurseEntries(content, keys, describe) {
   const counts = {};
   for (const key of keys || [])
