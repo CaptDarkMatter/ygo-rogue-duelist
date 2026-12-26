@@ -110,20 +110,28 @@ def _game_archetypes():
 # Card names (a "card" parameter): the card pool's names (campaign.BY_NAME, mods' cards included once the run content is
 # loaded), else the card database. The Lua checks the card's code (c:IsCode also matches its alternate artworks).
 _names = None
+# The last card_codes() built from campaign.BY_NAME: (that dict, its size, the codes). A duel's finish asks about 60
+# times and building it each time cost 0.3 s on a PC (perf, 2026-12-26). campaign_expansion replaces BY_NAME with a new
+# dict when the pool changes, and the dict is kept here so its identity cannot be reused.
+_pool_codes = (None, 0, {})
 
 
 def card_codes():
-    """Card name -> card id for the "card" parameters (see above)."""
-    global _names
+    """Card name -> card id for the "card" parameters (see above). Callers only read it."""
+    global _names, _pool_codes
     try:
         import campaign
 
         if campaign.BY_NAME:
-            return {
-                name: int(card["id"])
-                for name, card in campaign.BY_NAME.items()
-                if isinstance(card, dict) and card.get("id")
-            }
+            pool, size, codes = _pool_codes
+            if pool is not campaign.BY_NAME or size != len(pool):
+                codes = {
+                    name: int(card["id"])
+                    for name, card in campaign.BY_NAME.items()
+                    if isinstance(card, dict) and card.get("id")
+                }
+                _pool_codes = (campaign.BY_NAME, len(campaign.BY_NAME), codes)
+            return codes
     except Exception:
         pass
     if _names is None:
