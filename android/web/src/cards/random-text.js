@@ -8,6 +8,7 @@
 // A sentence with a clause the table lacks stays English as a whole: never a sentence half in one language.
 // No DOM here: i18n.js uses it for the screen, the tools and tests use it in Node.
 import { translateBlockClause } from "./block-text.js";
+import { composeClause } from "./random-compose.js";
 
 export const RACES = [
   "Beast-Warrior",
@@ -159,10 +160,9 @@ export function translateLine(
     // A choice of the Mod Maker's "or" block is a sentence without its full stop ("Draw 1 card").
     if (local === undefined && /\w$|\}$/.test(clause.key))
       local = units[clause.key + "."]?.replace(CLOSING_STOP, "");
-    // A newer Mod Maker block names its cards in too many ways for the table: block-text.js puts it together.
     const composed =
-      local === undefined && table.blocks
-        ? translateBlockClause(clause.text, table, blockTools(table, name))
+      local === undefined
+        ? composeMissing(clause.text, table, name)
         : undefined;
     if (local === undefined && composed === undefined) {
       ok = false;
@@ -199,6 +199,18 @@ const digitsIn = (table, value) =>
         String.fromCharCode(FULLWIDTH_ZERO + +digit),
       )
     : value;
+// A clause the table lacks, put together from what it has. A newer Mod Maker block names its cards in too many ways for
+// the table (block-text.js); conditions, costs and actions are joined in too many ways (random-compose.js).
+function composeMissing(text, table, name) {
+  const block =
+    table.blocks && translateBlockClause(text, table, blockTools(table, name));
+  if (block !== undefined || !table.grammar) return block;
+  return composeClause(text, table.grammar, (part) => {
+    const [clause, ...others] = clauses(part);
+    const local = others.length ? undefined : table.units[clause.key];
+    return local && fill(local, clause.values, table, name);
+  });
+}
 // What block-text.js borrows from here. lookup: a clause inside another one, from the table, without its closing mark.
 const blockTools = (table, name) => ({
   name,

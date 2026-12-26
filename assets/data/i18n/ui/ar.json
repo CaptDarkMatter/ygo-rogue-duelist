@@ -1,4 +1,6 @@
 {
+ "(This card is always treated as a \"{0}\" card.)": "(تُعامَل هذه البطاقة دائمًا على أنها بطاقة \"{0}\".)",
+ "(This card is always treated as an \"{0}\" card.)": "(تُعامَل هذه البطاقة دائمًا على أنها بطاقة \"{0}\".)",
  "Show code": "إظهار الرمز",
  "Hide code": "إخفاء الرمز",
  "Show room code": "إظهار رمز الغرفة",

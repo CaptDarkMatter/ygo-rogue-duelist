@@ -1,4 +1,6 @@
 {
+ "(This card is always treated as a \"{0}\" card.)": "(이 카드는 \"{0}\" 카드로도 취급한다.)",
+ "(This card is always treated as an \"{0}\" card.)": "(이 카드는 \"{0}\" 카드로도 취급한다.)",
  "Show code": "코드 보기",
  "Hide code": "코드 숨기기",
  "Show room code": "방 코드 보기",

@@ -100,6 +100,15 @@ def cards():
     ]
 
 
+def card_setcodes():
+    """{card ID: set codes} of the game cards in an archetype: a mod can add more, up to EDOPro's 4 a card."""
+    return {
+        str(card["id"]): card["data"]["setcodes"]
+        for card in g.CARDS
+        if card["data"].get("setcodes")
+    }
+
+
 def tokens():
     """The game's Tokens (data/tokens.json, data/custom-tokens.json) with their stats from the duel engine's data, for the
     Mod Maker's token picker on blocks that make a token."""
@@ -1299,6 +1308,7 @@ def main(target):
         format=1,
         version=(ROOT / "VERSION").read_text().strip(),
         cards=cards(),
+        cardSetcodes=card_setcodes(),
         packs=[
             dict(
                 id=pack["id"],

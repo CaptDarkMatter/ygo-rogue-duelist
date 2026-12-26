@@ -14478,7 +14478,8 @@ def _tidy(text):
         )
         # "change to Defense Position all monsters you control" -> "change all monsters you control to Defense Position"
         text = re.sub(
-            rf"\b([Tt]urn|[Cc]hange) {re.escape(rest)} (all [^.;:]+?)(?=[.;:]|, then|$)",
+            rf"\b([Tt]urn|[Cc]hange) {re.escape(rest)} (all [^.;:]+?)"
+            r"(?=[.;:]|, (?!or |and (?!if you do))(?:[a-z]|Special Summon |Tribute )|$)",
             rf"\1 \2 {rest}",
             text,
         )
@@ -14499,8 +14500,11 @@ def _tidy(text):
         text,
     )
     text = re.sub(
-        r"\b[Yy]our ([A-Z][^.;:]*? monsters) you control\b", r"\1 you control", text
-    )  # "Your Beast monsters you control"
+        r"\b[Yy]our (?!Deck\b|GY\b|LP\b|Main )"
+        r"([A-Z][^,.;:]*(?:, (?:and |or )?[A-Z][^,.;:]*)* monsters) you control\b",
+        r"\1 you control",
+        text,
+    )  # "Your Beast monsters you control", not "from your Deck, then change all monsters you control"
     text = re.sub(
         r"\b(increase|decrease)(s?) (\d+) (ATK|DEF)\b",
         lambda m: (
@@ -14559,7 +14563,7 @@ def _tidy(text):
     )
     text = _refer_back(text)
     text = re.sub(
-        r"(monster\(s\)[^.]*?\b(?:banish|destroy|return|send|shuffle|equip)) it\b",
+        r"(monster\(s\)[^.]*?(?<!draw it, )\b(?:banish|destroy|return|send|shuffle|equip)) it\b",
         r"\1 them",
         text,
     )  # "destroy that monster(s), and if you do, banish them"

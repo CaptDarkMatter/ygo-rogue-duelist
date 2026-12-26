@@ -258,6 +258,16 @@ renamable folders); the game ignores it.
   ("[Dragon/Manga/Effect]"), the inspect window shows it, and it is an archetype of that name (its first one), so
   relics (`set:Manga`), card effect blocks (`setcode`) and Lua (`c:IsSetCard(code)`) pick these cards by it. What the
   subtype does (a Spirit's return to the hand, say) comes from the card's own effect. The Mod Maker's Subtype box sets it.
+- **Real cards in your archetype:** a card of the game can join archetypes on top of the ones it has: in `change`,
+  `"6285791": {"archetypes": ["The Wicked"]}` puts The Wicked Worm Beast in the mod's "The Wicked" as well as in "Worm".
+  Names (your own archetypes or EDOPro's) and set codes both work. Everything that asks for the archetype then finds
+  the card: Lua's `c:IsSetCard(code)`, effect blocks (`setcode`), relics (`set:The Wicked`) and Fusion Materials by
+  archetype. The inspect window says it under the card's text. It holds while the mod is on. The card keeps its own
+  archetypes first and is in 4 at most (EDOPro's limit): one that does not fit is left out, and the Mod Maker's Check
+  page and the Mods window say so. When several mods put archetypes on the same card, all of them count, in load order,
+  up to the 4. In the Mod Maker: Cards → Archetypes lists the mod's archetypes with their set codes (and a Copy
+  button); open one to add or take out cards, the game's too. A changed game card has an Archetypes box as well, which
+  also offers EDOPro's archetypes.
 - **An archetype's set code:** made from its name unless the mod gives one. With no code: in the Mod Maker, Archetypes
   → "New archetype…" on a card has a "Set code" box (the same dialog with an archetype the mod already has changes its
   code). In `cards/cards.json`: `"archetypes": [{"name": "Crew Member", "code": "0xa42"}]` (a number or `"0x..."`; plain

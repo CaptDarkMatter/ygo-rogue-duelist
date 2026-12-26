@@ -1,4 +1,6 @@
 {
+ "(This card is always treated as a \"{0}\" card.)": "(Bu kart her zaman \"{0}\" kartı olarak sayılır.)",
+ "(This card is always treated as an \"{0}\" card.)": "(Bu kart her zaman \"{0}\" kartı olarak sayılır.)",
  "Show code": "Kodu göster",
  "Hide code": "Kodu gizle",
  "Show room code": "Oda kodunu göster",

@@ -754,6 +754,7 @@ import {
   maybeShowNewPatchNotes,
 } from "./src/core/patch-notes.js";
 import { initSurvey150k } from "./src/survey/survey-150k.js";
+import { resetPageZoom } from "./src/platform/page-zoom.js";
 import {
   savedDeckSort,
   savedDeckStatus,
@@ -902,7 +903,11 @@ import {
   splitCounts,
 } from "./src/cards/card-search.js";
 
-import { cardFacts, displayCardText } from "./src/cards/card-inspection.js";
+import {
+  addedArchetypeLines,
+  cardFacts,
+  displayCardText,
+} from "./src/cards/card-inspection.js";
 import {
   effectChoices,
   procedureChoices,
@@ -3717,7 +3722,7 @@ function inspect(id, poolIndex = null) {
   const deckStep = inspectDeck();
   dialog(
     cardInfo.name,
-    `<div class="inspect${deckStep ? " has-deck-step" : ""}"><img src="${image(id)}">${shinyFoil(id, inspectOwner())}${deckStep ? `<span class="inspect-step inspect-deck-actions" data-inspect-deck="${id}" data-pool-index="${poolIndex ?? ""}"></span>` : ""}<div>${cardFacts(cardInfo)}<p class="copy-count"${deckStep ? " hidden" : ""}>${(inspectDeckRun()?.pool || []).filter((x) => x === Number(id)).length} owned · ${(inspectDeckRun()?.selected || []).filter((i) => inspectDeckRun().pool[i] === Number(id)).length} in deck</p>${liveCardDetails(Number(id))}${declaredCardLine()}${mod ? '<p class="badges">Faulty Printer: this copy has modified stats, Type, or Attribute.</p>' : ""}<h4>Effect / card text</h4><p class="inspect-effect" data-no-i18n>${cardTextHtml(displayCardText(cardInfo.desc), content, !!cardLinkSearchKey())}</p>${(screen === "draft" || tagUI?.view?.phase === "draft") && state.run?.artifacts.filter((x) => x === "golden_sleeve").length > (state.run.golden_cards || [state.run.golden_card].filter(Boolean)).length && !(state.run.golden_cards || [state.run.golden_card].filter(Boolean)).includes(Number(id)) && state.run.selected.some((i) => state.run.pool[i] === Number(id)) ? btn("Permanently designate golden card", "golden-card", `data-code="${id}"`) : ""}</div></div>`,
+    `<div class="inspect${deckStep ? " has-deck-step" : ""}"><img src="${image(id)}">${shinyFoil(id, inspectOwner())}${deckStep ? `<span class="inspect-step inspect-deck-actions" data-inspect-deck="${id}" data-pool-index="${poolIndex ?? ""}"></span>` : ""}<div>${cardFacts(cardInfo)}<p class="copy-count"${deckStep ? " hidden" : ""}>${(inspectDeckRun()?.pool || []).filter((x) => x === Number(id)).length} owned · ${(inspectDeckRun()?.selected || []).filter((i) => inspectDeckRun().pool[i] === Number(id)).length} in deck</p>${liveCardDetails(Number(id))}${declaredCardLine()}${mod ? '<p class="badges">Faulty Printer: this copy has modified stats, Type, or Attribute.</p>' : ""}<h4>Effect / card text</h4><p class="inspect-effect" data-no-i18n>${cardTextHtml(displayCardText(cardInfo.desc), content, !!cardLinkSearchKey())}</p>${addedArchetypeLines(cardInfo)}${(screen === "draft" || tagUI?.view?.phase === "draft") && state.run?.artifacts.filter((x) => x === "golden_sleeve").length > (state.run.golden_cards || [state.run.golden_card].filter(Boolean)).length && !(state.run.golden_cards || [state.run.golden_card].filter(Boolean)).includes(Number(id)) && state.run.selected.some((i) => state.run.pool[i] === Number(id)) ? btn("Permanently designate golden card", "golden-card", `data-code="${id}"`) : ""}</div></div>`,
   );
   inspectParent = previous;
   fillInspectDeck();
@@ -4193,7 +4198,7 @@ function previewMarkup() {
 // A card's name, type line, Level, ATK/DEF and text, for the preview beside the field and the revealed cards.
 // note: one more line above the text.
 function cardFactsMarkup(cardInfo, note = "") {
-  return `<h3>${esc(cardInfo.name)}</h3><div class="badges">${cardBadges(cardInfo)}</div>${cardInfo.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${cardInfo.level}<br>ATK ${cardInfo.atk < 0 ? "?" : statText(cardInfo.atk)} / DEF ${cardInfo.defense < 0 ? "?" : statText(cardInfo.defense)}${cardInfo.summoned && (cardInfo.summoned.atk !== cardInfo.atk || cardInfo.summoned.defense !== cardInfo.defense) ? `<br><span class="summoned-stats">${cardInfo.summoned.faceUp ? `Face-up: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}` : `On the field: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}`}</span>` : ""}${cardInfo.activeEffects || ""}</div>` : ""}${genreIcons(cardInfo)}${note}<div class="card-text">${esc(displayCardText(cardInfo.desc))}</div>`;
+  return `<h3>${esc(cardInfo.name)}</h3><div class="badges">${cardBadges(cardInfo)}</div>${cardInfo.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${cardInfo.level}<br>ATK ${cardInfo.atk < 0 ? "?" : statText(cardInfo.atk)} / DEF ${cardInfo.defense < 0 ? "?" : statText(cardInfo.defense)}${cardInfo.summoned && (cardInfo.summoned.atk !== cardInfo.atk || cardInfo.summoned.defense !== cardInfo.defense) ? `<br><span class="summoned-stats">${cardInfo.summoned.faceUp ? `Face-up: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}` : `On the field: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}`}</span>` : ""}${cardInfo.activeEffects || ""}</div>` : ""}${genreIcons(cardInfo)}${note}<div class="card-text">${esc(displayCardText(cardInfo.desc))}</div>${addedArchetypeLines(cardInfo)}`;
 }
 
 // Relic and Field Spell bonuses apply only on the field, so a monster in hand also shows the stats it would be summoned with.
@@ -4542,6 +4547,7 @@ function closeGame() {
 }
 // Draws the main menu carousel (menu cards, footer, version label, notices).
 function renderTitle() {
+  resetPageZoom();
   void remindReplayUpload(() => screen === "title");
   queueMicrotask(askDualScreens);
   titleMotion?.destroy();
@@ -15450,7 +15456,7 @@ function showRewardSlots() {
             esc,
             sound: playUISound,
             details: (cardInfo) =>
-              `<div class="deck-inspect"><img src="${image(cardInfo.id)}"><div>${cardFacts(cardInfo)}<h4>Effect / card text</h4><p class="inspect-effect">${esc(displayCardText(cardInfo.desc))}</p></div></div>`,
+              `<div class="deck-inspect"><img src="${image(cardInfo.id)}"><div>${cardFacts(cardInfo)}<h4>Effect / card text</h4><p class="inspect-effect">${esc(displayCardText(cardInfo.desc))}</p>${addedArchetypeLines(cardInfo)}</div></div>`,
           }),
       },
     );
@@ -18414,7 +18420,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
     b.disabled = false;
     b.textContent = `Choose ${c.name}`;
     if (text)
-      text.innerHTML = `${cardFacts(c)}<p class="card-text">${esc(displayCardText(c.desc))}</p>`;
+      text.innerHTML = `${cardFacts(c)}<p class="card-text">${esc(displayCardText(c.desc))}</p>${addedArchetypeLines(c)}`;
     return;
   }
   // Sends the card the player picked for a relic's card choice (to the Tag room or the backend).
@@ -24030,7 +24036,7 @@ installMouseDetails(
 
     if (index != null) cardInfo = modifiedCard(cardInfo, run, index);
 
-    return `${cardFacts(cardInfo)}<p class="mouse-details-effect">${esc(displayCardText(cardInfo.desc))}</p>`;
+    return `${cardFacts(cardInfo)}<p class="mouse-details-effect">${esc(displayCardText(cardInfo.desc))}</p>${addedArchetypeLines(cardInfo)}`;
   },
   () =>
     !(

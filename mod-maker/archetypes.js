@@ -17,6 +17,11 @@ const FNV_PRIME = 0x01000193;
 const MAX_SET_CODE = 0xffff;
 const MAX_CARD_SET_CODES = 4;
 let archetypeRows = [];
+// The game cards' own set codes, {card ID: [codes]} (game-data.json cardSetcodes): cards in none are left out.
+let gameSetcodes = {};
+export function setGameSetcodes(setcodes) {
+  gameSetcodes = setcodes || {};
+}
 // Sets the game's archetype rows [code, name, by-name flag] (data/archetypes.json).
 export function setArchetypeRows(rows) {
   archetypeRows = rows || [];
@@ -80,9 +85,11 @@ export function archetypeCode(name) {
   return code;
 }
 // True for a set code (a number, or text like "0x3b" or "59") rather than a name.
-const isCode = (value) =>
+export const isCode = (value) =>
   typeof value === "number" || /^\s*(0x[\da-f]+|\d+)\s*$/i.test(String(value));
 const cardsFile = () => project.files["cards/cards.json"] || {};
+// The game cards the mod changes, [[card ID, what changes]].
+export const allChanges = () => Object.entries(cardsFile().change || {});
 // A set code the mod gives one of its own archetypes ("archetypes": [{"name": "Crew Member", "code": "0xa42"}], user Dec 14:
 // name-made codes could clash once several mods are loaded). The game's rules (mod-merge.js parseArchetypeCode and
 // archetypeCodeProblem): 1 to 0xffff, not an EDOPro archetype's code nor a bare EDOPro base (0x103b, a new sub-archetype
@@ -144,6 +151,11 @@ export function ownArchetypes() {
     add(typeof entry === "string" ? entry : entry?.name);
   for (const card of file.add || [])
     for (const picked of Array.isArray(card?.archetypes) ? card.archetypes : [])
+      if (!isCode(picked) && !knownArchetype(picked)) add(picked);
+  for (const [, change] of allChanges())
+    for (const picked of Array.isArray(change?.archetypes)
+      ? change.archetypes
+      : [])
       if (!isCode(picked) && !knownArchetype(picked)) add(picked);
   // a card's own subtype is an archetype of its name (mod-merge.js cardSubtype; Discord Dec 19 #54)
   for (const card of file.add || []) {
@@ -219,6 +231,32 @@ export function cardArchetypes(card) {
     name: archetypeName(entry.code) || `0x${entry.code.toString(16)}`,
     dropped: kept.indexOf(entry) >= MAX_CARD_SET_CODES,
   }));
+}
+// A game card's archetypes with those the mod adds (cards.json "change": {id: {"archetypes": [...]}}), as mod-merge.js
+// joinArchetypes: its own come first, one it is in already takes no place, and `left` did not fit in the 4 it keeps.
+// {official, joined, left}, each [{code, name}].
+export function addedToCard(id, change) {
+  const named = (code) => ({
+      code,
+      name: archetypeName(code) || `0x${code.toString(16)}`,
+    }),
+    official = change?.data?.setcodes || gameSetcodes[id] || [],
+    codes = official.map(Number),
+    joined = [],
+    left = [];
+  for (const picked of Array.isArray(change?.archetypes)
+    ? change.archetypes
+    : []) {
+    const code = isCode(picked)
+      ? parseArchetypeCode(picked)
+      : ownArchetypeCode(picked);
+    if (!code || codes.some((other) => inSet(code, other))) continue;
+    if (codes.length < MAX_CARD_SET_CODES) {
+      codes.push(code);
+      joined.push(named(code));
+    } else left.push(named(code));
+  }
+  return { official: official.map(Number).map(named), joined, left };
 }
 // The set codes the game gives a card (cardArchetypes without the dropped ones).
 export const cardSetcodes = (card) =>
