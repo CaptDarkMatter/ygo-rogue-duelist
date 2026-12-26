@@ -16,6 +16,7 @@ import random
 import re
 from collections import Counter, defaultdict
 
+import effect_moments
 import game_path
 import mod_blocks
 from game_types import Card, Rng
@@ -8873,6 +8874,8 @@ ACTS["self_atk_per_tributed"] = dict(
     fits=MONSTER_SLOTS,
     text="this card gains {n} ATK for each monster Tributed",
     n=R(500, 1000, 100),
+    # its Lua reads how many this cost Tributed; without it the monster gained nothing (Dec 26)
+    needs=("tribute_sel_up_to",),
     real_only=True,
 )
 ACTS["target_damage_original_atk"] = dict(
@@ -10137,6 +10140,8 @@ REAL = _load_real()
 # (forced onto cards and played in the duel engine: a Lua error, never used, or text that does not read right).
 # Gate of Nov 19 (tools/randomizer_template_gate.py): 879 blocks tested, these failed; a second run turned off 26 more.
 TEMPLATE_OFF = {
+    # Its text is not what its Lua checks (Dec 26; see the note at DECK).
+    "metalmorph_damage_step",
     # Whole effects with their own trigger, not pieces ("when this card inflicts Battle Damage, ..."; Nov 19).
     "vampire_lady",
     "agido_die_revive",
@@ -11395,6 +11400,8 @@ ORPHANS = [
         r"monster|card|target|Spell|Trap|Summon|activat",
     ),
     (r"\bthe targeted\b", r"\btarget"),
+    # Dec 26: "send all cards with that card's name from them to the GY" with no card activated or negated before it
+    (r"all cards with that card.s name", r"activat|negat"),
     (r"\bthat many\b", r"\d|number|discard|send|banish|destroy|draw|Tribute"),
     (r"the Summoned monster", r"Summon"),
     (r"\bthe same number\b", r"number|draw|discard|send|banish|destroy|Tribute"),
@@ -11602,6 +11609,27 @@ def _say_no_normal(effects, slot, log) -> None:
             return
 
 
+def _state_texts(parts, slot):
+    """The text of each condition that is not the timing ("your LP are 1000 or less")."""
+    return [
+        _piece_text("conds", piece, slot).strip()
+        for piece in parts.get("conds", [])
+        if CONDS.get(piece["k"], {}).get("kind") != "event"
+    ]
+
+
+def _step_texts(parts, slot):
+    """What an effect asks for and what it does, as two texts."""
+    # always-on blocks are sentences of their own, not steps
+    lasting = any(piece["k"] in AURAS for piece in parts.get("acts", []))
+    return tuple(
+        (". " if lasting else ", then ").join(
+            _piece_text(cat, piece, slot).strip() for piece in parts.get(cat, [])
+        )
+        for cat in ("costs", "acts")
+    )
+
+
 def _text_problem(parts, slot):
     """A dealt effect whose text would not make sense to a player (see ORPHANS), as a reason, or None."""
     if slot in ("m_fusion", "m_ritual") and _event(parts) in (
@@ -11662,14 +11690,31 @@ def _text_problem(parts, slot):
     event = _event(parts)
     event_text = CONDS.get(event, {}).get("text", "") if event else ""
     body = text.split(":", 1)[1] if ":" in text else text
+    if _state_texts(parts, slot) and any(
+        effect_moments.ignores_states(piece["k"], LUA_RULES) for piece in parts["acts"]
+    ):
+        return "its action never looks at the condition"
+    incomplete = (
+        _unclear_target(parts["acts"], slot)
+        or _missing_earlier_action(parts["acts"], slot)
+        or _missing_cost(parts)
+        or _self_leaves_twice(parts["costs"])
+        or _number_overwritten(parts)
+    )
+    if incomplete:
+        return incomplete
+    event_piece = next((piece for piece in parts["conds"] if piece["k"] == event), None)
+    never = effect_moments.clash(
+        _piece_text("conds", event_piece, slot).strip() if event_piece else "",
+        _state_texts(parts, slot),
+        *_step_texts(parts, slot),
+        is_monster=slot.startswith("m_"),
+    )
+    if never:
+        return never
     # "that Summoned monster" is the one its timing Summoned, so the timing Summons a monster other than this card (Discord
     # Nov 24, "Last Turn": "When one of your monsters is sent from the field to your GY: Target that Summoned monster")
     if SUMMONED_REF.search(text):
-        event_piece = (
-            next((piece for piece in parts["conds"] if piece["k"] == event), None)
-            if event
-            else None
-        )
         event_full_text = _piece_text("conds", event_piece, slot) if event_piece else ""
         if not re.search(r"Summon", event_full_text) or FRESH_EVENT.search(
             event_full_text
@@ -11999,6 +12044,8 @@ def _event_phases(t):
         return {"end"}
     if re.search(r"(?i)Draw Phase|normal draw", t):
         return {"draw"}
+    if re.search(r"(?i)\bis Flip Summoned\b|\bopponent Flip Summons\b", t):
+        return {"main"}
     if re.search(
         r"(?i)damage calculation|Damage Step|by battle|battle damage|\bbattles?\b|\bbattled\b",
         t,
@@ -12012,6 +12059,16 @@ def _event_phases(t):
 SUMMON_EVENT = re.compile(
     r"(?i)\bthis card is (?:(?:Normal|Special|Flip|Tribute|Fusion|Ritual),? (?:or )?)*Summoned\b"
 )
+
+
+GY_PHASE_TIMING = re.compile(
+    r"(?i)\b(?:during|at the start of) (?:your|each)\b.*\bPhase$"
+)
+
+
+def _used_in_gy(parts):
+    """The effect is used while this card is in the GY ("Special Summon this card from your GY")."""
+    return any(ACTS.get(piece["k"], {}).get("grave") for piece in parts.get("acts", []))
 
 
 def _phase_contradiction(parts, slot):
@@ -12048,15 +12105,17 @@ def _phase_contradiction(parts, slot):
                 return "conds", i, "contradiction: this card was just Summoned"
             if p["k"] == "summoned_this_turn":
                 return "conds", i, "says twice that this card was Summoned"
-    # "FLIP: If this card was destroyed by battle and sent to the GY during the previous turn" (Morinphen)
-    if ev and _fresh_timing(parts, slot):
-        for i, p in enumerate(conds):
-            if p["k"] == "battle_destroyed_last_turn":
-                return (
-                    "conds",
-                    i,
-                    "contradiction: this card is on the field, the condition needs it in the GY",
-                )
+    # "FLIP: If this card was destroyed by battle and sent to the GY during the previous turn" (Morinphen). Its Lua looks for
+    # this card in the GY, so only an effect used there, with no timing or a phase, can meet it (Dec 26).
+    for i, p in enumerate(conds):
+        if p["k"] == "battle_destroyed_last_turn" and not (
+            _used_in_gy(parts) and (not ev or GY_PHASE_TIMING.search(et))
+        ):
+            return (
+                "conds",
+                i,
+                "contradiction: this card is on the field, the condition needs it in the GY",
+            )
     return None
 
 
@@ -15650,6 +15709,14 @@ def _make_card(rng: Rng, next_id, used, kind=None, frame=None, sub=None, log=Non
     return _roll_card(rng, next_id, used, kind, frame, sub, log)
 
 
+def _rule_as_a_step(parts) -> bool:
+    """A block randomizer.lua only builds as a whole effect (Soul Exchange) beside an ordinary action: the card failed to
+    load and did nothing ("Special Summon 1 Level 7 monster ..., then target 1 monster ...; you can Tribute it", Dec 26).
+    """
+    acts = {piece["k"] for piece in parts.get("acts", [])}
+    return bool(acts & LUA_RULES) and bool(acts - LUA_RULES - set(AURAS))
+
+
 def _rolled_ok(cards) -> bool:
     """A rolled card meets the rules the deal learned: no piece that only works on its own real card, no effect that is
     only a drawback, a Level for its Tribute rules, its own Attribute for "non-LIGHT" self-destruction, a sensible text.
@@ -15659,7 +15726,7 @@ def _rolled_ok(cards) -> bool:
         keys = {
             piece["k"] for category in CATEGORIES for piece in parts.get(category, [])
         }
-        if keys & (DEAL_OFF | ROLL_OFF):
+        if keys & (DEAL_OFF | ROLL_OFF) or _rule_as_a_step(parts):
             return False
         if parts.get("acts") and all(_drawback_only(piece) for piece in parts["acts"]):
             return False
@@ -16197,6 +16264,18 @@ for _k, _facts in REAL.get("lua", {}).items():
 # Pieces that name real cards name randomized cards dealt before them instead (same kind). Unions use the generic
 # Union procedure; Spirit and Toon pieces and summoning rules stay with their shell.
 DECK = REAL.get("deck")
+# Blast with Chain's condition reads "a monster's ATK or DEF is changing during the Damage Step", but its Lua only
+# refuses the time after damage calculation, so a dealt Trap could be used at almost any time. The block with the same
+# check and no text is dealt instead (Dec 26); mods keep the old one.
+for _pieces in (
+    [effect.get("conds", []) for shell in DECK["shells"] for effect in shell["an"]]
+    + [DECK["bags"].get("activated|conds|state", [])]
+    if DECK
+    else ()
+):
+    for _piece in _pieces:
+        if _piece["k"] == "metalmorph_damage_step":
+            _piece["k"] = "not_damage_calculated"
 # Without the 'deck' data of the templates file every card is rolled by the old model instead of dealt.
 DEAL_MODE = bool(DECK)
 
@@ -16723,10 +16802,14 @@ def _swap_names(d, q, card_id) -> bool:
     pool = [card for card in d.made if card["id"] != card_id]
     for kind in kinds:
         options = [card for card in pool if card["kind"] == kind and card not in picks]
+        # a named monster to Summon from the Extra Deck is a Fusion Monster ("Special Summon 1 'Acid Crawler' from your Extra
+        # Deck" named a Normal Monster, which is never there; Dec 26)
+        if q["k"] == "ss_extra_sel":
+            options = [card for card in options if card.get("frame") == "fusion"]
         # a named monster to Summon, add, send or use as a Contact Fusion material must be one that can be in the hand, Deck
         # or on the field without its own Summon: never a Fusion or Ritual Monster ("Arcana Knight Joker" as a Contact Fusion
         # material, Nov 21)
-        if kind == "monster":
+        elif kind == "monster":
             options = [
                 card
                 for card in options
@@ -16803,6 +16886,13 @@ EVENT_BOUND = {
     "destroy_equipped_event",
     "sebek_recover_damage",
     "fake_trap_protect",
+    "reflect_effect_damage",
+    # Dec 26, from 10,000 cards: "when this card declares an attack: destroy the attacking monster" (itself), an attack to
+    # redirect with no attack, "that card's name" with no card activated, "banish it" with nothing Summoned
+    "destroy_attacker_end_damage_step",
+    "choose_attack_target",
+    "send_activated_name_opp_hand_deck",
+    "move_summoned_nontarget",
 }
 
 
@@ -17141,7 +17231,12 @@ DRAWBACK_ONLY = {
     "dark_designator_search",  # 500-card review (Nov 24): discarding your own cards, giving the opponent a card
     "lose_atk_permanent",
     "lose_200_atk",  # Nov 25: "You can Tribute 1 other monster; this card permanently loses 200 ATK"
+    "tribute_other_effect",  # Dec 26: "Tribute 1 other monster", your own cards destroyed or thrown away for nothing
+    "send_hand_end_phase",
+    "destroy_sel_end_phase",
+    "set_card_target",  # "this card keeps that monster as its target", with nothing that reads it
     "destroy_self_after_damage_calc",
+    "destroy_self_end_phase",  # Dec 26: "You can destroy this card during the End Phase", and nothing else
 }  # Dec 13: "Once per turn: You can destroy this card after damage calculation."
 
 
@@ -17195,6 +17290,199 @@ def _gy_back_any(acts, slot):
         return True
     t = " ".join(_piece_text("acts", p, slot) for p in acts)
     return len(acts) > 1 and bool(GY_SOURCE.search(t) and GY_BACK_VERB.search(t))
+
+
+def _targets_card(piece):
+    """Whether an action targets ("target 1 monster on the field; destroy it")."""
+    return "tclause" in ACTS.get(piece["k"], {})
+
+
+def _target_first(acts):
+    """The action that targets goes first, so its "it" is the target: "Target 1 monster; draw 1 card, then destroy it"
+    read as destroying the drawn card (Dec 26). A negate keeps its place: it answers a chain, so it comes first.
+    """
+    i = next((i for i, piece in enumerate(acts) if _targets_card(piece)), 0)
+    if i == 0 or any(piece["k"] in COUNTER_ACTS for piece in acts[:i]):
+        return acts
+    piece = {name: value for name, value in acts[i].items() if name != "link"}
+    return [piece] + acts[:i] + acts[i + 1 :]
+
+
+# An action that calls something "that monster" without saying which: the monster of its timing.
+MOMENT_MONSTER = re.compile(
+    r"(?i)^(?:(?!\b(?:\d+|all|an?|each|any|both)\b[^.;]*\b(?:monster|card)).)*\b(?:that|those) (?:monster|card)s?\b"
+)
+# "double this card's original ATK until the End Phase, then destroy it": "it" is this card.
+SELF_PRONOUN_ACTS = {"double_base_atk_then_destroy_end_phase"}
+
+
+def _unclear_target(acts, slot):
+    """Why a player could not tell what an effect that targets does to which card, or None."""
+    i = next((i for i, piece in enumerate(acts) if _targets_card(piece)), None)
+    if i is None or len(acts) < 2:
+        return None
+    if i > 0:
+        return "its target comes after another action"
+    for piece in acts[1:]:
+        if piece["k"] in SELF_PRONOUN_ACTS or MOMENT_MONSTER.search(
+            _piece_text("acts", piece, slot).strip()
+        ):
+            return "a target beside an action about another monster"
+    return None
+
+
+# Actions whose Lua works on what an earlier action of the same effect did, and what that action's text must say. Alone
+# they did nothing: "If this card is destroyed by battle: You can Special Summon WATER monsters from your hand, up to the
+# number of monsters destroyed" counts the monsters its own effect destroyed (Dec 26).
+READS_EARLIER_ACTION = {
+    "ss_hand_up_to_destroyed": re.compile(r"(?i)\bdestroy"),
+    "banish_same_name_opp_hand_deck": re.compile(r"(?i)\bbanish"),
+    "destroy_moved_end_phase": re.compile(
+        r"(?i)\bSpecial Summon|\btake control|\btarget"
+    ),
+    "damage_target_atk_opp": re.compile(r"(?i)\btarget [^;]*\bmonster"),
+    "equipped_drain_half_atk_opp_standby": re.compile(r"(?i)\bequip"),
+    "destroy_equipped_burn_next_opp_standby": re.compile(r"(?i)\bequip"),
+}
+
+
+# An action whose Lua counts what one cost paid ("sends that many Spell Cards"), with that cost.
+READS_COST = {
+    "virus_cannon_mill": "virus_cannon_tribute",
+    "skull_lair_destroy": "skull_lair_banish",
+}
+# An effect keeps one number (its Lua label): how many cards a cost banished, the Tributed monster's ATK, a declared Type,
+# an answer. Two pieces that both keep one overwrote each other: "banish any number of monsters and Tribute 1 Plant
+# monster; destroy 1 monster with a Level equal to the number of cards banished" looked for the Plant's ATK (Dec 26).
+# test_randomizer_moments.py compares these lists with the Lua.
+COSTS_KEEPING_A_NUMBER = {
+    "chaosrider_banish_spells",
+    "declare_race",
+    "discard_sel",
+    "insect_imitation_tribute",
+    "pay_lp_down_to",
+    "pay_lp_multiple",
+    "send_hand_monster_atk",
+    "send_hand_monster_save_atk",
+    "send_st_cost_max5",
+    "skull_lair_banish",
+    "tribute_save_original_atk",
+    "tribute_sel",
+    "tribute_sel_up_to",
+    "virus_cannon_tribute",
+}
+ACTS_KEEPING_A_NUMBER = {
+    "abyssal_designator",
+    "attacker_battles_target_sel",
+    "chick_yellow_choice",
+    "cliff_choice",
+    "copy_gy_normal_trap",
+    "cyber_raider_choice",
+    "dark_mimic_draw",
+    "deal_of_phantom",
+    "declare_race_destroy",
+    "don_zaloog_choice",
+    "dragons_gunfire",
+    "gorg_strong_choice",
+    "kunai_with_chain",
+    "mausoleum_summon",
+    "mysterious_guard",
+    "orca_mega_fortress",
+    "swamp_mirrorer",
+    "tailor_of_the_fickle",
+    "tribute_fusion_attr",
+}
+ACTS_READING_THE_NUMBER = {
+    "bark_of_dark_ruler",
+    "battling_opp_stat_down_paid",
+    "bazoo_gain_atk",
+    "chaosrider_boost",
+    "damage_battle_destroyer",
+    "damage_half_tribute_atk",
+    "damage_saved_atk",
+    "destroy_declared_race",
+    "destroy_def_below_tribute",
+    "destroy_opp_atk_le_sent",
+    "destroy_target_atk_up_to_sent",
+    "fairy_hand_mirror_redirect",
+    "infernal_flame_destroy_st",
+    "insect_imitation",
+    "ninjitsu_transform_summon",
+    "recover_1000_per_st_cost",
+    "recover_tribute_stat",
+    "redirect_spell_st_target",
+    "self_atk_def_lp_paid",
+    "self_atk_per_tributed",
+    "skip_phase",
+    "skull_lair_destroy",
+    "ss_fusion_same_level",
+    "ss_gy_lower_level_than_discard",
+    "staunch_defender_attack_target",
+    "taunt_force_attack_target",
+    "virus_cannon_mill",
+}
+# Costs that take this card away: two of them cannot both be paid ("discard this card and Tribute this card").
+SELF_LEAVING_COSTS = {
+    "banish_self",
+    "discard_self_hand",
+    "return_self_extra",
+    "send_self",
+    "send_self_hand_cost",
+    "tribute_labyrinth_pair",
+    "tribute_self",
+}
+# A cost an action needs, whole, for when the bag has none left: Gaia Soul's, whose text needs its Type.
+NEEDED_PIECES = {
+    "tribute_sel_up_to": {
+        "k": "tribute_sel_up_to",
+        "n": 2,
+        "side": "you",
+        "zone": "mzone",
+        "kind": "monster",
+        "race": "Pyro",
+        "exclude_self": True,
+        "filter": "Pyro monsters",
+    }
+}
+
+
+def _missing_cost(parts):
+    """The cost an action counts is not there: "Discard 1 card; your opponent sends that many Spell Cards ..."."""
+    paid = {piece["k"] for piece in parts["costs"]}
+    acts = parts["acts"]
+    if any(READS_COST.get(piece["k"], None) not in {None, *paid} for piece in acts):
+        return "counts a cost this effect does not have"
+    return None
+
+
+def _self_leaves_twice(costs):
+    """Two costs that both take this card away, as a reason, or None."""
+    leaving = sum(piece["k"] in SELF_LEAVING_COSTS for piece in costs)
+    return "pays with this card twice" if leaving > 1 else None
+
+
+def _number_overwritten(parts):
+    """Two pieces keep a number in the one place an effect has for it, and a later one reads it, as a reason, or None."""
+    acts = [piece["k"] for piece in parts["acts"]]
+    kept_by_acts = sum(key in ACTS_KEEPING_A_NUMBER for key in acts)
+    kept = kept_by_acts + sum(
+        piece["k"] in COSTS_KEEPING_A_NUMBER for piece in parts["costs"]
+    )
+    is_read = any(key in ACTS_READING_THE_NUMBER for key in acts)
+    if kept_by_acts > 1 or (is_read and kept > 1):
+        return "two of its pieces keep a number in the same place"
+    return None
+
+
+def _missing_earlier_action(acts, slot):
+    """An action that works on what an earlier one did, with no such action before it, as a reason, or None."""
+    for i, piece in enumerate(acts):
+        needs = READS_EARLIER_ACTION.get(piece["k"])
+        if needs and not any(
+            needs.search(_piece_text("acts", earlier, slot)) for earlier in acts[:i]
+        ):
+            return "works on what an earlier action did, but there is none"
+    return None
 
 
 def _deal_effect(
@@ -17286,7 +17574,7 @@ def _deal_effect(
             # none left in the bag: the effect still works, with the block's lowest amount (a bare lp_gap had no amount and
             # its Lua compared LP with nil, Nov 20)
             if q is None:
-                q = {"k": need}
+                q = dict(NEEDED_PIECES.get(need, {"k": need}))
                 rng_n = CATEGORIES[cat][need].get("n")
                 if isinstance(rng_n, (tuple, list)) and rng_n:
                     q["n"] = rng_n[0]
@@ -17300,6 +17588,12 @@ def _deal_effect(
             .get("needed")
         )
         need = _event_need(acts)
+        # an empty set: two actions that need different timings (Dec 26: it was taken for "any timing", which dealt "when
+        # this card is attacked: negate the activation of that Trap Card")
+        if need is not None and not need:
+            undo()
+            DEAL_WHY["two actions that need different timings"] += 1
+            continue
         ev = None
         glued = next((a["_ev"] for a in acts if a.get("_ev")), None)
         if glued and not sk.get("fix"):
@@ -17375,6 +17669,7 @@ def _deal_effect(
             cat: [_roll_duration(d.rng, _clean_piece(q)) for q in parts[cat]]
             for cat in CATEGORIES
         }
+        clean["acts"] = _target_first(clean["acts"])
         # An effect used again and again (no timing, no once-per-turn) on a card that stays on the field: real ones pay
         # for each use with the card itself; a dealt one is once per turn, or the CPU repeats it forever (engine stalls).
         ev_k = _event(clean)
@@ -17598,6 +17893,7 @@ def _whimsy(
             q = _roll_duration(d.rng, _clean_piece(q))
             q.pop("link", None)
             new[{"act": "acts", "cost": "costs", "cond": "conds"}[twist]].append(q)
+            new["acts"] = _target_first(new["acts"])
         WHIMSY_STATS["tried " + twist] += 1
         # the twist can bring the pair _deal_effect makes once per turn by name: a cost that puts this card in the GY and an
         # action that takes a card back from the GY ("You can discard this card from your hand; ..., then add up to 3 ...
@@ -17698,6 +17994,7 @@ def _free_hand_summon(e):
         return False
     return any(
         HAND_SUMMON.search(CATEGORIES["acts"].get(piece["k"], {}).get("text", ""))
+        and not effect_moments.ignores_states(piece["k"], LUA_RULES)
         and not re.search(
             r"\b(by|banishing|Tributing|discarding|pay)\b",
             CATEGORIES["acts"].get(piece["k"], {}).get("text", ""),
@@ -17967,6 +18264,9 @@ def _rule_text(e, card: Card):
                     else first
                 )
             )
+    # A FLIP effect says so (Dec 26: Poisonous Snake Token's read as an effect with no timing)
+    if event_piece and out and event_piece["k"] == "flip" and "FLIP" not in out[0]:
+        out[0] = "FLIP: " + out[0]
     # The shell's upkeep comes with a whole effect (Fairy Box's "pay 500 LP or destroy this card"): the script charged it but
     # the text left it out (Discord, Dennis, 2026-11-29: a dealt Soul Rope asked for 500 LP every Standby Phase).
     for piece in e.get("others", []):

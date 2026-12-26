@@ -3892,7 +3892,10 @@ R.Act.electric_lizard_lock_attacker={cat=0,op=function(e,tp)
 end}
 R.Act.dreamsprite_redirect={cat=0,target=true,loc1=LOCATION_MZONE,loc2=0,
 	filter=function(tc,e,tp,p) return tc:IsMonster() and tc~=e:GetHandler() end,
-	check=function() return true end,
+	check=function(e,tp)
+		return e:IsHasType(EFFECT_TYPE_TRIGGER_F)
+			or Duel.IsExistingMatchingCard(Card.IsMonster,tp,LOCATION_MZONE,0,1,e:GetHandler())
+	end,
 	prep=function(e,tp,eg,ep,ev,re,r,rp,p)
 		local f=function(tc,se,player,params) return tc:IsMonster() and tc~=se:GetHandler() end
 		local g=Duel.GetMatchingGroup(f,tp,LOCATION_MZONE,0,e:GetHandler(),e,tp,p)
@@ -14317,6 +14320,22 @@ local function act_own_targets(p)
 	if mine and #mine<n then return mine end
 	return nil
 end
+--The player and number the current chain link was given (Duel.SetTargetPlayer, Duel.SetTargetParam).
+local function chain_player() return Duel.GetChainInfo(0,CHAININFO_TARGET_PLAYER,CHAININFO_TARGET_PARAM) end
+--A chain link keeps one player and one number, so with "inflict 500 damage to your opponent for each ..., then gain 400
+--LP for each ..." the LP gain's player took the damage as well (audit of Dec 26). Each act gets back what its own prep
+--chose, unless another card changed the player since.
+local function act_own_player(p)
+	local cid=Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)
+	local rec=cid and act_targets[cid]
+	local mine=rec and rec.players[p]
+	if not mine then return end
+	local player,param=chain_player()
+	if player~=rec.player or param~=rec.param then return end
+	if mine.player==player and mine.param==param then return end
+	Duel.SetTargetPlayer(mine.player) Duel.SetTargetParam(mine.param)
+	rec.player,rec.param=mine.player,mine.param
+end
 --Target function of the effect. Its second return value tells whether some act targets. chkc: re-check a chosen
 --target; chk==0: every act that must be possible is (the first one and the targeting ones); otherwise each act
 --announces itself with prep.
@@ -14348,7 +14367,7 @@ local function target(rand)
 			cost_room=false
 			return ok
 		end
-		local own,cid={},Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)
+		local own,players,cid={},{},Duel.GetChainInfo(0,CHAININFO_CHAIN_ID)
 		for _,p in ipairs(rand.acts) do
 			local a=R.Act[p.k]
 			if a.prep then
@@ -14360,9 +14379,16 @@ local function target(rand)
 				local mine={}
 				if g then for tc in aux.Next(g) do if not seen[tc] then mine[#mine+1]=tc end end end
 				if #mine>0 then own[p]=mine end
+				if a.player_target then
+					local player,param=chain_player()
+					players[p]={player=player,param=param}
+				end
 			end
 		end
-		if cid then act_targets[cid]={own=own,tact=tact} end
+		if cid then
+			local player,param=chain_player()
+			act_targets[cid]={own=own,tact=tact,players=players,player=player,param=param}
+		end
 		if limit(rand,'no_response') then Duel.SetChainLimit(function(_,rp_,tp_) return tp_==rp_ end) end
 	end,tact~=nil or held
 end
@@ -14451,6 +14477,7 @@ local function operation(rand)
 				if i>1 then Duel.BreakEffect() end
 				local prev=act_now
 				act_now=act_own_targets(p)
+				act_own_player(p)
 				last=R.Act[p.k].op(e,tp,eg,ep,ev,re,r,rp,p,m or 1,rand)
 				act_now=prev
 				--the opponent paid to stop it (mod-blocks.lua opp_can_stop)
@@ -19240,7 +19267,12 @@ R.Act.supply_fusion_materials={cat=CATEGORY_TOHAND,target=true,loc1=LOCATION_GRA
 	filter=function(tc,e,tp)
 		return tc:IsReason(REASON_FUSION) and tc:IsMonster() and tc:IsAbleToHand()
 	end,
-	check=function() return true end,
+	--"You can target 2 ..." needs 2 to target (Dec 26); a mandatory effect is activated either way
+	check=function(e,tp)
+		return e:IsHasType(EFFECT_TYPE_TRIGGER_F) or Duel.IsExistingMatchingCard(function(tc)
+			return tc:IsReason(REASON_FUSION) and tc:IsMonster() and tc:IsAbleToHand()
+		end,tp,LOCATION_GRAVE,0,2,nil)
+	end,
 	prep=function(e,tp)
 		local g=Duel.GetMatchingGroup(function(tc)
 			return tc:IsReason(REASON_FUSION) and tc:IsMonster() and tc:IsAbleToHand()
@@ -24641,7 +24673,8 @@ R.Aura.ms_judge=function(e,p,field,c)
 	negate:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
 	negate:SetCode(EVENT_CHAIN_SOLVING)
 	negate:SetRange(LOCATION_MZONE)
-	negate:SetCountLimit(1,c:GetCode())
+	--not GetCode: a card also treated as a named one returns two codes, and the second is no count flag (Dec 26)
+	negate:SetCountLimit(1,c:GetOriginalCode())
 	negate:SetCondition(function(e,tp,eg,ep,ev,re,r,rp)
 		return rp~=tp and Duel.IsChainDisablable(ev) and c:GetFlagEffect(1)>0
 	end)
@@ -25123,7 +25156,15 @@ R.State.field_any_sel=function(e,tp,p)
 	end
 	return false
 end
+--Audit of Dec 26: these could be activated, again and again, with no monster to destroy, turn or return. A mandatory
+--effect is activated either way.
+local function needs_monster(own,opp,filter)
+	return function(e,tp)
+		return e:IsHasType(EFFECT_TYPE_TRIGGER_F) or Duel.IsExistingMatchingCard(filter,tp,own,opp,1,nil)
+	end
+end
 R.Act.flip_all_facedown_def_no_flip={cat=CATEGORY_POSITION,
+	check=needs_monster(LOCATION_MZONE,LOCATION_MZONE,function(c) return c:IsPosition(POS_FACEDOWN_DEFENSE) end),
 	prep=function(e,tp)
 		local g=Duel.GetMatchingGroup(Card.IsPosition,tp,LOCATION_MZONE,LOCATION_MZONE,nil,POS_FACEDOWN_DEFENSE)
 		Duel.SetOperationInfo(0,CATEGORY_POSITION,g,#g,0,0)
@@ -25886,6 +25927,7 @@ R.Rule.summon_lock_except_named={reg=function(c,rand,p,range,cond)
 	end
 end}
 R.Act.destroy_opp_faceup_burn_atk={cat=CATEGORY_DESTROY+CATEGORY_DAMAGE,
+	check=needs_monster(0,LOCATION_MZONE,Card.IsFaceup),
 	op=function(e,tp)
 		local g=Duel.GetMatchingGroup(Card.IsFaceup,tp,0,LOCATION_MZONE,nil)
 		if #g==0 or not Duel.SelectYesNo(tp,aux.Stringid(e:GetHandler():GetOriginalCode(),0)) then return 0 end
@@ -27783,6 +27825,9 @@ R.Act.banish_self_act={cat=CATEGORY_REMOVE,
 		return Duel.Remove(c,POS_FACEUP,REASON_EFFECT)
 	end}
 R.Act.destroy_extreme_all={cat=CATEGORY_DESTROY,
+	check=function(e,tp,eg,ep,ev,re,r,rp,p)
+		return e:IsHasType(EFFECT_TYPE_TRIGGER_F) or #real_extreme_group(tp,p)>0
+	end,
 	prep=function(e,tp,eg,ep,ev,re,r,rp,p)
 		local g=real_extreme_group(tp,p)
 		if #g>0 then Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,#g,0,0) end
@@ -29764,6 +29809,7 @@ R.Event.returned_to_hand_sel={build=function(p)
 	end}
 end}
 R.Act.opp_returns_own_monster={cat=CATEGORY_TOHAND,
+	check=needs_monster(0,LOCATION_MZONE,Card.IsAbleToHand),
 	prep=function(e,tp)
 		local g=Duel.GetMatchingGroup(Card.IsAbleToHand,tp,0,LOCATION_MZONE,nil)
 		Duel.SetOperationInfo(0,CATEGORY_TOHAND,g,1,0,0)
