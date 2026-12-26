@@ -186,6 +186,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .t-setup-row {
+    gap: 6px;
     padding: 6px 0;
   }
   .t-setup-row > span {
