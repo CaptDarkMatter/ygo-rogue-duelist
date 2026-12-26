@@ -16,6 +16,8 @@ import {
 } from "./tokens.js";
 import { project, alwaysOnAfterMoment } from "./store.js";
 import {
+  addedToCard,
+  allChanges,
   archetypeName,
   cardArchetypes,
   ownArchetypes,
@@ -628,6 +630,8 @@ function relicArchetypes() {
   for (const card of project.files["cards/cards.json"]?.add || [])
     for (const archetype of cardArchetypes(card))
       if (!archetype.dropped) names.push(archetype.name);
+  for (const [id, change] of allChanges())
+    names.push(...addedToCard(id, change).joined.map(({ name }) => name));
   for (const match of JSON.stringify(
     project.files["relics.json"] || {},
   ).matchAll(/"set:([^"]+)"/g))

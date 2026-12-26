@@ -39,6 +39,7 @@ import {
 } from "./pickers.js";
 import { ask, toast as say } from "./ui.js";
 import {
+  addedToCard,
   allArchetypes,
   archetypeCode,
   cardArchetypes,
@@ -545,11 +546,31 @@ function archetypeNote(card) {
       (archetype) => archetype.how === "name" && !archetype.dropped,
     ),
     dropped = all.filter((archetype) => archetype.dropped);
-  const quoted = (list) =>
-    list.map((archetype) => `"${archetype.name}"`).join(", ");
   return [
     named.length ? `By its name, also in ${quoted(named)}.` : "",
     dropped.length ? `Left out (4 at most): ${quoted(dropped)}.` : "",
+    ownCodes(all),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+const quoted = (list) =>
+  list.map((archetype) => `"${archetype.name}"`).join(", ");
+// The set codes of the mod's own archetypes among a card's: Lua scripts need them.
+function ownCodes(list) {
+  const own = new Set(ownArchetypes().map(([code]) => code)),
+    mine = list.filter((entry) => !entry.dropped && own.has(entry.code));
+  return mine.length
+    ? `This mod's set code${mine.length > 1 ? "s" : ""}: ${mine.map(({ code, name }) => `"${name}" 0x${code.toString(16)}`).join(", ")}.`
+    : "";
+}
+// The same line for a game card: what it is in already, and what does not fit.
+function changedArchetypeNote(id, change) {
+  const { official, joined, left } = addedToCard(id, change);
+  return [
+    official.length ? `Already in ${quoted(official)}.` : "",
+    left.length ? `Left out (4 at most): ${quoted(left)}.` : "",
+    ownCodes(joined),
   ]
     .filter(Boolean)
     .join(" ");
@@ -558,9 +579,11 @@ function archetypeNote(card) {
 // whose name holds it joins it, and relics and card effects can name it. Its set code is made from its name unless the
 // box below gives one (user, Dec 14: made codes "could become an issue with multiple mods loaded"): saved in
 // cards/cards.json "archetypes" as {name, code}. The same dialog with an archetype the mod already has changes its code.
-async function newArchetype() {
+// startName: the archetype whose code is to change (archetype-list.js).
+export async function newArchetype(startName = "") {
   const input = el("input", {
     type: "text",
+    value: startName,
     placeholder: "Shadow Knight",
     "aria-label": "Archetype name",
     spellcheck: "false",
@@ -589,7 +612,8 @@ async function newArchetype() {
           : `Made from its name: 0x${archetypeCode(name).toString(16)}.`;
   };
   input.oninput = describe;
-  queueMicrotask(() => input.focus());
+  describe();
+  queueMicrotask(() => (startName ? codeInput : input).focus());
   for (const box of [input, codeInput])
     box.onkeydown = (e) => {
       if (e.key === "Enter")
@@ -1698,7 +1722,7 @@ export const CARD_FIELDS = ({ renamed, retitled = () => {} }) => ({
       options: () => allArchetypes().map(([code, name]) => [code, name]),
       addLabel: "Add an archetype…",
       empty: "None picked",
-      create: { label: "New archetype…", run: newArchetype },
+      create: { label: "New archetype…", run: () => newArchetype() },
       note: archetypeNote,
       hint: 'Its name counts already ("Red-Eyes Inferno Dragon" is a "Red-Eyes" card): pick only what the name does not say.',
     },
@@ -1827,6 +1851,18 @@ export const CHANGE_FIELDS = (base, id, { onArt } = {}) => [
   cardArtOnly(id, onArt),
   { ...cardArt(id), show: () => !artSourcePath(id) },
   { key: "name", label: "Name", type: "text", placeholder: base.name || "" },
+  // User, Dec 26: a game card in a mod's archetype on top of its own (mod-merge.js addedArchetypes).
+  {
+    key: "archetypes",
+    label: "Archetypes",
+    type: "chips",
+    options: () => allArchetypes(),
+    addLabel: "Add an archetype…",
+    empty: "None added",
+    create: { label: "New archetype…", run: () => newArchetype() },
+    note: (change) => changedArchetypeNote(id, change),
+    hint: "Added to the ones the card is in already, while your mod is on. A card is in 4 at most.",
+  },
   {
     key: "atk",
     label: "ATK (text)",

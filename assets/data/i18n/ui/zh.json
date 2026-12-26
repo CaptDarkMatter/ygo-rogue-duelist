@@ -1,4 +1,6 @@
 {
+ "(This card is always treated as a \"{0}\" card.)": "（这张卡也当作「{0}」卡使用。）",
+ "(This card is always treated as an \"{0}\" card.)": "（这张卡也当作「{0}」卡使用。）",
  "Show code": "显示代码",
  "Hide code": "隐藏代码",
  "Show room code": "显示房间代码",

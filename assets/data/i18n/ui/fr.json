@@ -1,4 +1,6 @@
 {
+ "(This card is always treated as a \"{0}\" card.)": "(Cette carte est toujours traitée comme carte \"{0}\".)",
+ "(This card is always treated as an \"{0}\" card.)": "(Cette carte est toujours traitée comme carte \"{0}\".)",
  "Show code": "Afficher le code",
  "Hide code": "Masquer le code",
  "Show room code": "Afficher le code du salon",
