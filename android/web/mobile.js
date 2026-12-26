@@ -109,6 +109,7 @@ import {
   canSkipShadow,
   endlessAllowed,
   endlessLoopText,
+  runModeName,
 } from "./src/mods/mod-modes-ui.js";
 import { startModUpdates } from "./src/mods/mod-updates.js";
 // First: every request to the online servers carries the signed build ID (servers.js).
@@ -394,6 +395,7 @@ import {
   offerRunCardDeck,
   toggleRunCardDeck,
 } from "./src/campaign/run-card.js";
+import { newRecordsMarkup, runAgainMarkup } from "./src/campaign/run-end.js";
 import { fitButtonLabels } from "./src/shop/label-fit.js";
 import { bountyBanner } from "./src/campaign/bounty-banner.js";
 import {
@@ -5359,6 +5361,16 @@ async function newRun() {
     `<div class="difficulty-choice">${easyRowMarkup(content)}${modeRowsMarkup(content)}<div class="difficulty-or" role="separator">or</div><div class="difficulty-normal-row"><button class="difficulty-level" data-do="difficulty-level" title="Choose challenge level" aria-label="Choose challenge level">${levelBadge(level, { colored: true })}<small>Challenge level</small></button><button class="difficulty-normal primary" data-do="difficulty" data-easy="0">Start a normal run</button></div></div>`,
   );
 }
+// The save slot list for another run with the duelist, loadout and mode of a finished run.
+function askSameDuelistRun(run, level) {
+  selected = run.character;
+  selectedLevels[selected] = level;
+  selectedVariants[selected] = run.variant || 0;
+  newRunEasy = !!run.easy;
+  newRunMode = run.mode || "";
+  if (runModeName(run, content)) showRunSlots(true);
+  else showRunSlots(true, `Start a new run on Level ${level}?`);
+}
 // Warns that Easy mode disables unlocks and achievements before starting the run.
 function confirmEasyRun() {
   dialog(
@@ -8970,8 +8982,8 @@ function finalChallengeName(run) {
 // Markup of the shareable run card canvas (1080x1350) on the ending screen.
 const runCardFigure = () =>
     `<figure class="run-card"><canvas class="run-card-canvas" width="1080" height="1350" role="img" aria-label="Run summary"></canvas></figure>`,
-  runCardShare = (extra = "") =>
-    `<div class="run-card-share"><button class="primary run-card-copy" data-do="copy-run-card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy image</button><button class="run-card-copy run-card-save" data-do="save-run-card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</button>${runCardDeckButton()}${extra}<p class="run-card-status" role="status" aria-live="polite"></p></div>`,
+  runCardShare = (extra = "", mainAction = true) =>
+    `<div class="run-card-share"><button class="${mainAction ? "primary " : ""}run-card-copy" data-do="copy-run-card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy image</button><button class="run-card-copy run-card-save" data-do="save-run-card" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</button>${runCardDeckButton()}${extra}<p class="run-card-status" role="status" aria-live="polite"></p></div>`,
   runCardMarkup = () => runCardFigure() + runCardShare();
 
 // Draws the ending screen for a won or lost run: result, run card, timeline, unlocks.
@@ -9017,9 +9029,13 @@ function renderEnding() {
       (run.easy
         ? '<p class="muted">Easy runs earn no achievements or unlocks.</p>'
         : '<p class="muted">No new unlocks this run.</p>')
-    }</div></section></div>${runCardFigure()}<div class="run-end-right">${runCardShare(runDeckSaveButton(run))}<div class="run-end-next">${next != null ? `<button class="run-end-next-level" data-do="next-level-run" data-level="${next}"><span class="next-level-name">${esc(character().name)}</span><span class="next-level-shine">Challenge level ${next}</span></button>` : ""}${run.secret_challenge && won ? '<p class="run-end-gallery">Gallery unlocked!</p>' : ""}${btn("New Run", "characters", "", next != null ? "" : "primary")}${won && !run.secret_challenge && run.final_loop ? '<section class="run-end-loop run-end-final"><p>You conquered the final Endless Mode loop.</p></section>' : ""}${won && !run.secret_challenge && !run.final_loop && endlessAllowed(run, content) ? `<section class="run-end-loop"><p>${run.encore_won ? `${esc(finalChallengeName(run))} defeated. Continue to the next Endless Mode loop? Keep your cards, coins and relics. ${endlessLoopText(content)}` : `Continue to Endless Mode? Keep this deck, face ${esc(finalChallengeName(run))} and take on harder and harder loops.`}</p>${btn(run.encore_won ? "Next Endless loop" : "Continue to Endless Mode", run.encore_won ? "next-loop" : "champion", "", "run-end-loop-button")}</section>` : ""}</div></div></div></div>`,
+    }</div></section>${won ? newRecordsMarkup(run) : ""}</div>${runCardFigure()}<div class="run-end-right">${won ? "" : `<div class="run-end-next">${runAgainMarkup(run, content, { esc, btn })}</div>`}${runCardShare(runDeckSaveButton(run), won)}${won ? afterWinMarkup(run, next) : ""}</div></div></div>`,
   );
   mountEndingCard(run);
+}
+// What can follow a won run: the next challenge level (null when there is none), New Run and Endless Mode.
+function afterWinMarkup(run, next) {
+  return `<div class="run-end-next">${next != null ? `<button class="run-end-next-level" data-do="next-level-run" data-level="${next}"><span class="next-level-name">${esc(character().name)}</span><span class="next-level-shine">Challenge level ${next}</span></button>` : ""}${run.secret_challenge ? '<p class="run-end-gallery">Gallery unlocked!</p>' : ""}${btn("New Run", "characters", "", next != null ? "" : "primary")}${!run.secret_challenge && run.final_loop ? '<section class="run-end-loop run-end-final"><p>You conquered the final Endless Mode loop.</p></section>' : ""}${!run.secret_challenge && !run.final_loop && endlessAllowed(run, content) ? `<section class="run-end-loop"><p>${run.encore_won ? `${esc(finalChallengeName(run))} defeated. Continue to the next Endless Mode loop? Keep your cards, coins and relics. ${endlessLoopText(content)}` : `Continue to Endless Mode? Keep this deck, face ${esc(finalChallengeName(run))} and take on harder and harder loops.`}</p>${btn(run.encore_won ? "Next Endless loop" : "Continue to Endless Mode", run.encore_won ? "next-loop" : "champion", "", "run-end-loop-button")}</section>` : ""}</div>`;
 }
 // The first Level 6 win with a duelist unlocks their card sleeve (sleeves.js), chosen in Settings › Display.
 function sleeveUnlockMarkup(run) {
@@ -15005,7 +15021,7 @@ function showVictoryReceipt() {
 
   dialog(
     "",
-    `<section class="reward-tally">${deckMinimumNotice(state.run)}${spinToWinMarkup(state.run, { content, esc, curseIconFile, cardName: (id) => card(id)?.name || "" })}<strong class="reward-tally-total">+${Number(state.run.last_gold || 0).toLocaleString()} <img class="earned-coin" src="assets/ui/coins.png" alt="coins"></strong>${(state.run.personal_bests || []).map((x) => `<p class="reward-best">${esc(x)}</p>`).join("")}<div class="reward-tally-lines">${victoryRewardsMarkup(state.run.last_rewards, content.battleBonusLabels, secretCoinLabels(), state.run.last_reward_notes)}</div><button class="primary" data-do="reward-slots">Continue</button></section>`,
+    `<section class="reward-tally">${deckMinimumNotice(state.run)}${spinToWinMarkup(state.run, { content, esc, curseIconFile, cardName: (id) => card(id)?.name || "" })}<strong class="reward-tally-total">+${Number(state.run.last_gold || 0).toLocaleString()} <img class="earned-coin" src="assets/ui/coins.png" alt="coins"></strong>${(state.run.personal_bests || []).map((x) => `<p class="reward-best">${esc(x)}</p>`).join("")}<div class="reward-tally-lines">${victoryRewardsMarkup(state.run.last_rewards, content.battleBonusLabels, secretCoinLabels(), state.run.last_reward_notes)}</div><button class="primary" data-do="reward-slots" autofocus>Continue</button></section>`,
     false,
   );
 
@@ -17304,14 +17320,11 @@ async function action(a, el = { dataset: {} }, silent = false) {
     newRunMode = el.dataset.mode || "";
     return showRunSlots(true);
   }
-  // Starts a new run one level higher with the same duelist.
-  if (a === "next-level-run") {
-    selected = state.run.character;
-    selectedLevels[selected] = +el.dataset.level;
-    selectedVariants[selected] = state.run.variant || 0;
-    showRunSlots(true, `Start a new run on Level ${el.dataset.level}?`);
-    return;
-  }
+  // Starts a new run with the same duelist, loadout and mode: one level higher, or as it was after a lost run.
+  if (a === "next-level-run")
+    return askSameDuelistRun(state.run, +el.dataset.level);
+  if (a === "run-again")
+    return askSameDuelistRun(state.run, state.run.challenge_level || 0);
 
   // Picks the save slot for a new run (asks before overwriting).
   if (a === "new-slot") {
