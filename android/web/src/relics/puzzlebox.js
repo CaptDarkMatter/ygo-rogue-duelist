@@ -9,3 +9,9 @@ export function cpuPlaysForYou(run, { sandbox, tag, lesson } = {}) {
     return false;
   return (run.artifacts || []).includes(PUZZLEBOX);
 }
+
+/** True when the CPU, not the player, answers `pending`: every prompt of the player's seat, in either player's turn
+ *  (relic stress sim 2026-12-26: the player still answered their own chain prompts in the opponent's turn). */
+export function cpuAnswers(run, pending, context) {
+  return pending?.player === 0 && cpuPlaysForYou(run, context);
+}

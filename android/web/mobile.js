@@ -501,7 +501,7 @@ import {
   showOwnedRelic,
 } from "./src/relics/choice-relics-ui.js";
 import { addChoicePeek, closeChoicePeek } from "./src/relics/choice-peek.js";
-import { cpuPlaysForYou } from "./src/relics/puzzlebox.js";
+import { cpuAnswers, cpuPlaysForYou } from "./src/relics/puzzlebox.js";
 
 import { DraftUI } from "./src/draft/draft-ui.js";
 import {
@@ -15083,15 +15083,16 @@ function scheduleAI() {
 // Free Duels Tag Duel (free-tag-duel.js): while your CPU partner is your team's active duelist, the CPU answers your
 // side's prompts at the opponents' pace, and respond() takes no answer from you (partnerAnswer marks the partner's own).
 let partnerAnswer = false;
-// Millennium Puzzlebox (puzzlebox.js): in the campaign the CPU answers the player's own prompts the same way.
+// Millennium Puzzlebox (puzzlebox.js): in the campaign the CPU answers the player's own prompts the same way, in both
+// players' turns.
+const puzzleboxContext = () => ({ sandbox, tag: tagUI, lesson });
 const puzzleboxDuel = () =>
-  screen === "duel" &&
-  engine?.player === 0 &&
-  cpuPlaysForYou(state.run, { sandbox, tag: tagUI, lesson });
+  screen === "duel" && cpuPlaysForYou(state.run, puzzleboxContext());
 // Whether the CPU, not the player, answers the player's side's prompt now.
 const partnerHolds = () =>
   (sandbox?.tag && engine?.partnerActs) ||
-  (engine?.pending?.player === 0 && puzzleboxDuel());
+  (screen === "duel" &&
+    cpuAnswers(state.run, engine?.pending, puzzleboxContext()));
 // In a free Tag duel, answers the partner's prompts on a timer; respond() takes no answer from the player meanwhile (partnerAnswer marks the partner's own).
 function schedulePartner() {
   if (screen !== "duel" || !engine?.pending) return;
