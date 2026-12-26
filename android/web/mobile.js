@@ -10447,6 +10447,8 @@ async function startDuel(resume = false, opponent = null) {
     if (resume) engine.visuals = [];
     render();
     await card.close();
+    // The session's first finisher banner finds its styles and letters drawn (perf pass, 2026-12-26).
+    juice.prewarmFinisher();
     if (!resume)
       toast(
         state.run.first_player === 1
@@ -19678,13 +19680,18 @@ async function boot() {
         ? null
         : deviceBackup.syncCheck(loadPlayedSave);
 
-    const [files, meta] = await Promise.all([
+    // campaign-pyc.zip: the same Python precompiled (tools/compile_campaign_pyc.mjs); without it Python compiles the
+    // sources as before.
+    const [files, meta, bytecode] = await Promise.all([
       fetch("campaign-files.json", { cache: "no-store" }).then((response) =>
         response.json(),
       ),
       fetch("content.json", { cache: "no-store" }).then((response) =>
         response.json(),
       ),
+      fetch("campaign-pyc.zip", { cache: "no-store" })
+        .then((response) => (response.ok ? response.arrayBuffer() : null))
+        .catch(() => null),
     ]);
     content = meta;
     attachContent(content, displayCardText);
@@ -19749,6 +19756,7 @@ async function boot() {
 
     // Mods add files in their own folders (/game/mods/<mod>/...); python-core.js makes each nested path's folder first.
     await py.files(files);
+    await py.bytecode(bytecode);
 
     await cloudSyncBeforeLoad(cloudSyncCheck);
     saveOwner.claim(); // Dec 24: an older copy of the game stops saving before this one reads the save
@@ -22631,6 +22639,8 @@ function trackDuelAnimation(owner, promise) {
 }
 
 const VICTORY_HOLD = 800;
+// Time between two "+N coins" pop-ups of the duel (updateCoinMilestones).
+const COIN_POPUP_GAP = 336;
 // Waits for the duel's finishing animations before the victory banners and rewards appear.
 async function finishDuelAnimations(owner) {
   // The PERFECT or overkill finisher has the screen to itself before the victory banners.
@@ -22764,10 +22774,15 @@ async function updateCoinMilestones(silent = false) {
       seen.add(label);
       if (silent || !popups) continue;
 
+      // A finisher's word lands first (juice.finisherSlamEndsAt): pop-ups due during its slam start right after it.
       const now = Date.now(),
-        wait = Math.max(0, animation.nextCoinAt - now),
+        wait = Math.max(
+          0,
+          animation.nextCoinAt - now,
+          juice.finisherSlamEndsAt() - now,
+        ),
         lane = animation.lane++ % 3;
-      animation.nextCoinAt = now + wait + 336;
+      animation.nextCoinAt = now + wait + COIN_POPUP_GAP;
       trackDuelAnimation(
         owner,
         new Promise((resolve) =>

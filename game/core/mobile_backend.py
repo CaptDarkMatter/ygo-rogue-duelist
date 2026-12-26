@@ -10,6 +10,7 @@ import content
 import passives
 import random_cards
 import storage
+import warm_up
 
 # Longest active playtime one finished duel may add to a run's "Run time" (seconds; a day).
 MAX_DUEL_PLAYTIME = 86400
@@ -180,6 +181,11 @@ def restartable(r, later: bool = False):
         and not r.get("secret_challenge")
         and r.get("history_mode") != "tag"
     )
+
+
+def warm(step):
+    """One idle slice of the finish caches (warm_up.py); python-core.js calls it between commands."""
+    return warm_up.step(step, run)
 
 
 def dispatch(raw):
@@ -460,6 +466,7 @@ def dispatch(raw):
         except Exception:
             traceback.print_exc()
         run, run_set_aside = restore_run()
+        warm_up.ready = True
         return init_state(run_set_aside)
     elif action == "select-slot":
         slot = int(value)
