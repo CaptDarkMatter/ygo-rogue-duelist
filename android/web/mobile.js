@@ -272,6 +272,14 @@ import {
   slideLine,
   soundLineMarkup,
 } from "./src/audio/sound-lines.js";
+import {
+  SCREEN_MUSIC,
+  duelTrackRows,
+  markPlaying,
+  opponentMusicView,
+  screenMusicView,
+  showMusicWindow,
+} from "./src/audio/music-picker.js";
 import { installGamepad } from "./src/platform/gamepad.js";
 
 import { installHandHover } from "./src/duel/hand-hover.js";
@@ -7805,19 +7813,7 @@ const musicOpponents = () => {
 // selectable"; "maybe 20 or so songs ... swap between them when I want without making a new mod each time"): the player
 // picks one or more tracks for each screen from the whole soundtrack, mods' tracks included; picked tracks take turns.
 // Saved in settings.screenMusic {screen: [track ids]} (storage.py keeps known screens and valid ids). Duels: a duelist's
-// or opponent's own pick still wins, and boss duels keep the boss's music.
-const SCREEN_MUSIC = [
-  ["title", "Main menu and other menus"],
-  ["characters", "Duelist select"],
-  ["draft", "Draft and route map"],
-  ["shop", "Shop"],
-  ["duel", "Duels"],
-  ["boss", "Boss route and cursed shop"],
-  ["packs", "Opening packs"],
-  ["victory", "Run won"],
-  ["defeat", "Run lost"],
-  ["champion", "World Champion encore and Tag PvP"],
-];
+// or opponent's own pick still wins, and boss duels keep the boss's music. The windows: src/audio/music-picker.js.
 // The saved track ids a screen uses (settings.screenMusic), minus tracks that no longer exist; null if none.
 function screenPicks(name) {
   const ids = state?.settings?.screenMusic?.[name];
@@ -7829,36 +7825,24 @@ function screenPicks(name) {
 // Settings row with the button that opens Music per Screen.
 const screenMusicSetting = () =>
   `<div class="set-row"><span class="set-text"><b>Music per Screen</b><small>Choose the tracks of the menus, shop, pack opening, duels and more. Several tracks take turns.</small></span><button type="button" data-do="screen-music-roster">Choose tracks</button></div>`;
-// Window listing every screen whose music the player can pick.
-function screenMusicRoster() {
-  stopMusicPreview();
-  const picks = state.settings.screenMusic || {};
-  dialog(
-    "Music per Screen",
-    `<p class="muted">Tap a screen to choose its tracks.</p><div class="music-menu-actions"><button type="button" data-do="screen-music-reset" ${Object.keys(picks).length ? "" : "disabled"}>Reset all to default</button></div><div class="screen-music-list">${SCREEN_MUSIC.map(
-      ([key, label]) => {
-        const count = (picks[key] || []).length;
-        return `<button type="button" class="screen-music${count ? " has-pick" : ""}" data-do="screen-music" data-screen="${key}"><b>${esc(label)}</b><small>${count ? esc(count === 1 ? soundtrackById(picks[key][0])?.title || picks[key][0] : `${count} tracks`) : "Default"}</small></button>`;
-      },
-    ).join("")}</div>`,
-  );
-}
-// Window to choose tracks for one screen.
+// What the two music windows list the tracks of.
+const musicShown = { screen: SCREEN_MUSIC[0][0], opponent: "" };
+// Music per Screen. key: list this screen's tracks (its own step on a narrow screen); none: the screens.
 function screenMusicMenu(key) {
   stopMusicPreview();
-  const label = SCREEN_MUSIC.find((entry) => entry[0] === key)?.[1] || key,
-    chosen = new Set(state.settings.screenMusic?.[key] || []);
-  // One track: a preview play button, title and game, and Add / Added for this screen.
-  const row = (track) =>
-    `<div class="music-row${chosen.has(track.id) ? " chosen" : ""}"><button type="button" class="music-play" data-do="music-play" data-track="${esc(track.id)}" aria-label="Play" aria-pressed="false">▶</button><span class="music-row-text"><b>${esc(track.title)}</b>${track.game ? `<small>${esc(track.game)}</small>` : ""}</span><button type="button" data-do="screen-music-pick" data-screen="${key}" data-track="${esc(track.id)}" aria-pressed="${chosen.has(track.id)}">${chosen.has(track.id) ? "Added" : "Add"}</button></div>`;
-  dialog(
-    label,
-    `<p class="muted">${chosen.size ? "Your tracks take turns here." : "The game's music plays here."}</p><div class="music-menu-actions"><button type="button" data-do="screen-music-clear" data-screen="${key}" ${chosen.size ? "" : "disabled"}>Back to default</button></div><div class="music-list">${(content.soundtrack || []).map(row).join("")}</div>`,
-    false,
+  musicShown.screen = key || musicShown.screen;
+  showMusicWindow(
+    screenMusicView(
+      {
+        tracks: content.soundtrack || [],
+        picks: state.settings.screenMusic || {},
+        shown: musicShown.screen,
+        picking: !!key,
+      },
+      esc,
+    ),
+    { root: modal, dialog, btn },
   );
-  modal
-    .querySelector(".modal-head")
-    ?.insertAdjacentHTML("beforeend", btn("Back", "screen-music-roster"));
 }
 // Saves (or clears) a track choice for a screen and persists the setting.
 async function pickScreenMusic(key, id, clear = false) {
@@ -7876,78 +7860,70 @@ async function pickScreenMusic(key, id, clear = false) {
     (key === "duel" && musicContext !== screenMusic())
   )
     track(screenMusic(), true);
-  const scroll = modal.querySelector(".music-list")?.scrollTop || 0;
   screenMusicMenu(key);
-  const box = modal.querySelector(".music-list");
-  if (box) box.scrollTop = scroll;
 }
 // Settings row group for the music pickers (per screen and per opponent).
 const duelMusicSetting = () =>
   screenMusicSetting() +
   `<div class="set-row"><span class="set-text"><b>Music per Opponent</b><small>Choose the track each opponent plays. Boss duels keep the boss's music.</small></span><button type="button" data-do="music-roster">Choose tracks</button></div>`;
-// Highlights the preview button of the track being previewed.
-function syncMusicPreview() {
-  for (const b of modal.querySelectorAll('[data-do="music-play"]')) {
-    const playing = b.dataset.track === musicPreview;
-    b.classList.toggle("playing", playing);
-    b.setAttribute("aria-pressed", String(playing));
-    b.textContent = playing ? "■" : "▶";
-  }
-}
 // Stops a track preview and returns to the screen's own music.
 function stopMusicPreview() {
   if (!musicPreview) return;
   musicPreview = null;
+  markPlaying(modal, null);
   track(screenMusic());
 }
 // Closing a window ends any music preview.
 modal.addEventListener("close", stopMusicPreview);
-// Window listing every opponent whose duel music the player can pick.
-function musicRoster() {
+// Music per Opponent. name: list this opponent's tracks (its own step on a narrow screen); none: the opponents.
+function opponentMusicMenu(name) {
   stopMusicPreview();
-  const picks = state.settings.opponentMusic || {};
-  dialog(
-    "Duel Music",
-    `<p class="muted">Tap an opponent to choose the track you hear against them. Boss duels keep the boss's music.</p><div class="music-menu-actions"><button type="button" data-do="music-reset" ${Object.keys(picks).length ? "" : "disabled"}>Reset all to default</button></div><div class="music-roster">${musicOpponents()
-      .map(
-        (opponent) =>
-          `<button type="button" class="music-opponent${picks[opponent.name] ? " has-pick" : ""}" data-do="music-opponent" data-name="${esc(opponent.name)}">${opponent.sprite ? `<img loading="lazy" src="assets/${esc(opponent.sprite)}" alt="">` : ""}<span>${esc(opponent.name)}</span>${picks[opponent.name] ? '<b class="music-pick-mark" aria-label="Custom track">♪</b>' : ""}</button>`,
-      )
-      .join("")}</div>`,
+  const opponents = musicOpponents(),
+    shown = name || musicShown.opponent || opponents[0]?.name || "",
+    collectors = shown === UC_MUSIC,
+    own = collectors ? null : soundtrackById(duelTheme(shown));
+  musicShown.opponent = shown;
+  showMusicWindow(
+    opponentMusicView(
+      {
+        tracks: content.soundtrack || [],
+        picks: state.settings.opponentMusic || {},
+        shown,
+        picking: !!name,
+        opponents,
+        first: {
+          title: own ? `Default · ${own.title}` : "Default track",
+          game: own?.game || (collectors ? "Each collector's own music" : ""),
+        },
+      },
+      esc,
+    ),
+    { root: modal, dialog, btn },
   );
 }
-// kind 'opponent' (key: name) or 'character' (key: index). The first row keeps the default.
-function musicMenu(kind, key) {
+// The one track of a duelist, for every duel with them. Back sits where Close usually is (user, 2026-11-27).
+function characterMusicMenu(index) {
   stopMusicPreview();
-  const opponent = kind === "opponent",
-    chosen = opponent
-      ? state.settings.opponentMusic?.[key]
-      : state.settings.characterMusic?.[key];
-  const name = opponent ? key : content.characters[key]?.name || "",
-    own = opponent && key !== UC_MUSIC ? soundtrackById(duelTheme(key)) : null;
-  // One choice row; id '' is the default entry.
-  const row = (id, title, small) =>
-    `<div class="music-row${(id || "") === (chosen || "") ? " chosen" : ""}">${id ? `<button type="button" class="music-play" data-do="music-play" data-track="${esc(id)}" aria-label="Play" aria-pressed="false">▶</button>` : '<span class="music-play-gap"></span>'}<span class="music-row-text"><b>${esc(title)}</b>${small ? `<small>${esc(small)}</small>` : ""}</span><button type="button" data-do="music-pick" data-kind="${kind}" data-key="${esc(String(key))}" data-track="${esc(id || "")}" ${(id || "") === (chosen || "") ? "disabled" : ""}>${(id || "") === (chosen || "") ? "Chosen" : "Choose"}</button>${opponent && id ? `<button type="button" class="music-all" data-do="music-all" data-track="${esc(id)}" title="Use this track against every opponent">For all</button>` : ""}</div>`;
-  const first = opponent
-    ? row(
-        "",
-        own ? `Default · ${own.title}` : "Default track",
-        own?.game || (key === UC_MUSIC ? "Each collector's own music" : ""),
-      )
-    : row("", "None", "Each opponent's music plays");
-  // Back sits where Close usually is (user, 2026-11-27): to the roster, or to the duelist's settings.
+  const rows = duelTrackRows(
+    {
+      kind: "character",
+      key: index,
+      chosen: state.settings.characterMusic?.[index],
+      first: { title: "None", game: "Each opponent's music plays" },
+      tracks: content.soundtrack || [],
+    },
+    esc,
+  );
   dialog(
-    opponent ? name : `${name} · Your music`,
-    `${opponent ? "" : '<p class="muted">Plays in every duel with this duelist, except boss duels.</p>'}<div class="music-list">${first}${(content.soundtrack || []).map((track) => row(track.id, track.title, track.game)).join("")}</div>`,
+    `${content.characters[index]?.name || ""} · Your music`,
+    `<p class="muted">Plays in every duel with this duelist, except boss duels.</p><div class="music-list">${rows.join("")}</div>`,
     false,
   );
   modal
     .querySelector(".modal-head")
     ?.insertAdjacentHTML(
       "beforeend",
-      opponent
-        ? btn("Back", "music-roster")
-        : btn("Back", "character-settings-back", `data-char-index="${key}"`),
+      btn("Back", "character-settings-back", `data-char-index="${index}"`),
     );
 }
 // Saves a track pick for an opponent or character (settings.opponentMusic / characterMusic).
@@ -7958,7 +7934,7 @@ async function pickMusic(kind, key, id) {
   else delete all[key];
   state.settings[field] = all;
   await command("settings", state.settings);
-  if (kind === "opponent") musicRoster();
+  if (kind === "opponent") opponentMusicMenu();
   else openCharacterSettings(+key);
 }
 // One volume line: its speaker button and its slider, which keeps showing the old level while the line is silent.
@@ -16911,12 +16887,12 @@ async function action(a, el = { dataset: {} }, silent = false) {
   }
   // Opens the per-opponent music list.
   if (a === "music-roster") {
-    musicRoster();
+    opponentMusicMenu();
     return;
   }
   // Opens the per-screen music list.
   if (a === "screen-music-roster") {
-    screenMusicRoster();
+    screenMusicMenu();
     return;
   }
   // Opens the track list of one screen.
@@ -16937,17 +16913,17 @@ async function action(a, el = { dataset: {} }, silent = false) {
     state.settings.screenMusic = {};
     await command("settings", state.settings);
     track(screenMusic(), true);
-    screenMusicRoster();
+    screenMusicMenu();
     return toast("Every screen plays the game's music again.");
   }
   // Opens the track list of one opponent.
   if (a === "music-opponent") {
-    musicMenu("opponent", el.dataset.name);
+    opponentMusicMenu(el.dataset.name);
     return;
   }
   // Opens the track list of the duelist's own duel music.
   if (a === "character-music") {
-    musicMenu("character", +el.dataset.charIndex);
+    characterMusicMenu(+el.dataset.charIndex);
     return;
   }
   // Back from a music list to the character settings.
@@ -16959,7 +16935,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "music-play") {
     musicPreview = musicPreview === el.dataset.track ? null : el.dataset.track;
     track(screenMusic());
-    syncMusicPreview();
+    markPlaying(modal, musicPreview);
     return;
   }
   // Saves the track pick.
@@ -16973,14 +16949,14 @@ async function action(a, el = { dataset: {} }, silent = false) {
       all[opponent.name] = el.dataset.track;
     state.settings.opponentMusic = all;
     await command("settings", state.settings);
-    musicRoster();
+    opponentMusicMenu();
     return toast("Track set for every opponent.");
   }
   // Clears every opponent's music pick.
   if (a === "music-reset") {
     state.settings.opponentMusic = {};
     await command("settings", state.settings);
-    musicRoster();
+    opponentMusicMenu();
     return toast("Every opponent plays their own track again.");
   }
   // A discovered fused relic named on a material's window opens its own card (with its materials) over that window, and its

@@ -1,12 +1,21 @@
 // Dec 26: the cloud save and Link devices windows (UI ideas 83.2, 87.1, 88.1 and 89).
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+function memoryStorage(entries = {}) {
+  const items = new Map(Object.entries(entries));
+  return {
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => items.set(key, value),
+    removeItem: (key) => items.delete(key),
+  };
+}
 let cloud, linkDevicesMarkup, backUpNow, createBackupClient;
 beforeAll(async () => {
   // Modules that look at the page while they load.
-  vi.stubGlobal("window", globalThis);
+  vi.stubGlobal("localStorage", memoryStorage());
   vi.stubGlobal("location", { hostname: "localhost" });
-  vi.stubGlobal("addEventListener", () => {});
+  vi.stubGlobal("window", { addEventListener() {} });
+  vi.stubGlobal("document", { hidden: false, addEventListener() {} });
   cloud = await import("../../android/web/src/platform/cloud-save-ui.js");
   ({ createBackupClient } =
     await import("../../android/web/src/platform/device-backup.js"));
@@ -97,12 +106,7 @@ describe("Restore from code", () => {
     expect(html).toContain("Use the save I found");
   });
   it("reads what this device's save holds from its save files", () => {
-    const items = new Map([["ygo-save-changed-at", "1234"]]),
-      storage = {
-        getItem: (key) => items.get(key) ?? null,
-        setItem: (key, value) => items.set(key, value),
-        removeItem: (key) => items.delete(key),
-      },
+    const storage = memoryStorage({ "ygo-save-changed-at": "1234" }),
       profile = { wins: 2, runs: 5, unlocked: [0, 1, 7] };
     expect(
       createBackupClient({ storage, platform: () => "Web" }).deviceSummary(
