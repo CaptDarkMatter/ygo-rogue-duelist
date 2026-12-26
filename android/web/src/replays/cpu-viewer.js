@@ -47,6 +47,7 @@ import {
   rosterSearchField,
   matchPoster,
 } from "./cpu-setup-view.js";
+import { tournamentSetupMarkup } from "./tournament-setup.js";
 import { TagDuel } from "../engine/tag-duel.js";
 import { freeTagTeams } from "../modes/free-tag-duel.js";
 export { shuffleCPUDeck } from "../ai/cpu-deck-model.js";
@@ -1030,28 +1031,20 @@ export class CPUViewer {
       return this.showTournament();
     }
     if (action === "t-close") return this.closeTournament();
-    if (action === "t-size") {
-      this.tournament = newTournament(
-        Number(button.dataset.size),
-        this.tournamentSettings(),
-      );
-      return this.showTournament();
-    }
-    // The size screen's Tag Duel switch (Dec 14): kept with the device's tournament settings.
-    if (action === "t-tag" && !t) {
-      const next = cleanSettings({
-        ...this.tournamentSettings(),
-        tag: !this.tournamentSettings().tag,
-      });
-      this.tSettings = next;
-      saveSettings(next, undefined, this.tournamentKey);
-      return this.showTournament();
-    }
     if (action === "t-new") {
       this.tournament = null;
       return this.showTournament();
     }
     if (!t) return;
+    // A row of the setup page: size, Tag Duel, line-up or deck tier.
+    if (action === "t-set" && !t.started) {
+      const { set, value } = button.dataset;
+      this.keepSettings((settings) =>
+        cleanSettings({ ...settings, [set]: value }),
+      );
+      this.fitLineup(set);
+      return this.showTournament();
+    }
     if (action === "t-slot" && !t.started) {
       t.picking = Number(button.dataset.slot);
       t.pickSeat = 0;
@@ -1074,6 +1067,8 @@ export class CPUViewer {
         return this.showTournament();
       }
       const slot = t.slots[t.picking];
+      // Changing one duelist of a drawn line-up keeps the others.
+      t.settings = { ...settingsOf(t), lineup: "choose" };
       if (isTag(t) && t.pickSeat && slot) {
         slot.mate = { id, tier };
       } else {
@@ -1098,11 +1093,13 @@ export class CPUViewer {
       return this.showTournament();
     }
     if (action === "t-random" && !t.started) {
-      fillRandom(t, this.content, this.ids);
+      if (settingsOf(t).lineup === "random") this.drawLineup();
+      else fillRandom(t, this.content, this.ids);
       return this.showTournament();
     }
-    if (action === "t-start" && filled(t) && !t.started) {
+    if (action === "t-start" && !t.started) {
       const rules = settingsOf(t);
+      if (!filled(t)) fillRandom(t, this.content, this.ids);
       if (rules.shuffle) shuffleSlots(t);
       if (rules.speed) this.speed = rules.speed;
       t.started = true;
@@ -1133,10 +1130,38 @@ export class CPUViewer {
       return this.showTournament();
     }
   }
-  // Draws the bracket screen (busy = status text, intro = the VS animation before a match).
+  // The setup page's tournament: the device's settings and a first line-up.
+  freshTournament() {
+    const settings = this.tournamentSettings();
+    this.tournament = newTournament(settings.size, settings);
+    this.drawLineup();
+  }
+  // A new first round of the chosen size: drawn at random, or empty slots to fill by hand.
+  drawLineup() {
+    const t = this.tournament,
+      { size, lineup } = settingsOf(t);
+    t.size = size;
+    t.slots = Array(size).fill(null);
+    if (lineup === "random") fillRandom(t, this.content, this.ids);
+  }
+  // After a change of the setting `changed`: a line-up chosen by hand keeps the duelists that still fit, a random one is
+  // drawn again.
+  fitLineup(changed) {
+    const t = this.tournament,
+      { size, lineup, tag } = settingsOf(t);
+    if (changed === "lineup" || lineup === "random") return this.drawLineup();
+    t.size = size;
+    t.slots = Array.from({ length: size }, (_, i) => {
+      const slot = t.slots[i];
+      return slot && !tag ? { id: slot.id, tier: slot.tier } : slot || null;
+    });
+  }
+  // Draws the setup page, or the bracket once the tournament has started (busy = status text, intro = the VS animation
+  // before a match).
   showTournament(busy = "", { advancing = false, intro = null } = {}) {
-    // The redraw keeps the bracket's and the slot picker's scroll positions.
-    const oldBracket = this.root.querySelector(".t-bracket"),
+    if (!this.tournament) this.freshTournament();
+    // The redraw keeps the bracket's, the setup page's and the slot picker's scroll positions.
+    const oldBracket = this.root.querySelector(".t-bracket,.t-setup"),
       bracketScroll = oldBracket
         ? [oldBracket.scrollLeft, oldBracket.scrollTop]
         : null,
@@ -1153,26 +1178,17 @@ export class CPUViewer {
     this.tournamentOpen = true;
     this.editor?.destroy();
     this.editor = null;
-    this.root.innerHTML = tournamentMarkup(
-      this.tournament,
-      {
+    const t = this.tournament,
+      content = {
         ...this.content,
         watchIds: this.ids,
-        ownDecks:
-          this.tournament?.picking != null
-            ? this.tournamentOwnDecks?.()
-            : undefined,
+        ownDecks: t.picking != null ? this.tournamentOwnDecks?.() : undefined,
       },
-      {
-        busy,
-        advancing,
-        intro,
-        settings: this.tournamentSettings(),
-        player: this.playerMode,
-      },
-    );
-    const tree = this.root.querySelector(".t-tree"),
-      t = this.tournament;
+      player = this.playerMode;
+    this.root.innerHTML = t.started
+      ? tournamentMarkup(t, content, { busy, advancing, intro, player })
+      : tournamentSetupMarkup(t, content, player);
+    const tree = this.root.querySelector(".t-tree");
     this.lineObserver?.disconnect();
     this.lineObserver = null;
     if (tree) {
@@ -1182,7 +1198,7 @@ export class CPUViewer {
       });
       this.lineObserver.observe(tree);
     }
-    const bracket = this.root.querySelector(".t-bracket");
+    const bracket = this.root.querySelector(".t-bracket,.t-setup");
     if (bracket && bracketScroll) {
       bracket.scrollLeft = bracketScroll[0];
       bracket.scrollTop = bracketScroll[1];
@@ -1191,7 +1207,7 @@ export class CPUViewer {
     if (picker && pickerScroll) picker.scrollTop = pickerScroll;
     // After a duelist is picked, the bracket scrolls to the next empty slot if it is off screen (Araw, Discord Dec 11:
     // on a phone the right half of a 16 or 32 bracket was never seen, so Start stayed greyed out).
-    if (t?.reveal != null) {
+    if (t.reveal != null) {
       const face = this.root.querySelector(
         `[data-cpu="t-slot"][data-slot="${t.reveal}"]`,
       );
@@ -1232,18 +1248,21 @@ export class CPUViewer {
           field.type === "checkbox" ? field.checked : field.value,
         ]),
       );
-      const next = readSettingsForm(values, this.tournamentSettings().tag),
-        custom = box.querySelector('[data-tset="lpCustom"]');
+      this.keepSettings((settings) => readSettingsForm(values, settings));
+      const custom = box.querySelector('[data-tset="lpCustom"]');
       if (custom) {
         custom.hidden = values.lp !== "custom";
-        if (values.lp === "custom") custom.value = next.lp;
+        if (values.lp === "custom") custom.value = this.tSettings.lp;
       }
-      this.tSettings = next;
-      saveSettings(next, undefined, this.tournamentKey);
-      if (this.tournament && !this.tournament.started)
-        this.tournament.settings = next;
       if (this.tournamentOpen && !this.match) this.showTournament();
     });
+  }
+  // Applies `change` (settings -> new settings) to the device's settings and to a tournament that has not started.
+  keepSettings(change) {
+    this.tSettings = change(this.tournamentSettings());
+    saveSettings(this.tSettings, undefined, this.tournamentKey);
+    const t = this.tournament;
+    if (t && !t.started) t.settings = change(settingsOf(t));
   }
   // Leaves the bracket and puts back the setup screen's picks from before it opened.
   closeTournament() {

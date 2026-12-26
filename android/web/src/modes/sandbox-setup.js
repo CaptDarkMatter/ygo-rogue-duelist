@@ -454,9 +454,16 @@ export class SandboxSetup extends CPUViewer {
         };
     return you;
   }
-  showTournament(busy = "", options = {}) {
+  // The player's slot is filled by showTournament, and the opponents with fillRandomTiers.
+  drawLineup() {
     const t = this.tournament;
-    if (t && !t.started) {
+    t.size = settingsOf(t).size;
+    t.slots = Array(t.size).fill(null);
+  }
+  showTournament(busy = "", options = {}) {
+    if (!this.tournament) this.freshTournament();
+    const t = this.tournament;
+    if (!t.started) {
       const at = t.slots.findIndex(isYou);
       t.slots[at < 0 ? 0 : at] = this.yourEntry();
       if (!filled(t)) fillRandomTiers(t, this.content, this.ids);
