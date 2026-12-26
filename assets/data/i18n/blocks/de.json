@@ -160,7 +160,7 @@
     },
     "who": { "you": "du", "your opponent": "dein Gegner", "a player": "ein Spieler", "each player": "jeder Spieler" },
     "counter": {
-      "Spell Counter": "Zaubermarke",
+      "Spell Counter": "Zauberzählmarke",
       "Wedge Counter": "Keilzählmarke",
       "Bushido Counter": "Bushido-Zählmarke",
       "Shine Counter": "Glanzzählmarke",

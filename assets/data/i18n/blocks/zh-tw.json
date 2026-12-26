@@ -173,7 +173,7 @@
       "each player": "雙方玩家"
     },
     "counter": {
-      "Spell Counter": "魔法指示物",
+      "Spell Counter": "魔力指示物",
       "Wedge Counter": "楔指示物",
       "Bushido Counter": "武士道指示物",
       "Shine Counter": "閃耀指示物",
@@ -185,7 +185,7 @@
       "A-Counter": "A指示物",
       "Ice Counter": "冰指示物",
       "Fog Counter": "霧指示物",
-      "Guard Counter": "防御指示物"
+      "Guard Counter": "防禦指示物"
     }
   },
   "sentences": {
