@@ -60,7 +60,7 @@ CURSED = [
         "sacrifices_must_be_made",
         "Sacrifices Must Be Made",
         "During each player's End Phase: That player sends 1 card they control to the GY. If they cannot, they lose the Duel.",
-        "Blast Held by a Tribute",
+        "Tribute Doll",  # its own picture (user, 2026-12-26; Kamikaze Attack has Blast Held by a Tribute)
     ),
     (
         89,

@@ -22,7 +22,7 @@ CURSED = [
         "youre_getting_triggered",
         "You're Getting Triggered",
         "Each time a card or effect resolves, apply its effect twice in a row. Costs are paid only once, and the second application uses the same targets. This applies to both players' cards and effects.",
-        "Pot of Greed",
+        "Double Spell",  # was Pot of Greed (user, 2026-12-26)
     ),
     (
         81,
