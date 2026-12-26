@@ -12,6 +12,7 @@ import { inspectMod, readJSON } from "./lib/mod-format.js";
 import { project, saveSoon } from "./store.js";
 import {
   archetypeCode,
+  isCode,
   parseArchetypeCode,
   setArchetypeRows,
 } from "./archetypes.js";
@@ -108,10 +109,14 @@ function apply() {
         : e &&
           typeof e === "object" &&
           add(e.name, parseArchetypeCode(e.code) ?? undefined);
+    for (const change of Object.values(file.change || {}))
+      for (const a of Array.isArray(change?.archetypes)
+        ? change.archetypes
+        : [])
+        if (typeof a === "string" && !isCode(a)) add(a);
     for (const c of d.cards) {
       for (const a of Array.isArray(c.archetypes) ? c.archetypes : [])
-        if (typeof a === "string" && !/^\s*(0x[\da-f]+|\d+)\s*$/i.test(a))
-          add(a);
+        if (typeof a === "string" && !isCode(a)) add(a);
       const s = String(c.subtype ?? "").trim();
       if (s && !/^(spirit|union|gemini|tuner|flip|toon)$/i.test(s)) add(s);
     }

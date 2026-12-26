@@ -3760,3 +3760,14 @@ details.folder:not(:has(.folder-rows > [data-find])) > summary {
   padding: 8px;
   margin: 4px 0;
 }
+/* The Cards page's Archetypes list (archetype-list.js): an archetype's window shows its set code with a copy button. */
+.archetype-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.archetype-code code {
+  color: var(--accent);
+  font-size: 15px;
+}

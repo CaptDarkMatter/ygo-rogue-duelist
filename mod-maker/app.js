@@ -84,7 +84,7 @@ import { renderDeckBuilder } from "./deck-builder.js";
 // What each feature does (user, Dec 11): page intros, field help, the guide, search by what a field does.
 import { INTROS, SEARCH_EXTRA, helpFor } from "./help.js";
 import { watch, withTerms, openGuide } from "./explain.js";
-import { setArchetypeRows } from "./archetypes.js";
+import { setArchetypeRows, setGameSetcodes } from "./archetypes.js";
 import { loadDeps } from "./deps.js";
 import { renderDependencies } from "./pages/dependencies.js";
 
@@ -2428,6 +2428,7 @@ gameData.archetypes = await fetch("data/archetypes.json")
   .then((response) => (response.ok ? response.json() : []))
   .catch(() => []);
 setArchetypeRows(gameData.archetypes);
+setGameSetcodes(gameData.cardSetcodes);
 setGame(gameData);
 setupBlocks(gameData);
 setBlockEditor(openBlockEditor, relicText);

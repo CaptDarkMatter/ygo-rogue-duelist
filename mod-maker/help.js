@@ -152,7 +152,7 @@ export const FIELD_HELP = {
   "More starting relics":
     "Relics the run starts with besides the starting relic. Each one is a different relic, also when random. Challenge LVL -1 starts with none.",
   Archetypes:
-    'The name already counts: "Red-Eyes Inferno Dragon" is a "Red-Eyes" card. Pick an archetype only when the name does not say it. "New archetype…" makes one of this mod\'s own (Shadow Knight): every card whose name holds it joins it. Its set code is made from its name; give your own in its "Set code" box (0xa00 to 0xfff) when your Lua uses it, or when the Mod Manager says two archetypes share one. The same dialog with an archetype you already made changes its code.',
+    'The name already counts: "Red-Eyes Inferno Dragon" is a "Red-Eyes" card. Pick an archetype only when the name does not say it. "New archetype…" makes one of this mod\'s own (Shadow Knight): every card whose name holds it joins it. Its set code is made from its name; give your own in its "Set code" box (0xa00 to 0xfff) when your Lua uses it, or when the Mod Manager says two archetypes share one. The same dialog with an archetype you already made changes its code. A game card you change can join archetypes too: it keeps its own and is also in the added ones. The Archetypes list on the Cards page shows this mod\'s archetypes, their set codes and their cards.',
   "Not in the archetypes its name says":
     "For a card whose name only happens to hold an archetype's name: it is then only in the archetypes picked above.",
   "Slots (instead: what each part of the pack draws)":
@@ -331,7 +331,7 @@ export const SEARCH_EXTRA = [
     "Archetypes",
   ],
   [
-    "archetype archetypes set code new archetype family name",
+    "archetype archetypes set code new archetype family name real game card in my archetype",
     "cards",
     "Archetypes",
   ],

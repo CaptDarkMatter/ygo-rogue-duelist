@@ -43,6 +43,7 @@ import {
 import { peekable } from "./card-peek.js";
 import { forgetCard } from "./card-cleanup.js";
 import { allArchetypes } from "./archetypes.js";
+import { archetypeRows } from "./archetype-list.js";
 import {
   edoproButtons,
   fetchCardPicture,
@@ -1303,6 +1304,7 @@ function cardList(data, rerender) {
         icon("plus"),
       ),
     ),
+    ...archetypeRows(rerender),
   );
   search.oninput = () => {
     query.text = search.value;

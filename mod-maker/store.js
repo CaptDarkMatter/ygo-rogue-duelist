@@ -13,6 +13,8 @@ import {
 } from "./lib/mod-format.js";
 import { refreshTokens } from "./tokens.js";
 import {
+  addedToCard,
+  allChanges,
   cardArchetypes,
   ownArchetypes,
   nearArchetypes,
@@ -791,6 +793,11 @@ export function check(game) {
         );
     }
   }
+  for (const [id, change] of allChanges())
+    for (const { name } of addedToCard(id, change).left)
+      warn(
+        `Game card ${id} (${game.cards.find((c) => c[0] === Number(id))?.[1] || "?"}) is in 4 archetypes already, the most a card can have: "${name}" is left out.`,
+      );
   const packs = project.files["packs.json"] || {},
     packIds = new Set(game.packs.map((p) => p.id));
   for (const p of packs.add || []) {
