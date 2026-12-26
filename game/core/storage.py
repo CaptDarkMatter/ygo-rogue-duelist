@@ -317,7 +317,7 @@ def saved_marks(character, variant=0):
 # more cards per row (card-search.js DECK_SPLIT_MIN), so small screens are unchanged. Same rule as Auto-Placement:
 # only deckSplitSet (written by the toggle) makes a saved deckSplit=False count.
 # notchSpace (Discord 2026-11-29, Hambone): on keeps the screen's safe-area insets (phone notches) free; off uses the whole screen.
-# The player's tracks per screen (mobile.js SCREEN_MUSIC): known screens only, each a list of up to 60 track ids.
+# The player's tracks per screen (music-picker.js SCREEN_MUSIC): known screens only, each a list of up to 60 track ids.
 SCREEN_MUSIC_KEYS = (
     "title",
     "characters",
