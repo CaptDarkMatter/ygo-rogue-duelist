@@ -178,15 +178,18 @@
   }
 }
 
+/* Not on Tag's boss screen: its two buttons (View deck, Reroll) lay on top of each other here. */
 @media (orientation: portrait) {
-  .routes
+  :where(.page:not(.boss))
+    .routes
     .opponent:has(
       > button:not(.primary):not(.encounter-pack):not(.encounter-reveal)
     )
     > button.primary {
     grid-row: 5;
   }
-  .routes
+  :where(.page:not(.boss))
+    .routes
     .opponent:has(
       > button:not(.primary):not(.encounter-pack):not(.encounter-reveal)
     )
@@ -194,7 +197,8 @@
     grid-row: 5;
     grid-column: 1;
   }
-  .routes
+  :where(.page:not(.boss))
+    .routes
     .opponent:has(
       > button:not(.primary):not(.encounter-pack):not(.encounter-reveal)
     )
@@ -881,7 +885,8 @@ button.encounter-reveal:disabled {
     margin-right: 1px;
   }
 }
-/* One boss fills the center, independently of the five-choice route grid. */
+/* One boss fills the center, independently of the five-choice route grid. Everything shows without scrolling (user,
+   2026-12-25, UI ideas 20): the picture gives up height when the screen is short, the rest keeps its size. */
 .page.boss .routes {
   display: flex;
   justify-content: center;
@@ -898,10 +903,14 @@ button.encounter-reveal:disabled {
   width: min(420px, 100%);
   max-width: 420px;
   min-height: 0;
+  max-height: 100%;
   height: auto;
   overflow: visible;
   padding: 14px;
   gap: 8px;
+}
+.page.boss .routes .opponent > :not(.encounter-hero) {
+  flex: none;
 }
 /* Deck Spyglass adds View deck to the boss card; it goes below Challenge boss so the duel button never drops under the
    fold on short screens (Discord 2026-12-04, irmohawk: only View deck showed after a boss reroll). */
@@ -909,9 +918,10 @@ button.encounter-reveal:disabled {
   order: 1;
 }
 .page.boss .routes .opponent .encounter-hero {
+  flex: 0 1 190px;
   width: 100%;
-  height: 190px;
-  min-height: 190px;
+  height: auto;
+  min-height: 80px;
   max-height: 190px;
   margin: 0 0 10px;
   grid-area: auto;
@@ -963,6 +973,7 @@ button.encounter-reveal:disabled {
     grid-template-columns: 1fr 1fr;
     width: min(650px, 100%);
     max-width: 650px;
+    max-height: none;
     padding: 10px;
     gap: 8px 16px;
   }
@@ -1146,25 +1157,78 @@ button.encounter-reveal:disabled {
     font-size: 25px;
   }
 }
-@media (orientation: landscape) and (max-height: 550px) {
+/* Laptop heights: a lower title and coin bar leave the boss its picture. */
+@media (orientation: landscape) and (max-height: 800px) {
+  .page.boss .boss-banner {
+    padding: 4px 10px 0;
+  }
+  .page.boss .boss-banner h2 {
+    margin: 4px 0;
+  }
+  .page.boss .routes {
+    padding-block: 6px;
+  }
+  .page.boss .routes .opponent {
+    padding-block: 10px;
+  }
   .boss-economy {
-    padding: 6px 12px 9px;
+    padding: 8px 20px 12px;
+  }
+  .boss-wallet {
+    padding-block: 5px;
+  }
+  .boss-wallet > img {
+    width: 40px;
+    height: 40px;
+  }
+  .boss-wallet strong {
+    font-size: 34px;
+  }
+  .boss-reroll-shop {
+    min-height: 62px;
+    padding-block: 6px;
+  }
+}
+@media (max-width: 380px) {
+  .boss-wallet strong {
+    font-size: 26px;
+  }
+  .boss-reroll-shop {
+    padding-inline: 8px;
+  }
+  .boss-reroll-label {
+    font-size: 16px;
+  }
+  .boss-reroll-price strong {
+    font-size: 22px;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .page.boss .boss-banner {
+    padding: 2px;
+  }
+  .page.boss .boss-banner h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .boss-economy {
+    padding: 4px 12px 7px;
     gap: 20px;
   }
   .boss-wallet {
-    padding: 4px 14px;
+    padding: 2px 14px;
     min-width: 170px;
   }
   .boss-wallet strong {
-    font-size: 30px;
+    font-size: 26px;
   }
   .boss-wallet > img {
-    height: 36px;
-    width: 36px;
+    height: 32px;
+    width: 32px;
   }
   .boss-reroll-shop {
-    min-height: 55px;
-    padding: 5px 18px;
+    min-height: 46px;
+    padding: 3px 18px;
   }
   .boss-reroll-label {
     font-size: 21px;
