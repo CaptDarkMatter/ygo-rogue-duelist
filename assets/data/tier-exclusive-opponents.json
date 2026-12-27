@@ -1509,10 +1509,10 @@
     {
       "character": 210,
       "name": "Dox",
-      "tier": 3,
+      "tier": 2,
       "deck": "opponent-210-tier-2",
       "tier_decks": {
-        "3": "opponent-210-tier-2"
+        "2": "opponent-210-tier-2"
       },
       "sprite": "opponents/dox.png",
       "background": "character-backgrounds/58.jpg",

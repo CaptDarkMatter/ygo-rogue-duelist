@@ -18,7 +18,7 @@ def new_tag(seed):
     return tag
 
 
-STRETCH_START = {PARA: 3, DOX: 6}  # Para's only deck is Tier 2, Dox's Tier 3
+STRETCH_START = {PARA: 3, DOX: 3}  # both brothers play Tier 2 decks
 
 
 def fresh_pair(seed, forced):

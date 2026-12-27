@@ -788,7 +788,7 @@ class TagCampaign:
 
     def pair_brother_bosses(self, fresh, base) -> None:
         """A freshly rolled boss pair with one of the brothers gets the other brother as the other seat's boss.
-        Para has only a Tier 2 deck and Dox only a Tier 3 one, so the paired brother brings his own deck (brother=True).
+        Both play Tier 2; brother=True still lets the paired brother play outside his tier if one of them moves.
         """
         import boss_preview
 
