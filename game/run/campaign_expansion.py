@@ -54,6 +54,7 @@ import relics_dec24
 import relics_dec24b
 import relics_dec25
 import relics_dec26
+import relics_dec27
 import storage
 import unlocks
 from content import *
@@ -255,6 +256,9 @@ def shop_relic_eligible(run: Run, key: str):
         return False
     # The second set of Dec 24 picks decide some of their own offers (relics_dec24b.eligible).
     if relics_dec24b.eligible(run, key) is False:
+        return False
+    # The Dec 27 randomizer relics (relics_dec27.eligible): no Tag; Reprint Order needs a randomized card to reprint.
+    if relics_dec27.eligible(run, key) is False:
         return False
     # Singleton Pact fixes the deck rules these relics would change.
     if key in ("deck_thinning", "broken_limiter") and ar.has(
@@ -761,10 +765,13 @@ def install(g) -> None:
             storage.write(storage.run_path(run["_save_slot"]), run)
 
     def open_shop_pack(run: Run, item, rng: Rng = random):
-        """The cards a shop pack gives when it is bought (X-Ray Glasses rolls them before)."""
+        """The cards a shop pack gives when it is bought (X-Ray Glasses rolls them before), with Corrupted Ink's and Chimera
+        Cards' randomized cards (relics_dec27)."""
         if item["id"] == random_cards.RANDOM_PACK:
-            return random_cards.open_pack(run, rng)
-        return open_pack(item["id"], rng)
+            cards = random_cards.open_pack(run, rng)
+        else:
+            cards = open_pack(item["id"], rng)
+        return relics_dec27.pack_opened(run, item, cards, rng)
 
     def xray_pack(run: Run, index: int, rng: Rng = random):
         """X-Ray Glasses: the cards shop pack `index` holds (relics_dec24.xray_pack); saved with the run."""
@@ -2539,6 +2546,8 @@ def install(g) -> None:
             )
             # Disposable Cards: the cards activated or Summoned may leave the card pool.
             relics_dec26.after_duel(run, result.get("events", []), rng)
+            # Reprint Order: a randomized card of the pool to reprint, chosen in the next window (relics_dec27).
+            relics_dec27.after_victory(run)
             if run.get("encore_active"):
                 run.update(encore_active=False, encore_won=True)
             run["stage"] = (
@@ -3935,6 +3944,8 @@ def install(g) -> None:
             import mod_shop_items
 
             obtained += mod_shop_items.buy(run, item, rng)
+        # Corrupted Ink (relics_dec27): a bought single may come out as a randomized card.
+        obtained = relics_dec27.single_bought(run, item, obtained, rng)
         if item["kind"] in ("single", "pack") and amount(run, "purchase_clone"):
             obtained += [
                 cid
@@ -4039,13 +4050,16 @@ def install(g) -> None:
             raise ValueError("Card is locked.")
         _out = []
         _all_mis = []
+        _all_inked = []  # Corrupted Ink's replaced singles (relics_dec27.single_bought)
         for i in indices:
             _cards = buy(run, i, rng)
             _all_mis += run.get("last_misprints", [])
+            _all_inked += run.get("last_inked", [])
             _out.append(
                 dict(kind=run["shop"][i]["kind"], id=run["shop"][i]["id"], cards=_cards)
             )
         run["last_misprints"] = _all_mis
+        run["last_inked"] = _all_inked
         return _out
 
     # Publish the inner functions on the campaign module, so callers use them as campaign.buy(...), campaign.save(...).

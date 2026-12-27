@@ -8035,5 +8035,20 @@
  "Start your next Duel with 1 LP": "Empieza tu próximo Duelo con 1 LP",
  "Multiply by {0}": "Multiplica por {0}",
  "Your choice: {0}": "Tu elección: {0}",
- "Favourite pack of every character": "Sobre favorito de todos los personajes"
+ "Favourite pack of every character": "Sobre favorito de todos los personajes",
+ "Reprint Order": "Orden de reimpresión",
+ "After each Duel you win: You can choose 1 randomized card in your card pool; its effect is printed again. It keeps its name, Level, Type, Attribute, ATK and DEF.": "Después de cada Duelo que ganes: Puedes elegir 1 carta aleatorizada de tu reserva de cartas; su efecto se imprime de nuevo. Conserva su nombre, Nivel, Tipo, Atributo, ATK y DEF.",
+ "Chimera Cards": "Cartas Quimera",
+ "Each booster pack you open contains 1 additional randomized card, made from the parts of the cards in that pack: its name, art, Level, Type, Attribute, ATK, DEF and effects.": "Cada sobre que abras contiene 1 carta aleatorizada adicional, hecha con partes de las cartas de ese sobre: su nombre, ilustración, Nivel, Tipo, Atributo, ATK, DEF y efectos.",
+ "Corrupted Ink": "Tinta corrupta",
+ "Single-card prices are reduced by 30%. Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "Los precios de las cartas sueltas se reducen un 30%. Cada carta que compres suelta o saques de un sobre tiene 1 probabilidad entre 3 de ser sustituida por una carta aleatorizada del mismo tipo de carta (Monstruo, Mágica o Trampa) y rareza.",
+ "Single-card prices are reduced by 30%.": "Los precios de las cartas sueltas se reducen un 30%.",
+ "Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "Cada carta que compres suelta o saques de un sobre tiene 1 probabilidad entre 3 de ser sustituida por una carta aleatorizada del mismo tipo de carta (Monstruo, Mágica o Trampa) y rareza.",
+ "Choose 1 randomized card in your card pool. Its effect is printed again; it keeps its name, Level, Type, Attribute, ATK and DEF.": "Elige 1 carta aleatorizada de tu reserva de cartas. Su efecto se imprime de nuevo; conserva su nombre, Nivel, Tipo, Atributo, ATK y DEF.",
+ "Reprint": "Reimprimir",
+ "Old effect": "Efecto anterior",
+ "New effect": "Efecto nuevo",
+ "No new effect could be printed for this card. It keeps its effect.": "No se pudo imprimir un efecto nuevo para esta carta. Conserva su efecto.",
+ "Corrupted Ink:": "Tinta corrupta:",
+ "\"{0}\" was replaced by a randomized card.": "«{0}» fue sustituida por una carta aleatorizada."
 }

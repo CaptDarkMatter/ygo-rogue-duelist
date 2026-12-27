@@ -833,7 +833,8 @@ def dispatch(raw):
         if (value or {}).get("kind") == "copycat_mirror":
             __import__("relics_dec10_b").choose(run, value)
         else:
-            relics_dec9b.choose(run, value)
+            # Reprint Order's pick returns its card's old and new text (relics_dec27.reprint).
+            result = relics_dec9b.choose(run, value)
     elif action == "settings":
         storage.write(storage.ROOT / "settings.json", value)
     elif action == "notices":

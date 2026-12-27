@@ -8071,5 +8071,20 @@
  "Start your next Duel with 1 LP": "次のデュエルをLP1で開始",
  "Multiply by {0}": "{0}倍",
  "Your choice: {0}": "あなたの選択：{0}",
- "Favourite pack of every character": "全キャラクターのお気に入りパック"
+ "Favourite pack of every character": "全キャラクターのお気に入りパック",
+ "Reprint Order": "リプリント・オーダー",
+ "After each Duel you win: You can choose 1 randomized card in your card pool; its effect is printed again. It keeps its name, Level, Type, Attribute, ATK and DEF.": "自分がデュエルに勝利する度に：自分のカードプールのランダム生成カード１枚を選ぶ事ができる。その効果を刷り直す。そのカードの名前・レベル・種族・属性・攻撃力・守備力は変わらない。",
+ "Chimera Cards": "キメラ・カード",
+ "Each booster pack you open contains 1 additional randomized card, made from the parts of the cards in that pack: its name, art, Level, Type, Attribute, ATK, DEF and effects.": "開封するブースターパックそれぞれに、そのパックのカードのパーツ（名前・イラスト・レベル・種族・属性・攻撃力・守備力・効果）から作られたランダム生成カードが１枚追加で入る。",
+ "Corrupted Ink": "汚れたインク",
+ "Single-card prices are reduced by 30%. Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "シングルカードの価格が30%下がる。シングルで購入したカードやブースターパックから引いたカードは、それぞれ３分の１の確率で、同じカードの種類（モンスター・魔法・罠）とレアリティのランダム生成カードに置き換わる。",
+ "Single-card prices are reduced by 30%.": "シングルカードの価格が30%下がる。",
+ "Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "シングルで購入したカードやブースターパックから引いたカードは、それぞれ３分の１の確率で、同じカードの種類（モンスター・魔法・罠）とレアリティのランダム生成カードに置き換わる。",
+ "Choose 1 randomized card in your card pool. Its effect is printed again; it keeps its name, Level, Type, Attribute, ATK and DEF.": "自分のカードプールのランダム生成カードを１枚選ぶ。その効果が刷り直される。名前・レベル・種族・属性・攻撃力・守備力は変わらない。",
+ "Reprint": "刷り直す",
+ "Old effect": "元の効果",
+ "New effect": "新しい効果",
+ "No new effect could be printed for this card. It keeps its effect.": "このカードには新しい効果を刷れなかった。効果はそのまま。",
+ "Corrupted Ink:": "汚れたインク：",
+ "\"{0}\" was replaced by a randomized card.": "「{0}」がランダム生成カードに置き換わった。"
 }

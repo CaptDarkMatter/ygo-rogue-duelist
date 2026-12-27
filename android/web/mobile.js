@@ -503,6 +503,13 @@ import {
   showOwnedRelic,
 } from "./src/relics/choice-relics-ui.js";
 import { addChoicePeek, closeChoicePeek } from "./src/relics/choice-peek.js";
+// Reprint Order and Corrupted Ink (relics_dec27, 2026-12-27).
+import {
+  REPRINT_KIND,
+  reprintChoiceMarkup,
+  reprintResultMarkup,
+  inkNoticeMarkup,
+} from "./src/relics/reprint-order-ui.js";
 import { cpuAnswers, cpuPlaysForYou } from "./src/relics/puzzlebox.js";
 
 import { DraftUI } from "./src/draft/draft-ui.js";
@@ -3591,6 +3598,7 @@ const CARD_CHOICE_RELICS = {
   set_it_up: "cursed_set_it_up",
   lucky_loot: "lucky_loot",
   deck_master: "cursed_deck_master",
+  reprint_order: "reprint_order",
 };
 const CARD_CHOICE_ASKS = {
   set_it_up:
@@ -3643,7 +3651,9 @@ async function offerGoldenCards() {
     // the button below makes the choice, so a misclick on a small picture no longer picks it.
     dialog(
       name,
-      `<img style="height:140px" src="${relicImage(info.art)}"><p>${esc(ask)}</p><div class="cardgrid relic-card-choices">${cardChoice.cards.map((id) => cardButton(id, `data-do="relic-card-select" data-code="${id}"`).replace(/data-preview="[^"]*"/, "")).join("")}</div><div class="card-pick-text" aria-live="polite"></div><div class="pick-confirm">${btn("Choose a card", "relic-card", `data-kind="${cardChoice.kind}" disabled`, "primary")}</div>`,
+      cardChoice.kind === REPRINT_KIND
+        ? reprintChoiceMarkup(cardChoice.cards, { btn, cardButton, esc })
+        : `<img style="height:140px" src="${relicImage(info.art)}"><p>${esc(ask)}</p><div class="cardgrid relic-card-choices">${cardChoice.cards.map((id) => cardButton(id, `data-do="relic-card-select" data-code="${id}"`).replace(/data-preview="[^"]*"/, "")).join("")}</div><div class="card-pick-text" aria-live="polite"></div><div class="pick-confirm">${btn("Choose a card", "relic-card", `data-kind="${cardChoice.kind}" disabled`, "primary")}</div>`,
     );
     modal.dataset.goldenRequired = "true";
     modal.querySelector("[data-do=close]")?.remove();
@@ -18152,10 +18162,11 @@ async function action(a, el = { dataset: {} }, silent = false) {
             resolve();
           }
         });
+      const ink = inkNoticeMarkup(state.run, (id) => card(id)?.name || "", esc);
       if (pulls.length || mis)
         dialog(
           "Your purchases",
-          `${mis ? `<div class="misprints"><b>Faulty Printer misprints:</b>${mis}</div>` : ""}<div class="cardgrid">${pulls.map((id) => cardButton(id, `data-inspect="${id}"`)).join("")}</div>`,
+          `${ink}${mis ? `<div class="misprints"><b>Faulty Printer misprints:</b>${mis}</div>` : ""}<div class="cardgrid">${pulls.map((id) => cardButton(id, `data-inspect="${id}"`)).join("")}</div>`,
         );
       await notices();
       paidSafely(() => keeperTalk.say(keeperTalk.purchaseLine(items)));
@@ -18186,10 +18197,11 @@ async function action(a, el = { dataset: {} }, silent = false) {
     const mis1 = (state.run.last_misprints || [])
       .map(misprintNoticeLine)
       .join("");
+    const ink1 = inkNoticeMarkup(state.run, (id) => card(id)?.name || "", esc);
     if (pulled?.length || mis1)
       dialog(
         x.kind === "pack" ? "Your pack pulls" : "Added to collection",
-        `${mis1 ? `<div class="misprints"><b>Faulty Printer misprints:</b>${mis1}</div>` : ""}<div class="cardgrid">${pulled.map((id) => cardButton(id, `data-inspect="${id}"`)).join("")}</div>`,
+        `${ink1}${mis1 ? `<div class="misprints"><b>Faulty Printer misprints:</b>${mis1}</div>` : ""}<div class="cardgrid">${pulled.map((id) => cardButton(id, `data-inspect="${id}"`)).join("")}</div>`,
       );
     await notices();
     keeperTalk.say(keeperTalk.purchaseLine([{ ...x, ultra }]));
@@ -18455,7 +18467,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
       x.classList.toggle("selected", x === el);
     b.dataset.code = c.id;
     b.disabled = false;
-    b.textContent = `Choose ${c.name}`;
+    b.textContent = b.dataset.label || `Choose ${c.name}`;
     if (text)
       text.innerHTML = `${cardFacts(c)}<p class="card-text">${esc(displayCardText(c.desc))}</p>${addedArchetypeLines(c)}`;
     return;
@@ -18464,11 +18476,12 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "relic-card") {
     if (!el.dataset.code) return;
     const value = { kind: el.dataset.kind, card: +el.dataset.code };
+    let reprinted = null;
     // Dec 25 (Discord): the window has no Close button, so a refused pick closed nothing and the game stayed locked
     // until a restart. A refusal now shows its reason and the window closes all the same.
     try {
       if (tagUI) await tagUI.session.request("relic-card", value);
-      else await command("relic-card", value);
+      else reprinted = await command("relic-card", value);
     } catch (error) {
       refusedCardChoice = cardChoiceKey(pendingCardChoice(state.run));
       toast(error?.message || String(error));
@@ -18476,6 +18489,19 @@ async function action(a, el = { dataset: {} }, silent = false) {
       delete modal.dataset.goldenRequired;
       modal.close();
       render();
+    }
+    // Reprint Order: the card's old and new effect, with its new picture once drawn.
+    if (value.kind === REPRINT_KIND && reprinted?.id) {
+      await drawRandomCards([reprinted.id]).catch(() => {});
+      dialog(
+        content.artifacts.reprint_order?.[0] || "Reprint Order",
+        reprintResultMarkup(reprinted, card(reprinted.id), {
+          btn,
+          esc,
+          image,
+          facts: cardFacts,
+        }),
+      );
     }
     return;
   }

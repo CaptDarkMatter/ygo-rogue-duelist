@@ -8067,5 +8067,20 @@
  "Start your next Duel with 1 LP": "다음 듀얼을 LP 1로 시작",
  "Multiply by {0}": "{0}배",
  "Your choice: {0}": "선택한 항목: {0}",
- "Favourite pack of every character": "모든 캐릭터의 즐겨찾는 팩"
+ "Favourite pack of every character": "모든 캐릭터의 즐겨찾는 팩",
+ "Reprint Order": "재인쇄 주문",
+ "After each Duel you win: You can choose 1 randomized card in your card pool; its effect is printed again. It keeps its name, Level, Type, Attribute, ATK and DEF.": "자신이 듀얼에서 승리할 때마다: 자신의 카드 풀의 무작위로 생성된 카드 1장을 선택할 수 있다. 그 효과를 다시 인쇄한다. 그 카드의 이름, 레벨, 종족, 속성, 공격력, 수비력은 그대로 유지된다.",
+ "Chimera Cards": "키메라 카드",
+ "Each booster pack you open contains 1 additional randomized card, made from the parts of the cards in that pack: its name, art, Level, Type, Attribute, ATK, DEF and effects.": "개봉하는 부스터 팩마다 그 팩의 카드들의 부분(이름, 그림, 레벨, 종족, 속성, 공격력, 수비력, 효과)으로 만든 무작위로 생성된 카드 1장이 추가로 들어 있다.",
+ "Corrupted Ink": "오염된 잉크",
+ "Single-card prices are reduced by 30%. Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "싱글 카드 가격이 30% 내려간다. 싱글로 구매하거나 부스터 팩에서 뽑은 카드는 각각 3분의 1 확률로 같은 카드 종류(몬스터, 마법, 함정)와 레어도의 무작위로 생성된 카드로 바뀐다.",
+ "Single-card prices are reduced by 30%.": "싱글 카드 가격이 30% 내려간다.",
+ "Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "싱글로 구매하거나 부스터 팩에서 뽑은 카드는 각각 3분의 1 확률로 같은 카드 종류(몬스터, 마법, 함정)와 레어도의 무작위로 생성된 카드로 바뀐다.",
+ "Choose 1 randomized card in your card pool. Its effect is printed again; it keeps its name, Level, Type, Attribute, ATK and DEF.": "자신의 카드 풀에서 무작위로 생성된 카드 1장을 선택하세요. 그 효과가 다시 인쇄되며, 이름, 레벨, 종족, 속성, 공격력, 수비력은 그대로 유지됩니다.",
+ "Reprint": "재인쇄",
+ "Old effect": "이전 효과",
+ "New effect": "새 효과",
+ "No new effect could be printed for this card. It keeps its effect.": "이 카드에는 새 효과를 인쇄할 수 없었습니다. 효과는 그대로 유지됩니다.",
+ "Corrupted Ink:": "오염된 잉크:",
+ "\"{0}\" was replaced by a randomized card.": "\"{0}\"이(가) 무작위로 생성된 카드로 바뀌었습니다."
 }

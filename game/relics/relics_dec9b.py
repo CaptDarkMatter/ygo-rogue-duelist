@@ -850,17 +850,24 @@ def pending_choice(run: Run):
     if loot.get("left", 0) > 0 and loot.get("cards"):
         return dict(kind="lucky_loot", cards=list(loot["cards"]), left=loot["left"])
     # Deck Master (relics_dec26): its monster, picked once while the relic is owned.
-    return __import__("relics_dec26").deck_master_choice(run)
+    master = __import__("relics_dec26").deck_master_choice(run)
+    if master:
+        return master
+    # Reprint Order (relics_dec27): after a win, a randomized card whose effect is printed again.
+    return __import__("relics_dec27").reprint_choice(run)
 
 
 def choose(run: Run, value):
     """Apply the player's pick for the waiting choice (Lucky Loot adds LUCKY_COPIES copies to the pool). value: {'kind':
-    'set_it_up', 'lucky_loot' or 'deck_master', 'card': id}."""
+    'set_it_up', 'lucky_loot', 'deck_master' or 'reprint_order', 'card': id}. Reprint Order's card 0 skips it, and its
+    pick returns the result window's texts (relics_dec27.reprint)."""
     kind = (value or {}).get("kind")
     card = int((value or {}).get("card", 0))
     waiting = pending_choice(run)
     if not waiting or waiting["kind"] != kind:
         raise ValueError("No relic choice is waiting.")
+    if kind == "reprint_order" and (card == 0 or card in waiting["cards"]):
+        return __import__("relics_dec27").reprint(run, card)
     if card not in waiting["cards"]:
         raise ValueError("Choose one of the cards shown.")
     if kind == "set_it_up":

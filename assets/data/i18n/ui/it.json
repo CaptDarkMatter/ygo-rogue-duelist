@@ -8011,5 +8011,20 @@
  "Start your next Duel with 1 LP": "Inizia il prossimo Duello con 1 LP",
  "Multiply by {0}": "Moltiplica per {0}",
  "Your choice: {0}": "La tua scelta: {0}",
- "Favourite pack of every character": "Busta preferita di tutti i personaggi"
+ "Favourite pack of every character": "Busta preferita di tutti i personaggi",
+ "Reprint Order": "Ordine di ristampa",
+ "After each Duel you win: You can choose 1 randomized card in your card pool; its effect is printed again. It keeps its name, Level, Type, Attribute, ATK and DEF.": "Dopo ogni Duello che vinci: Puoi scegliere 1 carta generata a caso nella tua riserva di carte; il suo effetto viene ristampato. Mantiene nome, Livello, Tipo, Attributo, ATK e DEF.",
+ "Chimera Cards": "Carte Chimera",
+ "Each booster pack you open contains 1 additional randomized card, made from the parts of the cards in that pack: its name, art, Level, Type, Attribute, ATK, DEF and effects.": "Ogni busta che apri contiene 1 carta generata a caso aggiuntiva, fatta con parti delle carte di quella busta: nome, illustrazione, Livello, Tipo, Attributo, ATK, DEF ed effetti.",
+ "Corrupted Ink": "Inchiostro corrotto",
+ "Single-card prices are reduced by 30%. Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "I prezzi delle carte singole sono ridotti del 30%. Ogni carta che compri come singola o trovi in una busta ha 1 probabilità su 3 di essere sostituita da una carta generata a caso dello stesso tipo di carta (Mostro, Magia o Trappola) e rarità.",
+ "Single-card prices are reduced by 30%.": "I prezzi delle carte singole sono ridotti del 30%.",
+ "Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "Ogni carta che compri come singola o trovi in una busta ha 1 probabilità su 3 di essere sostituita da una carta generata a caso dello stesso tipo di carta (Mostro, Magia o Trappola) e rarità.",
+ "Choose 1 randomized card in your card pool. Its effect is printed again; it keeps its name, Level, Type, Attribute, ATK and DEF.": "Scegli 1 carta generata a caso nella tua riserva di carte. Il suo effetto viene ristampato; mantiene nome, Livello, Tipo, Attributo, ATK e DEF.",
+ "Reprint": "Ristampa",
+ "Old effect": "Vecchio effetto",
+ "New effect": "Nuovo effetto",
+ "No new effect could be printed for this card. It keeps its effect.": "Non è stato possibile stampare un nuovo effetto per questa carta. Mantiene il suo effetto.",
+ "Corrupted Ink:": "Inchiostro corrotto:",
+ "\"{0}\" was replaced by a randomized card.": "\"{0}\" è stata sostituita da una carta generata a caso."
 }

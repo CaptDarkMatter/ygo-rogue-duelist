@@ -845,6 +845,11 @@ from relics_dec26 import CURSED as _DEC26_CURSED
 from relics_dec26 import CURSED_PARTS as _DEC26_PARTS
 
 CURSED += _DEC26_CURSED
+# The randomizer relic picks of 2026-12-27: Corrupted Ink (relics_dec27.py).
+from relics_dec27 import CURSED as _DEC27_CURSED
+from relics_dec27 import CURSED_PARTS as _DEC27_PARTS
+
+CURSED += _DEC27_CURSED
 # Keys of all shadow relics.
 CURSED_IDS = tuple("cursed_" + r[1] for r in CURSED)
 # How the shadow relic screen splits a relic into its upside and drawback, where the rules text alone does not
@@ -913,6 +918,7 @@ CURSED_PARTS = {
     **_DEC24_PARTS,
     **_DEC25_PARTS,
     **_DEC26_PARTS,
+    **_DEC27_PARTS,
     "cursed_cursed_restock": (
         "You get 2 free rerolls per shop.",
         "You can only buy 1 item from each shop stock: the first stock, and each new stock after a reroll.",
@@ -1228,6 +1234,7 @@ def price(run: Run, kind: str, value):
         mult *= 1.5 ** copies(run, "cursed_cursed_refund") * 0.6 ** copies(
             run, "cursed_black_market_seal"
         )
+        mult *= __import__("relics_dec27").price_factor(run)  # Corrupted Ink
     if kind == "pack":
         mult *= BLACK_MARKET_SEAL_PACK_PRICE ** copies(run, "cursed_black_market_seal")
     return max(1, round(value * mult))
@@ -1338,6 +1345,9 @@ def eligible(run: Run, key: str) -> bool:
         return False
     # Set It Up's card is chosen from one Deck; Tag players each have their own, and the relics are shared (2026-12-09).
     if key == "cursed_set_it_up" and run.get("history_mode") == "tag":
+        return False
+    # Corrupted Ink (relics_dec27) needs a run that buys real cards, and no Tag.
+    if __import__("relics_dec27").eligible(run, key) is False:
         return False
     # The Dec 26 wish shadow relics: Millennium Puzzlebox, Deck Master and Disposable Cards are not for every character.
     return __import__("relics_dec26").eligible(run, key)

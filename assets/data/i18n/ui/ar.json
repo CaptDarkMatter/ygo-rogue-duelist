@@ -8000,5 +8000,20 @@
  "Start your next Duel with 1 LP": "ابدأ مبارزتك التالية بنقطة حياة واحدة",
  "Multiply by {0}": "اضرب في {0}",
  "Your choice: {0}": "اختيارك: {0}",
- "Favourite pack of every character": "الحزمة المفضلة لكل الشخصيات"
+ "Favourite pack of every character": "الحزمة المفضلة لكل الشخصيات",
+ "Reprint Order": "أمر إعادة الطباعة",
+ "After each Duel you win: You can choose 1 randomized card in your card pool; its effect is printed again. It keeps its name, Level, Type, Attribute, ATK and DEF.": "بعد كل مبارزة تفوز بها: يمكنك اختيار بطاقة عشوائية واحدة من مقتنياتك؛ يُعاد طباعة تأثيرها. تحتفظ باسمها ومستواها ونوعها وسمتها وهجومها ودفاعها.",
+ "Chimera Cards": "بطاقات الكيميرا",
+ "Each booster pack you open contains 1 additional randomized card, made from the parts of the cards in that pack: its name, art, Level, Type, Attribute, ATK, DEF and effects.": "تحتوي كل حزمة تعزيز تفتحها على بطاقة عشوائية إضافية واحدة مصنوعة من أجزاء بطاقات تلك الحزمة: اسمها ورسمها ومستواها ونوعها وسمتها وهجومها ودفاعها وتأثيراتها.",
+ "Corrupted Ink": "الحبر الفاسد",
+ "Single-card prices are reduced by 30%. Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "تنخفض أسعار البطاقات المفردة بنسبة 30%. لكل بطاقة تشتريها مفردة أو تسحبها من حزمة تعزيز فرصة 1 من 3 لتُستبدل ببطاقة عشوائية من نفس نوع البطاقة (وحش أو سحر أو فخ) ونفس الندرة.",
+ "Single-card prices are reduced by 30%.": "تنخفض أسعار البطاقات المفردة بنسبة 30%.",
+ "Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "لكل بطاقة تشتريها مفردة أو تسحبها من حزمة تعزيز فرصة 1 من 3 لتُستبدل ببطاقة عشوائية من نفس نوع البطاقة (وحش أو سحر أو فخ) ونفس الندرة.",
+ "Choose 1 randomized card in your card pool. Its effect is printed again; it keeps its name, Level, Type, Attribute, ATK and DEF.": "اختر بطاقة عشوائية واحدة من مقتنياتك. يُعاد طباعة تأثيرها؛ وتحتفظ باسمها ومستواها ونوعها وسمتها وهجومها ودفاعها.",
+ "Reprint": "إعادة الطباعة",
+ "Old effect": "التأثير القديم",
+ "New effect": "التأثير الجديد",
+ "No new effect could be printed for this card. It keeps its effect.": "تعذّرت طباعة تأثير جديد لهذه البطاقة. تحتفظ بتأثيرها.",
+ "Corrupted Ink:": "الحبر الفاسد:",
+ "\"{0}\" was replaced by a randomized card.": "استُبدلت \"{0}\" ببطاقة عشوائية."
 }

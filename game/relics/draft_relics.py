@@ -70,6 +70,9 @@ NOT_IN_DUEL = frozenset(
         "cursed_deck_master",  # a card chosen in the campaign (relics_dec26)
         "cursed_millennium_puzzlebox",  # card pool copies, and the CPU would play a human's match (relics_dec26)
         "cursed_disposable_cards",  # shop prices and the card pool (relics_dec26)
+        "reprint_order",  # the card pool's randomized cards (relics_dec27)
+        "chimera_cards",  # shop packs (relics_dec27)
+        "cursed_corrupted_ink",  # shop prices and packs (relics_dec27)
     }
 )
 

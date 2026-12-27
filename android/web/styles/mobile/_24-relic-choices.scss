@@ -1308,3 +1308,70 @@ body.settings-dialog-open .floating-chain-control {
   );
   box-shadow: 0 0 10px #9fe6ff;
 }
+/* Reprint Order (relics_dec27, 2026-12-27): the card choice is laid out like the Card Picker, with Reprint and Skip side by
+   side; the result shows the old effect struck through above the new one (approved mockup). */
+.reprint-actions {
+  display: flex;
+  gap: 10px;
+}
+.reprint-actions button {
+  flex: 1;
+  min-height: 46px;
+}
+#modal:has(.reprint-result) {
+  width: 760px;
+  max-width: 96vw;
+}
+.reprint-result {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.reprint-result .card-pick-art {
+  width: 220px;
+}
+.reprint-texts h3 {
+  margin: 0 0 4px;
+}
+.reprint-texts :is(.badges, .stats) {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.reprint-old,
+.reprint-new {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.reprint-old {
+  background: #ffffff0d;
+  opacity: 0.6;
+}
+.reprint-old p {
+  text-decoration: line-through;
+}
+.reprint-new {
+  border: 1px solid #bcdff6;
+  background: #bcdff622;
+}
+.reprint-old small,
+.reprint-new small {
+  display: block;
+  margin-bottom: 3px;
+  color: #bcdff6;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+/* Upright phones: the card above its texts. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .reprint-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reprint-result .card-pick-art {
+    width: 150px;
+  }
+}

@@ -8067,5 +8067,20 @@
  "Start your next Duel with 1 LP": "下一场决斗以1基本分开始",
  "Multiply by {0}": "乘以{0}",
  "Your choice: {0}": "你的选择：{0}",
- "Favourite pack of every character": "所有角色收藏的卡包"
+ "Favourite pack of every character": "所有角色收藏的卡包",
+ "Reprint Order": "重印订单",
+ "After each Duel you win: You can choose 1 randomized card in your card pool; its effect is printed again. It keeps its name, Level, Type, Attribute, ATK and DEF.": "每次自己在决斗中胜利后：可以选择自己卡池中的1张随机生成卡，重新印制其效果。那张卡的名称、等级、种族、属性、攻击力、守备力不变。",
+ "Chimera Cards": "奇美拉卡",
+ "Each booster pack you open contains 1 additional randomized card, made from the parts of the cards in that pack: its name, art, Level, Type, Attribute, ATK, DEF and effects.": "自己开启的每个补充包中额外装有1张随机生成卡，由那个补充包中的卡的部件（名称、卡图、等级、种族、属性、攻击力、守备力、效果）组成。",
+ "Corrupted Ink": "腐坏墨水",
+ "Single-card prices are reduced by 30%. Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "单卡价格降低30%。自己购买的每张单卡或从补充包中抽到的每张卡，各有3分之1的几率被替换为相同卡片种类（怪兽、魔法或陷阱）和稀有度的随机生成卡。",
+ "Single-card prices are reduced by 30%.": "单卡价格降低30%。",
+ "Each card you buy as a single or pull from a booster pack has a 1 in 3 chance to be replaced by a randomized card of the same card kind (Monster, Spell or Trap) and rarity.": "自己购买的每张单卡或从补充包中抽到的每张卡，各有3分之1的几率被替换为相同卡片种类（怪兽、魔法或陷阱）和稀有度的随机生成卡。",
+ "Choose 1 randomized card in your card pool. Its effect is printed again; it keeps its name, Level, Type, Attribute, ATK and DEF.": "选择自己卡池中的1张随机生成卡。其效果会重新印制；名称、等级、种族、属性、攻击力、守备力不变。",
+ "Reprint": "重新印制",
+ "Old effect": "旧效果",
+ "New effect": "新效果",
+ "No new effect could be printed for this card. It keeps its effect.": "无法为这张卡印制新效果。效果保持不变。",
+ "Corrupted Ink:": "腐坏墨水：",
+ "\"{0}\" was replaced by a randomized card.": "「{0}」被替换为随机生成卡。"
 }

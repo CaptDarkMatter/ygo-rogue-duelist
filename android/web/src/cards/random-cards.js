@@ -139,6 +139,13 @@ function installRandomCards(list) {
   const known = new Set(content.cards.map((card) => card.id));
   for (const entry of list) {
     const id = entry.card.id;
+    // Reprint Order (relics_dec27) gives a card a new effect under the same id: its list entry and picture follow.
+    const before = entries.get(id)?.card;
+    if (before && before.desc !== entry.card.desc) {
+      content.cards = content.cards.filter((card) => card.id !== id);
+      known.delete(id);
+      stale.add(id);
+    }
     entries.set(id, entry);
     cardsById.set(id, entry.card);
     keepEnglish(entry.card.desc); // never partly translated

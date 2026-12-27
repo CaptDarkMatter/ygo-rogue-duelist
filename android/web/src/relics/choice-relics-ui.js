@@ -41,6 +41,10 @@ export function pendingCardChoice(run) {
   const master = run.deck_master_pick;
   if (master?.cards?.length)
     return { kind: "deck_master", cards: master.cards, left: 1 };
+  // Reprint Order (relics_dec27, 2026-12-27): after a win, a randomized card to reprint (reprint-order-ui.js draws it).
+  const reprint = run.reprint_pick;
+  if (reprint?.cards?.length)
+    return { kind: "reprint_order", cards: reprint.cards, left: 1 };
   return null;
 }
 // True while the run still owes the player a choice: a relic offer, Card Picks, Name Changer picks or weight picks.
