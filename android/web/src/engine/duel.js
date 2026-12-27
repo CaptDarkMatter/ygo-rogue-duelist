@@ -8,7 +8,11 @@ import { battleCause } from "./log-lines.js";
 import { relicGrants } from "../duel/effect-chooser.js";
 import { dnaSurgeryRace } from "../ai/dna-surgery-policy.js";
 import { warlordsKeep } from "../ai/warlords-policy.js";
-import { noteKeepsInHand, noteNeverSet } from "../ai/deck-notes.js";
+import {
+  noteKeepsInHand,
+  noteNeverSet,
+  noteStaysInDefense,
+} from "../ai/deck-notes.js";
 import { earthshakerPick } from "../ai/earthshaker-policy.js";
 import { keepSacrifice } from "../ai/upkeep-guard.js";
 import { effectMessageCue, effectChoiceCue } from "../duel/effect-feedback.js";
@@ -3056,12 +3060,34 @@ export class MobileDuel extends DuelEngine {
       if (
         m?.type === M.SELECT_IDLECMD &&
         decision?.action === I.SELECT_MONSTER_SET &&
-        noteNeverSet(this, m.monster_sets[decision.index], m.player)
+        noteNeverSet(this, m.monster_sets[decision.index], m.player, L)
       ) {
         const { code } = m.monster_sets[decision.index];
         const index = m.summons.findIndex((c) => c.code === code);
         if (index >= 0 && (this.cards.get(code)?.level || 0) <= 4)
           decision = { ...decision, action: I.SELECT_SUMMON, index };
+      }
+      // Watch CPU duel notes, Dec 27 (2fd8ee4e): a wall that stays in Defense is no choice for a position change.
+      if (
+        m?.type === M.SELECT_IDLECMD &&
+        decision?.action === I.SELECT_POS_CHANGE
+      ) {
+        const movable = m.pos_changes.filter(
+          (c) =>
+            !noteStaysInDefense(
+              this,
+              this.query(m.player, L.MZONE)[c.sequence],
+              m.player,
+            ),
+        );
+        if (!movable.includes(m.pos_changes[decision.index])) {
+          decision = this.chooseDecision({ ...m, pos_changes: movable });
+          if (decision?.action === I.SELECT_POS_CHANGE)
+            decision = {
+              ...decision,
+              index: m.pos_changes.indexOf(movable[decision.index]),
+            };
+        }
       }
       // Kuriboh is worth more in the hand, where its discard stops lethal battle damage (Discord 2026-11-08: summoned at
       // 1100 LP beside Destiny Board, then pierced). It still comes out with Multiply ready.
@@ -3360,7 +3386,7 @@ export class MobileDuel extends DuelEngine {
   keptOffSet(card, player) {
     return (
       !!card &&
-      (this.keptInHand(card, player) || noteNeverSet(this, card, player))
+      (this.keptInHand(card, player) || noteNeverSet(this, card, player, L))
     );
   }
   // Mushroom Man deck review, 2026-11-30. Mushroom Man #2 comes out beside another monster of ours (a Set Sangan or Stealth
@@ -4243,7 +4269,8 @@ export class MobileDuel extends DuelEngine {
               atk(x.f) > 0 &&
               smart.attackAllowed(x.f, !enemy.length) &&
               !smart.attackBlocked(x.f, p) &&
-              smart.planDamage([atk(x.f)]) >= this.lp[1 - p],
+              (smart.planDamage([atk(x.f)]) >= this.lp[1 - p] ||
+                smart.battleFinishes(x.f)),
           )
           .sort((a, b) => atk(b.f) - atk(a.f))[0];
         if (toAttack) return idle(I.SELECT_POS_CHANGE, toAttack.i);
@@ -5601,14 +5628,14 @@ export class MobileDuel extends DuelEngine {
             this.query(p, L.MZONE)[this.attacker.sequence] || this.attacker,
             field,
           ) &&
-          !smart.backfireFinishes(
+          !smart.backfireWorthIt(
             this.query(p, L.MZONE)[this.attacker.sequence] || this.attacker,
             field,
           )
         ) {
           candidate.score = -Infinity;
           continue;
-        } // flag Dec 9 (78b20bfd2a): unless it opens lethal
+        } // flag Dec 9 (78b20bfd2a): unless it opens lethal or costs little
         if (
           targetAttack &&
           field &&

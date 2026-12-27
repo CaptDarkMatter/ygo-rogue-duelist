@@ -15,6 +15,9 @@ const TYPE_TOKEN = 0x4000;
 const TYPE_FLIP = 0x200000;
 const TYPE_SPSUMMON = 0x2000000; // cannot be Normal Summoned
 const TYPE_RITUAL_MONSTER = 0x81; // TYPE_MONSTER | TYPE_RITUAL
+const STATUS_BATTLE_DESTROYED = 0x4000; // EDOPro card status bit
+// Burn damage not worth a discard and a card to stop (Divine Wrath).
+const SMALL_BURN = 1000;
 // Mask of Restrict stays down while the hand and Deck hold this many cards that need a Tribute of ours.
 const MASK_OWN_TRIBUTE_CARDS = 5;
 // Armed Dragon LV5 sends the Armed Dragon LV7 it levels up into only to destroy a monster worth this much.
@@ -2936,7 +2939,15 @@ export function deckPolicy(x) {
       : [];
   };
   const contactEffectTarget = {
-    "XY-Dragon Cannon": () => theirBack.some(face),
+    "XY-Dragon Cannon": () =>
+      theirBack.some(
+        (x) =>
+          face(x) &&
+          removalAffects(null, x, "XY-Dragon Cannon", {
+            destroy: true,
+            targeting: true,
+          }),
+      ),
     "XZ-Tank Cannon": () => theirBack.some((x) => !face(x)),
     "YZ-Tank Dragon": () => enemy.some((x) => !face(x)),
     "XYZ-Dragon Cannon": () => enemyCards.length > 0,
@@ -3005,6 +3016,15 @@ export function deckPolicy(x) {
     if (cardName === "Divine Wrath") {
       if (!chain || e.effect?.player !== 1 - p) return -1;
       const source = enemy.find((x) => face(x) && x.code === e.effect.code);
+      // Flag 720fe1e9 (Dec 27): a discard and the Trap went on Poison Mummy's 500 burn, already destroyed by our attack.
+      const burn = /inflict (\d+) (?:points of )?damage/i.exec(
+        e.cards.get(e.effect.code)?.desc || "",
+      );
+      const beaten =
+        !!((source?.status ?? 0) & STATUS_BATTLE_DESTROYED) &&
+        !!burn &&
+        Number(burn[1]) <= SMALL_BURN &&
+        e.lp[p] > SMALL_BURN;
       // cpu-decks forum review 2026-12-14 (Xaddgx's Van'Dalgyon deck): with Van'Dalgyon in hand and a free zone, negating any
       // monster effect of theirs also Special Summons it (and revives a monster from our GY): worth a discard other than
       // Van'Dalgyon. It passed on Lady Ninja Yae, Mask of Darkness, Masked Dragon and Newdoria with it in hand.
@@ -3015,7 +3035,7 @@ export function deckPolicy(x) {
         handCost(card, 1, (x) => name(x) !== van)
       )
         return 96;
-      return source && value(source) >= 1000 ? 98 : -1;
+      return source && value(source) >= 1000 && !beaten ? 98 : -1;
     }
     // Second Goblin, equipped: turn its Giant Orc back to Attack Position, which the Orc cannot do itself for two turns
     // after attacking. In Main Phase 1 when the Orc can then attack (it goes back to Defense after the Battle Phase), in

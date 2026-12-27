@@ -1,4 +1,4 @@
-// CPU rules from the "Watch CPU duel" flags of Dec 26: a deck builder wrote down, card by card, how the CPU should play eight
+// CPU rules from the "Watch CPU duel" flags of Dec 26 and 27: a deck builder wrote down, card by card, how the CPU should play eight
 // community decks (D.D. Warrior Lady, Manawyddan, Granmarg, Dinosaur Extinction Event, Bone Tower, Blast Magician, Cats Chasing a
 // Bird, A Peculiar Trio). smart_policy.js asks deckNotes() before its own rules; duel.js uses the two hand filters below.
 // Every rule can be switched off per seat for the ON/OFF deck sims: e.cpuReviewRules[rule] = [seat0, seat1].
@@ -7,7 +7,9 @@ const PHASE_MAIN1 = 0x04,
   PHASE_BATTLE_STEP = 0x10,
   PHASE_BATTLE_START = 0x08,
   PHASE_END = 0x200;
-const TYPE_MONSTER = 0x1;
+const TYPE_MONSTER = 0x1,
+  TYPE_RITUAL = 0x80;
+const FACEUP_ATTACK = 0x1;
 // Scores on the scale of activationValue: below 0 means "do not", 60 to 150 "do it now".
 const NO = -1;
 const URGENT = 130;
@@ -19,6 +21,7 @@ const LAST_PICK = -5000000;
 const KEEP_IN_HAND = 6000;
 
 const ENVOY = "Black Luster Soldier - Envoy of the Beginning";
+const MARSHMALLON = "Marshmallon";
 const BONE_TOWER = "Soul-Absorbing Bone Tower";
 const POSITION_LOCKS = ["Gravity Bind", "Level Limit - Area B"];
 // Removal that banishes, or sends away for good, a monster Giant Rex would simply come back from.
@@ -41,6 +44,8 @@ const OFFERING_BODIES = [
 ];
 const OFFERING_LP_FLOOR = 1000;
 const MONARCH_ATTACK = 2400;
+// Spells whose boost only helps in a battle: Set before the Battle Phase they cannot be used in it.
+const BATTLE_BOOST_SPELLS = ["Rush Recklessly", "Limiter Removal"];
 const BLAST_REVIVALS = ["Monster Reborn", "Premature Burial", "Soul Charge"];
 
 // Is this rule on for the player in seat `p`?
@@ -90,13 +95,35 @@ export function noteKeepsInHand(duel, card, player, L) {
   return false;
 }
 
+// Is a Ritual Monster or Ritual Spell left in this player's Deck?
+function ritualInDeck(duel, player, L) {
+  return duel
+    .query(player, L.DECK)
+    .some((x) => x && (duel.data[x.code]?.type || 0) & TYPE_RITUAL);
+}
+
 // Monsters that are only ever Summoned face-up, never Set.
-export function noteNeverSet(duel, card, player) {
+export function noteNeverSet(duel, card, player, L) {
   const cardName = duel.name(card.code);
   return (
     (cardName === BONE_TOWER && deckNoteOn(duel, player, "boneTowerFaceUp")) ||
     (cardName === "Dark Magician of Chaos" &&
-      deckNoteOn(duel, player, "chaosMagicianFaceUp"))
+      deckNoteOn(duel, player, "chaosMagicianFaceUp")) ||
+    // Its search needs a Normal or Flip Summon (flag 8552a641).
+    (cardName === "Manju of the Ten Thousand Hands" &&
+      deckNoteOn(duel, player, "manjuFaceUp") &&
+      ritualInDeck(duel, player, L))
+  );
+}
+
+// Marshmallon is a wall: it only turns to Attack Position when its attack ends the duel (flag 2fd8ee4e).
+export function noteStaysInDefense(duel, monster, player) {
+  return (
+    !!monster &&
+    !(monster.position & FACEUP_ATTACK) &&
+    duel.name(monster.code) === MARSHMALLON &&
+    (monster.attack ?? 0) < duel.lp[1 - player] &&
+    deckNoteOn(duel, player, "marshmallonWall")
   );
 }
 
@@ -373,6 +400,21 @@ export function deckNotes(board) {
       return false;
     if (cardName === "Inferno Tempest" && on("tempestSet") && beforeBattle())
       return false;
+    if (
+      BATTLE_BOOST_SPELLS.includes(cardName) &&
+      on("boostSets") &&
+      beforeBattle()
+    )
+      return false;
+    // Spirit Barrier and Astral Barrier already keep our weak monsters and our LP safe.
+    if (
+      cardName === "Human-Wave Tactics" &&
+      on("humanWaveSet") &&
+      ["Spirit Barrier", "Astral Barrier"].every((barrier) =>
+        back.some((x) => face(x) && name(x) === barrier),
+      )
+    )
+      return false;
     return !(
       cardName === "Ultimate Offering" &&
       on("secondOffering") &&
@@ -382,13 +424,29 @@ export function deckNotes(board) {
 
   // Cat's Ear Tribe makes the original ATK of a monster that attacks it 200, so only a monster with an ATK boost on top beats it:
   // it stays in Attack Position while none of theirs is above its printed ATK.
+  // A monster with Opti-Camouflage Armor attacks directly, which it can only do in Attack Position (flags 599e7441, 503434ae).
   function staysInAttack(c) {
+    if (
+      on("camouflageAttacks") &&
+      back.some(
+        (x) =>
+          enabled(x) &&
+          name(x) === "Opti-Camouflage Armor" &&
+          same(x.equipCard || x.equip_card, c),
+      )
+    )
+      return true;
     return (
       name(c) === "Cat's Ear Tribe" &&
       on("catsStayUp") &&
       enabled(c) &&
       enemy.every((x) => !face(x) || atk(x) <= (data(x).attack ?? 0))
     );
+  }
+
+  // Marshmallon is Set, never Normal Summoned (flag 8a867e6f): its burn needs an attack on it while it is face-down.
+  function preferSet(c) {
+    return name(c) === MARSHMALLON && on("marshmallonWall");
   }
 
   // The Set of Spirit Reaper that replaces another Summon or Set: with no Cyber Jar or Morphing Jar #2 to Set and their
@@ -417,6 +475,7 @@ export function deckNotes(board) {
     discardLoss,
     setAllowed,
     staysInAttack,
+    preferSet,
     reaperSet,
     dropMessenger,
     wastedRemoval,

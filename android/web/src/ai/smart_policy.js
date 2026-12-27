@@ -24,7 +24,11 @@
 // Card-specific rules carry dated notes naming the deck review or report that produced them; keep those when editing.
 import { ritualMatches, ritualLevelsReady } from "./cpu-card-plans.js";
 import { comboPlanner } from "./cpu-combos.js";
-import { coinSpellValue } from "./custom-card-policy.js";
+import {
+  coinSpellValue,
+  plainDraws,
+  PLAIN_DRAW_VALUE,
+} from "./custom-card-policy.js";
 import { acceptedReplayRules } from "./replay-rules.js";
 import { deckPolicy, GADGETS } from "./deck_policy.js";
 import { cpuHints, hasCpuHints } from "./cpu-hints.js";
@@ -546,6 +550,18 @@ export function relicTableKinds() {
 // Spells and Traps that only raise our monster's ATK for the battle being fought.
 const BATTLE_BOOSTS = ["Reinforcements", "Rush Recklessly", "Deal of Phantom"];
 const ROBOYAROU_BOOST = 1000;
+// Battle damage we take ourselves to destroy a monster that sends it back (backfireTrade): at most this much, and at most
+// this share of our LP.
+const BACKFIRE_TRADE_DAMAGE = 1000;
+const BACKFIRE_TRADE_SHARE = 0.2;
+const BACKFIRE_TRADE_SCORE = 500;
+// Ring of Destruction: their monster able to attack is worth this much more than one that is not.
+const RING_ATTACKER_BONUS = 2000;
+// Piercing damage that makes a Tribute Summon worth it with no monster to beat (piercesWeakWall).
+const PIERCE_TRIBUTE_DAMAGE = 1000;
+// neededFlip: their ATK that calls for a removal Flip monster, and what that monster is then worth in the hand.
+const NEEDED_FLIP_THREAT = 1900;
+const NEEDED_FLIP_VALUE = 1200;
 // A monster whose text rewards its owner when an opponent's effect discards it.
 const OPPONENT_DISCARD_REWARD =
   /(?:sent|discarded) from your hand[^.]*by (?:an opponent's|a) card(?: effect)?/i;
@@ -1041,7 +1057,28 @@ export function smartContext(e, p, L, prompt = null) {
   // zones), so it is the cheapest Tribute or cost there is, cheaper than a Token.
   // cpu-decks forum review Dec 24 (g7, Continuous Bomber): our armed Immortal of Thunder costs 5000 LP when it goes to the GY,
   // a Tribute or cost included: never while that ends the Duel, otherwise a dear one.
+  // Flag 0cab6e31 (Dec 27): Graceful Charity discarded Man-Eater Bug with a 2900 Jinzo alone across the field. True for a
+  // removal Flip monster in the hand while they show a monster nothing of ours beats.
+  const neededFlip = (c) => {
+    if (
+      c.location !== L.HAND ||
+      !["Man-Eater Bug", "Old Vindictive Magician"].includes(name(c)) ||
+      !effectsEnabled(p)
+    )
+      return false;
+    const best = Math.max(0, ...enemy.filter(face).map(atk));
+    return (
+      best >= NEEDED_FLIP_THREAT &&
+      [...own, ...hand.filter((x) => data(x).level <= 4)].every(
+        (x) => atk(x) <= best,
+      )
+    );
+  };
   const expendable = (c) =>
+    neededFlip(c)
+      ? Math.max(NEEDED_FLIP_VALUE, printedWorth(c))
+      : printedWorth(c);
+  const printedWorth = (c) =>
     armedImmortal(c)
       ? e.lp[p] <= IMMORTAL_LP_LOSS
         ? 1000000
@@ -2901,6 +2938,15 @@ export function smartContext(e, p, L, prompt = null) {
     )
       return false;
     if (relicWarded(source, target, { destroy, targeting })) return false;
+    // Flag 7fe3b84b (Dec 27): Chimera Sphinx keeps its owner's Pyramid of Light; XY-Dragon Cannon discarded for it every turn.
+    if (
+      destroy &&
+      target.location === L.SZONE &&
+      face(target) &&
+      name(target) === "Pyramid of Light" &&
+      relic(target.controller ?? 1 - p, "chimera_sphinx")
+    )
+      return false;
     if (destroy && oceanAegis(target)) return false;
     if (!face(target) || !enabled(target)) return true;
     const sourceCard = source && typeof source === "object" ? source : null,
@@ -3490,6 +3536,46 @@ export function smartContext(e, p, L, prompt = null) {
   // Is it right to Tribute Summon (or Tribute Set when `setting`) monster `c` now? Returns true/false; null means "no opinion,
   // use the normal score". The checks pick the Tributes the engine would likely take (cheapest first, borrowed ones free)
   // and only accept when the new monster is a real upgrade, crosses their top threat, is lethal, or is useful by itself.
+  // Flag 650753ff (Dec 27): Spirit Reaper, our only monster, was Tributed at 300 LP with five attackers across the field.
+  // True when `paid` holds our only battle-proof wall and their attackers, one of them blocked, would then end the Duel.
+  function loneWallTribute(paid) {
+    if (
+      own.length > paid.length ||
+      !paid.some(
+        (x) =>
+          ["Spirit Reaper", "Marshmallon"].includes(name(x)) &&
+          !x.is_disabled &&
+          effectsEnabled(p),
+      )
+    )
+      return false;
+    const hits = enemy
+      .filter((x) => !attackBlocked(x, 1 - p, true))
+      .map(atk)
+      .sort((a, b) => b - a);
+    return hits.slice(1).reduce((sum, x) => sum + x, 0) >= e.lp[p];
+  }
+  // Flag a0b8761b (Dec 27): Mefist stayed in hand before two 0 DEF Sheep Tokens in Defense Position. True when monster `c`
+  // from the hand, at `attack` ATK, would pierce a face-up Defense Position monster for PIERCE_TRIBUTE_DAMAGE or more.
+  function piercesWeakWall(c, attack) {
+    const summoned = {
+      ...c,
+      controller: p,
+      location: L.MZONE,
+      position: POS_FACEUP_ATTACK,
+    };
+    return (
+      !attackBlocked(c, p, true) &&
+      attackAllowed(c, false) &&
+      ownPierce(summoned, p, true) &&
+      enemy.some(
+        (x) =>
+          face(x) &&
+          !(x.position & POS_FACEUP_ATTACK) &&
+          battleDamage(attack - def(x)) >= PIERCE_TRIBUTE_DAMAGE,
+      )
+    );
+  }
   function tributeWorth(c, setting = false) {
     // review Dec 22 (4b0a951b replay): a hand card from the prompt carries no Level; the hand's own copy has the current one, so
     // Cost Down's -2 counts (Van'Dalgyon at Level 6 stayed in hand after Cost Down, its single Tribute on the field).
@@ -3704,6 +3790,7 @@ export function smartContext(e, p, L, prompt = null) {
                 200)
         );
       if (wall && newAtk <= threat && !released) return false;
+      if (loneWallTribute(paid)) return false;
       if (
         e.phase === PHASE_MAIN1 &&
         prompt?.to_bp &&
@@ -3750,6 +3837,7 @@ export function smartContext(e, p, L, prompt = null) {
         !lethal &&
         !useful &&
         !clearUpgrade &&
+        !(canStillAttack && piercesWeakWall(c, newAtk)) &&
         !released &&
         !free
       )
@@ -4398,6 +4486,18 @@ export function smartContext(e, p, L, prompt = null) {
   // Damage our remaining attackers can deal this turn if we attack as well as possible: blockers are taken by the weakest
   // attacker that clears them, the rest go direct. extra = ATK of monsters we may still add, removed = their monsters taken
   // away first, spent = our monsters that must not attack. Returns 0 when it is not our Battle Phase window or a blocker survives.
+  // Flag 16869fdc (Dec 27): a 1700 Water Magician stayed in Defense Position before a 950 attacker with them at 150 LP. True
+  // when `c`, in Attack Position, ends the Duel with one battle against a face-up Attack Position monster.
+  function battleFinishes(c) {
+    return enemy.some(
+      (target) =>
+        face(target) &&
+        target.position & POS_FACEUP_ATTACK &&
+        !attackLocked(target) &&
+        !attackBackfires(c, target) &&
+        battleDamage(combatPower(c, target) - atk(target)) >= e.lp[1 - p],
+    );
+  }
   function planDamage(extra = [], removed = [], spent = []) {
     const window =
       e.phase === PHASE_MAIN1
@@ -4759,6 +4859,9 @@ export function smartContext(e, p, L, prompt = null) {
       list = list.filter(
         (c) => atk(c) >= (removalName === "Trap Hole" ? 1000 : 1500),
       );
+      // Flag d3704d0b (Dec 27): destroyed by our card effect, Vampire Lord comes back in their next Standby Phase.
+      if (removalName === "Trap Hole")
+        list = list.filter((c) => !(name(c) === "Vampire Lord" && enabled(c)));
     }
     if (
       ["Fissure", "Smashing Ground", "Widespread Ruin"].includes(removalName) &&
@@ -7695,10 +7798,14 @@ export function smartContext(e, p, L, prompt = null) {
       "Sacred Phoenix of Nephthys",
       "Gigantes",
     ]);
+    // Flag 501c37ff (Dec 27): De-Spell on a Set Trap only reveals it; Waboku was thrown away in response.
+    const harmless = (link) =>
+      e.name(link.code) === "De-Spell" && !!(data(c).type & 4);
     return (e.activeChain || []).some(
       (x) =>
         !x.inactive &&
         x.player !== p &&
+        !harmless(x) &&
         (sweepers.has(e.name(x.code)) ||
           (x.targets || []).some(
             (target) =>
@@ -10077,6 +10184,14 @@ export function smartContext(e, p, L, prompt = null) {
     if (c.code === COIN_TOSS_SPELL) return coinSpellValue(e, p, L);
     const noted = notes.activation(c, chain);
     if (noted !== undefined) return noted;
+    // Flags 1960f16c and c53ecc33 (Dec 27): randomized cards that only draw were never activated.
+    const draws = plainDraws(
+      c.code,
+      text,
+      hand.length - (c.location === L.HAND ? 1 : 0),
+    );
+    if (draws !== null && cardData.type & TYPE_SPELL_OR_TRAP)
+      return draws > 0 && optionalDrawSafe(draws) ? PLAIN_DRAW_VALUE : -1;
     {
       const forumRule = forumDec24BurnActivation(c, cardName, chain);
       if (forumRule !== undefined) return forumRule;
@@ -11504,6 +11619,20 @@ export function smartContext(e, p, L, prompt = null) {
     // Deal of Phantom gives the monster in the battle 100 ATK per monster in our GY: judged like Reinforcements. With no
     // rule it was never activated in 2118 chain windows (all-decks sweep, 2026-11-19).
     if (BATTLE_BOOSTS.includes(cardName)) {
+      // Flag 1c97da2e (Dec 27): Heavy Storm destroyed a Set Rush Recklessly that could still have raised Gagagigo for the
+      // battle to come. With attacks of theirs ahead, a boost that lasts the turn is used in response.
+      if (
+        chain &&
+        e.player !== p &&
+        [PHASE_MAIN1, PHASE_BATTLE_START, PHASE_BATTLE_STEP].includes(
+          e.phase,
+        ) &&
+        !face(c) &&
+        setCardThreatened(c) &&
+        enemy.some((x) => !attackBlocked(x, 1 - p)) &&
+        own.some((x) => face(x) && x.position & POS_FACEUP_ATTACK)
+      )
+        return 70;
       if (
         !chain ||
         !e.attackCard ||
@@ -11973,9 +12102,15 @@ export function smartContext(e, p, L, prompt = null) {
         cardData.type & 0x20000 &&
         /\bdraw\b/i.test(e.cards.get(c.code)?.desc || "") &&
         optionalDrawSafe(1);
+      // Watch CPU duel flag 00353d80 (Dec 27): a draw Trap about to be destroyed is chained beside its other copy.
+      const drawSaved =
+        ["Jar of Greed", "Legacy of Yata-Garasu"].includes(cardName) &&
+        chain &&
+        setCardThreatened(c);
       if (
         c !== prompt &&
         !ownDrawTrigger &&
+        !drawSaved &&
         (e.activeChain || []).some(
           (x) => !x.inactive && x.player === p && x.code === c.code,
         )
@@ -12293,7 +12428,11 @@ export function smartContext(e, p, L, prompt = null) {
         )
       )
         return -1;
-      return burnDamage(damage) >= e.lp[1 - p] ? 180 : -1;
+      // Deksametazon (Discord, Dec 26): two cannons at 4000 each were lethal together and neither fired.
+      const total = back
+        .filter((x) => enabled(x) && name(x) === cardName)
+        .reduce((sum, x) => sum + burnDamage(charge(x)), 0);
+      return total >= e.lp[1 - p] ? 180 : -1;
     }
     // Prefer the legal, worthwhile free wipe to discarding a card for the same targets.
     if (
@@ -13826,6 +13965,9 @@ export function smartContext(e, p, L, prompt = null) {
         hand.some((x) => ["Change of Heart", "Snatch Steal"].includes(name(x)))
           ? 1
           : 0;
+      // The engine already offers the Tribute Summon (flag 77da6557: two Fluff Tokens and a Giant Rex were ready).
+      const offered = (prompt?.summons || []).some((x) => lvl(x) >= 7);
+      if (offered) return 90;
       return hand.some(
         (x) =>
           data(x).type & 1 &&
@@ -19717,6 +19859,7 @@ export function smartContext(e, p, L, prompt = null) {
   function preferSet(c) {
     const cardName = name(c);
     if (wanghuDestroys(c)) return true;
+    if (notes.preferSet(c)) return true;
     // review Dec 25b (flags 893e9d86, e7d32db3): under Barbarian's Rage a Normal Summoned 2200 had to attack a 4350 monster.
     if (forcedLoserFromHand(c)) return true;
     if (riryokuSummon(c)) return false;
@@ -21516,6 +21659,21 @@ export function smartContext(e, p, L, prompt = null) {
     // Dec 25 (27e04fb3): Monster Reborn brought it back beside the EARTH monster it had just destroyed itself for.
     if (nyanDestroysItself(c)) return false;
     if (selfReturning(c)) return false;
+    if (cardName === "Sorcerer of Dark Magic" && c.location === L.HAND) {
+      // Flag 09fad7ca (Dec 27): it Tributed a Sorcerer of Dark Magic and a Dark Magician for another Sorcerer.
+      const spare = own.filter(
+        (x) =>
+          face(x) &&
+          name(x) !== cardName &&
+          race(x) === "Spellcaster" &&
+          effectiveLevel(x) >= 6,
+      );
+      if (
+        spare.length < 2 &&
+        own.some((x) => enabled(x) && name(x) === cardName)
+      )
+        return false;
+    }
     if (diesWithout(c) || forcedLoser(c)) return false;
     if (
       cardName === "Mystical Beast of Serket" &&
@@ -22949,6 +23107,27 @@ export function smartContext(e, p, L, prompt = null) {
     if (back <= 0 || battleDamage(back, p) >= e.lp[p]) return false;
     return planDamage([], [target], [attacker]) >= e.lp[1 - p];
   }
+  // Flags db9074ba and 3ea4e5f1 (Dec 27): Amazoness Swords Woman was never attacked, even when destroying her cost 500 of
+  // 8000 LP. A small part of our LP is a fair price for the monster.
+  function backfireTrade(attacker, target) {
+    if (
+      e.player !== p ||
+      !attacker ||
+      !target ||
+      !face(target) ||
+      resilient(target, attacker)
+    )
+      return false;
+    const back = battleDamage(combatPower(attacker, target) - power(target), p);
+    return (
+      back > 0 &&
+      back <= BACKFIRE_TRADE_DAMAGE &&
+      back <= e.lp[p] * BACKFIRE_TRADE_SHARE &&
+      targetValue(target) >= back
+    );
+  }
+  const backfireWorthIt = (attacker, target) =>
+    backfireFinishes(attacker, target) || backfireTrade(attacker, target);
   // Compare whole-board damage, including follow-up direct attacks after a defender falls.
   // Only publicly visible opposing monsters enter the forecast; never inspect hidden cards.
   // With c null, the damage through the board as it stands, without a new monster. gone: monsters of either side that a
@@ -23988,14 +24167,31 @@ export function smartContext(e, p, L, prompt = null) {
     const score = printedAttackScore(attacker, target, ctx);
     return hint === "first" && score > VETO_LINE ? score + 3000 : score;
   }
+  // Flag 30362b1d (Dec 27): B.E.S. Big Core attacked Wall of Illusion and went back to the hand. True when `target` is a Wall
+  // of Illusion we know and our Tribute Summoned, Fusion or Ritual `attacker` would be lost to its bounce.
+  function bouncedForNothing(attacker, target) {
+    return (
+      !!target &&
+      (face(target) || known(target)) &&
+      name(target) === "Wall of Illusion" &&
+      !target.is_disabled &&
+      effectsEnabled(1 - p) &&
+      (lvl(attacker) >= 5 ||
+        !!(data(attacker).type & (TYPE_TOKEN_OR_FUSION | TYPE_RITUAL)))
+    );
+  }
   function printedAttackScore(attacker, target, ctx) {
     const attackerName = name(attacker),
       dmg = (ctx && ctx.dmg) || 0,
       deckOut = !!(ctx && ctx.deckOut);
     let score = 0;
     if (target && attackLocked(target)) return HARD_VETO;
-    if (attackBackfires(attacker, target))
-      return backfireFinishes(attacker, target) ? 5000 : HARD_VETO; // flag Dec 9 (78b20bfd2a)
+    if (attackBackfires(attacker, target)) {
+      if (backfireFinishes(attacker, target)) return 5000; // flag Dec 9 (78b20bfd2a)
+      return backfireTrade(attacker, target) ? BACKFIRE_TRADE_SCORE : HARD_VETO;
+    }
+    if (bouncedForNothing(attacker, target) && !(dmg >= e.lp[1 - p]))
+      return -100000;
     // A Token costs its controller no card: never trade a monster for one at equal ATK. Giant Turtle (1400) hit Physical
     // Double's 1400 Mirage Token on the attack replay and both died, though the Token was gone at the End Phase anyway
     // (behaviour flag 2026-11-20).
@@ -26967,9 +27163,14 @@ export function smartContext(e, p, L, prompt = null) {
         !removalAffects(source, live, effectName)
       )
         return NEVER_TARGET;
+      // Flag 82164e99 (Dec 27): at their Draw Phase it took a 0 ATK Royal Magical Library in Defense Position while Masked
+      // Dragon and Z-Metal Tank were about to attack. Their attackers go first, and burn for their ATK.
+      const attacker =
+        live.position & POS_FACEUP_ATTACK && !attackBlocked(live, 1 - p);
       return (
         (cand.controller !== p ? 20000 : 0) +
-        targetValue(live || cand) +
+        targetValue(live) +
+        (attacker ? RING_ATTACKER_BONUS + damage : 0) +
         (damage >= e.lp[1 - p] ? 100000 : 0)
       );
     }
@@ -27410,7 +27611,8 @@ export function smartContext(e, p, L, prompt = null) {
     dnaTransplantAttribute,
     forcedBattle,
     forcedCost,
-    backfireFinishes,
+    backfireWorthIt,
+    battleFinishes,
     battleFodder,
     probeAttack,
     auraValue,
