@@ -1301,10 +1301,12 @@ export function patchContent(
   const tokens = fresh.filter(isToken);
   if (tokens.length)
     content.tokenCards = [...(content.tokenCards || []), ...tokens];
-  for (const { id, change } of changed)
-    content.cards = applyPatch(content.cards, {
-      change: { [id]: changedFields(change) },
-    });
+  // "mod_changed" marks a game card with a new text: its own Chain sometimes moments no longer fit (chain-moments.js).
+  for (const { id, change } of changed) {
+    const fields = changedFields(change);
+    if ("desc" in fields) fields.mod_changed = true;
+    content.cards = applyPatch(content.cards, { change: { [id]: fields } });
+  }
   const joining = addedArchetypes(mods, problems);
   if (joining.size) {
     noteLeftOut(
