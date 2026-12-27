@@ -968,6 +968,7 @@ import {
 import { shuffleCPUMainDecks } from "./src/ai/cpu-deck-model.js";
 import {
   addSavedCPUDeck,
+  CPUDeckEditor,
   savedRunDeck,
   setSavedDeckScope,
   savedRandomCards,
@@ -3756,6 +3757,10 @@ let previewLocation = null;
 // Inspection window extras (user's ideas, 2026-11-16): Add/Remove buttons while a deck editor is behind the window, and
 // card-text links (card-links.js) while a deck editor or the Collection is. Solo uses the backend toggle, Tag its own.
 function inspectDeck() {
+  // The custom deck editor (Collection › My decks, Watch CPU duel): its own − / + (CawsMeCal, Discord Dec 27).
+  const editor = CPUDeckEditor.open;
+  if (editor && !editor.dead && editor.root.isConnected)
+    return { editor, noMark: true };
   if (screen === "draft" && state.run && !fixedDeck(state.run, character()))
     return {
       run: state.run,
@@ -3830,8 +3835,14 @@ function fillInspectDeck() {
     box.remove();
     return;
   }
-  const id = Number(box.dataset.inspectDeck),
-    run = ctx.run,
+  const id = Number(box.dataset.inspectDeck);
+  if (ctx.editor) {
+    const step = ctx.editor.deckStep(id);
+    if (!step) return box.remove();
+    box.innerHTML = `<span class="inspect-step-row"><button type="button" data-inspect-deck-do="remove" aria-label="Remove from deck" title="Remove from deck" ${step.canRemove ? "" : "disabled"}>−</button><b aria-label="${step.named} in deck">${step.named}/3</b><button type="button" data-inspect-deck-do="add" aria-label="Add to deck" title="Add to deck" ${step.canAdd ? "" : "disabled"}>+</button></span>`;
+    return;
+  }
+  const run = ctx.run,
     inDeck = new Set(run.selected),
     copies = run.pool.map((x, i) => (x === id ? i : -1)).filter((i) => i >= 0);
   const ins = copies.filter((i) => inDeck.has(i)).length,
@@ -3875,6 +3886,14 @@ document.addEventListener("click", async (e) => {
     const box = b.closest(".inspect-deck-actions"),
       ctx = inspectDeck();
     if (!box || !ctx || b.disabled) return;
+    if (ctx.editor) {
+      ctx.editor.change(
+        Number(box.dataset.inspectDeck),
+        b.dataset.inspectDeckDo === "add" ? 1 : -1,
+      );
+      fillInspectDeck();
+      return;
+    }
     const id = Number(box.dataset.inspectDeck),
       run = ctx.run,
       inDeck = new Set(run.selected),
