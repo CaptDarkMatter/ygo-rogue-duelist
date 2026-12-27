@@ -28619,8 +28619,14 @@ h3.with-run-strip {
   scale: 1.085;
 }
 
-.draft-card-scroll .cardbtn:not(.selected) > img {
-  filter: brightness(0.78);
+/* A dark layer instead of a filter on each picture: the Linux app's WebKit mixed up filtered pictures, so cards showed
+   another card's art (jmiecz, PR #20). */
+.draft-card-scroll .cardbtn:not(.selected)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.22);
+  pointer-events: none;
 }
 
 /* Roster portraits: just the pointer, set inside the portrait instead of on its corner. */
@@ -45320,6 +45326,15 @@ textarea) {
   width: 76.4%;
   height: 52.6%;
   box-shadow: calc(-1 * max(1px, 1.3 * var(--u))) calc(-1 * max(1px, 1.3 * var(--u))) max(2px, 4 * var(--u)) max(1px, 1.3 * var(--u)) rgba(255, 77, 110, 0.9490196078), calc(-1 * max(2px, 3.3 * var(--u))) calc(-1 * max(2px, 3.3 * var(--u))) max(5px, 9 * var(--u)) max(1px, 1.3 * var(--u)) rgba(255, 61, 92, 0.6509803922), max(1px, 1.3 * var(--u)) max(1px, 1.3 * var(--u)) max(2px, 4 * var(--u)) max(1px, 1.3 * var(--u)) rgba(77, 174, 255, 0.9490196078), max(2px, 3.3 * var(--u)) max(2px, 3.3 * var(--u)) max(5px, 9 * var(--u)) max(1px, 1.3 * var(--u)) rgba(61, 140, 255, 0.6509803922);
+}
+
+/* Anime style cards: their picture reaches the card's edges, so the glow sits around that window (anime-card-art.js). */
+.anime-cards .shiny-foil > b::before {
+  top: 1.5%;
+  left: 2.3%;
+  width: 95.4%;
+  height: 65.8%;
+  box-shadow: inset max(1px, 1.3 * var(--u)) max(1px, 1.3 * var(--u)) max(3px, 6 * var(--u)) max(1px, 1.3 * var(--u)) rgba(255, 77, 110, 0.9490196078), inset calc(-1 * max(1px, 1.3 * var(--u))) calc(-1 * max(1px, 1.3 * var(--u))) max(3px, 6 * var(--u)) max(1px, 1.3 * var(--u)) rgba(77, 174, 255, 0.9490196078);
 }
 
 .shiny-foil > b::after {

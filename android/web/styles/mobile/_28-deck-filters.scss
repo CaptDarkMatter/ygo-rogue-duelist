@@ -70,8 +70,14 @@
 .draft-card-scroll .cardbtn.selected.mouse-card-hover {
   scale: 1.085;
 }
-.draft-card-scroll .cardbtn:not(.selected) > img {
-  filter: brightness(0.78);
+/* A dark layer instead of a filter on each picture: the Linux app's WebKit mixed up filtered pictures, so cards showed
+   another card's art (jmiecz, PR #20). */
+.draft-card-scroll .cardbtn:not(.selected)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.22);
+  pointer-events: none;
 }
 /* Roster portraits: just the pointer, set inside the portrait instead of on its corner. */
 .pad-cursor.pad-cursor-pointer i {
