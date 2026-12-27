@@ -1,6 +1,7 @@
-// Every card's own "Chain sometimes" setting (user, 2026-12-27, after BarriaKarl on Discord: it asked at every phase
-// change). chain-moments.js reads the table that tools/chain_moments.mjs writes from the card scripts and
-// assets/data/chain-moments.json; these tests check the table covers the game and the windows of well-known cards.
+// Every card's own "Chain sometimes" setting (user, 2026-12-27; BarriaKarl on Discord: some cards, such as Royal
+// Oppression, still asked at phase changes). chain-moments.js reads the table that tools/chain_moments.mjs writes from the
+// card scripts and assets/data/chain-moments.json; these tests check the table covers the game and the windows of
+// well-known cards.
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
