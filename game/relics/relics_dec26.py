@@ -46,7 +46,7 @@ CURSED = [
         "millennium_puzzlebox",
         "Millennium Puzzlebox",
         "When you acquire this relic: Add 1 copy of every card in your character's pack to your card pool. From now until the end of this run, the CPU plays your Duels for you.",
-        "Millennium Golem",
+        "Puppet Master",
     ),
     (
         87,
@@ -81,7 +81,7 @@ CURSED = [
         "reversed_duel",
         "Reversed Duel",
         "Battle damage either player would take, except from direct attacks, is inflicted to the other player instead.",
-        "Amazoness Swords Woman",
+        "Reverse Trap",
     ),
     (
         92,
