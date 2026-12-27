@@ -46108,5 +46108,17 @@
   "en": "\"{0}\" was replaced by a randomized card.",
   "kind": "pattern",
   "ctx": "relic (relics_dec27)"
+ },
+ {
+  "group": "ui",
+  "en": "Season 0 of Ultimate Collector has ended. The next season starts in a future update.",
+  "kind": "exact",
+  "ctx": "collector-roster.js"
+ },
+ {
+  "group": "ui",
+  "en": "Season 0 has ended. The next season comes in a future update.",
+  "kind": "exact",
+  "ctx": "collector-roster.js"
  }
 ]
