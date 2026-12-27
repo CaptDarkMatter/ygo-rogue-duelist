@@ -342,6 +342,8 @@ PACK_ARCHETYPE_CARDS = 2
 # singles: the booster row is the shop's short row (3 offers beside two 5-card shelves), and 5 packs line up with those
 # shelves on every screen. Singles and relics stay as in solo play.
 TAG_EXTRA_PACKS = 2
+# The LP Phoenix Feather and Sacred Phoenix leave when they save the player (passives.py "phoenix").
+PHOENIX_LP = 1000
 
 
 def shop_pack_count(run: Run):
@@ -2302,7 +2304,14 @@ def install(g) -> None:
         duel_opponent = run.get("duel", {}).get("opponent", run["opponent"])
         boss = run_timeline.is_boss(run)
         run["lp"] = max(0, int(result["lp"]))
-        won = result["winner"] == 0 and run["lp"] > 0
+        won = result["winner"] == 0
+        # A win effect can end the Duel at 0 LP before Phoenix Feather's save is applied (Gun, Shadox on Discord,
+        # 2026-12-26): it is still a win, and the run goes on with the LP the save leaves.
+        rescued = won and run["lp"] <= 0
+        if rescued:
+            owned = ar.duel_run(run).get("artifacts", [])
+            has_phoenix = "phoenix_rebirth" in owned or "sacred_phoenix" in owned
+            run["lp"] = PHOENIX_LP if has_phoenix else 1
         # Solo duels report the save itself (passives.py hint 900000001). Only Tag duels, whose relic scripts carry no
         # such signal, still treat a win at 1,000 LP or less as the save; a plain low-LP win must not spend it.
         saved = any(
@@ -2311,6 +2320,7 @@ def install(g) -> None:
         )
         if not saved and result.get("phoenix_signal") is False:
             saved = result.get("winner") == 0 and run["lp"] <= 1000
+        saved = saved or rescued
         if "phoenix_rebirth" in ar.duel_run(run).get("artifacts", []) and saved:
             run["artifacts"] = [a for a in run["artifacts"] if a != "phoenix_rebirth"]
             run["phoenix_spent"] = True
@@ -3369,10 +3379,13 @@ def install(g) -> None:
         archetype_relics.note_skipped(run, run.get("shop"))
         # Locked relics (user, 2026-11-13) stay through rerolls and into the next shop until bought or unlocked. A relic that can
         # no longer be offered (owned, fused away) drops its lock; they take relic slots first, the rest are rolled as usual.
+        # A locked Deal with the Devil shadow relic takes one of the slots too (OGMagikarps, Discord 2026-12-26).
+        devil_locked = relics_dec24b.locked_shadow_relics(run)[:count]
+        count -= len(devil_locked)
         kept = [
             a for a in dict.fromkeys(run.get("relic_locks") or []) if a in available
         ][:count]
-        run["relic_locks"] = kept
+        run["relic_locks"] = kept + devil_locked
         # The beaten opponent's guaranteed relic (shop_rewards.route_relics, user 2026-11-26) takes the next relic slot; in Tag
         # each of the two opponents' relics does. Rerolls don't keep it: players lock it themselves.
         beaten = (
@@ -3414,7 +3427,8 @@ def install(g) -> None:
         for item in items:
             item["price"] = ar.price(run, item["kind"], item["price"])
         # Deal with the Devil (relics_dec24b): rolled relic slots may hold a shadow relic at its own doubling price.
-        relics_dec24b.devil_stock(run, items, kept, rng)
+        items += relics_dec24b.devil_items(run, devil_locked)
+        relics_dec24b.devil_stock(run, items, kept + devil_locked, rng)
         # Mods' shop items, price changes and on_shop_stocked (mod_shop_items.py, user 2026-12-10).
         import mod_shop_items
 

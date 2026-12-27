@@ -604,22 +604,48 @@ def devil_price(run: Run) -> int:
     return min(DEVIL_MAX_PRICE, DEVIL_FIRST_PRICE * 2**bought)
 
 
-def devil_stock(run: Run, items: list, kept, rng: Rng = random) -> None:
-    """Deal with the Devil: each rolled relic slot (not a locked or guaranteed one, `kept`) becomes a shadow relic 1 time in 5.
-    The item is marked devil=True and priced devil_price."""
-    if not has(run, "deal_with_the_devil"):
-        return
+def shadow_pool(run: Run) -> list:
+    """The shadow relics Deal with the Devil may offer this run: fitting, and not owned."""
     import cursed_relics
     from content import ARTIFACTS
 
-    taken = {item["id"] for item in items}
-    pool = [
+    return [
         key
         for key in cursed_relics.approved()
         if key in ARTIFACTS
         and key not in run.get("artifacts", [])
         and cursed_relics.team_eligible(run, key)
     ]
+
+
+def locked_shadow_relics(run: Run) -> list:
+    """The shadow relics the player locked in the shop; the next stock offers them again."""
+    if not has(run, "deal_with_the_devil"):
+        return []
+    pool = shadow_pool(run)
+    banished = run.get("relic_banishes") or []
+    return [
+        key
+        for key in dict.fromkeys(run.get("relic_locks") or [])
+        if key in pool and key not in banished
+    ]
+
+
+def devil_items(run: Run, keys: list) -> list:
+    """Shop items for these shadow relics, at Deal with the Devil's current price."""
+    return [
+        dict(kind="artifact", id=key, price=devil_price(run), sold=False, devil=True)
+        for key in keys
+    ]
+
+
+def devil_stock(run: Run, items: list, kept, rng: Rng = random) -> None:
+    """Deal with the Devil: each rolled relic slot (not a locked or guaranteed one, `kept`) becomes a shadow relic 1 time in 5.
+    The item is marked devil=True and priced devil_price."""
+    if not has(run, "deal_with_the_devil"):
+        return
+    taken = {item["id"] for item in items}
+    pool = shadow_pool(run)
     for item in items:
         if item["kind"] != "artifact" or item["id"] in kept or item.get("sold"):
             continue

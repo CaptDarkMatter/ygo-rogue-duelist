@@ -32,6 +32,7 @@ const SNAKE_TOKEN = 86801872;
 const TYPE = { spell: 2, effectMonster: 0x21, flipMonster: 0x200021 };
 const DECK = Array(20).fill(STONE);
 const MAX_PROMPTS = 200;
+const FACEDOWN_DEFENSE = 8;
 
 /** A duel with one randomized card. extra: Lua run in its initial_effect before the blocks are built. */
 async function duelWith(type, rand, extra = "") {
@@ -86,6 +87,18 @@ e:SetOperation(function()
  ${body}
 end)
 Duel.RegisterEffect(e,0)`;
+
+/** Lua: player `p` Special Summons a monster from their Deck during the first End Phase. */
+const summonAtEndPhase = (p) => `
+local s=Effect.GlobalEffect()
+s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS)
+s:SetCode(EVENT_PHASE+PHASE_END)
+s:SetCountLimit(1)
+s:SetOperation(function(e)
+ local stone=Duel.GetFirstMatchingCard(Card.IsCode,${p},LOCATION_DECK,0,nil,${STONE})
+ Duel.SpecialSummon(stone,0,${p},${p},false,false,POS_FACEUP_ATTACK) e:Reset()
+end)
+Duel.RegisterEffect(s,0)`;
 
 /** Plays until answer() returns "stop"; what it leaves undefined is answered by the game's CPU. Returns the messages. */
 function play(duel, setup, answer) {
@@ -174,6 +187,59 @@ describe("randomized card audit of Dec 26", () => {
       expect(flipped).toBe(true);
       expect(activated(messages)).toBe(materials === 2);
     });
+
+  // Flag 09affeb2 (Dec 27): "in face-down Defense Position" asked for a face-up position.
+  it("Special Summons from the Deck in face-down Defense Position", async () => {
+    const duel = await duelWith(
+      TYPE.effectMonster,
+      `{slot="m_main",frame="effect",conds={},costs={},acts={{k="ss_filtered",kind="monster",zone="deck",level_max=4,position="facedown"}},limits={{k="opt"}},others={}}`,
+    );
+    let used = false;
+    play(
+      duel,
+      atMainPhase(
+        "Duel.MoveToField(card,0,0,LOCATION_MZONE,POS_FACEUP_ATTACK,true)",
+      ),
+      (m) => {
+        if (m.player !== 0 || m.type !== M.SELECT_IDLECMD) return null;
+        const index = m.activates.findIndex((c) => c.code === CARD);
+        if (used || index < 0) return "stop";
+        used = true;
+        return { type: R.SELECT_IDLECMD, action: I.SELECT_ACTIVATE, index };
+      },
+    );
+    expect(duel.errors || []).toEqual([]);
+    const summoned = duel
+      .query(0, L.MZONE)
+      .find((c) => c?.code && c.code !== CARD);
+    expect(summoned?.position).toBe(FACEDOWN_DEFENSE);
+  });
+
+  // Skullyz (Discord, Dec 27): "when your opponent Special Summons" answered its own player's Summons.
+  it.each([
+    [0, false],
+    [1, true],
+  ])("an opponent-Summons trigger when player %s Summons", async (p, fires) => {
+    const duel = await duelWith(
+      TYPE.effectMonster,
+      `{slot="m_main",frame="effect",conds={{k="summon_event",kind="monster",side="opp",methods={"normal","flip","special"}}},costs={},acts={{k="draw",n=1}},limits={{k="opt"}},others={}}`,
+    );
+    const messages = play(
+      duel,
+      atMainPhase(
+        "Duel.MoveToField(card,0,0,LOCATION_MZONE,POS_FACEUP_ATTACK,true)",
+      ) + summonAtEndPhase(p),
+      (m) => {
+        if (m.type === M.SELECT_EFFECTYN)
+          return { type: R.SELECT_EFFECTYN, yes: true };
+        if (m.type === M.SELECT_CHAIN && m.selects.length)
+          return { type: R.SELECT_CHAIN, index: 0 };
+        return duel.turn > 1 ? "stop" : null;
+      },
+    );
+    expect(duel.errors || []).toEqual([]);
+    expect(activated(messages)).toBe(fires);
+  });
 
   it.each([
     ["no monster to destroy", 0, false],

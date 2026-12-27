@@ -5980,7 +5980,7 @@ let deckFillPicks = null;
 // in the page, unseen, for the controller's shoulder buttons (stepTab) and for a mod's own tabs.
 const draftCountMarkup = (r, main) => {
   const limit = copyLimitText(r);
-  return `${main} / ${deckMinimum(r, content.characters[r.character])}+ minimum main ${deckKindsMarkup(
+  return `${main} / ${deckMinimum(r, character())}+ minimum main ${deckKindsMarkup(
     r.selected
       .map((i) => card(r.pool[i]))
       .filter((c) => c && !isExtraDeckCard(c))
@@ -6026,7 +6026,7 @@ function renderDraft() {
     main = run.selected.filter(
       (i) => !isExtraDeckCard(card(run.pool[i])),
     ).length,
-    minimum = deckMinimum(run, content.characters[run.character]),
+    minimum = deckMinimum(run, character()),
     short = !copy && main < minimum;
   const quickTypes = deckQuickTypes("draft"),
     inlineQuickTypes = desktopDeckToolbar.matches;
@@ -6057,7 +6057,7 @@ function renderDraft() {
     );
   head.insertAdjacentHTML(
     "beforeend",
-    `<button class="tag-choose-opponent draft-next deck-count-arrow${short ? " needs-fill" : ""}" data-do="${short ? "deck-fill" : "routes"}" ${!copy && main > deckMaximum(run, content.characters[run.character]) ? "disabled" : ""} aria-label="${main}/${minimum}+ main deck cards — Next duel"><span><span class="tag-next-label"><strong>${main}/${minimum}+</strong></span></span></button>`,
+    `<button class="tag-choose-opponent draft-next deck-count-arrow${short ? " needs-fill" : ""}" data-do="${short ? "deck-fill" : "routes"}" ${!copy && main > deckMaximum(run, character()) ? "disabled" : ""} aria-label="${main}/${minimum}+ main deck cards — Next duel"><span><span class="tag-next-label"><strong>${main}/${minimum}+</strong></span></span></button>`,
   );
   markGoldenCards(app, run);
   deckReadyFeedback(app, main, minimum);
@@ -6388,13 +6388,12 @@ function updateDraft() {
     main = run.selected.filter(
       (i) => !isExtraDeckCard(card(run.pool[i])),
     ).length;
-  const minimum = deckMinimum(run, content.characters[run.character]),
+  const minimum = deckMinimum(run, character()),
     arrow = document.querySelector(".deck-count-arrow");
   if (arrow) {
     const fixed = fixedDeck(run, character()),
       short = !fixed && main < minimum;
-    arrow.disabled =
-      !fixed && main > deckMaximum(run, content.characters[run.character]);
+    arrow.disabled = !fixed && main > deckMaximum(run, character());
     arrow.classList.toggle("needs-fill", short);
     arrow.dataset.do = short ? "deck-fill" : "routes";
     arrow.querySelector("strong").textContent = `${main}/${minimum}+`;
@@ -10602,6 +10601,20 @@ document.addEventListener(
   true,
 );
 
+// The menu of the leftmost hand card opens over the Fusion Deck: a second tap on Summon or Set, just after the first closed
+// the menu, opened that pile (Discord Dec 27, WhiteTetsu).
+const MENU_SECOND_TAP_MS = 400;
+let menuTapAt = -Infinity;
+document.addEventListener(
+  "click",
+  (e) => {
+    if (e.target.closest?.(".action-pop")) menuTapAt = performance.now();
+  },
+  true,
+);
+const isMenuSecondTap = () =>
+  performance.now() - menuTapAt < MENU_SECOND_TAP_MS;
+
 // The engine's legal actions for the card at (player, loc, seq, code): summons, sets, activations, attacks.
 function legalCardActions(player, loc, seq, code) {
   const pending = engine.pending;
@@ -11639,7 +11652,11 @@ const attackDrag = installAttackDrag({
     const c = snapshot?.players?.[0]?.monsters?.[seq];
     if (!c || !(c.position & 1) || !canDragIntoBattle(engine.pending))
       return null;
-    return { canDirect: !snapshot.players[1]?.monsters?.some(Boolean) };
+    return {
+      canDirect:
+        !snapshot.players[1]?.monsters?.some(Boolean) ||
+        engine.attacksDirectly(seq),
+    };
   },
   enterBattle: () => {
     removeActions();
@@ -15913,6 +15930,7 @@ document.addEventListener("click", async (e) => {
     "button,[data-do],[data-inspect],[data-open-pack]",
   );
   if (!el) return;
+  if (el.dataset.pile && isMenuSecondTap()) return;
   if (screen === "duel" && el.dataset.preview && !modal.contains(el))
     setPreview(el.dataset.preview, el);
   if (
@@ -17050,6 +17068,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
       "golden-card",
       "relic-pick",
       "relic-pick-reroll",
+      "relic-card-select",
+      "relic-card",
       "weight-pick",
       "card-pick-type",
       "card-pick-select",
@@ -17992,6 +18012,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
   if (a === "xray-pack") {
     const index = +el.dataset.index,
       ids = await command("xray-pack", index);
+    // A Random Pack's cards are new: their pictures are drawn before the window shows them (Sigma, Discord Dec 26).
+    await drawRandomCards(ids.filter(isRandomId));
     dialog(
       `X-Ray · ${packInfo(state.run.shop[index].id)?.name || "Pack"}`,
       xrayContents(ids, cardButton),

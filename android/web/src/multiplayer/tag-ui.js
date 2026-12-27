@@ -1606,13 +1606,17 @@ export class TagUI {
     const singles = run.shop
       .map((item, i) => ({ x: item, i }))
       .filter(({ x: item }) => item.kind === "single");
+    // LVL -1 has no relics, so a stock is empty only when neither player can buy cards (Blue, Discord Dec 27: the
+    // Dueling Engine's player could not agree to a reroll for their teammate).
+    const partnerFixed = partner?.copycat || partner?.engine_deck,
+      nothingToReroll = fixed && partnerFixed && run.challenge_level === -1;
     const rerollButton = (className) =>
       lock(
         "reroll",
         className,
         `<b>REROLL</b><span>${coins}<strong>${reroll}</strong></span>`,
         `Reroll entire shop for ${reroll} coins`,
-        run.gold < reroll || (fixed && run.challenge_level === -1),
+        run.gold < reroll || nothingToReroll,
       );
     const buyButton = lock(
       "buy",

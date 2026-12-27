@@ -598,6 +598,13 @@ export class DuelEngine {
     }
     return lines;
   }
+  // Whether player 0's monster in Monster Zone `sequence` can attack directly past the opponent's monsters.
+  attacksDirectly(sequence) {
+    return this.askLua(
+      "shadow-attacks-directly.lua",
+      `local c=Duel.GetFieldCard(0,LOCATION_MZONE,${Number(sequence)}) if c and c:IsHasEffect(EFFECT_DIRECT_ATTACK) and not c:IsHasEffect(EFFECT_CANNOT_DIRECT_ATTACK) then Debug.Message("yes") end`,
+    ).some((line) => String(line).includes("yes"));
+  }
   // The cards in one zone as objects (code, position, attack, defense, level, counters, status, ...) plus controller,
   // location and sequence; empty zones are null.
   query(player, location) {
@@ -1047,6 +1054,22 @@ export class DuelEngine {
   sumSelection(prompt, avoid = () => false) {
     let result = null,
       nodes = 0;
+    // The least a card can count for. The least the chosen cards add up to only grows as cards join, so a branch past
+    // the limit is cut: 26 monsters for one Ritual Summon used up every node (flag 9225c015, 2026-12-27).
+    const least = (card) =>
+      card.amount >>> 16
+        ? Math.min(card.amount & 65535, card.amount >>> 16)
+        : card.amount & 65535;
+    const tooMuch = (indices) => {
+      const values = [
+        ...(prompt.selects_must || []),
+        ...indices.map((i) => prompt.selects[i]),
+      ].map(least);
+      const sum = values.reduce((a, b) => a + b, 0);
+      return prompt.select_max
+        ? values.length > 0 && sum - Math.min(...values) >= prompt.amount
+        : sum > prompt.amount;
+    };
     // Tries each card in, then out, in list order; stops at the first valid set or after MAX_SUM_NODES nodes.
     const walk = (index, indices) => {
       if (result || ++nodes > MAX_SUM_NODES) return;
@@ -1056,6 +1079,7 @@ export class DuelEngine {
       }
       if (
         index >= prompt.selects.length ||
+        tooMuch(indices) ||
         (!prompt.select_max && indices.length >= prompt.max)
       )
         return;

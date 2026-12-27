@@ -86,11 +86,15 @@ def twice_resolve() -> str:
     Some card scripts expect a state the first time changed (Bait Doll clears its own target when it activates the Trap),
     so the second time runs in pcall: it does what it still can, and a card script error there stays silent (relic
     stress sim, 2026-12-26).
+    The activation of an Equip, Continuous or Field card resolves once: the core sends such a card to the GY when its
+    operation was replaced, so every Equip Spell was lost (flag 3e9c329b, 2026-12-27). Its later effects still count.
     """
     return _once(
         "SR_TWICE_RESOLVE",
         """local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_CHAIN_SOLVING)
-e:SetOperation(function(e,tp,eg,ep,ev,re) local op=re:GetOperation() if not op then return end --[[relic-hint]]
+e:SetOperation(function(e,tp,eg,ep,ev,re) local op=re:GetOperation()
+ local stays=re:IsHasType(EFFECT_TYPE_ACTIVATE) and re:GetHandler():IsType(TYPE_EQUIP|TYPE_CONTINUOUS|TYPE_FIELD)
+ if not op or stays then return end --[[relic-hint]]
  Duel.ChangeChainOperation(ev,function(...) op(...) Duel.BreakEffect() pcall(op,...) end) end)
 Duel.RegisterEffect(e,0)""",
     )
