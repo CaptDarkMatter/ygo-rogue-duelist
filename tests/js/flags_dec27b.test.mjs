@@ -1,6 +1,6 @@
 // Fixes from the second Dec 27 review of flags and Discord, in the real duel engine with the Lua passives.py writes: a
-// relic's own Ritual Summon while every Monster Zone is taken, and
-// Gray Wing under Berserker's Pact.
+// relic's own Ritual Summon while every Monster Zone is taken, Gray Wing under Berserker's Pact and Double Spell under
+// You're Getting Triggered.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -32,6 +32,7 @@ const RUNS = {
   silent: { artifacts: ["silent_rite"] },
   unbound: { artifacts: ["unbound_rite"] },
   pact: { artifacts: ["cursed_berserkers_pact"] },
+  twice: { artifacts: ["cursed_youre_getting_triggered"] },
 };
 const scripts = JSON.parse(
   execFileSync(
@@ -147,5 +148,23 @@ describe("Dec 27 (b) fixes in the core", () => {
     });
     expect(used).toBe(true);
     expect(attacks).toBe(3); // 1, Gray Wing's own second one and the Pact's
+  });
+
+  it("You're Getting Triggered: Double Spell copies its Spell twice (flag 091d4180)", () => {
+    const DOUBLE = id("Double Spell");
+    let used = 0;
+    play("twice", {
+      setup: `Duel.SendtoGrave(Duel.CreateToken(1,${id("Pot of Greed")}),REASON_RULE)
+ for _,c in ipairs({${DOUBLE},${id("Dark Hole")}}) do Duel.SendtoHand(Duel.CreateToken(0,c),0,REASON_RULE) end`,
+      turns: 1,
+      plan: (m) => {
+        const index = m.activates?.findIndex((c) => c.code === DOUBLE) ?? -1;
+        if (m.type !== M.SELECT_IDLECMD || index < 0) return null;
+        used = duel.query(0, L.HAND).length;
+        return { type: R.SELECT_IDLECMD, action: I.SELECT_ACTIVATE, index };
+      },
+    });
+    expect(used).toBeGreaterThan(0);
+    expect(DECK - at(L.DECK).length).toBe(used - 2 + 4); // the opening hand and 2 cards, twice
   });
 });

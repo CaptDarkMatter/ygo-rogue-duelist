@@ -3473,7 +3473,12 @@ export function deckPolicy(x) {
       const placed =
         card.location === L.SZONE && back.find((x) => same(x, card));
       if (card.location !== L.SZONE || !face(placed || card))
-        return mainPhase && e.lp[p] > 2000 && hand.some(monster) ? 60 : -1;
+        // flag Dec 27b (08481a37): turned face-up with only Level 6 monsters in hand and nothing to Tribute.
+        return mainPhase &&
+          e.lp[p] > 2000 &&
+          hand.some((x) => monster(x) && (lvl(x) <= 4 || own.length > 0))
+          ? 60
+          : -1;
       const summonable = hand.some((x) => monster(x) && lvl(x) <= 4);
       if (chain && incoming && !own.length && summonable && e.lp[p] > 1000)
         return 85;

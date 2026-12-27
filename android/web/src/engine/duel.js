@@ -14,7 +14,7 @@ import {
   noteStaysInDefense,
 } from "../ai/deck-notes.js";
 import { earthshakerPick } from "../ai/earthshaker-policy.js";
-import { keepSacrifice } from "../ai/upkeep-guard.js";
+import { keepSacrifice, pickSacrifice } from "../ai/upkeep-guard.js";
 import { effectMessageCue, effectChoiceCue } from "../duel/effect-feedback.js";
 import { planBattle } from "../ai/battle-planner.js";
 import {
@@ -3189,6 +3189,9 @@ export class MobileDuel extends DuelEngine {
       }
       // Sacrifices Must Be Made: never end the turn with an empty field while a card can still go there.
       decision = keepSacrifice(this, m, decision);
+      decision = pickSacrifice(this, m, decision, (card) =>
+        smartContext(this, m.player, L, m).expendable(card),
+      );
       return decision;
     } finally {
       this.decisionQueries = previous;

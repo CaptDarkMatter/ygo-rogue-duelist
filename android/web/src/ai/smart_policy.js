@@ -72,6 +72,24 @@ const DECLTYPE_SPELL = 71;
 const COIN_TOSS_SPELL = 190000050;
 // A hard veto: the score of a choice the CPU must not take (summons, activations, attacks, targets).
 const HARD_VETO = -100000;
+// Monsters whose own effect inflicts piercing battle damage all the time (Exarion Universe has to choose to).
+const INNATE_PIERCERS = new Set([
+  "Dark Driceratops",
+  "Mad Sword Beast",
+  "Spear Dragon",
+  "Airknight Parshath",
+  "Gravekeeper's Spear Soldier",
+  "Mefist the Infernal General",
+  // flag Dec 27b (91062fdb): two of them stood still beside a Spirit Reaper in Defense Position.
+  "Gyaku-Gire Panda",
+  "Gaia Soul the Combustible Collective",
+]);
+// How much stronger another attacker must be for Magic Cylinder to wait for it on an empty field.
+const CYLINDER_WAIT_GAIN = 800;
+// Twin Swords of Flashing Light - Tryce lowers its monster's ATK by this.
+const TRYCE_ATTACK_LOSS = 500;
+// A Set FLIP monster at or under this ATK has done its job once it is flipped.
+const SPENT_FLIP_ATTACK = 1000;
 // Scores at or below this line are vetoes: a score above it is a choice the CPU may take.
 const VETO_LINE = -99999;
 // ATK that Kunai with Chain gives the monster it equips.
@@ -137,6 +155,7 @@ const TYPE_EQUIP = 0x40000;
 const TYPE_FIELD = 0x80000;
 const TYPE_FLIP = 0x200000;
 const TYPE_TOON = 0x400000;
+const TOON_SETCODE = 0x62; // the "Toon" archetype
 const TYPE_SPSUMMON = 0x2000000; // a monster that cannot be Normal Summoned (Special Summon only)
 const TYPE_NORMAL_MONSTER = 0x11; // TYPE_MONSTER | TYPE_NORMAL
 const TYPE_RITUAL_MONSTER = 0x81; // TYPE_MONSTER | TYPE_RITUAL
@@ -6359,9 +6378,16 @@ export function smartContext(e, p, L, prompt = null) {
         // review, 2026-11-19: Waboku saved a defending Mystic Tomato from Roc, then 5900 damage came into an empty field).
         // Not undone by negation: these trigger in the GY, after Skill Drain stops applying (2026-11-30, is_disabled now filled).
         const floats = effectsEnabled(p) && battleFloaters.has(name(defender));
+        // flag Dec 27b (78d6f8d5): a small Set FLIP monster uses its effect when it is attacked, saved or not (A Cat of Ill Omen).
+        const flips =
+          effectsEnabled(p) &&
+          !face(defender) &&
+          data(defender).type & TYPE_FLIP &&
+          atk(defender) <= SPENT_FLIP_ATTACK;
         if (
           !immune &&
           !floats &&
+          !flips &&
           (attackPosition
             ? difference >= 0 && atk(attacker) > 0
             : difference > 0)
@@ -16494,6 +16520,20 @@ export function smartContext(e, p, L, prompt = null) {
             atk(x) >= Math.max(2 * hit, hit + 1500),
         );
         if (bigger && !lost && taken < e.lp[p]) return -1;
+        // flag Dec 27b (c9b5b709): on our empty field every attacker comes in directly. It was spent on a weakened Giant Germ
+        // with a 2000 ATK Twin-Headed Wolf still to attack.
+        const stronger = enemy.some(
+          (x) =>
+            !same(x, attacker) &&
+            face(x) &&
+            x.position & POS_FACEUP_ATTACK &&
+            !x.attack_disabled &&
+            !(x.attack_count > 0) &&
+            !attackBlocked(x, 1 - p) &&
+            atk(x) >= hit + CYLINDER_WAIT_GAIN &&
+            damageAfterAttack(x) < e.lp[p],
+        );
+        if (stronger && !own.length) return -1;
       }
       return damage > 0 ? 100 + Math.min(100, Math.floor(damage / 100)) : -1;
     }
@@ -17132,6 +17172,14 @@ export function smartContext(e, p, L, prompt = null) {
     if (
       cardName === "Twin Swords of Flashing Light - Tryce" &&
       !hand.some((x) => !same(x, c) && name(x) !== "Guardian Tryce")
+    )
+      return -1;
+    // flag Dec 27b (5f8880b2): the second attack must be worth 500 ATK and a card. It threw away Blue-Eyes White Dragon to
+    // make Shining Angel a 900 ATK attacker in front of a Set monster.
+    if (
+      cardName === "Twin Swords of Flashing Light - Tryce" &&
+      !hand.some((x) => name(x) === "Guardian Tryce") &&
+      !own.some(tryceAttacksTwice)
     )
       return -1;
     // Same review (Desert Mage): Garuda the Wind Spirit's optional End Phase switch only when it opens a kill (garudaGain).
@@ -19142,7 +19190,10 @@ export function smartContext(e, p, L, prompt = null) {
     });
     const monsters = (loc) =>
         q(side, loc).filter((x) => data(x).type & TYPE_MONSTER && face(x)),
-      hasType = (mask) => !!(data(c).type & mask),
+      // Name Changer's "Toon" also makes them Toon monsters (Discord, Dec 27: Toon Kingdom's 500 ATK was missing from the list).
+      hasType = (mask) =>
+        !!(data(c).type & mask) ||
+        (mask === TYPE_TOON && setMatch(c, TOON_SETCODE)),
       level = lvl(c);
     // A forecast for a card still in hand counts the hand it leaves behind.
     const handAfter = q(side, L.HAND).filter((x) => !same(x, c)).length;
@@ -22964,6 +23015,23 @@ export function smartContext(e, p, L, prompt = null) {
       }
     return sides;
   }
+  // True when both attacks of `c` equipped with Twin Swords of Flashing Light - Tryce do something this turn: on an empty field
+  // they deal more damage than one full attack, else it beats two of their monsters, or their only one before a direct attack.
+  function tryceAttacksTwice(c) {
+    if (!face(c)) return false;
+    const reduced = atk(c) - TRYCE_ATTACK_LOSS;
+    if (!enemy.length) return reduced * 2 > atk(c);
+    const beaten = enemy.filter(
+      (x) =>
+        reduced >
+        (!face(x)
+          ? hiddenDefense(x)
+          : x.position & POS_FACEUP_ATTACK
+            ? atk(x)
+            : def(x)),
+    ).length;
+    return beaten >= Math.min(2, enemy.length);
+  }
   // Piercing granted by the attacker's own side: its own effect, relics, or that side's cards.
   function ownPierce(card, side = card?.controller ?? p, future = false) {
     const c =
@@ -23008,14 +23076,7 @@ export function smartContext(e, p, L, prompt = null) {
       face(c) &&
       !c.is_disabled &&
       !(c.status & STATUS_DISABLED) &&
-      [
-        "Dark Driceratops",
-        "Mad Sword Beast",
-        "Spear Dragon",
-        "Airknight Parshath",
-        "Gravekeeper's Spear Soldier",
-        "Mefist the Infernal General",
-      ].includes(cardName)
+      INNATE_PIERCERS.has(cardName)
     )
       return true;
     if (
@@ -25055,6 +25116,9 @@ export function smartContext(e, p, L, prompt = null) {
       p === 1 &&
       relic(0, "boss_monster") &&
       !e.bossMonsterSpent &&
+      // flag Dec 27b (f3df7f04): a card picked while the effect resolves is not targeted. Magical Dimension destroyed the
+      // Dark Magician it had just Summoned instead of their Red-Eyes.
+      !e.resolvingChain &&
       lvl(cand) >= 7
       ? v - 500000
       : v;

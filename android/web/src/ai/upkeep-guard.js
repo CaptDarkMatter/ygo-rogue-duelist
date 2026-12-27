@@ -14,6 +14,13 @@ const IDLE_PLACES = [
   ["special_summons", I.SELECT_SPECIAL_SUMMON],
 ];
 
+// A lone monster with at least this ATK is worth a Set card from the hand: the Set card is sent to the GY in its place.
+const WORTH_KEEPING_ATTACK = 1500;
+const TRIBUTE_FREE_LEVEL = 4;
+const PHASE_END = 0x200;
+// What a Spell or Trap on the field counts as beside a monster's expendable() value: a small monster goes first.
+const BACKROW_VALUE = 1200;
+
 const relicOn = (duel) =>
   [0, 1].some((side) =>
     (duel.aiModifiers?.activeRelics?.[side] || []).includes(SACRIFICE_RELIC),
@@ -26,6 +33,52 @@ const fieldCount = (duel, side) =>
     0,
   );
 
+// True when the only card on `side`'s field is a strong monster, which the relic would then take (Discord, Dec 27: the whole
+// hand went into a Dark Magician that was sent to the GY the same turn).
+function loneStrongMonster(duel, side) {
+  if (fieldCount(duel, side) !== 1) return false;
+  const monster = duel.query(side, L.MZONE).find((c) => c && c.code);
+  return (monster?.attack ?? 0) >= WORTH_KEEPING_ATTACK;
+}
+
+// Sets a spare card without a Tribute (the Tribute could be the monster it protects), or null.
+function setSpare(duel, m) {
+  if (m.spell_sets?.length)
+    return { type: R.SELECT_IDLECMD, action: I.SELECT_SPELL_SET, index: 0 };
+  const index = (m.monster_sets || []).findIndex(
+    (c) => (duel.data[c.code]?.level ?? 0) <= TRIBUTE_FREE_LEVEL,
+  );
+  return index < 0
+    ? null
+    : { type: R.SELECT_IDLECMD, action: I.SELECT_MONSTER_SET, index };
+}
+
+// True for the relic's own prompt: 1 card on the turn player's field, at the End Phase, with no card effect resolving.
+const askedToSacrifice = (duel, m) =>
+  m?.type === M.SELECT_CARD &&
+  m.max === 1 &&
+  duel.phase === PHASE_END &&
+  duel.player === m.player &&
+  !duel.resolvingChain &&
+  relicOn(duel) &&
+  m.selects.every(
+    (c) => c.controller === m.player && [L.MZONE, L.SZONE].includes(c.location),
+  );
+
+/** The card the CPU gives up to the relic: the one it misses least. `expendable` rates a monster (higher: keep it). */
+export function pickSacrifice(duel, m, decision, expendable) {
+  if (!askedToSacrifice(duel, m)) return decision;
+  const cost = (c) =>
+    c.location === L.MZONE
+      ? expendable(duel.query(m.player, L.MZONE)[c.sequence] || c)
+      : BACKROW_VALUE;
+  const costs = m.selects.map(cost);
+  return {
+    type: R.SELECT_CARD,
+    indicies: [costs.indexOf(Math.min(...costs))],
+  };
+}
+
 /** The CPU's move under Sacrifices Must Be Made: `decision` itself, or a move that keeps a card on its field. */
 export function keepSacrifice(duel, m, decision) {
   // From Main Phase 1 the Battle Phase may end the turn too: when the opponent goes first, its first Battle Phase is
@@ -36,8 +89,12 @@ export function keepSacrifice(duel, m, decision) {
   const ending =
     idleEnding ||
     (m?.type === M.SELECT_BATTLECMD && decision?.action === B.TO_EP);
-  if (!ending || !relicOn(duel) || fieldCount(duel, m.player) > 0)
-    return decision;
+  if (!ending || !relicOn(duel)) return decision;
+  if (m.type === M.SELECT_IDLECMD && loneStrongMonster(duel, m.player)) {
+    // Going to the Battle Phase first is fine: Main Phase 2 asks again.
+    return (decision.action === I.TO_EP && setSpare(duel, m)) || decision;
+  }
+  if (fieldCount(duel, m.player) > 0) return decision;
   if (idleEnding) {
     const place = IDLE_PLACES.find(([list]) => m[list]?.length);
     return place

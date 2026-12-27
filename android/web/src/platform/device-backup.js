@@ -627,6 +627,17 @@ export function createBackupClient({
       ),
     });
   }
+  // The save behind a typed code. iPhones drop this request now and then ("aborted", five tries for one player, Discord Dec 27),
+  // so it is asked once more before the player sees an error.
+  async function loadTyped(keys) {
+    try {
+      return await post("load", keys);
+    } catch {
+      return post("load", keys).catch(() => {
+        throw Error("Cloud save is unavailable right now. Try again later.");
+      });
+    }
+  }
   // Deletes the old unencrypted backup on the Worker, then its local identity.
   async function forgetLegacy() {
     const old = legacy();
@@ -1158,8 +1169,7 @@ export function createBackupClient({
         throw Error(
           "Enter your 10-character cloud save code, like K7QXM-4TB9R.",
         );
-      const { id, auth } = await cloudKeys(normal, slot());
-      const response = await post("load", { id, auth });
+      const response = await loadTyped(await cloudKeys(normal, slot()));
       // This device's own code with nothing uploaded yet (Knightbloo, 2026-11-28): say so, and upload now.
       if (response.status === 404 && optedIn() && normal === code()) {
         clearTimer(timer);

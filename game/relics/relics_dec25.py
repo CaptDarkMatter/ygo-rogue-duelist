@@ -78,6 +78,9 @@ def _once(name: str, body: str) -> str:
     return f"if not {name} then {name}=true\n{body}\nend"
 
 
+DOUBLE_SPELL = 24096228  # its card code
+
+
 def twice_resolve() -> str:
     """You're Getting Triggered: as each chain link starts resolving, its operation becomes "operation, then operation
     again" (Duel.ChangeChainOperation). Costs and targets were chosen at activation, so they are not asked again; a
@@ -88,14 +91,19 @@ def twice_resolve() -> str:
     stress sim, 2026-12-26).
     The activation of an Equip, Continuous or Field card resolves once: the core sends such a card to the GY when its
     operation was replaced, so every Equip Spell was lost (flag 3e9c329b, 2026-12-27). Its later effects still count.
+    Double Spell clears its own target while it copies the Spell, so its target is chosen again for the second time (flag
+    091d4180, 2026-12-27: a copied Pot of Greed drew 2).
     """
     return _once(
         "SR_TWICE_RESOLVE",
-        """local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_CHAIN_SOLVING)
+        f"""local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_CHAIN_SOLVING)
 e:SetOperation(function(e,tp,eg,ep,ev,re) local op=re:GetOperation()
  local stays=re:IsHasType(EFFECT_TYPE_ACTIVATE) and re:GetHandler():IsType(TYPE_EQUIP|TYPE_CONTINUOUS|TYPE_FIELD)
  if not op or stays then return end --[[relic-hint]]
- Duel.ChangeChainOperation(ev,function(...) op(...) Duel.BreakEffect() pcall(op,...) end) end)
+ local copied=re:GetHandler():IsCode({DOUBLE_SPELL}) and Duel.GetChainInfo(ev,CHAININFO_TARGET_CARDS):GetFirst()
+ Duel.ChangeChainOperation(ev,function(...) op(...) Duel.BreakEffect()
+  if copied then Duel.ClearTargetCard() Duel.SetTargetCard(copied) end
+  pcall(op,...) end) end)
 Duel.RegisterEffect(e,0)""",
     )
 
