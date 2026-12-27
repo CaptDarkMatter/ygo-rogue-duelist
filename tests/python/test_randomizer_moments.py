@@ -13,8 +13,8 @@ import pytest
 import randomizer as R
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
-import randomizer_audit_cards  # noqa: E402
+sys.path.insert(0, str(ROOT / "tools/randomizer_audit"))
+import cards as audit_cards  # noqa: E402
 
 LUA = (
     (ROOT / "assets/data/randomizer/randomizer.lua")
@@ -335,7 +335,7 @@ def test_count_limits_use_the_original_code():
 
 
 def test_dealt_cards_have_no_impossible_effect():
-    for card in randomizer_audit_cards.batch(BATCH_SIZE, BATCH_SEED):
+    for card in audit_cards.batch(BATCH_SIZE, BATCH_SEED):
         for effect in card.get("effects") or []:
             if effect.get("whole") or effect.get("kind") == "rule":
                 continue

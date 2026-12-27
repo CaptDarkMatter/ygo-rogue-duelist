@@ -16,6 +16,8 @@ import {
 } from "./tokens.js";
 import { project, alwaysOnAfterMoment } from "./store.js";
 import {
+  addedToCard,
+  allChanges,
   archetypeName,
   cardArchetypes,
   ownArchetypes,
@@ -628,6 +630,8 @@ function relicArchetypes() {
   for (const card of project.files["cards/cards.json"]?.add || [])
     for (const archetype of cardArchetypes(card))
       if (!archetype.dropped) names.push(archetype.name);
+  for (const [id, change] of allChanges())
+    names.push(...addedToCard(id, change).joined.map(({ name }) => name));
   for (const match of JSON.stringify(
     project.files["relics.json"] || {},
   ).matchAll(/"set:([^"]+)"/g))
@@ -2135,12 +2139,16 @@ export function relicText(effects) {
           .replace("{s}", block.n === 1 ? "" : "s")
           .replace(block.n === 1 ? /\b1 (additional )?coins/ : /$^/, "1 $1coin")
           // Menus of words ({mult}, {count}, {dest}, {foe}: mod_relic_blocks.PARAM_CHOICES), the first one by default.
-          .replace(/\{(mult|count|dest|foe)\}/g, (all, key) => {
-            const o =
-              game.relicBlocks.do.find((x) => x.key === block.k)?.params?.[key]
-                ?.options || [];
-            return (o.find((x) => x[1] === block[key]) || o[0] || [key])[0];
-          })
+          .replace(
+            /\{(mult|count|dest|foe|moved_to|moved_from)\}/g,
+            (all, key) => {
+              const o =
+                [...game.relicBlocks.do, ...game.relicBlocks.when].find(
+                  (x) => x.key === block.k,
+                )?.params?.[key]?.options || [];
+              return (o.find((x) => x[1] === block[key]) || o[0] || [key])[0];
+            },
+          )
           .replace(
             CARD_KINDS.includes(block.monster)
               ? new RegExp(`(an? )?${monsterWord(block.monster)} monster`, "g")

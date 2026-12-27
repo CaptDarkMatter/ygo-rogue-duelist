@@ -110,20 +110,28 @@ def _game_archetypes():
 # Card names (a "card" parameter): the card pool's names (campaign.BY_NAME, mods' cards included once the run content is
 # loaded), else the card database. The Lua checks the card's code (c:IsCode also matches its alternate artworks).
 _names = None
+# The last card_codes() built from campaign.BY_NAME: (that dict, its size, the codes). A duel's finish asks about 60
+# times and building it each time cost 0.3 s on a PC (perf, 2026-12-26). campaign_expansion replaces BY_NAME with a new
+# dict when the pool changes, and the dict is kept here so its identity cannot be reused.
+_pool_codes = (None, 0, {})
 
 
 def card_codes():
-    """Card name -> card id for the "card" parameters (see above)."""
-    global _names
+    """Card name -> card id for the "card" parameters (see above). Callers only read it."""
+    global _names, _pool_codes
     try:
         import campaign
 
         if campaign.BY_NAME:
-            return {
-                name: int(card["id"])
-                for name, card in campaign.BY_NAME.items()
-                if isinstance(card, dict) and card.get("id")
-            }
+            pool, size, codes = _pool_codes
+            if pool is not campaign.BY_NAME or size != len(pool):
+                codes = {
+                    name: int(card["id"])
+                    for name, card in campaign.BY_NAME.items()
+                    if isinstance(card, dict) and card.get("id")
+                }
+                _pool_codes = (campaign.BY_NAME, len(campaign.BY_NAME), codes)
+            return codes
     except Exception:
         pass
     if _names is None:
@@ -1143,6 +1151,11 @@ CATALOGUE["when"].update(
             text="At the end of the Damage Step, if {side} monster attacked",
             params={"side": "side"},
         ),
+        # Farn Magi on Discord, Dec 26: "when a card is sent from <any place> to <any place>".
+        "card_moves": dict(
+            text="When {side} card is {moved_to} {moved_from}",
+            params={"side": "side", "moved_to": "choice", "moved_from": "choice"},
+        ),
     }
 )
 CATALOGUE["if"].update(
@@ -1241,6 +1254,8 @@ PARAM_CHOICES["indes"] = [
     ("effect", "card effects"),
 ]
 PARAM_CHOICES["phase"] = relic_options.PHASE_LABELS
+PARAM_CHOICES["moved_from"] = relic_options.place_labels(relic_options.MOVED_FROM)
+PARAM_CHOICES["moved_to"] = relic_options.place_labels(relic_options.MOVED_TO)
 PER_ACTIONS = {"boost_atk_per", "weaken_atk_per"}
 CONTINUOUS_ONLY |= {
     "double_battle_damage_taken",
@@ -1287,6 +1302,7 @@ GONE_WHENS = {
     "banished",
     "tributed",
     "leaves_field",
+    "card_moves",
 }
 # Moments about cards that are not an "it" but can name which cards (relic_options.moment_lua).
 CARD_WHENS = {
@@ -1351,6 +1367,9 @@ def _it_group(when, me, op) -> str:
             f"(function() local a,d=Duel.GetAttacker(),Duel.GetAttackTarget() if a and a:IsControler({p}) then return Group.FromCards(a) end "
             f"if d and d:IsControler({p}) then return Group.FromCards(d) end return Group.CreateGroup() end)()"
         )
+    if k == "card_moves":
+        moved = relic_options.moved_lua(when, p)
+        return f"eg:Filter(function(c) return {moved} end,nil)"
     if k == "sent_to_gy":
         return f"eg:Filter(function(c) return c:IsControler({p}) end,nil)"
     if k == "leaves_field":
@@ -2567,6 +2586,9 @@ def _plain_event_lines(when, me, op):
             ["EVENT_DESTROYED"],
             f"eg:IsExists(function(c) return c:IsPreviousControler({player}) end,1,nil)",
         )
+    if k == "card_moves":
+        moved = relic_options.moved_lua(when, player)
+        return ["EVENT_MOVE"], f"eg:IsExists(function(c) return {moved} end,1,nil)"
     if k == "sent_to_gy":
         return [
             "EVENT_TO_GRAVE"

@@ -10,14 +10,15 @@
 // optional country, the answers as English names and the wish relic. The game never sends its language, version, device
 // or save. Answers wait in localStorage until the server takes them. While mods that change the game are on, the poll
 // waits (its lists would hold the mods' cards and relics).
-// Low-end phones: one grid in the DOM at a time, lazy images, a tap only touches two tiles, and the card picker shows at
-// most CARD_RESULTS cards at once.
+// Low-end phones: one grid in the DOM at a time, lazy images, a tap only touches two tiles, and the card picker adds
+// CARD_RESULTS cards at a time.
 import { currentLanguage, t as translate, foldSearch } from "../core/i18n.js";
 import { servers } from "../core/servers.js";
 import { assetURL } from "../core/startup-assets.js";
 import { relicImage } from "../cosmetics/ui-art.js";
 import { allSleeves, sleeveImage, sleeveName } from "../cosmetics/sleeves.js";
 import { curseIconFile, curseDescription } from "../packs/experience-ui.js";
+import { autoMore } from "../ui/auto-more.js";
 import { relicCard } from "../relics/relic-inspect.js";
 import { loadoutList } from "../campaign/loadouts.js";
 import { COLLECTOR_MENU_CARD } from "../collector/collector-roster.js";
@@ -47,7 +48,8 @@ const RETRY_AFTER_CLOSE_MS = 450;
 // Longest wish relic name and effect texts (characters); the stats Worker keeps the same limits (survey.mjs).
 const NAME_MAX = 80,
   EFFECT_MAX = 1000;
-// Cards the card picker shows at once (the rest are a search away).
+// Cards the card picker adds at a time; more load near the end of the list (Discord Dec 26: only the first 60 of a search
+// could be reached).
 const CARD_RESULTS = 60;
 // The wish relic's fields: state.relic key -> input class.
 const RELIC_FIELDS = {
@@ -436,26 +438,48 @@ function cards() {
 // A card's small picture (assets/cards-thumb), falling back to the full picture when there is no thumbnail.
 const cardThumb = (id) => assetURL(`assets/cards-thumb/${id}.jpg`);
 const cardFull = (id) => assetURL(`assets/cards/${id}.jpg`);
-// The picker's tiles for a search: the first CARD_RESULTS cards whose name holds every typed word.
-function cardTiles(query) {
-  const words = foldSearch(query.trim()).split(/\s+/).filter(Boolean),
-    found = cards().filter((card) =>
-      words.every((word) => card.folded.includes(word)),
-    ),
-    picked = state.relic.card;
-  const tiles = found
-    .slice(0, CARD_RESULTS)
+// The cards whose name holds every typed word.
+function cardsFound(query) {
+  const words = foldSearch(query.trim()).split(/\s+/).filter(Boolean);
+  return cards().filter((card) =>
+    words.every((word) => card.folded.includes(word)),
+  );
+}
+// The tiles of `list`'s cards from `start` on, CARD_RESULTS of them.
+function cardTiles(list, start = 0) {
+  const picked = state.relic.card;
+  return list
+    .slice(start, start + CARD_RESULTS)
     .map(
       (card) =>
         `<button class="survey-tile tall poll-card ${String(card.id) === String(picked) ? "picked" : ""}" data-survey="card" data-card="${card.id}" aria-pressed="${String(card.id) === String(picked)}"><img loading="lazy" decoding="async" src="${esc(cardThumb(card.id))}" data-full="${esc(cardFull(card.id))}" alt=""><span>${esc(card.name)}</span></button>`,
     )
     .join("");
-  const note = !found.length
-    ? '<p class="muted poll-card-note">No card matches.</p>'
-    : found.length > CARD_RESULTS
-      ? `<p class="muted poll-card-note">Showing ${CARD_RESULTS} of ${found.length} cards. Type a card name to find more.</p>`
-      : "";
-  return note + `<div class="survey-grid poll-card-grid">${tiles}</div>`;
+}
+// Fills the picker with a search's cards. "Show more" sits at the end of the scrolling grid and presses itself.
+function showCards(query) {
+  const results = modal.querySelector(".poll-card-results");
+  if (!results) return;
+  const found = cardsFound(query);
+  if (!found.length) {
+    results.innerHTML = '<p class="muted poll-card-note">No card matches.</p>';
+    return;
+  }
+  results.innerHTML = `<div class="survey-grid poll-card-grid">${cardTiles(found)}<button type="button" class="poll-card-more">Show more</button></div>`;
+  const more = results.querySelector(".poll-card-more"),
+    auto = autoMore(more, { closeOn: modal });
+  let shown = CARD_RESULTS;
+  const sync = () => {
+    more.hidden = shown >= found.length;
+    bindThumbFallback();
+    auto.sync();
+  };
+  more.onclick = () => {
+    more.insertAdjacentHTML("beforebegin", cardTiles(found, shown));
+    shown += CARD_RESULTS;
+    sync();
+  };
+  sync();
 }
 // The chosen card above the picker, or a hint when none is chosen yet.
 function chosenCard() {
@@ -466,7 +490,7 @@ function chosenCard() {
 }
 // The wish relic step: the explanation, the three text fields and the card picker.
 function wishMarkup() {
-  return `<div class="survey survey-150k poll-wish">${counter(questionTotal())}<h3>Christmas wish shadow relic</h3><p>Design your own shadow relic: give it a name, a positive effect and a negative effect, then pick a card picture for it. Be as creative or rule-breaking as you like!</p><p class="muted">I'll look through every relic you send in and add up to 20 of them to the main game.</p><label class="poll-field"><b>Relic name</b><input class="survey-search ${RELIC_FIELDS.name}" maxlength="${NAME_MAX}" placeholder="Name your shadow relic"></label><label class="poll-field"><b>Positive effect</b><textarea class="survey-wish ${RELIC_FIELDS.positive}" maxlength="${EFFECT_MAX}" rows="3" placeholder="What does it do for you?"></textarea></label><label class="poll-field"><b>Negative effect</b><textarea class="survey-wish ${RELIC_FIELDS.negative}" maxlength="${EFFECT_MAX}" rows="3" placeholder="What does it cost you?"></textarea></label><div class="poll-field"><b>Card picture</b><div class="poll-chosen-slot">${chosenCard()}</div><input class="survey-search poll-card-search" type="search" placeholder="Search for a card" aria-label="Search for a card"><div class="poll-card-results">${cardTiles("")}</div></div>${footer({ next: "Send", nextOn: true })}</div>`;
+  return `<div class="survey survey-150k poll-wish">${counter(questionTotal())}<h3>Christmas wish shadow relic</h3><p>Design your own shadow relic: give it a name, a positive effect and a negative effect, then pick a card picture for it. Be as creative or rule-breaking as you like!</p><p class="muted">I'll look through every relic you send in and add up to 20 of them to the main game.</p><label class="poll-field"><b>Relic name</b><input class="survey-search ${RELIC_FIELDS.name}" maxlength="${NAME_MAX}" placeholder="Name your shadow relic"></label><label class="poll-field"><b>Positive effect</b><textarea class="survey-wish ${RELIC_FIELDS.positive}" maxlength="${EFFECT_MAX}" rows="3" placeholder="What does it do for you?"></textarea></label><label class="poll-field"><b>Negative effect</b><textarea class="survey-wish ${RELIC_FIELDS.negative}" maxlength="${EFFECT_MAX}" rows="3" placeholder="What does it cost you?"></textarea></label><div class="poll-field"><b>Card picture</b><div class="poll-chosen-slot">${chosenCard()}</div><input class="survey-search poll-card-search" type="search" placeholder="Search for a card" aria-label="Search for a card"><div class="poll-card-results"></div></div>${footer({ next: "Send", nextOn: true })}</div>`;
 }
 
 // Draws the current step into the shared window.
@@ -501,7 +525,7 @@ function render() {
     const field = modal?.querySelector("." + cls);
     if (field) field.value = state.relic[key] || "";
   }
-  if (step === wishStep()) bindThumbFallback();
+  if (step === wishStep()) showCards("");
 }
 // Moves to another step and scrolls the poll back to its top.
 function go(step) {
@@ -529,10 +553,7 @@ function onInput(e) {
     for (const tile of modal.querySelectorAll(".survey-tile"))
       tile.hidden = !!query && !foldSearch(tile.textContent).includes(query);
   } else if (target.matches?.(".poll-card-search")) {
-    modal.querySelector(".poll-card-results").innerHTML = cardTiles(
-      target.value,
-    );
-    bindThumbFallback();
+    showCards(target.value);
   } else {
     // Kept in the draft as it is typed, so Continue poll restores it.
     const key = Object.keys(RELIC_FIELDS).find((field) =>

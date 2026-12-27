@@ -258,6 +258,18 @@ renamable folders); the game ignores it.
   ("[Dragon/Manga/Effect]"), the inspect window shows it, and it is an archetype of that name (its first one), so
   relics (`set:Manga`), card effect blocks (`setcode`) and Lua (`c:IsSetCard(code)`) pick these cards by it. What the
   subtype does (a Spirit's return to the hand, say) comes from the card's own effect. The Mod Maker's Subtype box sets it.
+- **Real cards in your archetype:** a card of the game can join archetypes on top of the ones it has: in `change`,
+  `"6285791": {"archetypes": ["The Wicked"]}` puts The Wicked Worm Beast in the mod's "The Wicked" as well as in "Worm".
+  Names (your own archetypes or EDOPro's) and set codes both work. Everything that asks for the archetype then finds
+  the card: Lua's `c:IsSetCard(code)`, effect blocks (`setcode`), relics (`set:The Wicked`) and Fusion Materials by
+  archetype. The inspect window says it under the card's text. It holds while the mod is on. The card keeps its own
+  archetypes first and is in 4 at most (EDOPro's limit): one that does not fit is left out, and the Mod Maker's Check
+  page and the Mods window say so. When several mods put archetypes on the same card, all of them count, in load order,
+  up to the 4. In the Mod Maker: Cards → Archetypes lists every custom archetype, yours and those of the
+  mods yours requires: its set code (with a Copy button), whether the code is given or made from the name, how many cards
+  are in it, and any other archetype on the same code. "All archetypes and set codes…" under a card's Archetypes field
+  opens the same list. Open an archetype to add or take out cards, the game's too. A changed game card has an Archetypes box as well, which
+  also offers EDOPro's archetypes.
 - **An archetype's set code:** made from its name unless the mod gives one. With no code: in the Mod Maker, Archetypes
   → "New archetype…" on a card has a "Set code" box (the same dialog with an archetype the mod already has changes its
   code). In `cards/cards.json`: `"archetypes": [{"name": "Crew Member", "code": "0xa42"}]` (a number or `"0x..."`; plain
@@ -928,6 +940,10 @@ Example: `examples/relic-sample`.
     `main_phase` (`whose`); `damage_taken`, `opponent_damaged`, `lp_gained`;
     `always` (while the relic is owned). Leave `when` out (or the Mod Maker's "when" slot empty) and the effect is
     `always`: active during every duel, for relics and curses alike.
+  - `card_moves` is any card going from one place to another: `side` (`you`, `opponent` or `either`), `moved_from` (`any`,
+    `hand`, `deck`, `extra`, `field`, `mzone`, `st`, `gy`, `banished`), `moved_to` (`any`, `gy`, `banished`, `hand` (not
+    by drawing), `deck`, `extra`, `field`) and `cards` (which cards). The side is the player who had the card. A card
+    that only changes zone or controller on the field did not move. "It" is the card, as after it left the field.
   - `if` (any number, all must hold): `lp_at_most`, `lp_at_least`, `opponent_lp_at_most`, `opponent_lp_at_least`,
     `monsters_at_least`, `monsters_at_most`, `opponent_monsters_at_least`, `opponent_monsters_at_most`,
     `hand_at_most`, `hand_at_least`, `opponent_hand_at_most`, `opponent_hand_at_least`, `gy_at_least`,
@@ -2261,8 +2277,10 @@ see the normal summon. In the Mod Maker: Looks & sound › Summon animations.
 
 - `assets/...`, `sound/...`, `textures/...`: same path as the game's file replaces it, a new path adds a file.
 - `ui/*.css`: styles added to every screen. `url(assets/...)` may point at the mod's own files.
-- `i18n/<lang>.json` (`de`, `es`, `fr`, `it`, `ja`, `ko`, `pt`, `zh`):
-  `{"ui": {"English text": "translation"}, "cards": {"<id>": ["name", "text"]}}`.
+- `i18n/<lang>.json` (`ar`, `de`, `es`, `fr`, `id`, `it`, `ja`, `ko`, `pt`, `tr`, `zh`, `zh-tw`):
+  `{"ui": {"English text": "translation"}, "cards": {"<id>": ["name", "text"]}, "relics": {"<key>": ["name", "text"]}}`.
+  `relics` takes your own relics and the game's you change; one mod holds every language, and each player sees theirs. An
+  empty name or text stays in English. In the Mod Maker, a relic has a Translations box like a card's.
 - **A new language:** `i18n/<code>.json` with a code the game does not have (2-3 letters, a region may follow:
   `nl`, `tr`, `pt-pt`) and a `language` entry:
   `{"language": {"name": "Nederlands", "locale": "nl-NL", "flag": "assets/flags/nl.svg"}, "ui": {...}, "cards": {...}}`.

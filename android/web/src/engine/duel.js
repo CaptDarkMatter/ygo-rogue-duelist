@@ -8,6 +8,8 @@ import { battleCause } from "./log-lines.js";
 import { relicGrants } from "../duel/effect-chooser.js";
 import { dnaSurgeryRace } from "../ai/dna-surgery-policy.js";
 import { warlordsKeep } from "../ai/warlords-policy.js";
+import { noteKeepsInHand, noteNeverSet } from "../ai/deck-notes.js";
+import { earthshakerPick } from "../ai/earthshaker-policy.js";
 import { keepSacrifice } from "../ai/upkeep-guard.js";
 import { effectMessageCue, effectChoiceCue } from "../duel/effect-feedback.js";
 import { planBattle } from "../ai/battle-planner.js";
@@ -2492,7 +2494,16 @@ export class MobileDuel extends DuelEngine {
   // effectYesKey/effectYesBoard/effectYesRepeats: identify "the same Yes/No effect prompt on the same board" so the
   // CPU never says yes to it twice in a row.
   effectYesKey(m) {
-    return [m.code, m.player, this.turn, this.phase].join(":");
+    // flag ca543df6 (Dec 26): two attackers in a row bring up the same prompt on an unchanged board (Astral Barrier behind
+    // Spirit Barrier), so the attack being answered is part of the key.
+    const attacker = this.attackCard;
+    return [
+      m.code,
+      m.player,
+      this.turn,
+      this.phase,
+      attacker ? `${attacker.controller}/${attacker.sequence}` : "",
+    ].join(":");
   }
   effectYesBoard() {
     return (
@@ -3041,20 +3052,28 @@ export class MobileDuel extends DuelEngine {
                 index: null,
               };
       }
+      // Watch CPU duel notes, Dec 26 (da2b0974): a monster that is never Set is Normal Summoned instead when it can be.
+      if (
+        m?.type === M.SELECT_IDLECMD &&
+        decision?.action === I.SELECT_MONSTER_SET &&
+        noteNeverSet(this, m.monster_sets[decision.index], m.player)
+      ) {
+        const { code } = m.monster_sets[decision.index];
+        const index = m.summons.findIndex((c) => c.code === code);
+        if (index >= 0 && (this.cards.get(code)?.level || 0) <= 4)
+          decision = { ...decision, action: I.SELECT_SUMMON, index };
+      }
       // Kuriboh is worth more in the hand, where its discard stops lethal battle damage (Discord 2026-11-08: summoned at
       // 1100 LP beside Destiny Board, then pierced). It still comes out with Multiply ready.
       if (
         m?.type === M.SELECT_IDLECMD &&
         [I.SELECT_SUMMON, I.SELECT_MONSTER_SET].includes(decision?.action) &&
-        this.keptInHand(
-          decision.action === I.SELECT_SUMMON
-            ? m.summons[decision.index]
-            : m.monster_sets[decision.index],
-          m.player,
-        )
+        (decision.action === I.SELECT_SUMMON
+          ? this.keptInHand(m.summons[decision.index], m.player)
+          : this.keptOffSet(m.monster_sets[decision.index], m.player))
       ) {
         const summons = m.summons.filter((c) => !this.keptInHand(c, m.player)),
-          sets = m.monster_sets.filter((c) => !this.keptInHand(c, m.player));
+          sets = m.monster_sets.filter((c) => !this.keptOffSet(c, m.player));
         const next = this.chooseDecision({ ...m, summons, monster_sets: sets });
         decision =
           next?.action === I.SELECT_SUMMON
@@ -3062,6 +3081,18 @@ export class MobileDuel extends DuelEngine {
             : next?.action === I.SELECT_MONSTER_SET
               ? { ...next, index: m.monster_sets.indexOf(sets[next.index]) }
               : next;
+      }
+      // Watch CPU duel notes, Dec 26 (de62145f): the Bone Tower deck Sets Spirit Reaper before its other monsters.
+      if (
+        m?.type === M.SELECT_IDLECMD &&
+        [I.SELECT_SUMMON, I.SELECT_MONSTER_SET].includes(decision?.action) &&
+        m.monster_sets.some((c) => this.name(c.code) === "Spirit Reaper")
+      ) {
+        const index = smartContext(this, m.player, L, m).reaperSet(
+          m.monster_sets,
+        );
+        if (index >= 0)
+          decision = { ...decision, action: I.SELECT_MONSTER_SET, index };
       }
       // Mushroom Man deck review, 2026-11-30: a Set Mushroom Man #2 neither burns nor moves. Beside another monster of ours
       // (and above 800 LP, see mushroomKept) it is handed over at this End Phase, so it is Normal Summoned face-up instead.
@@ -3240,6 +3271,7 @@ export class MobileDuel extends DuelEngine {
   keptInHand(card, player) {
     if (!card) return false;
     const cardName = this.name(card.code);
+    if (noteKeepsInHand(this, card, player, L)) return true;
     if (this.mushroomKept(card, player, cardName)) return true;
     if (cardName === "Mucus Yolk" && this.mucusYolkWaits(player)) return true;
     /* cpu-decks forum review 2026-12-14 (dark group, Xaddgx's Wattkid deck): Electric Virus stays in hand for its effect (discard it: take a Machine or Dragon of theirs, which DNA Surgery declaring Machine makes of any monster) while a DNA Surgery is in our hand or Spell & Trap Zone and we have another monster out; it was Set or summoned 46 times beside a Set DNA Surgery. */ if (
@@ -3299,14 +3331,6 @@ export class MobileDuel extends DuelEngine {
       )
     );
   }
-  // Mushroom Man deck review, 2026-11-30. Mushroom Man #2 comes out beside another monster of ours (a Set Sangan or Stealth
-  // Bird first): handed over alone at the End Phase it attacked our empty field (34 of 55 baseline summons were onto an
-  // empty field). Never at 800 LP or less, where its Standby burn and the 500 hand-over finish us (game 01: summoned at
-  // 1350, dead to its own burn at 100). Our face-up Kaiser Colosseum caps their monsters at our count: a new monster of
-  // ours that would lift the cap above what they control after our End Phase hand-over is held while they have cards in
-  // hand, but only while they will hold a Mushroom Man #2 through their turn (its burn is the progress; without it the hold
-  // stalled game 32 into a deck-out at 11500 LP), and never for our first Stealth Bird (the other burn). Only a player with
-  // a face-up Kaiser Colosseum, or Mushroom Man #2 itself, is affected.
   // cpu-decks forum review Dec 25 (w5, Xaddgx's Mucus Yolk deck: "only Normal Summon this card if A Legendary Ocean, Umiiruka,
   // or Umi are face-up on the field, or the AI has an Equip Spell card in its hand", and never Set it). Without them it has
   // 0 ATK and cannot grow, so it waits in hand while a Umi, A Legendary Ocean or Terraforming is still in our hand or Deck;
@@ -3332,6 +3356,21 @@ export class MobileDuel extends DuelEngine {
       named([...oceans, "Terraforming"]),
     );
   }
+  // A monster that must not be Set now: held back altogether, or only ever Summoned face-up.
+  keptOffSet(card, player) {
+    return (
+      !!card &&
+      (this.keptInHand(card, player) || noteNeverSet(this, card, player))
+    );
+  }
+  // Mushroom Man deck review, 2026-11-30. Mushroom Man #2 comes out beside another monster of ours (a Set Sangan or Stealth
+  // Bird first): handed over alone at the End Phase it attacked our empty field (34 of 55 baseline summons were onto an
+  // empty field). Never at 800 LP or less, where its Standby burn and the 500 hand-over finish us (game 01: summoned at
+  // 1350, dead to its own burn at 100). Our face-up Kaiser Colosseum caps their monsters at our count: a new monster of
+  // ours that would lift the cap above what they control after our End Phase hand-over is held while they have cards in
+  // hand, but only while they will hold a Mushroom Man #2 through their turn (its burn is the progress; without it the hold
+  // stalled game 32 into a deck-out at 11500 LP), and never for our first Stealth Bird (the other burn). Only a player with
+  // a face-up Kaiser Colosseum, or Mushroom Man #2 itself, is affected.
   mushroomKept(card, player, cardName) {
     if (this.cpuReviewRules?.mushroom === false) return false;
     const mine = this.query(player, L.MZONE).filter(Boolean),
@@ -3630,6 +3669,13 @@ export class MobileDuel extends DuelEngine {
     ) {
       const race = smart.virusRace(m.available);
       if (race !== null) return { type: R.ANNOUNCE_RACE, races: [race] };
+    }
+    if (
+      m.type === M.ANNOUNCE_ATTRIB &&
+      this.name(this.effect?.code) === "Earthshaker"
+    ) {
+      const picks = earthshakerPick(this, p, L, m.available, m.count);
+      if (picks) return { type: R.ANNOUNCE_ATTRIB, attributes: picks };
     }
     // flag/Discord Nov 30b: Rivalry of Warlords / Gozen Match keep the Type/Attribute worth the most (warlords-policy.js).
     if (
@@ -4510,6 +4556,16 @@ export class MobileDuel extends DuelEngine {
                 smart.attackOpportunity(field))))
         );
       });
+      // flag 316a2e05 (Dec 26): Morphing Jar flips before Cyber Jar, which would destroy it unused.
+      const jarFirst =
+        this.name(m.pos_changes[flip]?.code) === "Cyber Jar"
+          ? m.pos_changes.findIndex(
+              (c) =>
+                this.name(c.code) === "Morphing Jar" &&
+                !visible(this.query(p, L.MZONE)[c.sequence]),
+            )
+          : -1;
+      if (jarFirst >= 0) return idle(I.SELECT_POS_CHANGE, jarFirst);
       if (flip >= 0) return idle(I.SELECT_POS_CHANGE, flip);
       // A monster whose direct attack wins the Duel this turn (Jinzo #7 with the opponent at 400 LP) is Normal Summoned first
       // (云洛, Discord 2026-11-26: it was Set).
@@ -4833,6 +4889,12 @@ export class MobileDuel extends DuelEngine {
                   true,
                 ) &&
                 !piercedAnyway(monster) &&
+                !smart.staysInAttack({
+                  controller: p,
+                  location: L.MZONE,
+                  ...monster,
+                  sequence: c.sequence,
+                }) &&
                 /* Guarded by our back row (Paul McGregor deck review, 2026-11-28). */ !smart.guardedRaider(
                   {
                     controller: p,
@@ -4860,6 +4922,9 @@ export class MobileDuel extends DuelEngine {
                   )) ||
                   (this.name(monster.code) === "Spirit Reaper" &&
                     !smart.reaperDirectReady(monster)) ||
+                  /* flag 1f6de8c2 (Dec 26): with no Battle Phase left, a monster whose ATK was lowered below its DEF (Vorse Raider under Adhesion Trap Hole) waits in Defense. */ (!m.to_bp &&
+                    def(monster) > atk(monster) &&
+                    atk(monster) < (stat(monster).attack ?? 0)) ||
                   (smart.attackBlocked(monster, p) &&
                     def(monster) > atk(monster)) ||
                   /* cpu-decks forum review 2026-12-14 (Aknadin deck, Prunk44): an Attack Position monster that cannot attack this turn goes to Defense when our LP are so low that a 3000-ATK attacker would end the duel through it; Asura Priest (1700) stayed in Attack under their Swords of Revealing Light at 100 LP and a summoned Obelisk the Tormentor took the last 2300. Not when every visible monster of theirs is weaker than its ATK but beats its DEF (the flag Dec 13 Goblin Attack Force rule puts that one in Attack). */ (smart.attackBlocked(

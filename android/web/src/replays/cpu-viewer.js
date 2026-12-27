@@ -4,7 +4,10 @@
 // and the answers the CPU gave (this.decisions), which is how Step back and Restart work: restart and re-apply the answers.
 import { lpText } from "../engine/lp-cap.js";
 import { statText } from "../engine/stat-cap.js";
-import { displayCardText } from "../cards/card-inspection.js";
+import {
+  addedArchetypeLines,
+  displayCardText,
+} from "../cards/card-inspection.js";
 import {
   CPUDeckEditor,
   loadSavedCPUDecks,
@@ -728,7 +731,7 @@ export class CPUViewer {
       this.randomCard?.(this.preview) ||
       this.content.cards.find((c) => c.id === this.preview);
     return card
-      ? `<img src="${this.pic(card.id)}" alt="${esc(card.name)}"><h3>${esc(card.name)}</h3><div class="badges">${typeIcon(card)}${esc(card.type || "")} · ${esc(card.race || "")}${card.attribute ? " · " + esc(card.attribute) : ""}</div>${card.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${card.level}<br>ATK ${card.atk < 0 ? "?" : statText(card.atk)} / DEF ${card.defense < 0 ? "?" : statText(card.defense)}</div>` : ""}${genreIcons(card)}<div class="card-text">${esc(displayCardText(card.desc))}</div>`
+      ? `<img src="${this.pic(card.id)}" alt="${esc(card.name)}"><h3>${esc(card.name)}</h3><div class="badges">${typeIcon(card)}${esc(card.type || "")} · ${esc(card.race || "")}${card.attribute ? " · " + esc(card.attribute) : ""}</div>${card.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${card.level}<br>ATK ${card.atk < 0 ? "?" : statText(card.atk)} / DEF ${card.defense < 0 ? "?" : statText(card.defense)}</div>` : ""}${genreIcons(card)}<div class="card-text">${esc(displayCardText(card.desc))}</div>${addedArchetypeLines(card)}`
       : "<p>Tap any card to inspect it. Both hands and set cards are revealed to you.</p>";
   }
   // One card slot of the board grid; face-down cards stay hidden unless `reveal` is on.

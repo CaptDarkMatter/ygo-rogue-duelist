@@ -1877,6 +1877,7 @@
       "fusion_summon": {"cards": {"type": "filter", "label": "which monsters", "monster": true}},
       "ritual_summon": {"cards": {"type": "filter", "label": "which monsters", "monster": true}},
       "leaves_field": {"cards": {"type": "filter", "label": "which monsters", "monster": true}},
+      "card_moves": {"cards": {"type": "filter", "label": "which cards"}},
       "tributed": {"cards": {"type": "filter", "label": "which monsters", "monster": true}},
       "monster_effect": {"cards": {"type": "filter", "label": "which monsters", "monster": true}},
       "damage_step_end": {"cards": {"type": "filter", "label": "which monsters", "monster": true}},

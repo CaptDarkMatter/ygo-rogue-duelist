@@ -18,6 +18,10 @@ import {
   keepSacrifice,
   SACRIFICE_RELIC,
 } from "../../android/web/src/ai/upkeep-guard.js";
+import {
+  cpuAnswers,
+  PUZZLEBOX,
+} from "../../android/web/src/relics/puzzlebox.js";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -223,6 +227,10 @@ describe("Dec 26 wish shadow relics in the core", () => {
       ...stub,
       query: (side, loc) => (loc === L.SZONE ? [{ code: 3 }] : []),
     };
+    // Relic stress sim 2026-12-26: going to a skipped Battle Phase ended the turn with an empty field.
+    expect(keepSacrifice(stub, idle, { ...end, action: I.TO_BP }).action).toBe(
+      I.SELECT_SPELL_SET,
+    );
     expect(keepSacrifice(held, idle, end)).toBe(end);
     expect(keepSacrifice({ ...stub, aiModifiers: {} }, idle, end)).toBe(end);
   });
@@ -254,5 +262,17 @@ describe("Dec 26 wish shadow relics in the core", () => {
       [opening + 2, DECK - opening - 2],
       [opening, DECK - opening + 10],
     ]).toContainEqual([kept, deck]);
+  });
+
+  // Relic stress sim 2026-12-26: the CPU only took the player's prompts in the player's own turn, so the player still
+  // answered chain prompts in the opponent's turn. The prompt's owner decides, whoever's turn it is.
+  it("Millennium Puzzlebox: the CPU answers every prompt of the player's seat", () => {
+    const run = { artifacts: [PUZZLEBOX] };
+    const chainPrompt = { type: M.SELECT_CHAIN, player: 0 };
+    expect(cpuAnswers(run, chainPrompt, {})).toBe(true);
+    expect(cpuAnswers(run, { ...chainPrompt, player: 1 }, {})).toBe(false);
+    expect(cpuAnswers({ artifacts: [] }, chainPrompt, {})).toBe(false);
+    expect(cpuAnswers(run, chainPrompt, { tag: true })).toBe(false);
+    expect(cpuAnswers(run, null, {})).toBe(false);
   });
 });

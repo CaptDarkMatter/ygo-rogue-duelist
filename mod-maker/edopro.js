@@ -26,7 +26,12 @@ import { game, CARD_TYPES, nextCardId } from "./schemas.js";
 import { writeZip, readZip } from "./lib/mod-zip.js";
 import { addAsset, removeAsset } from "./assets.js";
 import { writeCdb } from "./cdb-writer.js";
-import { cardSetcodes, ownArchetypes, ownArchetypeCode } from "./archetypes.js";
+import {
+  cardSetcodes,
+  gameCardSetcodes,
+  ownArchetypes,
+  ownArchetypeCode,
+} from "./archetypes.js";
 import { folderOf } from "./folders.js";
 import {
   storeAllCardImages,
@@ -228,6 +233,40 @@ export function edoproCard(row) {
       ...(row.alias ? { alias: row.alias } : {}),
     },
   };
+}
+
+// Real cards in the mod that have no archetypes get their official set codes (Makiki Maki on Discord, Dec 26): those of
+// JSON lists that leave them out, and cards added before the Maker kept them. Returns how many cards changed.
+export function giveOfficialArchetypes(cards, edoMap) {
+  let given = 0;
+  for (const card of cards) {
+    const row = edoMap.get(Number(card.id));
+    if (!row?.setcodes?.length || card.data?.setcodes?.length) continue;
+    card.data = {
+      type: row.type,
+      ...(row.alias ? { alias: row.alias } : {}),
+      ...card.data,
+      setcodes: [...row.setcodes],
+    };
+    given++;
+  }
+  return given;
+}
+// The same for the open mod, in the background; EDOPro's list is loaded only when a card may need it.
+export async function fillArchetypesSoon(rerender) {
+  const cards = (project.files["cards/cards.json"]?.add || []).filter(
+    (card) => isRealCard(card.id) && !card.data?.setcodes?.length,
+  );
+  if (!cards.length) return;
+  const edoMap = await edoproCards().catch(() => null),
+    given = edoMap ? giveOfficialArchetypes(cards, edoMap) : 0;
+  if (!given) return;
+  saveSoon();
+  toast(
+    `${given} real card${given === 1 ? " has its" : "s have their"} official archetypes now.`,
+    { level: "ok" },
+  );
+  rerender();
 }
 
 // ---- Pictures (YGOPRODeck, EDOPro) and scripts (EDOPro) --------------------------------------------------------------------------
@@ -1778,12 +1817,15 @@ export async function importCustomCards(files) {
         const official = edoproCard(row);
         card.data = official.data;
         if (official.strings && !card.strings) card.strings = official.strings;
-      }
+      } else giveOfficialArchetypes([card], edoMap);
       // A game card's ID (or none) gets a free ID of this mod's own; its picture and script follow it.
       if (!(card.id > 0) || gameIds.has(card.id)) {
         const old = card.id;
         card.id = nextCardId();
         if (old > 0) moved.set(old, card.id);
+        // A copy of a game card stays in that card's archetypes.
+        if (gameCardSetcodes(old).length && !card.data?.setcodes?.length)
+          card.data = { ...card.data, setcodes: [...gameCardSetcodes(old)] };
       }
       const i = data.add.findIndex((other) => Number(other.id) === card.id);
       if (i >= 0) {

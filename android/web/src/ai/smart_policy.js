@@ -28,6 +28,7 @@ import { coinSpellValue } from "./custom-card-policy.js";
 import { acceptedReplayRules } from "./replay-rules.js";
 import { deckPolicy, GADGETS } from "./deck_policy.js";
 import { cpuHints, hasCpuHints } from "./cpu-hints.js";
+import { activatedThisDuel, deckNotes } from "./deck-notes.js";
 import { STAT_CAP } from "../engine/stat-cap.js";
 import {
   humanRule,
@@ -542,6 +543,15 @@ const TABLE_KINDS = new Set([
 export function relicTableKinds() {
   return TABLE_KINDS;
 }
+// Spells and Traps that only raise our monster's ATK for the battle being fought.
+const BATTLE_BOOSTS = ["Reinforcements", "Rush Recklessly", "Deal of Phantom"];
+const ROBOYAROU_BOOST = 1000;
+// A monster whose text rewards its owner when an opponent's effect discards it.
+const OPPONENT_DISCARD_REWARD =
+  /(?:sent|discarded) from your hand[^.]*by (?:an opponent's|a) card(?: effect)?/i;
+// "Activate this card by targeting 1 ... monster; it cannot be destroyed by battle."
+const LINKED_BATTLE_GUARD =
+  /by targeting 1[^.]*monster[^.]*; it cannot be destroyed by battle/i;
 // The CPU's decision policy. Called by duel.js / mobile.js each time the CPU must choose. Builds a context for one
 // decision of player `p`: `e` is the engine bridge (card queries, LP, turn, phase), `L` the LOCATION_* constants, `prompt` the
 // engine message being answered (or null). Everything below is one big closure over those, and the object returned at the end
@@ -1225,7 +1235,11 @@ export function smartContext(e, p, L, prompt = null) {
     );
   }
   function handLoss(c) {
-    let loss = handLossBase(c) - rejuvenationRefund(c) + costDiscardKeep(c);
+    let loss =
+      handLossBase(c) -
+      rejuvenationRefund(c) +
+      costDiscardKeep(c) +
+      notes.discardLoss(c);
     // review Dec 23b (55ceddf3): one Hand of Nephthys we can still Normal Summon for Sacred Phoenix of Nephthys this turn is
     // kept (Graceful Charity discarded both copies beside two monsters to Tribute).
     if (
@@ -2748,6 +2762,29 @@ export function smartContext(e, p, L, prompt = null) {
     face(c) &&
     !c.is_disabled &&
     (!(data(c).type & TYPE_MONSTER) || effectsEnabled(c.controller ?? p));
+  // The deck builder's notes for eight community decks (deck-notes.js, flags of Dec 26).
+  const notes = deckNotes({
+    e,
+    p,
+    L,
+    q,
+    name,
+    data,
+    atk,
+    face,
+    enabled,
+    race,
+    same,
+    own,
+    enemy,
+    hand,
+    grave,
+    back,
+    theirBack,
+    prompt,
+    fusionReady: () => fusionReady(),
+    removalAffects,
+  });
   // Traps are negated: the Traps No More relic, Jinzo, or Royal Decree.
   const trapNegated =
     [0, 1].some((side) => relic(side, "traps_no_more")) ||
@@ -2847,6 +2884,7 @@ export function smartContext(e, p, L, prompt = null) {
     } = {},
   ) {
     if (!target || target.is_immune) return false;
+    if (notes.wastedRemoval(effectName, target)) return false;
     // Face-down monsters' text is not active or publicly knowable; rely on the
     // engine's live immunity bit for them and evaluate visible text after reveal.
     // Boss Monster (player relic, once per Duel): the first targeting effect on their face-up Level 7+ monster is negated
@@ -3972,11 +4010,23 @@ export function smartContext(e, p, L, prompt = null) {
   function grantedBattleProof(c) {
     return (
       oceanAegis(c) ||
+      guardedByLinkedCard(c) ||
       !!(
         c.location === L.MZONE &&
         data(c).type & TYPE_TRAP &&
         relic(c.controller ?? 1 - p, "cursed_trapbound_idol")
       )
+    );
+  }
+  // flag a00021fa (Dec 26): a face-up Continuous Spell or Trap that targets the monster and says it cannot be destroyed by battle
+  // (Ninjitsu Art of Decoy): three monsters attacked into the Ninja it guarded.
+  function guardedByLinkedCard(c) {
+    if (c.location !== L.MZONE || !e.queriedTargets) return false;
+    return [...back, ...theirBack].some(
+      (card) =>
+        enabled(card) &&
+        LINKED_BATTLE_GUARD.test(e.cards.get(card.code)?.desc || "") &&
+        (e.queriedTargets(card) || []).some((target) => same(target, c)),
     );
   }
   // battleProof(c, attacker, turn): the card cannot be destroyed by that battle (printed text, a few attacker-dependent monsters,
@@ -7987,7 +8037,10 @@ export function smartContext(e, p, L, prompt = null) {
     // flag Dec 1 (Discord): a "pay LP or destroy this card" upkeep is not paid when the card only helps the opponent. Our Mask
     // of Brutality stayed on a monster the player had taken (Snatch Steal), and the CPU paid 1000 LP every Standby Phase for
     // their +1000 ATK. An Equip that boosts the monster it is on is let go once the opponent controls that monster.
-    // Messenger of Peace is always paid (user, 2026-12-01): decks that run it are built around stalling.
+    // Messenger of Peace is always paid (user, 2026-12-01): decks that run it are built around stalling. Only a Blast Magician
+    // that gets its counter from another copy in the hand lets it go (flag f0f5b475, Dec 26).
+    if (name({ code }) === "Messenger of Peace" && notes.dropMessenger())
+      return true;
     const mine = back.filter((x) => x.code === code && face(x));
     if (
       mine.length &&
@@ -10022,6 +10075,8 @@ export function smartContext(e, p, L, prompt = null) {
       text = e.cards.get(c.code)?.desc || "";
     // The game's own custom coin toss Spell: its policy lives in custom-card-policy.js.
     if (c.code === COIN_TOSS_SPELL) return coinSpellValue(e, p, L);
+    const noted = notes.activation(c, chain);
+    if (noted !== undefined) return noted;
     {
       const forumRule = forumDec24BurnActivation(c, cardName, chain);
       if (forumRule !== undefined) return forumRule;
@@ -11448,11 +11503,7 @@ export function smartContext(e, p, L, prompt = null) {
     }
     // Deal of Phantom gives the monster in the battle 100 ATK per monster in our GY: judged like Reinforcements. With no
     // rule it was never activated in 2118 chain windows (all-decks sweep, 2026-11-19).
-    if (
-      ["Reinforcements", "Rush Recklessly", "Deal of Phantom"].includes(
-        cardName,
-      )
-    ) {
+    if (BATTLE_BOOSTS.includes(cardName)) {
       if (
         !chain ||
         !e.attackCard ||
@@ -11494,6 +11545,16 @@ export function smartContext(e, p, L, prompt = null) {
             ? 100 * grave.filter((x) => data(x).type & TYPE_MONSTER).length
             : 700;
       if (bonus <= 0) return -1;
+      // flag 89263e67 (Dec 26): a second Rush Recklessly was stacked on one that had not resolved yet.
+      if (
+        (e.activeChain || []).some(
+          (link) =>
+            link.player === p &&
+            !link.inactive &&
+            BATTLE_BOOSTS.includes(e.name(link.code)),
+        )
+      )
+        return -1;
       return (other &&
         atk(our) <= power(other) &&
         atk(our) + bonus > power(other)) ||
@@ -17185,7 +17246,9 @@ export function smartContext(e, p, L, prompt = null) {
     // duels) while 30 of the 39 losses were deck-outs after turn 40 behind Gravity Bind and Messenger of Peace. It is paid
     // while the LP left (2000 or more) still survive their next attacks and our Deck lasts until it wins.
     if (cardName === "Final Countdown")
+      // Discord Dec 26: a second copy paid 2000 LP again while the first was already counting.
       return !chain &&
+        !activatedThisDuel(e, p, c.code) &&
         e.lp[p] - FINAL_COUNTDOWN_COST >=
           Math.max(FINAL_COUNTDOWN_LP_FLOOR, nextTurnDamage() + 1) &&
         (myDeckOutTurns >= FINAL_COUNTDOWN_OWN_DRAWS ||
@@ -23417,6 +23480,16 @@ export function smartContext(e, p, L, prompt = null) {
     );
   }
   // ATK `attacker` fights with, including the declared-Type bonus of The Hunter with 7 Weapons and Spirit Ryu's +1000 (when a Dragon in hand pays for it).
+  // flag c517a649 (Dec 26): Super Roboyarou gains 1000 ATK during the Damage Step of its battles with a monster.
+  function damageStepBoost(x, other) {
+    return x &&
+      other &&
+      name(x) === "Super Roboyarou" &&
+      enabled(x) &&
+      !e.inDamageStep
+      ? ROBOYAROU_BOOST
+      : 0;
+  }
   function combatPower(attacker, target = null) {
     // cpu-decks forum review Dec 24 (g7, Curator Kanekura): 8-Claws Scorpion attacks a face-down Defense Position monster
     // with 2400 ATK (damage calculation only).
@@ -23428,7 +23501,10 @@ export function smartContext(e, p, L, prompt = null) {
       enabled(attacker)
     )
       return EIGHT_CLAWS_ATTACK;
-    const base = atk(attacker) + (cipherBoost(attacker, target) ? 2000 : 0);
+    const base =
+      atk(attacker) +
+      (cipherBoost(attacker, target) ? 2000 : 0) +
+      damageStepBoost(attacker, target);
     if (
       name(attacker) === "The Hunter with 7 Weapons" &&
       !(attacker.status & STATUS_DISABLED) &&
@@ -23941,6 +24017,13 @@ export function smartContext(e, p, L, prompt = null) {
       !(dmg > 0 && dmg >= e.lp[1 - p]) &&
       combatPower(attacker, target) <=
         (target.position & 1 ? atk(target) : def(target)) + 2000
+    )
+      return HARD_VETO;
+    const hiddenBoost = damageStepBoost(target, attacker);
+    if (
+      hiddenBoost &&
+      target.position & POS_FACEUP_ATTACK &&
+      combatPower(attacker, target) <= atk(target) + hiddenBoost
     )
       return HARD_VETO;
     // Our Spirit on their side comes back to our hand at the End Phase; destroying it throws the card away.
@@ -24763,7 +24846,10 @@ export function smartContext(e, p, L, prompt = null) {
   }
   // Score for picking `cand` when the effect of the card named `effectName` asks for a target or a card to select: higher = pick it first, very negative = never. `info` is optional prompt context (the candidate list, Graveyard flags). Huge function: card-specific rules for each effect first, then generic removal, Tribute and cost rules.
   function targetScore(effectName, cand, info) {
-    const v = targetScoreBase(effectName, cand, info);
+    // The notes' bias also counts for a card no rule scores (null: the caller then falls back to its own order).
+    const base = targetScoreBase(effectName, cand, info),
+      bias = notes.targetBias(effectName, cand),
+      v = bias ? (typeof base === "number" ? base : 0) + bias : base;
     return typeof v === "number" &&
       e.effect &&
       e.effect.player === p &&
@@ -24986,9 +25072,12 @@ export function smartContext(e, p, L, prompt = null) {
       cand.controller !== p &&
       cand.location === L.HAND
     )
-      return data(cand).type & 1
-        ? 5000 + Math.max(0, data(cand).attack || 0)
-        : 1500;
+      // flag 688ae3be (Dec 26): not a monster that Summons itself when our effect discards it (Despair from the Dark).
+      return OPPONENT_DISCARD_REWARD.test(e.cards.get(cand.code)?.desc || "")
+        ? 0
+        : data(cand).type & 1
+          ? 5000 + Math.max(0, data(cand).attack || 0)
+          : 1500;
     if (
       effectName === "Ante" &&
       cand.controller === p &&
@@ -27359,6 +27448,8 @@ export function smartContext(e, p, L, prompt = null) {
     ownLossPick,
     statSources,
     attackLocked,
+    staysInAttack: notes.staysInAttack,
+    reaperSet: notes.reaperSet,
     betterPosition,
     battleProof,
     holdHandForBattle,
@@ -27396,6 +27487,7 @@ export function smartContext(e, p, L, prompt = null) {
     // battleLine) and Set it in Main Phase 2 (Paul McGregor deck review, 2026-11-28).
     setAllowed: (c) =>
       deck.setAllowed(c) &&
+      notes.setAllowed(c) &&
       !(
         name(c) === "Shrink" &&
         e.player === p &&

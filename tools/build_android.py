@@ -2,10 +2,10 @@
 
 Usage: python tools/build_android.py [--sync-only]
 sync() refreshes everything the client loads from android/web (also used by the webapp, tools/build_pwa.py):
-replay-version.js, content.json, campaign-files.json (the Python campaign for Pyodide), card scripts and engine
-data, pictures, language bundles, patch notes, the Draft and collector catalogs and official-build.js. Without
---sync-only, build() then compiles the Java app, packs android/web into the APK, signs it as
-releases/YGO-Rogue-Android.apk (or ANDROID_APK_OUTPUT) and lists the Workers that need a deploy first.
+replay-version.js, content.json, campaign-files.json (the Python campaign for Pyodide) and campaign-pyc.zip (its
+bytecode), card scripts and engine data, pictures, language bundles, patch notes, the Draft and collector catalogs
+and official-build.js. Without --sync-only, build() then compiles the Java app, packs android/web into the APK,
+signs it as releases/YGO-Rogue-Android.apk (or ANDROID_APK_OUTPUT) and lists the Workers that need a deploy first.
 """
 
 import hashlib
@@ -135,8 +135,27 @@ def sync():
             files["data/" + p.name] = p.read_text(encoding="utf8")
     for p in (ROOT / "assets/data/decks").glob("*"):
         files["data/decks/" + p.name] = p.read_text(encoding="utf8")
+    # The same modules precompiled for Pyodide (tools/compile_campaign_pyc.mjs): "game/pyc.key" ties the bytecode zip to
+    # these sources, and python-core.js uses the zip only when its key matches.
+    files["game/pyc.key"] = hashlib.sha256(
+        "\0".join(
+            name + "\0" + text
+            for name, text in sorted(files.items())
+            if name.endswith(".py")
+        ).encode("utf8")
+    ).hexdigest()
     (PUBLIC / "campaign-files.json").write_text(
         json.dumps(files, ensure_ascii=False), encoding="utf8"
+    )
+    subprocess.run(
+        [
+            str(node) if node.exists() else "node",
+            str(ROOT / "tools/compile_campaign_pyc.mjs"),
+            str(PUBLIC / "campaign-files.json"),
+            str(PUBLIC / "campaign-pyc.zip"),
+        ],
+        check=True,
+        cwd=ROOT,
     )
     from cache_tokens import audit
 

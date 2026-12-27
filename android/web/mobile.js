@@ -501,7 +501,7 @@ import {
   showOwnedRelic,
 } from "./src/relics/choice-relics-ui.js";
 import { addChoicePeek, closeChoicePeek } from "./src/relics/choice-peek.js";
-import { cpuPlaysForYou } from "./src/relics/puzzlebox.js";
+import { cpuAnswers, cpuPlaysForYou } from "./src/relics/puzzlebox.js";
 
 import { DraftUI } from "./src/draft/draft-ui.js";
 import {
@@ -754,6 +754,7 @@ import {
   maybeShowNewPatchNotes,
 } from "./src/core/patch-notes.js";
 import { initSurvey150k } from "./src/survey/survey-150k.js";
+import { resetPageZoom } from "./src/platform/page-zoom.js";
 import {
   savedDeckSort,
   savedDeckStatus,
@@ -902,7 +903,11 @@ import {
   splitCounts,
 } from "./src/cards/card-search.js";
 
-import { cardFacts, displayCardText } from "./src/cards/card-inspection.js";
+import {
+  addedArchetypeLines,
+  cardFacts,
+  displayCardText,
+} from "./src/cards/card-inspection.js";
 import {
   effectChoices,
   procedureChoices,
@@ -3717,7 +3722,7 @@ function inspect(id, poolIndex = null) {
   const deckStep = inspectDeck();
   dialog(
     cardInfo.name,
-    `<div class="inspect${deckStep ? " has-deck-step" : ""}"><img src="${image(id)}">${shinyFoil(id, inspectOwner())}${deckStep ? `<span class="inspect-step inspect-deck-actions" data-inspect-deck="${id}" data-pool-index="${poolIndex ?? ""}"></span>` : ""}<div>${cardFacts(cardInfo)}<p class="copy-count"${deckStep ? " hidden" : ""}>${(inspectDeckRun()?.pool || []).filter((x) => x === Number(id)).length} owned · ${(inspectDeckRun()?.selected || []).filter((i) => inspectDeckRun().pool[i] === Number(id)).length} in deck</p>${liveCardDetails(Number(id))}${declaredCardLine()}${mod ? '<p class="badges">Faulty Printer: this copy has modified stats, Type, or Attribute.</p>' : ""}<h4>Effect / card text</h4><p class="inspect-effect" data-no-i18n>${cardTextHtml(displayCardText(cardInfo.desc), content, !!cardLinkSearchKey())}</p>${(screen === "draft" || tagUI?.view?.phase === "draft") && state.run?.artifacts.filter((x) => x === "golden_sleeve").length > (state.run.golden_cards || [state.run.golden_card].filter(Boolean)).length && !(state.run.golden_cards || [state.run.golden_card].filter(Boolean)).includes(Number(id)) && state.run.selected.some((i) => state.run.pool[i] === Number(id)) ? btn("Permanently designate golden card", "golden-card", `data-code="${id}"`) : ""}</div></div>`,
+    `<div class="inspect${deckStep ? " has-deck-step" : ""}"><img src="${image(id)}">${shinyFoil(id, inspectOwner())}${deckStep ? `<span class="inspect-step inspect-deck-actions" data-inspect-deck="${id}" data-pool-index="${poolIndex ?? ""}"></span>` : ""}<div>${cardFacts(cardInfo)}<p class="copy-count"${deckStep ? " hidden" : ""}>${(inspectDeckRun()?.pool || []).filter((x) => x === Number(id)).length} owned · ${(inspectDeckRun()?.selected || []).filter((i) => inspectDeckRun().pool[i] === Number(id)).length} in deck</p>${liveCardDetails(Number(id))}${declaredCardLine()}${mod ? '<p class="badges">Faulty Printer: this copy has modified stats, Type, or Attribute.</p>' : ""}<h4>Effect / card text</h4><p class="inspect-effect" data-no-i18n>${cardTextHtml(displayCardText(cardInfo.desc), content, !!cardLinkSearchKey())}</p>${addedArchetypeLines(cardInfo)}${(screen === "draft" || tagUI?.view?.phase === "draft") && state.run?.artifacts.filter((x) => x === "golden_sleeve").length > (state.run.golden_cards || [state.run.golden_card].filter(Boolean)).length && !(state.run.golden_cards || [state.run.golden_card].filter(Boolean)).includes(Number(id)) && state.run.selected.some((i) => state.run.pool[i] === Number(id)) ? btn("Permanently designate golden card", "golden-card", `data-code="${id}"`) : ""}</div></div>`,
   );
   inspectParent = previous;
   fillInspectDeck();
@@ -4193,7 +4198,7 @@ function previewMarkup() {
 // A card's name, type line, Level, ATK/DEF and text, for the preview beside the field and the revealed cards.
 // note: one more line above the text.
 function cardFactsMarkup(cardInfo, note = "") {
-  return `<h3>${esc(cardInfo.name)}</h3><div class="badges">${cardBadges(cardInfo)}</div>${cardInfo.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${cardInfo.level}<br>ATK ${cardInfo.atk < 0 ? "?" : statText(cardInfo.atk)} / DEF ${cardInfo.defense < 0 ? "?" : statText(cardInfo.defense)}${cardInfo.summoned && (cardInfo.summoned.atk !== cardInfo.atk || cardInfo.summoned.defense !== cardInfo.defense) ? `<br><span class="summoned-stats">${cardInfo.summoned.faceUp ? `Face-up: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}` : `On the field: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}`}</span>` : ""}${cardInfo.activeEffects || ""}</div>` : ""}${genreIcons(cardInfo)}${note}<div class="card-text">${esc(displayCardText(cardInfo.desc))}</div>`;
+  return `<h3>${esc(cardInfo.name)}</h3><div class="badges">${cardBadges(cardInfo)}</div>${cardInfo.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${cardInfo.level}<br>ATK ${cardInfo.atk < 0 ? "?" : statText(cardInfo.atk)} / DEF ${cardInfo.defense < 0 ? "?" : statText(cardInfo.defense)}${cardInfo.summoned && (cardInfo.summoned.atk !== cardInfo.atk || cardInfo.summoned.defense !== cardInfo.defense) ? `<br><span class="summoned-stats">${cardInfo.summoned.faceUp ? `Face-up: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}` : `On the field: ATK ${statText(cardInfo.summoned.atk)} / DEF ${statText(cardInfo.summoned.defense)}`}</span>` : ""}${cardInfo.activeEffects || ""}</div>` : ""}${genreIcons(cardInfo)}${note}<div class="card-text">${esc(displayCardText(cardInfo.desc))}</div>${addedArchetypeLines(cardInfo)}`;
 }
 
 // Relic and Field Spell bonuses apply only on the field, so a monster in hand also shows the stats it would be summoned with.
@@ -4542,6 +4547,7 @@ function closeGame() {
 }
 // Draws the main menu carousel (menu cards, footer, version label, notices).
 function renderTitle() {
+  resetPageZoom();
   void remindReplayUpload(() => screen === "title");
   queueMicrotask(askDualScreens);
   titleMotion?.destroy();
@@ -10447,6 +10453,8 @@ async function startDuel(resume = false, opponent = null) {
     if (resume) engine.visuals = [];
     render();
     await card.close();
+    // The session's first finisher banner finds its styles and letters drawn (perf pass, 2026-12-26).
+    juice.prewarmFinisher();
     if (!resume)
       toast(
         state.run.first_player === 1
@@ -15083,15 +15091,16 @@ function scheduleAI() {
 // Free Duels Tag Duel (free-tag-duel.js): while your CPU partner is your team's active duelist, the CPU answers your
 // side's prompts at the opponents' pace, and respond() takes no answer from you (partnerAnswer marks the partner's own).
 let partnerAnswer = false;
-// Millennium Puzzlebox (puzzlebox.js): in the campaign the CPU answers the player's own prompts the same way.
+// Millennium Puzzlebox (puzzlebox.js): in the campaign the CPU answers the player's own prompts the same way, in both
+// players' turns.
+const puzzleboxContext = () => ({ sandbox, tag: tagUI, lesson });
 const puzzleboxDuel = () =>
-  screen === "duel" &&
-  engine?.player === 0 &&
-  cpuPlaysForYou(state.run, { sandbox, tag: tagUI, lesson });
+  screen === "duel" && cpuPlaysForYou(state.run, puzzleboxContext());
 // Whether the CPU, not the player, answers the player's side's prompt now.
 const partnerHolds = () =>
   (sandbox?.tag && engine?.partnerActs) ||
-  (engine?.pending?.player === 0 && puzzleboxDuel());
+  (screen === "duel" &&
+    cpuAnswers(state.run, engine?.pending, puzzleboxContext()));
 // In a free Tag duel, answers the partner's prompts on a timer; respond() takes no answer from the player meanwhile (partnerAnswer marks the partner's own).
 function schedulePartner() {
   if (screen !== "duel" || !engine?.pending) return;
@@ -15450,7 +15459,7 @@ function showRewardSlots() {
             esc,
             sound: playUISound,
             details: (cardInfo) =>
-              `<div class="deck-inspect"><img src="${image(cardInfo.id)}"><div>${cardFacts(cardInfo)}<h4>Effect / card text</h4><p class="inspect-effect">${esc(displayCardText(cardInfo.desc))}</p></div></div>`,
+              `<div class="deck-inspect"><img src="${image(cardInfo.id)}"><div>${cardFacts(cardInfo)}<h4>Effect / card text</h4><p class="inspect-effect">${esc(displayCardText(cardInfo.desc))}</p>${addedArchetypeLines(cardInfo)}</div></div>`,
           }),
       },
     );
@@ -18414,7 +18423,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
     b.disabled = false;
     b.textContent = `Choose ${c.name}`;
     if (text)
-      text.innerHTML = `${cardFacts(c)}<p class="card-text">${esc(displayCardText(c.desc))}</p>`;
+      text.innerHTML = `${cardFacts(c)}<p class="card-text">${esc(displayCardText(c.desc))}</p>${addedArchetypeLines(c)}`;
     return;
   }
   // Sends the card the player picked for a relic's card choice (to the Tag room or the backend).
@@ -19678,13 +19687,18 @@ async function boot() {
         ? null
         : deviceBackup.syncCheck(loadPlayedSave);
 
-    const [files, meta] = await Promise.all([
+    // campaign-pyc.zip: the same Python precompiled (tools/compile_campaign_pyc.mjs); without it Python compiles the
+    // sources as before.
+    const [files, meta, bytecode] = await Promise.all([
       fetch("campaign-files.json", { cache: "no-store" }).then((response) =>
         response.json(),
       ),
       fetch("content.json", { cache: "no-store" }).then((response) =>
         response.json(),
       ),
+      fetch("campaign-pyc.zip", { cache: "no-store" })
+        .then((response) => (response.ok ? response.arrayBuffer() : null))
+        .catch(() => null),
     ]);
     content = meta;
     attachContent(content, displayCardText);
@@ -19749,6 +19763,7 @@ async function boot() {
 
     // Mods add files in their own folders (/game/mods/<mod>/...); python-core.js makes each nested path's folder first.
     await py.files(files);
+    await py.bytecode(bytecode);
 
     await cloudSyncBeforeLoad(cloudSyncCheck);
     saveOwner.claim(); // Dec 24: an older copy of the game stops saving before this one reads the save
@@ -22631,6 +22646,8 @@ function trackDuelAnimation(owner, promise) {
 }
 
 const VICTORY_HOLD = 800;
+// Time between two "+N coins" pop-ups of the duel (updateCoinMilestones).
+const COIN_POPUP_GAP = 336;
 // Waits for the duel's finishing animations before the victory banners and rewards appear.
 async function finishDuelAnimations(owner) {
   // The PERFECT or overkill finisher has the screen to itself before the victory banners.
@@ -22764,10 +22781,15 @@ async function updateCoinMilestones(silent = false) {
       seen.add(label);
       if (silent || !popups) continue;
 
+      // A finisher's word lands first (juice.finisherSlamEndsAt): pop-ups due during its slam start right after it.
       const now = Date.now(),
-        wait = Math.max(0, animation.nextCoinAt - now),
+        wait = Math.max(
+          0,
+          animation.nextCoinAt - now,
+          juice.finisherSlamEndsAt() - now,
+        ),
         lane = animation.lane++ % 3;
-      animation.nextCoinAt = now + wait + 336;
+      animation.nextCoinAt = now + wait + COIN_POPUP_GAP;
       trackDuelAnimation(
         owner,
         new Promise((resolve) =>
@@ -24030,7 +24052,7 @@ installMouseDetails(
 
     if (index != null) cardInfo = modifiedCard(cardInfo, run, index);
 
-    return `${cardFacts(cardInfo)}<p class="mouse-details-effect">${esc(displayCardText(cardInfo.desc))}</p>`;
+    return `${cardFacts(cardInfo)}<p class="mouse-details-effect">${esc(displayCardText(cardInfo.desc))}</p>${addedArchetypeLines(cardInfo)}`;
   },
   () =>
     !(

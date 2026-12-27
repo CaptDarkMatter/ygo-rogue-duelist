@@ -332,8 +332,10 @@ def noun(piece, many=False):
     """The cards a filter names: "face-up Level 4 or lower WATER Warrior monster(s) with 1500 or less ATK"."""
     if piece.get("names"):
         return _or([f'"{name}"' for name in piece["names"]])
+    monster_only = any(piece.get(name) for name in _MONSTER_ONLY)
+    # only monsters stand in the Monster Zones: "1 card you control" there would also count a Spell
     kind = piece.get("kind") or (
-        "monster" if any(piece.get(name) for name in _MONSTER_ONLY) else "card"
+        "monster" if monster_only or piece.get("zone") == "mzone" else "card"
     )
     words = [
         "face-up" if piece.get("faceup") else "",
