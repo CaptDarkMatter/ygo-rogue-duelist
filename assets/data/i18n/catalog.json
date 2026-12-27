@@ -46108,5 +46108,17 @@
   "en": "\"{0}\" was replaced by a randomized card.",
   "kind": "pattern",
   "ctx": "relic (relics_dec27)"
+ },
+ {
+  "group": "ui",
+  "en": "Legacy Chain Sometimes",
+  "kind": "exact",
+  "ctx": "Settings > Gameplay: Legacy Chain Sometimes"
+ },
+ {
+  "group": "ui",
+  "en": "Chain sometimes goes back to its old rules for when to ask.",
+  "kind": "exact",
+  "ctx": "Settings > Gameplay: Legacy Chain Sometimes"
  }
 ]

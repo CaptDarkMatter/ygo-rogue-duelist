@@ -22,6 +22,7 @@ export const SETTINGS_RESET_KEYS = {
     "holdToRead",
     "sharedMarks",
     "doubleClickPlay",
+    "legacyChainSometimes",
     "fasterAnimations",
     "skipPackAnimations",
     "explainActions",

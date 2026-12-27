@@ -17,6 +17,7 @@ const SAVED_CONTROLS = {
   "[data-hold-read]": "holdToRead",
   "[data-shared-marks]": "sharedMarks",
   "[data-double-play]": "doubleClickPlay",
+  "[data-legacy-chain]": "legacyChainSometimes",
   "[data-faster-animations]": "fasterAnimations",
   "[data-skip-packs]": "skipPackAnimations",
   "[data-explain-actions]": "explainActions",

@@ -66,6 +66,7 @@ function asks(name, window = {}) {
     mode = "sometimes",
     attackers = 1,
     cards = byId,
+    legacy = false,
   } = window;
   const code = byName.get(name).id;
   return chainWindowAllowed(
@@ -81,6 +82,7 @@ function asks(name, window = {}) {
       turnPlayer: turn,
       phase,
       attackers,
+      legacy,
       card: (id) => cards.get(Number(id)),
       script: (id) => scripts[`c${id}.lua`],
     },
@@ -369,5 +371,39 @@ describe("other modes and cards", () => {
     const cards = new Map([[id, patched.cards[0]]]);
     expect(asks("Waboku", { phase: END, cards })).toBe(true);
     expect(asks("Waboku", { phase: END })).toBe(false);
+  });
+});
+
+// Settings › Gameplay › Legacy Chain Sometimes (user, 2026-12-27): the rules as they were up to 0.2.69.
+describe("Legacy Chain Sometimes", () => {
+  const legacy = true;
+
+  it("asks where only the old rules did", () => {
+    const summoned = { turn: ME, phase: MAIN1, timing: Timing.SUMMON };
+    expect(asks("Book of Moon", summoned)).toBe(false);
+    expect(asks("Book of Moon", { ...summoned, legacy })).toBe(true);
+    const standby = { phase: STANDBY, timing: Timing.STANDBY_PHASE };
+    expect(asks("Ring of Destruction", standby)).toBe(false);
+    expect(asks("Ring of Destruction", { ...standby, legacy })).toBe(true);
+  });
+
+  it("keeps the old rules for cards by name", () => {
+    const own = { turn: ME, phase: MAIN1, timing: Timing.SUMMON };
+    expect(asks("Metalmorph", { ...own, legacy })).toBe(false);
+    const attack = { phase: BATTLE, timing: Timing.ATTACK, legacy };
+    expect(asks("Fairy Box", attack)).toBe(true);
+    expect(asks("Fairy Box", { ...attack, timing: Timing.DAMAGE_STEP })).toBe(
+      false,
+    );
+    const end = { timing: Timing.MAIN_END, legacy };
+    expect(asks("Threatening Roar", end)).toBe(true);
+    expect(asks("Threatening Roar", { ...end, attackers: 0 })).toBe(false);
+    expect(asks("A Feint Plan", { ...attack, turn: ME })).toBe(false);
+    expect(asks("Numinous Healer", { legacy })).toBe(true);
+  });
+
+  it("changes nothing on Chain always and No chain", () => {
+    expect(asks("Waboku", { mode: "always", legacy })).toBe(true);
+    expect(asks("Waboku", { mode: "never", legacy })).toBe(false);
   });
 });

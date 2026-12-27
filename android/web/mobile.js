@@ -7954,6 +7954,11 @@ document.addEventListener("change", async (e) => {
   await command("settings", state.settings);
 });
 document.addEventListener("change", async (e) => {
+  if (!e.target.matches("[data-legacy-chain]")) return;
+  state.settings.legacyChainSometimes = e.target.checked;
+  await command("settings", state.settings);
+});
+document.addEventListener("change", async (e) => {
   if (!e.target.matches("[data-deck-columns-auto]")) return;
   const auto = e.target.checked,
     slider = document.getElementById("deck-columns");
@@ -8701,6 +8706,12 @@ function gameplaySettings() {
       "The chat button in Tag, Draft Duels and Ultimate Collector rooms. Off hides it and ignores incoming messages.",
       "data-online-chat-setting",
       state.settings.onlineChat !== false,
+    ) +
+    settingToggle(
+      "Legacy Chain Sometimes",
+      "Chain sometimes goes back to its old rules for when to ask.",
+      "data-legacy-chain",
+      !!state.settings.legacyChainSometimes,
     ) +
     manualResponseWindowSetting() +
     cpuDelaySetting() +
@@ -14864,6 +14875,7 @@ function offerChain(pending) {
         holdOverride ? "always" : chainMode,
         engine?.activeChain,
         {
+          legacy: !!state.settings.legacyChainSometimes,
           turnPlayer: engine?.player,
           phase: engine?.phase,
           attackers:

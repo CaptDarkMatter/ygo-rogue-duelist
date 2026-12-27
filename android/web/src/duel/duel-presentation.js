@@ -11,6 +11,7 @@ import {
   cardWantsWindow,
   chainWindow,
 } from "./chain-moments.js";
+import { legacyCardAnswer } from "./chain-legacy.js";
 import { toss3DMarkup } from "./toss-3d.js";
 import { wheelMarkup } from "./time-wizard-wheel.js";
 export { CHAIN_MOMENTS };
@@ -115,7 +116,8 @@ export function endPhaseHint(script) {
   return false;
 }
 // Should this chain window be shown to the player? mode is the Chain setting: 'always', 'never' or 'sometimes'.
-// Forced windows always show. `context` supplies card(code), script(code), phase, turnPlayer and attackers.
+// Forced windows always show. `context` supplies card(code), script(code), phase, turnPlayer and attackers; its `legacy`
+// is Settings › Gameplay › Legacy Chain Sometimes.
 export function chainWindowAllowed(
   prompt,
   mode,
@@ -149,12 +151,15 @@ export function chainWindowAllowed(
     if (own !== null) return own;
   }
   // Every game card has its own moments (user, 2026-12-27: "give every card its own Chain sometimes setting"). The rules
-  // below read the wording of the cards without them: randomized cards, and cards whose text a mod changed.
+  // below read the wording of the cards without them: randomized cards, cards whose text a mod changed, and every card
+  // with Legacy Chain Sometimes on.
   if (mode === "sometimes" && prompt?.selects?.length) {
-    const wanted = cardWantsWindow(
-      prompt.selects[0],
-      chainWindow(prompt, activeChain, context),
-    );
+    const wanted = context.legacy
+      ? legacyCardAnswer(prompt, activeChain, context)
+      : cardWantsWindow(
+          prompt.selects[0],
+          chainWindow(prompt, activeChain, context),
+        );
     if (wanted !== null) return wanted;
   }
   const selects = prompt?.selects || [];
@@ -296,6 +301,8 @@ export function chainWindowAllowed(
       const card = context.card?.(choice.code),
         type = Number(card?.data?.type || 0);
       // "When a monster(s) is Set" (Shadow of Eyes) is offered only right after a Set (Discord 2026-11-09: it never asked).
+      // Metalmorph follows general response windows rather than text-specific timing.
+      if (card?.name === "Metalmorph") return false;
       if (type & TYPE_TRAP && type & TYPE_CONTINUOUS) return false;
       return /(?:during (?:the |your |your opponent[’']s |either player's |each )?(?:damage step|damage calculation|draw phase|standby phase|end phase|battle phase|main phase(?: [12])?)|(?:when|if) [^.;:]{0,180}(?:summon|declares? an attack|destroyed|sent to the|inflicts?|takes? (?:battle|effect) damage|(?:is|are) set\b))/i.test(
         card?.desc || "",

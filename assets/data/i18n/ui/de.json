@@ -7995,5 +7995,7 @@
  "New effect": "Neuer Effekt",
  "No new effect could be printed for this card. It keeps its effect.": "Für diese Karte konnte kein neuer Effekt gedruckt werden. Sie behält ihren Effekt.",
  "Corrupted Ink:": "Verdorbene Tinte:",
- "\"{0}\" was replaced by a randomized card.": "„{0}“ wurde durch eine zufällig erzeugte Karte ersetzt."
+ "\"{0}\" was replaced by a randomized card.": "„{0}“ wurde durch eine zufällig erzeugte Karte ersetzt.",
+ "Legacy Chain Sometimes": "Manchmal anketten (alt)",
+ "Chain sometimes goes back to its old rules for when to ask.": "„Manchmal anketten“ fragt wieder nach den alten Regeln."
 }
