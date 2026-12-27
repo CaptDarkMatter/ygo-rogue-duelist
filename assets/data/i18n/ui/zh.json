@@ -8051,5 +8051,10 @@
  "Attack Position": "攻击表示",
  "Defense Position": "守备表示",
  "{0} installed.": "已安装 {0}。",
- "Traps can only be Set during your own Main Phase.": "陷阱只能在你自己的主要阶段盖放。"
+ "Traps can only be Set during your own Main Phase.": "陷阱只能在你自己的主要阶段盖放。",
+ "A random curse on you in your next Duel": "下一场决斗中你受到一个随机诅咒",
+ "Gain a random staple": "获得一张随机泛用卡",
+ "Lose all your coins": "失去全部金币",
+ "Start your next Duel with 1 LP": "下一场决斗以1基本分开始",
+ "Multiply by {0}": "乘以{0}"
 }

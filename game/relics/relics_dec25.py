@@ -6,9 +6,9 @@
 - #22 Mass Confusion: during each End Phase every face-up monster changes control to a random player.
 - #26 Kamikaze Attack: a monster that declares an attack is Tributed and burns the opponent for its ATK instead.
 
-campaign_expansion calls the Spin to Win functions after a won Duel (roll_spin, pay_spin, apply_spin, end_run_if_lost),
-when a Duel is set up (opening_hands, start_duel) and in the shop (price_factor, free_reroll); passives.script adds the
-next opponent's curse (duel_script).
+campaign_expansion calls the Spin to Win functions after a won Duel (roll_spin, pay_spin, apply_spin), when a Duel is set
+up (opening_hands, starting_lp, start_duel) and in the shop (price_factor, free_reroll). Reel 3's curse joins run['curses']
+for the next Duel, so every curse rule already applies it.
 """
 
 import random
@@ -141,39 +141,44 @@ def effect(kind: str):
 
 
 # ---- Spin to Win -------------------------------------------------------------------------------------------------------
-# Reel 1 (coins) and Reel 2 (multiplier): (value, weight in %). Small results come up most (user, 2026-12-25): together
-# they pay about 108 coins a win, half the spins 70 or less, about 1 in 50 spins 500 or more, 1,000 at most.
+# Reel 1 (coins) and Reel 2 (multiplier): (value, weight in %). The middle comes up most and the high end a bit less than
+# the low end (user, 2026-12-27): together they pay about 200 coins a win, half the spins 160 or less, about 1 in 18 spins
+# 500 or more, 1,000 at most before a Reel 3 bonus.
 REEL_COINS = (
-    (10, 16),
-    (20, 16),
-    (30, 14),
-    (40, 12),
-    (50, 11),
-    (60, 9),
-    (70, 8),
+    (10, 7),
+    (20, 12),
+    (30, 16),
+    (40, 17),
+    (50, 15),
+    (60, 12),
+    (70, 9),
     (80, 6),
-    (90, 5),
-    (100, 3),
+    (90, 4),
+    (100, 2),
 )
 REEL_MULTIPLIER = (
-    (1, 40),
-    (2, 25),
-    (3, 13),
-    (4, 8),
-    (5, 5),
-    (6, 3),
-    (7, 2),
-    (8, 1.5),
-    (9, 1.5),
-    (10, 1),
+    (1, 9),
+    (2, 15),
+    (3, 18),
+    (4, 18),
+    (5, 14),
+    (6, 10),
+    (7, 6),
+    (8, 4),
+    (9, 4),
+    (10, 2),
 )
+# The starting LP of the Duel after Reel 3's "start your next Duel with 1 LP".
+ONE_LP = 1
 # Reel 3: (effect, value, weight in %). Small effects, good and bad, are common; big ones rare (user, 2026-12-25).
-# bonus: % more of the reel coins; heal/hurt: run LP; shop: next shop's prices in %; curse: a random curse for the next
-# opponent; shiny: a random Deck card turns shiny; reroll: 1 free reroll in the next shop; hand/enemy_hand: 1 more card
-# in that opening hand next Duel; copy: a random Deck card gains a copy in the card pool; lose_coins (flat) and
-# lose_share (% of your coins); relic/lose_relic; lose_run ends the run.
+# bonus: % more of the reel coins; heal/hurt: run LP; shop: next shop's prices in %; curse: a random curse on you for the
+# next Duel (user, 2026-12-27: a bad result); shiny: a random Deck card turns shiny; reroll: 1 free reroll in the next
+# shop; hand/enemy_hand: 1 more card in that opening hand next Duel; copy: a random Deck card gains a copy in the card
+# pool; staple: a very strong staple joins the card pool; lose_coins (flat) and lose_share (% of your coins);
+# relic/lose_relic; the two ultra-bad ones that replaced "lose the run" (user, 2026-12-27): lose_all (every coin) and
+# one_lp (the next Duel starts at 1 LP).
 REEL_EFFECTS = (
-    ("nothing", 0, 11),
+    ("nothing", 0, 9.5),
     ("bonus", 10, 9),
     ("heal", 500, 8),
     ("shop", -10, 6),
@@ -196,49 +201,53 @@ REEL_EFFECTS = (
     ("lose_share", 25, 1.5),
     ("relic", 0, 1.5),
     ("lose_relic", 0, 1.5),
+    ("staple", 0, 1.5),
     ("shop", -30, 1),
     ("shop", 30, 1),
     ("bonus", 100, 0.5),
-    ("lose_run", 0, 0.5),
+    ("lose_all", 0, 0.25),
+    ("one_lp", ONE_LP, 0.25),
 )
 REEL_LINE = "Spin to Win"  # the payout line of the slot coins
 LOST_LINE = "Spin to Win loss"  # the payout line of the coins Reel 3 takes
-LOST_RUN = "The Spin to Win slot machine took your run."
 MIN_RUN_LP = 1  # Reel 3's LP loss never ends the run by itself
-# Curses Reel 3 can give the next opponent: the simple ones whose effect turns around cleanly (passives.py writes the
-# player's versions). Key -> (opponent's rules text, Lua).
-OPPONENT_CURSES = {
-    "frailty": (
-        "Your opponent's monsters lose 200 ATK.",
-        "local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_UPDATE_ATTACK) e:SetTargetRange(0,LOCATION_MZONE) e:SetValue(-200) Duel.RegisterEffect(e,0)",
-    ),
-    "hunger": (
-        "Your opponent's monsters lose 300 DEF.",
-        "local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_UPDATE_DEFENSE) e:SetTargetRange(0,LOCATION_MZONE) e:SetValue(-300) Duel.RegisterEffect(e,0)",
-    ),
-    "brittle": (
-        "Your opponent's monsters lose 100 ATK and 200 DEF.",
-        "local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_UPDATE_ATTACK) e:SetTargetRange(0,LOCATION_MZONE) e:SetValue(-100) Duel.RegisterEffect(e,0)"
-        " local d=e:Clone() d:SetCode(EFFECT_UPDATE_DEFENSE) d:SetValue(-200) Duel.RegisterEffect(d,0)",
-    ),
-    "tax": (
-        "At the end of each of your opponent's turns: They take 200 damage.",
-        "local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_PHASE_START|PHASE_END) e:SetCondition(function() return Duel.GetTurnPlayer()==1 end) e:SetOperation(function() Duel.Damage(1,200,REASON_EFFECT) end) Duel.RegisterEffect(e,0)",
-    ),
-    "spell_jammer": (
-        "Your opponent must pay 300 LP to activate a Spell Card.",
-        "te:IsHasType(EFFECT_TYPE_ACTIVATE) and te:IsActiveType(TYPE_SPELL)",
-    ),
-    "trap_jammer": (
-        "Your opponent must pay 300 LP to activate a Trap Card.",
-        "te:IsHasType(EFFECT_TYPE_ACTIVATE) and te:IsActiveType(TYPE_TRAP)",
-    ),
-    "monster_jammer": (
-        "Your opponent must pay 300 LP to activate a monster effect.",
-        "te:IsActiveType(TYPE_MONSTER)",
-    ),
-}
-JAMMER_COST = 300  # LP the jammed opponent pays per activation
+# The very strong staples Reel 3's "gain a random staple" deals (user, 2026-12-27: "Mirror Force, Harpie's Feather
+# Duster..."), the top of shop_rewards' staple lists.
+STAPLES = (
+    "Pot of Greed",
+    "Graceful Charity",
+    "Raigeki",
+    "Dark Hole",
+    "Heavy Storm",
+    "Harpie's Feather Duster",
+    "Monster Reborn",
+    "Change of Heart",
+    "Snatch Steal",
+    "Delinquent Duo",
+    "Confiscation",
+    "Painful Choice",
+    "Premature Burial",
+    "Mystical Space Typhoon",
+    "Scapegoat",
+    "Brain Control",
+    "Enemy Controller",
+    "Mirror Force",
+    "Torrential Tribute",
+    "Ring of Destruction",
+    "Call of the Haunted",
+    "Magic Cylinder",
+    "Solemn Judgment",
+    "Imperial Order",
+    "Crush Card Virus",
+    "Black Luster Soldier - Envoy of the Beginning",
+    "Chaos Emperor Dragon - Envoy of the End",
+    "Jinzo",
+    "Sangan",
+    "Witch of the Black Forest",
+    "Breaker the Magical Warrior",
+    "Yata-Garasu",
+    "Dark Magician of Chaos",
+)
 
 
 def _weighted(rows, rng: Rng):
@@ -297,7 +306,7 @@ def spin_notes(run: Run) -> dict:
 
 
 def apply_spin(run: Run, rng: Rng, lp_cap: int, can_build: bool) -> None:
-    """After a won Duel is paid: apply Reel 3 (except "lose the run", end_run_if_lost). `lp_cap` is the run's LP limit after
+    """After a won Duel is paid: apply Reel 3. `lp_cap` is the run's LP limit after
     healing; `can_build` is False for decks the player does not build from the card pool (no Deck card changes then).
     What happened is written into run['slot_spin'] for the slot window (card, relic, curse names).
     """
@@ -317,24 +326,43 @@ def apply_spin(run: Run, rng: Rng, lp_cap: int, can_build: bool) -> None:
         run["spin_price"] = value
     elif kind == "reroll":
         run["spin_free_reroll"] = ar.encounter_key(run)
-    elif kind in ("hand", "enemy_hand", "curse"):
+    elif kind in ("hand", "enemy_hand", "curse", "one_lp"):
         _next_duel(run, kind, value, rng)
-    elif kind in ("lose_coins", "lose_share"):
-        _lose_coins(run, value if kind == "lose_coins" else run["gold"] * value // 100)
+    elif kind in ("lose_coins", "lose_share", "lose_all"):
+        _lose_coins(run, _coins_lost(run, kind, value))
     elif kind in ("copy", "shiny"):
         _deck_card(run, kind, rng, can_build)
+    elif kind == "staple" and can_build:
+        _staple(run, rng)
     elif kind in ("relic", "lose_relic"):
         _relic(run, kind, rng)
 
 
 def _next_duel(run: Run, kind: str, value, rng: Rng) -> None:
-    """Reel 3 effects of the next Duel (run['spin_next']): a bigger opening hand for one side, or a curse on the opponent."""
+    """Reel 3 effects of the next Duel (run['spin_next']): a bigger opening hand for one side, a random curse on the
+    player (drawn like a boss curse, so never one that clashes with the run's persistent curses) or a 1 LP start.
+    """
     if kind == "curse":
-        key = rng.choice(sorted(OPPONENT_CURSES))
-        run["spin_next"] = dict(curse=key)
-        run["slot_spin"]["curse"] = key
+        from feedback_update import draw_curses
+
+        drawn = draw_curses(
+            rng, 1, run.get("challenge_level", 0), run.get("persistent_curses", [])
+        )
+        if not drawn:
+            return
+        run["spin_next"] = dict(curse=drawn[0])
+        run["slot_spin"]["curse"] = drawn[0]
     else:
         run["spin_next"] = {kind: value}
+
+
+def _coins_lost(run: Run, kind: str, value: int) -> int:
+    """Coins Reel 3 takes: a flat amount, a share in %, or every coin."""
+    if kind == "lose_coins":
+        return value
+    if kind == "lose_share":
+        return run["gold"] * value // 100
+    return run["gold"]
 
 
 def _lose_coins(run: Run, coins: int) -> None:
@@ -373,6 +401,18 @@ def _deck_card(run: Run, kind: str, rng: Rng, can_build: bool) -> None:
     run["slot_spin"]["card"] = card
 
 
+def _staple(run: Run, rng: Rng) -> None:
+    """A random very strong staple (STAPLES) joins the card pool."""
+    import campaign as g
+
+    cards = [g.BY_NAME[name]["id"] for name in STAPLES if name in g.BY_NAME]
+    if not cards:
+        return
+    card = rng.choice(cards)
+    run["pool"].append(card)
+    run["slot_spin"]["card"] = card
+
+
 def _relic(run: Run, kind: str, rng: Rng) -> None:
     """Gain a random relic the shop could offer, or lose a random owned relic (never a shadow relic)."""
     import campaign as g
@@ -394,19 +434,26 @@ def _relic(run: Run, kind: str, rng: Rng) -> None:
     run["slot_spin"]["relic"] = key
 
 
-def end_run_if_lost(run: Run) -> None:
-    """Reel 3's rarest result: the run ends right after the Duel it won."""
-    spin = run.get("slot_spin") or {}
-    if spin.get("effect") == "lose_run" and run.get("stage") in ("shop", "complete"):
-        run["stage"] = "gameover"
-        run["loss"] = LOST_RUN
-
-
 # ---- the next Duel and the shop ----------------------------------------------------------------------------------------
 def opening_hands(run: Run, hand0: int, hand1: int):
     """Opening hand sizes for the next Duel after Reel 3's "1 more card" results."""
     extra = run.get("spin_next") or {}
     return hand0 + int(extra.get("hand", 0)), hand1 + int(extra.get("enemy_hand", 0))
+
+
+def duel_curses(run: Run, curses: list) -> list:
+    """The next Duel's curses with Reel 3's curse on the player added (for that Duel only: finish_duel clears them)."""
+    from feedback_update import dedupe_curses
+
+    key = (run.get("spin_next") or {}).get("curse")
+    if not key:
+        return curses
+    return dedupe_curses(curses + [key], run.get("challenge_level", 0))
+
+
+def starting_lp(run: Run, lp: int) -> int:
+    """The next Duel's starting LP: 1 after Reel 3's "start your next Duel with 1 LP"."""
+    return ONE_LP if "one_lp" in (run.get("spin_next") or {}) else lp
 
 
 def start_duel(run: Run) -> None:
@@ -430,31 +477,3 @@ def free_reroll(run: Run) -> bool:
 
 def use_free_reroll(run: Run) -> None:
     run.pop("spin_free_reroll", None)
-
-
-def duel_script(run: Run) -> str:
-    """Lua of the next opponent's curse from Reel 3 ('' without one)."""
-    key = (run.get("spin_next") or {}).get("curse")
-    if key not in OPPONENT_CURSES:
-        return ""
-    lua = OPPONENT_CURSES[key][1]
-    if key.endswith("_jammer"):
-        lua = f"""local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_ACTIVATE_COST) e:SetProperty(EFFECT_FLAG_PLAYER_TARGET) e:SetTargetRange(0,1)
-e:SetTarget(function(e,te,tp) return {lua} end) e:SetCost(function(e,te,tp) return Duel.CheckLPCost(tp,{JAMMER_COST}) end) e:SetOperation(function(e,tp) Duel.PayLPCost(tp,{JAMMER_COST}) end) Duel.RegisterEffect(e,0)"""
-    return f"do {lua} end"
-
-
-def modifier_row(run: Run):
-    """The run's modifier list row of the next opponent's curse (challenge_levels.active_modifiers), or None."""
-    key = (run.get("spin_next") or {}).get("curse")
-    if key not in OPPONENT_CURSES:
-        return None
-    from content import CURSES
-
-    return dict(
-        kind="curse",
-        key=key,
-        name=CURSES[key][0],
-        description=OPPONENT_CURSES[key][0],
-        opponent=True,
-    )

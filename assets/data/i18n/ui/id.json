@@ -7976,5 +7976,10 @@
  "Attack Position": "Posisi Attack",
  "Defense Position": "Posisi Defense",
  "{0} installed.": "{0} terpasang.",
- "Traps can only be Set during your own Main Phase.": "Trap hanya dapat di-Set di Main Phase-mu sendiri."
+ "Traps can only be Set during your own Main Phase.": "Trap hanya dapat di-Set di Main Phase-mu sendiri.",
+ "A random curse on you in your next Duel": "Kutukan acak padamu di Duel berikutnya",
+ "Gain a random staple": "Dapat kartu staple acak",
+ "Lose all your coins": "Hilang semua Koinmu",
+ "Start your next Duel with 1 LP": "Mulai Duel berikutnya dengan 1 LP",
+ "Multiply by {0}": "Kalikan {0}"
 }

@@ -8019,5 +8019,10 @@
  "Destroy 1 Spell/Trap on the field": "Destruir 1 Mágica/Trampa en el Campo",
  "Reduce DEF to 0": "Reducir la DEF a 0",
  "Special Summon (\"Megarock Dragon\")": "Invocar de Modo Especial (\"Dragón Megarroca\")",
- "Traps can only be Set during your own Main Phase.": "Las Trampas solo pueden Colocarse durante tu propia Main Phase."
+ "Traps can only be Set during your own Main Phase.": "Las Trampas solo pueden Colocarse durante tu propia Main Phase.",
+ "A random curse on you in your next Duel": "Una maldición al azar sobre ti en tu próximo Duelo",
+ "Gain a random staple": "Gana una carta básica al azar",
+ "Lose all your coins": "Pierde todas tus monedas",
+ "Start your next Duel with 1 LP": "Empieza tu próximo Duelo con 1 LP",
+ "Multiply by {0}": "Multiplica por {0}"
 }

@@ -7997,5 +7997,10 @@
  "Attack Position": "Position d'Attaque",
  "Defense Position": "Position de Défense",
  "{0} installed.": "{0} installé.",
- "Traps can only be Set during your own Main Phase.": "Les Pièges ne peuvent être Posés que pendant votre propre Main Phase."
+ "Traps can only be Set during your own Main Phase.": "Les Pièges ne peuvent être Posés que pendant votre propre Main Phase.",
+ "A random curse on you in your next Duel": "Une malédiction au hasard sur vous au prochain Duel",
+ "Gain a random staple": "Une carte incontournable au hasard gagnée",
+ "Lose all your coins": "Perdez toutes vos pièces",
+ "Start your next Duel with 1 LP": "Commencez votre prochain Duel avec 1 LP",
+ "Multiply by {0}": "Multipliez par {0}"
 }

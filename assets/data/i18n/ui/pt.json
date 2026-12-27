@@ -7994,5 +7994,10 @@
  "Defense Position": "Posição de Defesa",
  "{0} installed.": "{0} instalado.",
  "Breaker": "Breaker",
- "Traps can only be Set during your own Main Phase.": "Armadilhas só podem ser Baixadas durante a sua própria Fase Principal."
+ "Traps can only be Set during your own Main Phase.": "Armadilhas só podem ser Baixadas durante a sua própria Fase Principal.",
+ "A random curse on you in your next Duel": "Uma maldição aleatória em você no próximo Duelo",
+ "Gain a random staple": "Ganhe uma carta essencial aleatória",
+ "Lose all your coins": "Perca todas as suas moedas",
+ "Start your next Duel with 1 LP": "Comece seu próximo Duelo com 1 LP",
+ "Multiply by {0}": "Multiplique por {0}"
 }

@@ -595,11 +595,6 @@ end
     import mod_hooks
 
     lines += mod_hooks.curse_lua(run)
-    # Spin to Win's Reel 3 can curse the next opponent (relics_dec25).
-    import relics_dec25
-
-    if not run.get("mirror_only"):
-        lines.append(relics_dec25.duel_script(run))
     for curse in run.get("curses", []):
         if curse == "frailty":
             stat("EFFECT_UPDATE_ATTACK", -200 * scale)

@@ -7970,5 +7970,10 @@
  "Attack Position": "Saldırı Konumu",
  "Defense Position": "Savunma Konumu",
  "{0} installed.": "{0} yüklendi.",
- "Traps can only be Set during your own Main Phase.": "Tuzaklar yalnızca kendi Ana Aşamanda Kapalı Konabilir."
+ "Traps can only be Set during your own Main Phase.": "Tuzaklar yalnızca kendi Ana Aşamanda Kapalı Konabilir.",
+ "A random curse on you in your next Duel": "Sonraki Düelloda sana rastgele bir lanet",
+ "Gain a random staple": "Rastgele temel kart kazan",
+ "Lose all your coins": "Tüm altınını kaybet",
+ "Start your next Duel with 1 LP": "Sonraki Düelloya 1 LP ile başla",
+ "Multiply by {0}": "{0} ile çarp"
 }

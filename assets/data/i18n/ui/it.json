@@ -7995,5 +7995,10 @@
  "Defense Position": "Posizione di Difesa",
  "{0} installed.": "{0} installata.",
  "Breaker": "Breaker",
- "Traps can only be Set during your own Main Phase.": "Le Trappole possono essere Posizionate solo durante la tua Main Phase."
+ "Traps can only be Set during your own Main Phase.": "Le Trappole possono essere Posizionate solo durante la tua Main Phase.",
+ "A random curse on you in your next Duel": "Una maledizione casuale su di te nel prossimo Duello",
+ "Gain a random staple": "Ottieni una carta staple casuale",
+ "Lose all your coins": "Perdi tutte le monete",
+ "Start your next Duel with 1 LP": "Inizia il prossimo Duello con 1 LP",
+ "Multiply by {0}": "Moltiplica per {0}"
 }

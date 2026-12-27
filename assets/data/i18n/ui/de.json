@@ -7964,5 +7964,10 @@
  "Attack Position": "Angriffsposition",
  "Defense Position": "Verteidigungsposition",
  "{0} installed.": "{0} installiert.",
- "Traps can only be Set during your own Main Phase.": "Fallen können nur in deiner eigenen Main Phase gesetzt werden."
+ "Traps can only be Set during your own Main Phase.": "Fallen können nur in deiner eigenen Main Phase gesetzt werden.",
+ "A random curse on you in your next Duel": "Ein zufälliger Fluch auf dich im nächsten Duell",
+ "Gain a random staple": "Zufällige Staple-Karte erhalten",
+ "Lose all your coins": "Verliere alle Münzen",
+ "Start your next Duel with 1 LP": "Beginne dein nächstes Duell mit 1 LP",
+ "Multiply by {0}": "Mal {0}"
 }

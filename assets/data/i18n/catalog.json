@@ -45922,5 +45922,35 @@
   "en": "Traps can only be Set during your own Main Phase.",
   "kind": "exact",
   "ctx": "Dec 27, why a Trap in the hand cannot be Set now"
+ },
+ {
+  "group": "ui",
+  "en": "A random curse on you in your next Duel",
+  "kind": "exact",
+  "ctx": "Dec 27, Spin to Win slot machine: Reel 3 results and the label under Reel 2"
+ },
+ {
+  "group": "ui",
+  "en": "Gain a random staple",
+  "kind": "exact",
+  "ctx": "Dec 27, Spin to Win slot machine: Reel 3 results and the label under Reel 2"
+ },
+ {
+  "group": "ui",
+  "en": "Lose all your coins",
+  "kind": "exact",
+  "ctx": "Dec 27, Spin to Win slot machine: Reel 3 results and the label under Reel 2"
+ },
+ {
+  "group": "ui",
+  "en": "Start your next Duel with 1 LP",
+  "kind": "exact",
+  "ctx": "Dec 27, Spin to Win slot machine: Reel 3 results and the label under Reel 2"
+ },
+ {
+  "group": "ui",
+  "en": "Multiply by {0}",
+  "kind": "pattern",
+  "ctx": "Dec 27, Spin to Win slot machine: Reel 3 results and the label under Reel 2"
  }
 ]

@@ -8051,5 +8051,10 @@
  "Attack Position": "공격 표시",
  "Defense Position": "수비 표시",
  "{0} installed.": "{0}을(를) 설치했습니다.",
- "Traps can only be Set during your own Main Phase.": "함정은 자신의 메인 페이즈에만 세트할 수 있습니다."
+ "Traps can only be Set during your own Main Phase.": "함정은 자신의 메인 페이즈에만 세트할 수 있습니다.",
+ "A random curse on you in your next Duel": "다음 듀얼에서 나에게 무작위 저주",
+ "Gain a random staple": "무작위 범용 카드 획득",
+ "Lose all your coins": "코인 전부 상실",
+ "Start your next Duel with 1 LP": "다음 듀얼을 LP 1로 시작",
+ "Multiply by {0}": "{0}배"
 }

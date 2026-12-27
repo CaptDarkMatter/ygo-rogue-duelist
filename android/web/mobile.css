@@ -46022,10 +46022,13 @@ small) {
   font-size: 13px;
 }
 
-/* Spin to Win (shadow relic, relics_dec25; user 2026-12-25): the 3-reel slot machine on the victory window
-   (src/rewards/spin-to-win.js). Dark reels with pastel blue frames, never yellow. Each reel shows one face; its strip
-   slides up to the result (the last face), with a transform transition only. */
+/* Spin to Win (shadow relic, relics_dec25): the 3-reel slot machine on the victory window (src/rewards/spin-to-win.js).
+   Each reel has the basic look of the card "7"'s artwork (user, 2026-12-27): a white drum with sun rays between dark
+   rails, red pointer arrows, red "YGO Matrix Book" numbers with a yellow outline. The frame around the reels stays
+   pastel blue. The strips slide with a transform transition; the blur, bump and flash are transform/opacity only. */
 .spin-to-win {
+  --spin-size: 124px;
+  --spin-face: calc(var(--spin-size) * 0.7);
   margin: 0 auto 12px;
   max-width: 460px;
   text-align: center;
@@ -46038,83 +46041,197 @@ small) {
   text-transform: uppercase;
 }
 
-.spin-reels {
-  display: grid;
-  grid-template-columns: 1fr 0.8fr 1.6fr;
-  gap: 6px;
-  padding: 6px;
+@media (max-width: 440px) {
+  .spin-to-win {
+    --spin-size: 96px;
+  }
+}
+@media (max-height: 500px) {
+  .spin-to-win {
+    --spin-size: 84px;
+  }
+  .spin-to-win h3 {
+    margin-bottom: 4px;
+  }
+}
+.spin-slots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
   border: 2px solid #bcdff6;
-  border-radius: 10px;
-  background: #061418;
-  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.8), 0 2px 10px rgba(0, 0, 0, 0.5333333333);
+  border-radius: 12px;
+  background: #0a1820;
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.8666666667), 0 3px 14px rgba(0, 0, 0, 0.6);
 }
 
-.spin-reel {
+/* One slot: dark side rails around the drum, a red arrow at the middle of each rail. */
+.spin-slot {
   position: relative;
-  height: 64px;
+  flex: none;
+  width: var(--spin-size);
+  height: var(--spin-size);
   overflow: hidden;
-  border-radius: 6px;
-  background: linear-gradient(#0b1f26, #12303a 50%, #0b1f26);
+  border-radius: 5px;
+  background: linear-gradient(90deg, #0d1230, #252c5c 6%, #0d1230 12%, transparent 12% 88%, #0d1230 88%, #252c5c 94%, #0d1230);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6666666667);
 }
-.spin-reel::after {
+.spin-slot::before,
+.spin-slot > i {
+  content: "";
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  margin-top: calc(var(--spin-size) * -0.07);
+  border: calc(var(--spin-size) * 0.07) solid transparent;
+}
+.spin-slot::before {
+  left: -2px;
+  border-left-color: #e8382a;
+}
+.spin-slot > i {
+  right: -2px;
+  border-right-color: #e8382a;
+}
+.spin-slot {
+  /* The landing flash. */
+}
+.spin-slot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, #fff, transparent 62%);
+}
+
+/* The white drum with a simple burst of rays and curved shading at the top and bottom. */
+.spin-drum {
+  position: absolute;
+  inset: 0 12%;
+  overflow: hidden;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(239, 191, 63, 0.6) 0 3deg, transparent 3deg 10deg), radial-gradient(ellipse at 50% 50%, #fff 0 35%, #e6e3f4 70%, #b8b2d8);
+  box-shadow: inset 0 calc(var(--spin-size) * 0.14) calc(var(--spin-size) * 0.1) calc(var(--spin-size) * -0.07) #0d123077, inset 0 calc(var(--spin-size) * -0.14) calc(var(--spin-size) * 0.1) calc(var(--spin-size) * -0.07) #0d123077;
+}
+.spin-drum::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(rgba(0, 0, 0, 0.6666666667), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.6666666667));
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.8666666667) 0 18%, transparent 40%);
+}
+
+/* Once Reel 3 lands on a bad result its rays turn grey-blue, on an ultra-bad one dark red. */
+.spin-slot-bad.spin-landed .spin-drum,
+.spin-done .spin-slot-bad .spin-drum {
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(143, 156, 196, 0.6) 0 3deg, transparent 3deg 10deg), radial-gradient(ellipse at 50% 50%, #fff 0 35%, #e6e3f4 70%, #b8b2d8);
+}
+
+.spin-slot-ultra.spin-landed .spin-drum,
+.spin-done .spin-slot-ultra .spin-drum {
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(179, 32, 42, 0.6) 0 3deg, transparent 3deg 10deg), radial-gradient(ellipse at 50% 50%, #fff 0 35%, #ecdfe3 70%, #c7a9b2);
 }
 
 .spin-strip {
+  position: relative;
+  padding-top: calc((var(--spin-size) - var(--spin-face)) / 2);
   will-change: transform;
 }
 
 .spin-go .spin-strip {
-  transform: translateY(-576px);
-  transition: transform var(--spin-ms, 1200ms) cubic-bezier(0.15, 0.75, 0.3, 1);
+  transform: translateY(calc(var(--spin-face) * -9));
+  transition: transform var(--spin-ms, 1200ms) cubic-bezier(0.22, 0.8, 0.3, 1.1);
 }
 
 .spin-done .spin-strip {
-  transform: translateY(-576px);
+  transform: translateY(calc(var(--spin-face) * -9));
 }
 
 .spin-face {
+  position: relative;
   display: flex;
-  height: 64px;
+  height: var(--spin-face);
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 0 4px;
-  color: #eef3f0;
-}
-.spin-face b {
-  font-size: 22px;
-}
-.spin-face small {
-  min-width: 0;
-  font-size: 11px;
-  line-height: 1.15;
-  text-align: left;
+  transition: transform 0.18s, opacity 0.18s;
 }
 
-.spin-done .spin-result {
-  color: #fff;
-  text-shadow: 0 0 8px #bcdff6;
+/* Fake motion blur while a reel is fast: the symbols stretch and fade. */
+.spin-go:not(.spin-slowing) .spin-face {
+  transform: scaleY(1.45);
+  opacity: 0.5;
 }
 
-.spin-icon {
-  flex: none;
-  width: 26px;
-  height: 26px;
+.spin-landed {
+  animation: spin-bump 0.38s ease-out;
+}
+.spin-landed::after {
+  animation: spin-flash 0.5s ease-out;
+}
+
+@keyframes spin-bump {
+  35% {
+    transform: scale(1.12);
+  }
+}
+@keyframes spin-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* The symbols: red numbers with a yellow outline like the card's 7; bad results navy with a pale outline, Nothing grey. */
+.spin-sym {
+  position: relative;
+  color: #e3261d;
+  font: 700 calc(var(--spin-size) * 0.48)/1 "YGO Matrix Book", Georgia, serif;
+  letter-spacing: -0.01em;
+  -webkit-text-stroke: calc(var(--spin-size) * 0.045) #f7c63a;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 #7a0f0c;
+}
+
+.spin-small {
+  font-size: calc(var(--spin-size) * 0.36);
+}
+
+.spin-sym.spin-bad,
+.spin-sym.spin-ultra {
+  color: #1d2a8c;
+  -webkit-text-stroke-color: #c9d3ff;
+  text-shadow: 0 2px 0 #0a0f3a;
+}
+
+.spin-sym.spin-none {
+  color: #8b90a8;
+  -webkit-text-stroke-color: #e6e3f4;
+  text-shadow: none;
+}
+
+/* The Matrix "1" reads like an I: "start at 1 LP" uses a serif 1. */
+.spin-slot-ultra .spin-result .spin-sym {
+  font-family: Georgia, serif;
+}
+
+.spin-pic {
+  position: relative;
+  width: calc(var(--spin-size) * 0.44);
+  height: calc(var(--spin-size) * 0.44);
+  max-width: none;
   object-fit: contain;
+  filter: drop-shadow(0 2px 0 #0d1230aa);
 }
 
-/* A lost relic or lost coins: the icon greyed out and crossed out. */
+/* A lost relic or lost coins: the picture greyed out and crossed out. */
 .spin-lost {
   position: relative;
   display: inline-flex;
 }
-.spin-lost img {
-  filter: grayscale(1) brightness(0.7);
+.spin-lost .spin-pic {
+  filter: grayscale(1) brightness(0.75);
 }
 .spin-lost::after {
   content: "✕";
@@ -46123,75 +46240,181 @@ small) {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #e59aa8;
-  font-size: 24px;
-  font-weight: 700;
+  color: #1d2a8c;
+  font: 700 calc(var(--spin-size) * 0.4)/1 Arial, sans-serif;
+  -webkit-text-stroke: 3px #c9d3ff;
+  paint-order: stroke fill;
 }
 
-/* The other Reel 3 icons are glyphs, so the reels need no new pictures. */
-.spin-glyph {
-  display: inline-flex;
+/* A short caption at the bottom of the drum: "+20%", "25%", "ALL", "LP". */
+.spin-caption {
+  position: absolute;
+  bottom: 12%;
+  inset-inline: 0;
+  color: #1d2a8c;
+  font: 700 calc(var(--spin-size) * 0.13)/1 "YGO Matrix Book", Georgia, serif;
+}
+
+.spin-caption-big {
+  font-size: calc(var(--spin-size) * 0.15);
+  -webkit-text-stroke: 2px #c9d3ff;
+  paint-order: stroke fill;
+}
+
+/* Card results: +1 copy is two stacked cards with a "+", +1 in a hand a fan of three with a "+1" badge (the
+   opponent's in navy), a staple one card with a star. */
+.spin-cards {
+  position: relative;
+  width: calc(var(--spin-size) * 0.5);
+  height: calc(var(--spin-size) * 0.46);
+}
+.spin-cards b {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: flex;
+  width: calc(var(--spin-size) * 0.2);
+  height: calc(var(--spin-size) * 0.29);
+  margin-left: calc(var(--spin-size) * -0.1);
+  box-sizing: border-box;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  background: rgba(188, 223, 246, 0.2);
-  color: #bcdff6;
-  font-size: 16px;
-  font-weight: 700;
+  border: 2px solid #f7c63a;
+  border-radius: 2px;
+  background: linear-gradient(#f04a24, #c8161c);
+  box-shadow: 0 2px 0 #7a0f0c;
+  color: #f7c63a;
+  font: 700 calc(var(--spin-size) * 0.17)/1 "YGO Matrix Book", Georgia, serif;
 }
-.spin-glyph::before {
-  content: "–";
+
+.spin-copy b,
+.spin-staple b {
+  width: calc(var(--spin-size) * 0.26);
+  height: calc(var(--spin-size) * 0.37);
+  margin-left: calc(var(--spin-size) * -0.13);
+  font-size: calc(var(--spin-size) * 0.25);
 }
-.spin-glyph.heal::before {
-  content: "♥";
-  color: #8fd8d2;
+
+.spin-copy b:nth-child(1) {
+  transform: translate(-24%, -14%);
+  opacity: 0.9;
 }
-.spin-glyph.hurt::before {
-  content: "♥";
-  color: #e59aa8;
+
+.spin-copy b:nth-child(2) {
+  transform: translate(22%, 6%);
 }
-.spin-glyph.shiny::before {
-  content: "✦";
+
+.spin-staple b {
+  color: #ffe27a;
 }
-.spin-glyph.reroll::before {
-  content: "↻";
+
+.spin-fan b {
+  transform-origin: 50% 230%;
 }
-.spin-glyph.card::before {
-  content: "❐";
+.spin-fan b:nth-child(1) {
+  transform: rotate(-20deg);
 }
-.spin-glyph {
-  /* +1 card in an opening hand: yours teal, the opponent's pink (emoji hands are missing on some phones). */
+.spin-fan b:nth-child(3) {
+  transform: rotate(20deg);
 }
-.spin-glyph.hand::before, .spin-glyph.enemy-hand::before {
-  content: "+1";
-  font-size: 13px;
+
+.spin-badge {
+  position: absolute;
+  top: -12%;
+  right: -14%;
+  color: #e3261d;
+  font: 700 calc(var(--spin-size) * 0.2)/1 "YGO Matrix Book", Georgia, serif;
+  -webkit-text-stroke: calc(var(--spin-size) * 0.03) #f7c63a;
+  paint-order: stroke fill;
 }
-.spin-glyph.hand {
-  color: #8fd8d2;
+
+.spin-foe b {
+  border-color: #c9d3ff;
+  background: linear-gradient(#2c3ba8, #1d2a8c);
+  box-shadow: 0 2px 0 #0a0f3a;
+  color: #c9d3ff;
 }
-.spin-glyph.enemy-hand {
-  background: rgba(229, 154, 168, 0.2);
-  color: #e59aa8;
+.spin-foe .spin-badge {
+  color: #1d2a8c;
+  -webkit-text-stroke-color: #c9d3ff;
 }
-.spin-glyph.shop-cheaper::before {
-  content: "%";
-  color: #8fd8d2;
+
+/* Under the reels: a label per reel as it lands, then the sum and what Reel 3 picked. */
+.spin-labels {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 5px;
 }
-.spin-glyph.shop-dearer::before {
-  content: "%";
-  color: #e59aa8;
+.spin-labels span {
+  width: var(--spin-size);
+  color: #eef3f0;
+  font-size: 12px;
+  line-height: 1.15;
+  opacity: 0;
 }
-.spin-glyph.skull::before {
-  content: "☠";
-  color: #e59aa8;
+.spin-labels .spin-on {
+  animation: spin-rise 0.3s ease-out both;
+}
+
+.spin-done .spin-labels span {
+  opacity: 1;
+}
+
+.spin-sum {
+  margin: 4px 0 0;
+  color: #fff;
+  font-size: 15px;
+  opacity: 0;
+}
+.spin-sum img {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+}
+
+.spin-done .spin-sum {
+  animation: spin-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
 .spin-detail {
-  margin: 6px 0 0;
+  margin: 2px 0 0;
   color: #bcdff6;
   font-size: 13px;
+  opacity: 0;
 }
 
+.spin-done .spin-detail {
+  animation: spin-rise 0.35s ease-out both;
+}
+
+@keyframes spin-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes spin-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin-done .spin-sum,
+  .spin-done .spin-detail {
+    animation: none;
+    opacity: 1;
+  }
+}
 /* ==== Controls shared by several screens (Dec 26) ====
    .main-action: the one button most players want on a screen, filled in the theme's accent with dark text.
    .hold-button: works only when held, a bar fills behind its text (src/ui/hold-button.js).

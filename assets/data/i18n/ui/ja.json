@@ -8055,5 +8055,10 @@
  "Add to hand?": "手札に加えますか？",
  "Equip 1 Union monster to an appropriate monster": "ユニオンモンスター1体を適切なモンスターに装備する",
  "Reduce DEF to 0": "守備力を0にする",
- "Traps can only be Set during your own Main Phase.": "罠は自分のメインフェイズにしかセットできません。"
+ "Traps can only be Set during your own Main Phase.": "罠は自分のメインフェイズにしかセットできません。",
+ "A random curse on you in your next Duel": "次のデュエルで自分にランダムな呪い",
+ "Gain a random staple": "ランダムな汎用カード1枚獲得",
+ "Lose all your coins": "コインをすべて失う",
+ "Start your next Duel with 1 LP": "次のデュエルをLP1で開始",
+ "Multiply by {0}": "{0}倍"
 }
