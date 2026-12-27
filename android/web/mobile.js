@@ -18468,7 +18468,15 @@ async function action(a, el = { dataset: {} }, silent = false) {
     b.dataset.code = c.id;
     b.disabled = false;
     b.textContent = b.dataset.label || `Choose ${c.name}`;
-    if (text)
+    // Reprint Order's window is laid out like the Card Picker, so its chosen card is drawn the same way (art beside text).
+    if (text && modal.querySelector(".reprint-pick")) {
+      text.innerHTML = cardPickChosen(c, {
+        image,
+        facts: pickedFacts(c),
+        text: displayCardText(c.desc),
+      });
+      text.scrollTop = 0;
+    } else if (text)
       text.innerHTML = `${cardFacts(c)}<p class="card-text">${esc(displayCardText(c.desc))}</p>${addedArchetypeLines(c)}`;
     return;
   }
