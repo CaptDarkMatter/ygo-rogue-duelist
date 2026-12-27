@@ -19,6 +19,7 @@ import {
   patchLanguage as patchLanguageFile,
   modCards,
   officialCardExtras,
+  relicTranslations,
 } from "./mod-merge.js";
 // Shadow Betting's standalone app (idle-bets-standalone.js isStandalone) never loads mods. Checked here without importing
 // that module, which pulls in cloud code that tests run without a browser cannot load.
