@@ -795,7 +795,11 @@ configureChat({
   },
 });
 
-import { COLLECTOR_MENU_CARD } from "./src/collector/collector-roster.js";
+import {
+  COLLECTOR_MENU_CARD,
+  COLLECTOR_SEASON_OPEN,
+  SEASON_CLOSED_TEXT,
+} from "./src/collector/collector-roster.js";
 
 import {
   collectorIntroduction,
@@ -17057,9 +17061,10 @@ async function action(a, el = { dataset: {} }, silent = false) {
     await openCollector(true);
     return;
   }
-  // Opens the Ultimate Collector duel lobby.
+  // Opens the Ultimate Collector duel lobby; between seasons it only says when the mode comes back.
   if (a === "collector") {
-    await openCollector();
+    if (COLLECTOR_SEASON_OPEN) await openCollector();
+    else dialog("Ultimate Collector", `<p>${esc(SEASON_CLOSED_TEXT)}</p>`);
     return;
   }
   if (tagUI) {

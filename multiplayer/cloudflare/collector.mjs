@@ -55,6 +55,10 @@ import {
   relicRound,
   PICK_TIME_GRACE,
 } from "../../android/web/src/collector/collector-rules.js";
+import {
+  COLLECTOR_SEASON_OPEN,
+  SEASON_CLOSED_TEXT,
+} from "../../android/web/src/collector/collector-roster.js";
 import cards from "./collector-cards.json" with { type: "json" };
 import {
   isDuelAdmin,
@@ -68,6 +72,8 @@ import {
   ROOM_AWAY_HIDE,
 } from "./registry.mjs";
 import { DROP_GRACE } from "./hub.mjs";
+// Ultimate Collector requests refused between seasons (collector-roster.js COLLECTOR_SEASON_OPEN).
+const SEASON_CLOSED_OPS = new Set(["register", "host", "join"]);
 const DRAFT_RELIC_KEYS = new Set(DRAFT_RELICS);
 // Draft relics whose "When acquired, add ... to your card pool" happens at the Draft Screen pick (draftOp 'pick').
 // Since 2026-12-21 (user: "rework to 'from your deck' but also make it add 1 metalmorph to your collection") the relics that
@@ -271,6 +277,8 @@ export class CollectorRegistry {
     this.validate = validateDeck;
     this.ctx = ctx;
     this.env = env;
+    // Tests, and a season opened before a client update, set the Worker variable COLLECTOR_SEASON to "open".
+    this.seasonOpen = COLLECTOR_SEASON_OPEN || env?.COLLECTOR_SEASON === "open";
     this.tail = Promise.resolve();
     // In memory only: liveAt = room code -> time of its last player hub connect (a late 'away' report older than it is
     // ignored); cache / timingCache = the stored text of each row, so persist() writes only rows that changed.
@@ -852,6 +860,10 @@ export class CollectorRegistry {
       const v = JSON.parse(raw),
         op = new URL(request.url).pathname.split("/").pop();
       this.expire();
+      // Between Ultimate Collector seasons nobody signs up or opens a room, whatever version asks; the leaderboard and the
+      // fallen duelists stay readable, and rooms already playing finish.
+      if (!this.draftMode && !this.seasonOpen && SEASON_CLOSED_OPS.has(op))
+        throw Error(SEASON_CLOSED_TEXT);
       let p = this.data.players[v.id];
       // Room list (user, 2026-11-26; built 2026-11-27): listed rooms still waiting for players, on the asker's version and
       // connection type only. Answered from memory with no player check and nothing stored.

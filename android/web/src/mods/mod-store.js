@@ -128,7 +128,8 @@ const byOrder = (a, b) => a.order - b.order || a.installedAt - b.installedAt;
 // was kept under the number while the Mods window, which reads ids back from the page as text, asked for "1013":
 // Remove, Turn off, Trust and Options found nothing and the mod stayed ("removed it 1000 times and it still shows",
 // Discord, Dec 13). Ids are text from now on (mod-format.js checkManifest); these find the ones stored before.
-async function keysOf(id, names = ["meta", "mods"]) {
+// Every key in these stores, without reading a record. Also mod-recovery.js: whether a removal takes every installed mod.
+export async function storedKeys(names = ["meta", "mods"]) {
   const lists = await run(
     "readonly",
     (s) =>
@@ -137,15 +138,16 @@ async function keysOf(id, names = ["meta", "mods"]) {
       ),
     names,
   );
-  // One mod record by id (undefined when not installed).
-  const want = String(id);
   return [
     ...new Set(
-      (lists || [])
-        .flatMap((keys) => (Array.isArray(keys) ? keys : []))
-        .filter((k) => String(k) === want),
+      (lists || []).flatMap((keys) => (Array.isArray(keys) ? keys : [])),
     ),
   ];
+}
+// The keys one mod is stored under (none when it is not installed).
+async function keysOf(id, names = ["meta", "mods"]) {
+  const want = String(id);
+  return (await storedKeys(names)).filter((k) => String(k) === want);
 }
 const storedKey = async (id, names) =>
   (await keysOf(id, names).catch(() => []))[0] ?? id;

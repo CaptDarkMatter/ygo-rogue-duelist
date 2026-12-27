@@ -46111,6 +46111,18 @@
  },
  {
   "group": "ui",
+  "en": "Season 0 of Ultimate Collector has ended. The next season starts in a future update.",
+  "kind": "exact",
+  "ctx": "collector-roster.js"
+ },
+ {
+  "group": "ui",
+  "en": "Season 0 has ended. The next season comes in a future update.",
+  "kind": "exact",
+  "ctx": "collector-roster.js"
+ },
+ {
+  "group": "ui",
   "en": "Legacy Chain Sometimes",
   "kind": "exact",
   "ctx": "Settings > Gameplay: Legacy Chain Sometimes"
