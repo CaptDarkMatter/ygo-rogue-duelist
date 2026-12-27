@@ -232,6 +232,9 @@ const TAG_DECK_SORTS = [
 ];
 // The scrolling deck area (see the note above).
 const tagDeckArea = (root) => root?.querySelector(".tag-deck-scroll");
+// Search key of the trade screen's card search (TheLarvi, Discord Dec 25; user, 2026-12-27): names, effect text and the
+// usual search-window filters, on top of the filter tabs. Cleared for each new trade.
+const TRADE_SEARCH = "tag-trade";
 // The trade grid scrolls in .tag-deck-scroll itself, which the deck scrollers skip, so a tap sent it to the top
 // (Mugen101, Discord 2026-11-08). Every redraw keeps its place; a filter change starts at the top.
 const tradeScroller = (root) =>
@@ -1884,6 +1887,7 @@ export class TagUI {
       this.tradeFilter = "All";
       this.tradeSide = "mine";
       this.tradeRequests = new Set(trade.requested || []);
+      clearSearch(TRADE_SEARCH);
     }
 
     const sent = trade.sent[view.seat],
@@ -1949,18 +1953,22 @@ export class TagUI {
         ];
     if (!filters.some(([filterKey]) => filterKey === this.tradeFilter))
       this.tradeFilter = "All";
-    const filtered = rows.filter(({ id, i }) =>
-      this.tradeFilter === "Selected"
-        ? this.tradeSelection.has(i)
-        : this.tradeFilter === "Requested"
-          ? theirs
-            ? this.tradeRequests.has(i)
-            : asked.has(i)
-          : this.tradeFilter === "Deck"
-            ? partnerDeck.has(i)
-            : this.tradeFilter === "All" ||
-              lookup(id)?.data.type &
-                ({ Monster: 1, Spell: 2, Trap: 4 }[this.tradeFilter] || 0),
+    const searched = (id) =>
+      !searches[TRADE_SEARCH] || matchesSearch(lookup(id), TRADE_SEARCH);
+    const filtered = rows.filter(
+      ({ id, i }) =>
+        searched(id) &&
+        (this.tradeFilter === "Selected"
+          ? this.tradeSelection.has(i)
+          : this.tradeFilter === "Requested"
+            ? theirs
+              ? this.tradeRequests.has(i)
+              : asked.has(i)
+            : this.tradeFilter === "Deck"
+              ? partnerDeck.has(i)
+              : this.tradeFilter === "All" ||
+                lookup(id)?.data.type &
+                  ({ Monster: 1, Spell: 2, Trap: 4 }[this.tradeFilter] || 0)),
     );
     const requested = '<small class="trade-requested">Requested</small>';
     // A trade tile: the partner's cards can be requested, this player's own are offered (or inspected once received).
@@ -2002,10 +2010,29 @@ export class TagUI {
               )
               .join("")}</div>`
           : ""
-      }${!received ? `<div class="draft-tabs">${filters.map(([filterKey, label]) => button(label, "trade-filter", `data-filter="${filterKey}" class="${this.tradeFilter === filterKey ? "active" : ""}"`)).join("")}</div>` : ""}<div class="scroll draft-scroll tag-deck-scroll"><div class="trade-cards cardgrid">${(received ? rows : filtered).map(tile).join("") || "<p>No cards " + (received ? "received." : "match this filter.") + "</p>"}</div></div><footer class="tag-lock-in"><span>${received ? "Cards belong to you now" : theirs ? this.tradeRequests.size + " cards requested" : this.tradeSelection.size + " cards selected to send"}</span>${controls}${waiting ? "<small>Waiting for connection. Your trade is saved.</small>" : ""}</footer>`,
+      }${!received ? `<div class="draft-tabs">${filters.map(([filterKey, label]) => button(label, "trade-filter", `data-filter="${filterKey}" class="${this.tradeFilter === filterKey ? "active" : ""}"`)).join("")}${deckSearchButtons(TRADE_SEARCH, false)}</div>` : ""}<div class="scroll draft-scroll tag-deck-scroll"><div class="trade-cards cardgrid">${(received ? rows : filtered).map(tile).join("") || "<p>No cards " + (received ? "received." : "match this filter.") + "</p>"}</div></div><footer class="tag-lock-in"><span>${received ? "Cards belong to you now" : theirs ? this.tradeRequests.size + " cards requested" : this.tradeSelection.size + " cards selected to send"}</span>${controls}${waiting ? "<small>Waiting for connection. Your trade is saved.</small>" : ""}</footer>`,
       "",
       "tag-trade",
     );
+    this.wireTradeSearch(rows.map(({ id }) => lookup(id)).filter(Boolean));
+  }
+
+  // The trade screen's search button opens the shared search window over the cards on this side; × clears it.
+  wireTradeSearch(cards) {
+    const search = this.root.querySelector(
+      `[data-effect-search="${TRADE_SEARCH}"]`,
+    );
+    if (search)
+      search.onclick = () =>
+        openSearch(TRADE_SEARCH, cards, () => this.render());
+    const clear = this.root.querySelector(
+      `[data-effect-search-clear="${TRADE_SEARCH}"]`,
+    );
+    if (clear)
+      clear.onclick = () => {
+        clearSearch(TRADE_SEARCH);
+        this.render();
+      };
   }
 
   // All [data-tag] button actions (a very long switch; the action name is the data-tag value).

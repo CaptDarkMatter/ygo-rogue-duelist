@@ -24,6 +24,7 @@ from collections import Counter
 import archetype_relics
 import card_rarity
 import mod_hooks
+import pack_prices
 import relic_affinity
 import shop_rewards
 import single_prices
@@ -2745,14 +2746,10 @@ def install(g) -> None:
             if random_only
             else weighted_packs(run, options, min(count, len(options)), rng)
         ):
+            stocked = pack_prices.stock(PACK_BY_ID.get(pid), rng)
+            stocked["price"] = pack_price(run, pid, stocked["price"])
             run["shop"].append(
-                dict(
-                    kind="pack",
-                    id=pid,
-                    price=pack_price(run, pid),
-                    sold=False,
-                    opponent_pack=False,
-                )
+                dict(kind="pack", id=pid, **stocked, sold=False, opponent_pack=False)
             )
         settle_lp_refunds(run)
         return bool(options)
@@ -2816,19 +2813,20 @@ def install(g) -> None:
             weights.pop(i)
         return out
 
-    def pack_price(run: Run, pid=None):
-        """A booster pack's coin price under the relics owned now (same steps as restock: discount, then ar.price)."""
+    def pack_price(run: Run, pid=None, base=None):
+        """A booster pack's coin price under the relics owned now (same steps as restock: discount, then ar.price).
+        `base` is the price before discounts the shop rolled for it (pack_prices.py); without one, the pack's list price.
+        """
         import mod_shop
 
+        if base is None:
+            base = mod_shop.pack_price(PACK_BY_ID.get(pid))
         return ar.price(
             run,
             "pack",
             max(
                 1,
-                round(
-                    mod_shop.pack_price(PACK_BY_ID.get(pid))
-                    * max(0, 1 - amount(run, "discount") / 100)
-                ),
+                round(base * max(0, 1 - amount(run, "discount") / 100)),
             ),
         )
 
@@ -3296,7 +3294,7 @@ def install(g) -> None:
             dict(
                 kind="pack",
                 id=p,
-                price=mod_shop.pack_price(PACK_BY_ID.get(p)),
+                **pack_prices.stock(PACK_BY_ID.get(p), rng),
                 sold=False,
                 opponent_pack=(n < len(tied_ids)),
             )
@@ -3766,7 +3764,7 @@ def install(g) -> None:
                 and (_mod_changed or id(_it) not in _old_stock)
             ):
                 _it.pop("lp_refund", None)
-                _it["price"] = pack_price(run, _it.get("id"))
+                _it["price"] = pack_price(run, _it.get("id"), _it.get("base_price"))
         # Blood Toll: a new refund relic (Golden Receipt) lowers the LP price of the packs in stock, one fused away raises it.
         settle_lp_refunds(run)
         # Choice relics wait for the player's pick; Relic Picker and Card Picker are used up by it.
