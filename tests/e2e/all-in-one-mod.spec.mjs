@@ -39,7 +39,7 @@ async function clickIfShown(page, name, wait = 4000) {
 
 // Prompts that can come up while the game starts, in any order and only sometimes: preloading and cloud save in a fresh
 // browser (startup-choice.js), in English and French. "Start with mods?" (mod-loader.js) is answered by its first button,
-// "Start modded", whatever its wording in the language being tested.
+// "Start modded", whatever its wording in the language being tested (French puts a space before the "?").
 const STARTUP_PROMPTS =
   /^(Start sooner|Not now|Commencer plus tôt|Pas maintenant)$/;
 const PROMPT_POLL = 1000;
@@ -50,7 +50,7 @@ async function reachMainMenu(page, menuButton) {
   const prompt = page.getByRole("button", { name: STARTUP_PROMPTS }).or(
     page
       .getByRole("dialog")
-      .filter({ has: page.getByRole("heading", { name: /mods\?$/ }) })
+      .filter({ has: page.getByRole("heading", { name: /mods\s?\?$/ }) })
       .getByRole("button")
       .first(),
   );

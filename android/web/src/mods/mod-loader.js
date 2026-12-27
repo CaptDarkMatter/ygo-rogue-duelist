@@ -9,7 +9,7 @@
 // Imported by mobile.js and the screens and mod-*.js modules that ask about the loaded mods (modsInfo, modFiles,
 // modAssetURL ...).
 import { listMods, getMod, updateMod } from "./mod-store.js";
-import { readableError } from "./mod-storage.js";
+import { durableMark, readableError } from "./mod-storage.js";
 import { loadOrder, readJSON, looksOnly } from "./mod-format.js";
 import {
   patchCampaign as patchCampaignFiles,
@@ -74,49 +74,11 @@ export const modsReleased = () =>
 // means that start crashed, so the mods are skipped once.
 const BOOTING = "ygo-mods-booting",
   params = new URLSearchParams(globalThis.location?.search || "");
-// The start mark is kept in IndexedDB as well (Dec 14). The browser writes localStorage to disk a few seconds late, so a
-// start that ran the browser out of memory lost the mark with it, and the next start crashed again. A Windows app
-// crash-log (Discord, Dec 14, a large mod): "BrowserProcessExited ... 0xE0000008" (out of memory) 11 times in
-// 10 minutes. An IndexedDB write is on disk once it completes. Each call answers within 3 seconds; null when it can't.
-const BOOT_DB = "ygo-mods-boot";
-function bootMark(mode, act) {
-  return Promise.race([
-    new Promise((resolve) => {
-      try {
-        const req = globalThis.indexedDB.open(BOOT_DB, 1);
-        req.onupgradeneeded = () => req.result.createObjectStore("mark");
-        req.onerror = req.onblocked = () => resolve(null);
-        req.onsuccess = () => {
-          const db = req.result;
-          try {
-            const tx = db.transaction(
-                "mark",
-                mode,
-                mode === "readwrite" ? { durability: "strict" } : undefined,
-              ),
-              r = act(tx.objectStore("mark"));
-            tx.oncomplete = () => {
-              db.close();
-              resolve(r?.result ?? null);
-            };
-            tx.onerror = tx.onabort = () => {
-              db.close();
-              resolve(null);
-            };
-          } catch {
-            db.close();
-            resolve(null);
-          }
-        };
-      } catch {
-        resolve(null);
-      }
-    }),
-    new Promise((resolve) => setTimeout(() => resolve(null), 3000)),
-  ]);
-}
+// The start mark is kept in IndexedDB as well (Dec 14): the browser writes localStorage to disk a few seconds late, so a
+// start that ran the browser out of memory lost the mark with it, and the next start crashed again (mod-storage.js
+// durableMark).
 const startMarked = () =>
-  bootMark("readonly", (s) => s.get("booting")).then(Boolean);
+  durableMark("readonly", (s) => s.get("booting")).then(Boolean);
 // Only a start that found a mark or set one clears it in IndexedDB: a start without mods opens nothing.
 let marked = false;
 const markStart = () => {
@@ -124,7 +86,7 @@ const markStart = () => {
   try {
     localStorage.setItem(BOOTING, String(Date.now()));
   } catch {}
-  return bootMark("readwrite", (s) => s.put(Date.now(), "booting"));
+  return durableMark("readwrite", (s) => s.put(Date.now(), "booting"));
 };
 const clearStart = () => {
   try {
@@ -132,7 +94,7 @@ const clearStart = () => {
   } catch {}
   if (!marked) return Promise.resolve(null);
   marked = false;
-  return bootMark("readwrite", (s) => s.delete("booting"));
+  return durableMark("readwrite", (s) => s.delete("booting"));
 };
 // Mod pictures and sounds: path -> blob: URL, made the first time the path is asked for (a large mod has thousands).
 class LazyURLs extends Map {

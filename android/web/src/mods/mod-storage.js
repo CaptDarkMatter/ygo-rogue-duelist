@@ -59,3 +59,48 @@ export function dropModDatabase(name) {
     }
   });
 }
+
+// Marks that must outlive a browser that runs out of memory: the crashed-start mark (mod-loader.js, Dec 14) and the count
+// of starts a mod removal stopped (mod-recovery.js, Dec 27). The browser writes localStorage to disk a few seconds late,
+// so a start that ran it out of memory within those seconds lost the mark, and every start after it crashed the same way
+// (Windows app crash-logs: "BrowserProcessExited ... 0xE0000008", out of memory, every few seconds). An IndexedDB write
+// with strict durability is on disk once it completes. act(store) gets the "mark" store and returns its request; each
+// call resolves that request's result within MARK_LIMIT, or null when it cannot.
+const BOOT_DB = "ygo-mods-boot";
+const MARK_LIMIT = 3000;
+export function durableMark(mode, act) {
+  return Promise.race([
+    new Promise((resolve) => {
+      try {
+        const req = globalThis.indexedDB.open(BOOT_DB, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("mark");
+        req.onerror = req.onblocked = () => resolve(null);
+        req.onsuccess = () => {
+          const db = req.result;
+          try {
+            const tx = db.transaction(
+                "mark",
+                mode,
+                mode === "readwrite" ? { durability: "strict" } : undefined,
+              ),
+              r = act(tx.objectStore("mark"));
+            tx.oncomplete = () => {
+              db.close();
+              resolve(r?.result ?? null);
+            };
+            tx.onerror = tx.onabort = () => {
+              db.close();
+              resolve(null);
+            };
+          } catch {
+            db.close();
+            resolve(null);
+          }
+        };
+      } catch {
+        resolve(null);
+      }
+    }),
+    new Promise((resolve) => setTimeout(() => resolve(null), MARK_LIMIT)),
+  ]);
+}
