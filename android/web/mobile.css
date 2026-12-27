@@ -21770,7 +21770,10 @@ button.navigation-icon-button > .navigation-icon {
 }
 
 /* Color-shift repeated boss-curse symbols so each curse is easier to pick out. A .curse-tint tile (the 150K poll's
-   curse picks) uses the same colours as the curse's .curse-icon. */
+   curse picks) uses the same colours as the curse's .curse-icon. run-card.js CURSE_TINTS keeps the same values.
+   The Jammers wear their card type's frame colour (Dec 27, item 20: the Trap Jammer read as a monster): sepia()
+   first turns the red-and-purple icon one colour, so Trap Jammer is Trap magenta and Monster Jammer Effect Monster
+   orange, with no pink left on it. */
 .curse-icon.curse-hunger img,
 .curse-tint.curse-hunger img {
   filter: hue-rotate(72deg) saturate(1.25);
@@ -21813,12 +21816,12 @@ button.navigation-icon-button > .navigation-icon {
 
 .curse-icon.curse-trap_jammer img,
 .curse-tint.curse-trap_jammer img {
-  filter: hue-rotate(240deg) saturate(1.25);
+  filter: sepia(1) hue-rotate(290deg) saturate(3);
 }
 
 .curse-icon.curse-monster_jammer img,
 .curse-tint.curse-monster_jammer img {
-  filter: hue-rotate(40deg) saturate(1.25);
+  filter: sepia(1) hue-rotate(-20deg) saturate(2.5);
 }
 
 .curse-icon.curse-hand_limiter img,
