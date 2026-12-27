@@ -7979,5 +7979,10 @@
  "Remove all mods": "Tüm modları kaldır",
  "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "Açık: {0}. \"Modsuz başlat\" yalnızca bu sefer modsuz oynatır; sonraki başlatmada açık kalırlar.",
  "Remove all mods gives you the game without any mod, even if a mod is broken.": "\"Tüm modları kaldır\", bir mod bozuk olsa bile oyunu modsuz hâline döndürür.",
- "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "Yüklü tüm modlar bu cihazdan kaldırılır. Oyun kendi dosyalarıyla başlar. Kayıtların kalır. Bu geri alınamaz: bir modu tekrar oynamak için yeniden yükle."
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "Yüklü tüm modlar bu cihazdan kaldırılır. Oyun kendi dosyalarıyla başlar. Kayıtların kalır. Bu geri alınamaz: bir modu tekrar oynamak için yeniden yükle.",
+ "A random curse on you in your next Duel": "Sonraki Düelloda sana rastgele bir lanet",
+ "Gain a random staple": "Rastgele temel kart kazan",
+ "Lose all your coins": "Tüm altınını kaybet",
+ "Start your next Duel with 1 LP": "Sonraki Düelloya 1 LP ile başla",
+ "Multiply by {0}": "{0} ile çarp"
 }

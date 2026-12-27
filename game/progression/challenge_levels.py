@@ -183,12 +183,6 @@ def active_modifiers(run: Run):
                     + (" Applies " + str(count) + " times." if count > 1 else ""),
                 )
             )
-    # Spin to Win's curse on the next opponent (relics_dec25).
-    import relics_dec25
-
-    opponent_curse = relics_dec25.modifier_row(run)
-    if opponent_curse:
-        rows.append(opponent_curse)
     for level in range(1, min(top(), run.get("challenge_level", 0)) + 1):
         rows.append(
             dict(

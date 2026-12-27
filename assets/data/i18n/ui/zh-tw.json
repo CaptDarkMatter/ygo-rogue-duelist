@@ -8080,5 +8080,10 @@
  "Remove all mods": "移除所有模組",
  "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "已啟用：{0}。「不啟用模組啟動」只在這次不使用模組；下次啟動時仍會啟用。",
  "Remove all mods gives you the game without any mod, even if a mod is broken.": "「移除所有模組」會讓遊戲恢復到沒有模組的狀態，即使某個模組已損壞。",
- "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "所有已安裝的模組都會從此裝置中移除。遊戲將使用自帶檔案啟動。你的存檔會保留。此操作無法復原：想再玩某個模組，請重新安裝。"
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "所有已安裝的模組都會從此裝置中移除。遊戲將使用自帶檔案啟動。你的存檔會保留。此操作無法復原：想再玩某個模組，請重新安裝。",
+ "A random curse on you in your next Duel": "下一場決鬥中你受到一個隨機詛咒",
+ "Gain a random staple": "獲得一張隨機泛用卡",
+ "Lose all your coins": "失去全部金幣",
+ "Start your next Duel with 1 LP": "下一場決鬥以1基本分開始",
+ "Multiply by {0}": "乘以{0}"
 }

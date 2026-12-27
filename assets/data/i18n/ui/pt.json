@@ -8003,5 +8003,10 @@
  "Remove all mods": "Remover todos os mods",
  "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "Ativos: {0}. \"Iniciar sem mods\" joga só desta vez sem mods; eles continuam ativos no próximo início.",
  "Remove all mods gives you the game without any mod, even if a mod is broken.": "\"Remover todos os mods\" devolve o jogo sem nenhum mod, mesmo que um mod esteja quebrado.",
- "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "Todos os mods instalados são removidos deste dispositivo. O jogo inicia com os próprios arquivos. Seus saves continuam. Isto não pode ser desfeito: para jogar um mod de novo, instale-o novamente."
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "Todos os mods instalados são removidos deste dispositivo. O jogo inicia com os próprios arquivos. Seus saves continuam. Isto não pode ser desfeito: para jogar um mod de novo, instale-o novamente.",
+ "A random curse on you in your next Duel": "Uma maldição aleatória em você no próximo Duelo",
+ "Gain a random staple": "Ganhe uma carta essencial aleatória",
+ "Lose all your coins": "Perca todas as suas moedas",
+ "Start your next Duel with 1 LP": "Comece seu próximo Duelo com 1 LP",
+ "Multiply by {0}": "Multiplique por {0}"
 }

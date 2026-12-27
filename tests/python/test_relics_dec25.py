@@ -9,10 +9,10 @@ import campaign as g
 import campaign_expansion  # noqa: F401  (adds new_run and the run rules to campaign)
 import challenge_levels
 import draft_relics
-import passives
 import pytest
 import relics_dec25 as spin
 import storage
+from content import CURSES
 
 DECK_SIZE = 40
 
@@ -73,7 +73,7 @@ def test_the_four_shadow_relics_are_offered():
     assert spin.SPIN in draft_relics.NOT_IN_DUEL
 
 
-def test_reel_weights_add_up_and_pay_about_100_coins():
+def test_reel_weights_add_up_and_pay_about_200_coins():
     for reel in (spin.REEL_COINS, spin.REEL_MULTIPLIER, spin.REEL_EFFECTS):
         assert sum(row[-1] for row in reel) == pytest.approx(100)
     rng = random.Random(4)
@@ -82,7 +82,7 @@ def test_reel_weights_add_up_and_pay_about_100_coins():
         r = {"artifacts": [spin.SPIN]}
         spin.roll_spin(r, rng)
         total += spin.spin_coins(r)
-    assert 90 < total / 20_000 < 130
+    assert 185 < total / 20_000 < 220
 
 
 def test_slot_coins_replace_the_duel_feats(run):
@@ -135,9 +135,29 @@ def test_coins_lost_never_go_below_zero(run):
     assert run["gold"] >= 0 and run["last_rewards"].get("Spin to Win loss", 0) <= 0
 
 
-def test_lose_the_run(run):
-    win(run, random.Random(13), ("lose_run", 0))
-    assert run["stage"] == "gameover" and run["loss"] == spin.LOST_RUN
+def test_lose_all_coins(run):
+    run["gold"] = 1000
+    win(run, random.Random(13), ("lose_all", 0))
+    assert run["gold"] == 0 and run["stage"] == "shop"
+
+
+def test_next_duel_starts_at_1_lp(run):
+    rng = random.Random(19)
+    win(run, rng, ("one_lp", spin.ONE_LP))
+    g.routes(run, rng)
+    run["opponent"] = run["routes"][0]
+    g.prepare_duel(run, rng)
+    assert run["duel"]["lp"] == spin.ONE_LP
+    script = (g.RUNTIME / "puzzles/shadow-run.lua").read_text(encoding="utf8")
+    assert f"Debug.SetPlayerInfo(0,{spin.ONE_LP}," in script
+
+
+def test_staple_joins_the_card_pool(run):
+    before = len(run["pool"])
+    win(run, random.Random(20), ("staple", 0))
+    card = run["slot_spin"]["card"]
+    assert run["pool"][before:].count(card) >= 1
+    assert g.BY_ID[card]["name"] in spin.STAPLES
 
 
 def test_relic_gained_and_lost(run):
@@ -158,13 +178,16 @@ def test_card_copy_and_shiny(run):
     assert run["slot_spin"]["card"] in storage.profile()["shiny_cards"]
 
 
-def test_next_opponent_curse_and_hands(run):
+def test_next_duel_curse_on_the_player_and_hands(run):
     rng = random.Random(18)
     win(run, rng, ("curse", 0))
     key = run["slot_spin"]["curse"]
-    assert key in spin.OPPONENT_CURSES
-    assert spin.duel_script(run) in passives.script(run, telemetry=False)
+    assert key in CURSES
+    g.routes(run, rng)
+    run["opponent"] = run["routes"][0]
+    g.prepare_duel(run, rng)
+    assert key in run["duel_curses"]
     rows = challenge_levels.active_modifiers(run)
-    assert any(row.get("opponent") and row["key"] == key for row in rows)
+    assert any(row["kind"] == "curse" and row.get("key") == key for row in rows)
     win(run, rng, ("enemy_hand", 1))
     assert spin.opening_hands(run, 5, 5) == (5, 6)

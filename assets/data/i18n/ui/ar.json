@@ -7993,5 +7993,10 @@
  "Remove all mods": "إزالة كل التعديلات",
  "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "مفعّلة: {0}. «ابدأ بدون تعديلات» يلعب هذه المرة فقط بدون تعديلات؛ وتبقى مفعّلة في البدء التالي.",
  "Remove all mods gives you the game without any mod, even if a mod is broken.": "«إزالة كل التعديلات» تعيد لك اللعبة بدون أي تعديل، حتى لو كان أحد التعديلات معطوبًا.",
- "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "تُزال كل التعديلات المثبتة من هذا الجهاز. تبدأ اللعبة من ملفاتها الأصلية. تبقى بيانات الحفظ. لا يمكن التراجع عن ذلك: للعب بتعديل مرة أخرى، ثبّته من جديد."
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "تُزال كل التعديلات المثبتة من هذا الجهاز. تبدأ اللعبة من ملفاتها الأصلية. تبقى بيانات الحفظ. لا يمكن التراجع عن ذلك: للعب بتعديل مرة أخرى، ثبّته من جديد.",
+ "A random curse on you in your next Duel": "لعنة عشوائية عليك في مبارزتك التالية",
+ "Gain a random staple": "اكسب بطاقة أساسية عشوائية",
+ "Lose all your coins": "اخسر كل عملاتك",
+ "Start your next Duel with 1 LP": "ابدأ مبارزتك التالية بنقطة حياة واحدة",
+ "Multiply by {0}": "اضرب في {0}"
 }

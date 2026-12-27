@@ -1628,6 +1628,8 @@ def install(g) -> None:
             import mod_events
 
             run["curses"] = mod_events.boss_curses(run, run["curses"])
+        # Spin to Win's Reel 3 curse on the player, for this Duel only (relics_dec25).
+        run["curses"] = relics_dec25.duel_curses(run, run["curses"])
         challenge_levels.suppress(run)
         # Every curse active in this duel, for the run card; finish_duel clears run['curses'] before the timeline is written.
         # Protection Charm lifts one curse for this duel only; persistent curses return with the next one.
@@ -1925,8 +1927,9 @@ def install(g) -> None:
         lp, enemy_lp, hand0, hand1 = mod_hooks.duel_setup(
             run, lp, enemy_lp, hand0, hand1, rng
         )
-        # Spin to Win's Reel 3: 1 more card in one opening hand; the shop's price change ends with the shop.
+        # Spin to Win's Reel 3: 1 more card in one opening hand, a 1 LP start; the shop's price change ends with the shop.
         hand0, hand1 = relics_dec25.opening_hands(run, hand0, hand1)
+        lp = request["lp"] = relics_dec25.starting_lp(run, lp)
         relics_dec25.start_duel(run)
         # The duel is set up as an EDOPro puzzle script: Debug.SetPlayerInfo(player, LP, starting hand size, cards drawn per
         # turn) and Debug.AddCard(code, owner, controller, location, sequence, position). MR1 = Master Rule 1 rules.
@@ -2544,7 +2547,6 @@ def install(g) -> None:
                 or run.get("secret_challenge")
                 else "shop"
             )
-            relics_dec25.end_run_if_lost(run)  # Spin to Win's "lose the run"
             # A run timeline's next duel stop may heal (or take) LP before it ("heal"; run_timeline.stop_heal).
             if run["stage"] == "shop" and not run.get("encore_active"):
                 healed = run_timeline.stop_heal(run)
