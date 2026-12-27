@@ -136,6 +136,11 @@ BERSERK_LABEL = (
 # attack can still declare one, the relic's second attack included, and none from Main Phase 1 while one could attack.
 BERSERK_MUST_ATTACK = "do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_MUST_ATTACK) e:SetTargetRange(LOCATION_MZONE,0) Duel.RegisterEffect(e,0) end"
 BERSERK_ATTACK = f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_EXTRA_ATTACK) e:SetLabel({BERSERK_LABEL}) e:SetTargetRange(LOCATION_MZONE,0) e:SetTarget(function(e,c) return c:IsFaceup() end) e:SetValue(function(e,c) local n=0 for _,x in ipairs({{c:GetCardEffect(EFFECT_EXTRA_ATTACK)}}) do if x~=e and x:GetLabel()~={BERSERK_LABEL} then local v=x:GetValue() if type(v)=='function' then v=v(x,c) end if type(v)=='number' and v>n then n=v end end end return n+1 end) Duel.RegisterEffect(e,0) end"""
+# Gray Wing's own second attack needs a monster with no extra attack yet. The Pact's does not count there: the card could not
+# be activated at all, and the Pact's attack is on top of the monster's own (flag 9b4070b6, 2026-12-27).
+BERSERK_NOT_COUNTED = f"""do local count=Card.GetEffectCount
+Card.GetEffectCount=function(c,code,...) local n=count(c,code,...) if code~=EFFECT_EXTRA_ATTACK or n==0 then return n end
+ for _,x in ipairs({{c:GetCardEffect(EFFECT_EXTRA_ATTACK)}}) do if x:GetLabel()=={BERSERK_LABEL} then n=n-1 end end return math.max(n,0) end end"""
 
 # Infinite Cards (Discord, 2026-11-25): "There is no limit to the hand size of each player." Every relic, shadow relic and
 # curse hand limit is written here, and none applies while a face-up Infinite Cards whose effect is not negated is on
@@ -515,6 +520,7 @@ Duel.RegisterEffect(e,0) end"""
         out.extend(
             [
                 BERSERK_ATTACK,
+                BERSERK_NOT_COUNTED,
                 BERSERK_MUST_ATTACK,
                 player_rule("EFFECT_CANNOT_EP", "1"),
                 player_rule("EFFECT_CANNOT_MSET", "1"),

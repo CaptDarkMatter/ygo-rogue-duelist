@@ -90,6 +90,21 @@ const RELIC_POOL_CARDS = {
   machine_kings_coating: named("Metalmorph"),
   level_up_chain: named("Level Up!"),
   gadget_gadget: named("Stronghold the Moving Fortress"),
+  // "When you acquire this relic: Add 1 …" and the relics that do nothing without their card, as in solo runs
+  // (relics_dec24.CARD_GIFTS): Draft gave no The Sanctuary in the Sky (Discord 2026-12-27).
+  all_for_one_terrorking: named("Terrorking Archfiend"),
+  toon_premiere: named("Toon World"),
+  toon_kingdom: named("Toon World"),
+  pyramid_of_lightning: named("Pyramid of Light"),
+  chimera_sphinx: named("Pyramid of Light"),
+  harpies_call: named("Harpie Lady"),
+  harpie_nest: named("Harpie Lady"),
+  herald_of_heaven: named("The Sanctuary in the Sky"),
+  sanctuary_hymn: named("The Sanctuary in the Sky"),
+  blessing_of_mars: named("The Sanctuary in the Sky"),
+  heavenly_court: named("The Sanctuary in the Sky"),
+  agents_of_heaven: named("The Sanctuary in the Sky"),
+  sealed_fate: named("Destiny Board"),
 };
 // Room tool support: true for game versions 0.2.37 and later, which understand admin events (see room-admin.js).
 const adminClients = (version) => {

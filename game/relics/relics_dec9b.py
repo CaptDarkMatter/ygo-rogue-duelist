@@ -429,6 +429,19 @@ local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table'
  c:RegisterEffect(s){finish} end"""
 
 
+# Lua for a relic's own Ritual Summon of c with the monsters in mg: `payable` says whether they can pay for it, `pay` asks for
+# the Tributes. With no free Monster Zone a monster on the field is asked for first, so the Tributes always make room:
+# hand-only Tributes made the summon fail, and Millennium Puzzlebox tried it again without end (flag 2021d4ff, 2026-12-27).
+RITUAL_PAYMENT = """local function full(tp) return Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 end
+local function payable(tp,mg,c) return (not full(tp) or mg:IsExists(Card.IsLocation,1,nil,LOCATION_MZONE)) and mg:CheckWithSumGreater(Card.GetRitualLevel,c:GetLevel(),c) end
+local function ask(tp,mg,level,c) Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE) return mg:SelectWithSumGreater(tp,Card.GetRitualLevel,level,c) end
+local function pay(tp,mg,c) if not full(tp) then return ask(tp,mg,c:GetLevel(),c) end
+ Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE) local sg=mg:FilterSelect(tp,Card.IsLocation,1,1,nil,LOCATION_MZONE) if not sg or #sg==0 then return nil end
+ local first=sg:GetFirst() local worth=first:GetRitualLevel(c) local left=c:GetLevel()-math.max(worth&0xffff,worth>>16) if left<=0 then return sg end
+ local rest=mg:Filter(function(m) return m~=first end,nil) local more=ask(tp,rest,left,c) if not more or #more==0 then return nil end
+ sg:Merge(more) return sg end"""
+
+
 def silent_rite(once: bool = True):
     """A Ritual Summon procedure on each Ritual Monster in your hand (Fusion Time's method), once per turn. Unbound Rite uses
     it with no limit (once=False)."""
@@ -440,13 +453,12 @@ def silent_rite(once: bool = True):
     )
     out = f"""do local used=-1
 local function mats(tp,c) return Duel.GetRitualMaterial(tp):Filter(function(m) return m~=c and m:IsCanBeRitualMaterial(c) end,nil) end
+{RITUAL_PAYMENT}
 {start}
  local e=Effect.CreateEffect(c) e:SetType(EFFECT_TYPE_FIELD) e:SetCode(EFFECT_SPSUMMON_PROC) e:SetProperty(EFFECT_FLAG_UNCOPYABLE) e:SetRange(LOCATION_HAND) e:SetValue(SUMMON_TYPE_RITUAL)
- e:SetCondition(function(e,c) if c==nil then return true end if used==Duel.GetTurnCount() then return false end local tp=c:GetControler() local mg=mats(tp,c)
-  return (Duel.GetLocationCount(tp,LOCATION_MZONE)>0 or mg:IsExists(Card.IsLocation,1,nil,LOCATION_MZONE)) and mg:CheckWithSumGreater(Card.GetRitualLevel,c:GetLevel(),c) end)
- e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c) local mg=mats(tp,c) if chk==0 then return mg:CheckWithSumGreater(Card.GetRitualLevel,c:GetLevel(),c) end
-  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE) local sg=mg:SelectWithSumGreater(tp,Card.GetRitualLevel,c:GetLevel(),c)
-  if not sg or #sg==0 or (Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 and not sg:IsExists(Card.IsLocation,1,nil,LOCATION_MZONE)) then return false end
+ e:SetCondition(function(e,c) if c==nil then return true end if used==Duel.GetTurnCount() then return false end local tp=c:GetControler() return payable(tp,mats(tp,c),c) end)
+ e:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,c) local mg=mats(tp,c) if chk==0 then return payable(tp,mg,c) end
+  local sg=pay(tp,mg,c) if not sg or #sg==0 then return false end
   sg:KeepAlive() e:SetLabelObject(sg) return true end)
  e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c) local sg=e:GetLabelObject() if not sg then return end e:SetLabelObject(nil) used=Duel.GetTurnCount() --[[relic-hint]]
   c:SetMaterial(sg) Duel.ReleaseRitualMaterial(sg) sg:DeleteGroup() end)
@@ -508,18 +520,15 @@ def rite_vault_summon() -> str:
     Ritual Summon it. RITE_VAULTS / RITE_ON_STORE are Thousand-Hand Rite's: its vault checks, and the calls it makes for each
     card it puts aside. `rp==0` is the owner (the mirrored copy flips it), IsControler(0) too.
     """
-    return """do
+    return "do\n" + RITUAL_PAYMENT + """
 local function waiting(c) for _,f in ipairs(RITE_VAULTS or {}) do if f(c) then return true end end return false end
 local function mats(tp,c) return Duel.GetRitualMaterial(tp):Filter(function(m) return m~=c and m:IsCanBeRitualMaterial(c) end,nil) end
-local function ready(e,tp,c) if not waiting(c) or not c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_RITUAL,tp,false,true) then return false end local mg=mats(tp,c)
- return (Duel.GetLocationCount(tp,LOCATION_MZONE)>0 or mg:IsExists(Card.IsLocation,1,nil,LOCATION_MZONE)) and mg:CheckWithSumGreater(Card.GetRitualLevel,c:GetLevel(),c) end
+local function ready(e,tp,c) if not waiting(c) or not c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_RITUAL,tp,false,true) then return false end return payable(tp,mats(tp,c),c) end
 local function add(t) if not t:IsControler(0) then return end
  local x=Effect.CreateEffect(t) x:SetDescription(1171) x:SetCategory(CATEGORY_SPECIAL_SUMMON) x:SetType(EFFECT_TYPE_IGNITION) x:SetProperty(EFFECT_FLAG_UNCOPYABLE)
  x:SetCondition(function(e) return waiting(e:GetHandler()) end)
  x:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) local c=e:GetHandler() if chk==0 then return ready(e,tp,c) end Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,c,1,0,0) end)
- x:SetOperation(function(e,tp) local c=e:GetHandler() if not ready(e,tp,c) then return end local mg=mats(tp,c)
-  Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_RELEASE) local sg=mg:SelectWithSumGreater(tp,Card.GetRitualLevel,c:GetLevel(),c)
-  if not sg or #sg==0 or (Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 and not sg:IsExists(Card.IsLocation,1,nil,LOCATION_MZONE)) then return end
+ x:SetOperation(function(e,tp) local c=e:GetHandler() if not ready(e,tp,c) then return end local sg=pay(tp,mats(tp,c),c) if not sg or #sg==0 then return end
   --[[relic-hint]] c:SetMaterial(sg) Duel.ReleaseRitualMaterial(sg) Duel.BreakEffect()
   if Duel.SpecialSummon(c,SUMMON_TYPE_RITUAL,tp,tp,false,true,POS_FACEUP)>0 then c:CompleteProcedure() end end)
  Duel.RegisterEffect(x,0) end
