@@ -8085,5 +8085,7 @@
  "Gain a random staple": "獲得一張隨機泛用卡",
  "Lose all your coins": "失去全部金幣",
  "Start your next Duel with 1 LP": "下一場決鬥以1基本分開始",
- "Multiply by {0}": "乘以{0}"
+ "Multiply by {0}": "乘以{0}",
+ "Your choice: {0}": "你的選擇：{0}",
+ "Favourite pack of every character": "所有角色收藏的卡包"
 }

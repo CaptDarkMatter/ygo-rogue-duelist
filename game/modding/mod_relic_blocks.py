@@ -2819,8 +2819,16 @@ def check(effects: list):
                 )
             wrong_moment = action_keys & (CAMPAIGN_ACTIONS | set(PASSIVE_ACTIONS))
             if wrong_moment:
+                # Val on Discord, Dec 27: "gain_coins" and "that moment" said neither which block nor which moment.
+                block = next(b for b in effect["do"] if b["k"] in wrong_moment)
+                advice = (
+                    'use a "when" block from outside the duel (after you win or lose a duel, when you get this relic, '
+                    "when a shop opens)"
+                    if block["k"] in CAMPAIGN_ACTIONS
+                    else 'take the "when" block away: it then always applies'
+                )
                 raise ValueError(
-                    f'"{sorted(wrong_moment)[0]}" does not work at that moment'
+                    f'"{_part_text(block, "do")}" does not work with "{_part_text(effect["when"], "when")}": {advice}'
                 )
 
 

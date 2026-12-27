@@ -198,6 +198,10 @@
   background: linear-gradient(#2b76ab, #26638f);
   color: #ffffff;
 }
+.pack-fav-toggle.everyones[aria-pressed="true"] {
+  border-color: #d9c6f5;
+  background: linear-gradient(#7a5bb0, #65489a);
+}
 .collection-empty {
   grid-column: 1/-1;
   color: #9fb8c1;

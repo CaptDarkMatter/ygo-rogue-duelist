@@ -8069,5 +8069,7 @@
  "Gain a random staple": "ランダムな汎用カード1枚獲得",
  "Lose all your coins": "コインをすべて失う",
  "Start your next Duel with 1 LP": "次のデュエルをLP1で開始",
- "Multiply by {0}": "{0}倍"
+ "Multiply by {0}": "{0}倍",
+ "Your choice: {0}": "あなたの選択：{0}",
+ "Favourite pack of every character": "全キャラクターのお気に入りパック"
 }

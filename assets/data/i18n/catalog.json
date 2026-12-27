@@ -46006,5 +46006,17 @@
   "en": "Multiply by {0}",
   "kind": "pattern",
   "ctx": "Dec 27, Spin to Win slot machine: Reel 3 results and the label under Reel 2"
+ },
+ {
+  "group": "ui",
+  "en": "Your choice: {0}",
+  "kind": "pattern",
+  "ctx": "Dec 27 (b), relic choice line and favourite pack of every character"
+ },
+ {
+  "group": "ui",
+  "en": "Favourite pack of every character",
+  "kind": "exact",
+  "ctx": "Dec 27 (b), relic choice line and favourite pack of every character"
  }
 ]

@@ -177,6 +177,7 @@ import {
 } from "./src/engine/engine.js";
 import {
   setLiveRitualSummons,
+  relicChoiceMarkup,
   ritualScarCount,
   unsealedArtifacts,
 } from "./src/relics/feedback-ui.js";
@@ -744,6 +745,7 @@ import {
   setPackFavourite,
   clearPackFavourites,
   allFavouritePacks,
+  everyonesFavouritePacks,
   favouriteCharacters,
   migrateFavouritePacks,
 } from "./src/campaign/character-settings.js";
@@ -1082,6 +1084,7 @@ import {
   t as tr,
 } from "./src/core/i18n.js";
 import {
+  EVERYONES_CLASS,
   loadFavouritePacks,
   isFavouritePack,
   toggleFavouritePack,
@@ -16235,6 +16238,7 @@ function loadActiveFavourites() {
     i == null
       ? allFavouritePacks(state?.settings)
       : packsFor(state?.settings, i),
+    everyonesFavouritePacks(state?.settings, content?.playable),
   );
 }
 // Redraws one pack's stars in place (Collection and an open pack window keep their scroll position).
@@ -16246,7 +16250,9 @@ function refreshPackStars(id) {
       b.outerHTML = packFavouriteToggle(id);
     else {
       const cls = [...b.classList]
-        .filter((name) => !["pack-fav", "fav-pop"].includes(name))
+        .filter(
+          (name) => !["pack-fav", "fav-pop", EVERYONES_CLASS].includes(name),
+        )
         .join(" ");
       b.closest(".collection-pack")?.classList.toggle(
         "favourite-pack",
@@ -21532,7 +21538,8 @@ function ownedRelicCard(id, allowSell = true) {
       (id === "magic_mirror" && state.run.mirror_copy
         ? `<small>Current copy: ${esc(content.artifacts[state.run.mirror_copy]?.[0] || "")}</small>`
         : "") +
-      ritualCountStatus(id),
+      ritualCountStatus(id) +
+      relicChoiceMarkup(id, state.run, content),
     action:
       allowSell && screen === "shop" && !cursed
         ? `<button class="sell-owned-relic" data-do="sell-relic" data-relic="${esc(id)}" aria-label="Sell ${esc(content.artifacts[id][0])} for ${coins} coins">Sell · ${coins} coins</button>`

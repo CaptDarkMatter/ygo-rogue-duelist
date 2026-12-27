@@ -142,6 +142,15 @@ export function allFavouritePacks(settings) {
       if (typeof id === "string") out.add(id);
   return [...out];
 }
+// The packs that are a favourite of every given character.
+export const everyonesFavouritePacks = (settings, characters) =>
+  characters?.length
+    ? packsFor(settings, characters[0]).filter((id) =>
+        characters.every((character) =>
+          packsFor(settings, character).includes(id),
+        ),
+      )
+    : [];
 // Which of the given characters starred pack `id`.
 export const favouriteCharacters = (settings, id, characters) =>
   characters.filter((character) => packsFor(settings, character).includes(id));

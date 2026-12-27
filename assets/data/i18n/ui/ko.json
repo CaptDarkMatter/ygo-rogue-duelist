@@ -8065,5 +8065,7 @@
  "Gain a random staple": "무작위 범용 카드 획득",
  "Lose all your coins": "코인 전부 상실",
  "Start your next Duel with 1 LP": "다음 듀얼을 LP 1로 시작",
- "Multiply by {0}": "{0}배"
+ "Multiply by {0}": "{0}배",
+ "Your choice: {0}": "선택한 항목: {0}",
+ "Favourite pack of every character": "모든 캐릭터의 즐겨찾는 팩"
 }

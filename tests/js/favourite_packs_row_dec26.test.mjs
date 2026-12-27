@@ -3,9 +3,15 @@ import { describe, expect, it } from "vitest";
 import { favouritePacksRow } from "../../android/web/src/campaign/favourite-packs-row.js";
 import {
   characterPane,
+  everyonesFavouritePacks,
   packsFor,
   setPackFavourite,
 } from "../../android/web/src/campaign/character-settings.js";
+import {
+  loadFavouritePacks,
+  packStar,
+} from "../../android/web/src/packs/pack-favourites.js";
+import { relicChoiceMarkup } from "../../android/web/src/relics/feedback-ui.js";
 
 const packName = (id) => ({ LOB: "Legend of <Blue Eyes>" })[id] || id;
 
@@ -39,5 +45,41 @@ describe("favourite packs row", () => {
     expect(characterPane(settings, 4, "Yugi", packName)).not.toContain(
       'data-pack="LOB"',
     );
+  });
+});
+
+// Loyalpeanutbuter, Discord 2026-12-27: "Does general favourite and character favourites have different colours?"
+describe("a favourite of every character", () => {
+  it("has a star of its own colour, and only while every character has it", () => {
+    const settings = {};
+    for (const character of [0, 1])
+      setPackFavourite(settings, character, "LOB", true);
+    setPackFavourite(settings, 0, "MRD", true);
+    const everyones = everyonesFavouritePacks(settings, [0, 1]);
+    expect(everyones).toEqual(["LOB"]);
+    expect(everyonesFavouritePacks(settings, [])).toEqual([]);
+    loadFavouritePacks(packsFor(settings, 0), everyones);
+    expect(packStar("LOB", "A")).toContain('class="pack-fav everyones ');
+    expect(packStar("LOB", "A")).toContain("Favourite pack of every character");
+    expect(packStar("MRD", "B")).toContain('class="pack-fav ');
+    expect(packStar("MRD", "B")).toContain('title="Favourite pack"');
+  });
+});
+
+// BarriaKarl, Discord 2026-12-27: "name changer should tell me what i picked".
+describe("the choice under a relic", () => {
+  const content = { archetypes: [{ setcode: 15, name: "Ojama" }] };
+  it("names Name Changer's archetypes and DNA Rewrite's Type", () => {
+    const run = {
+      artifacts: ["name_changer", "dna_rewrite"],
+      name_changes: [15],
+      monster_type: "Rock",
+    };
+    expect(relicChoiceMarkup("name_changer", run, content)).toBe(
+      "<small>Your choice: Ojama</small>",
+    );
+    expect(relicChoiceMarkup("dna_rewrite", run, content)).toContain("Rock");
+    expect(relicChoiceMarkup("magic_mirror", run, content)).toBe("");
+    expect(relicChoiceMarkup("name_changer", {}, content)).toBe("");
   });
 });
