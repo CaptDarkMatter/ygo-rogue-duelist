@@ -475,7 +475,7 @@
       "character": 57,
       "name": "Aknadin",
       "tier": 3,
-      "deck": "wct2004-aknadin",
+      "deck": "wct2004-aknadin-tier2",
       "source": "https://yugioh.fandom.com/wiki/Yu-Gi-Oh!_World_Championship_Tournament_2004_Opponents",
       "original": "Shadi",
       "source_id": 23,
@@ -484,8 +484,7 @@
       "theme": "An oppressive ancient sorcerer encounter, replacing a video-game-only character.",
       "background": "character-backgrounds/32.jpg",
       "tier_decks": {
-        "2": "wct2004-aknadin-tier2",
-        "3": "wct2004-aknadin"
+        "3": "wct2004-aknadin-tier2"
       },
       "reward_themes": [
         "burn",
@@ -1510,10 +1509,10 @@
     {
       "character": 210,
       "name": "Dox",
-      "tier": 2,
+      "tier": 3,
       "deck": "opponent-210-tier-2",
       "tier_decks": {
-        "2": "opponent-210-tier-2"
+        "3": "opponent-210-tier-2"
       },
       "sprite": "opponents/dox.png",
       "background": "character-backgrounds/58.jpg",
@@ -1949,10 +1948,10 @@
     {
       "character": 229,
       "name": "Bone Tower",
-      "tier": 2,
+      "tier": 3,
       "deck": "opponent-229-tier-2",
       "tier_decks": {
-        "2": "opponent-229-tier-2"
+        "3": "opponent-229-tier-2"
       },
       "sprite": "opponents/bone-tower.png",
       "background": "character-backgrounds/76.jpg",

@@ -612,5 +612,128 @@
       "name": "Sebek",
       "reason": "already moved on main"
     }
-  ]
+  ],
+  "second_batch": {
+    "_guide": "Applied after 'moved' (user, 2026-12-27: Tier 2 decks over 27.5% CPU wins up to Tier 3, except Strings and Yami Marik). Rewind this batch first, then 'moved'.",
+    "moved": [
+      {
+        "opponent": 229,
+        "name": "Bone Tower",
+        "moves": [
+          {
+            "from_tier": 2,
+            "to_tier": 3,
+            "cpu_win": 29.6,
+            "duels": 33766
+          }
+        ],
+        "replaced_decks": [],
+        "before": {
+          "tier": 2,
+          "deck": "opponent-229-tier-2",
+          "tier_decks": {
+            "2": "opponent-229-tier-2"
+          }
+        },
+        "after": {
+          "tier": 3,
+          "deck": "opponent-229-tier-2",
+          "tier_decks": {
+            "3": "opponent-229-tier-2"
+          }
+        }
+      },
+      {
+        "opponent": 57,
+        "name": "Aknadin",
+        "moves": [
+          {
+            "from_tier": 2,
+            "to_tier": 3,
+            "cpu_win": 29.2,
+            "duels": 63105
+          }
+        ],
+        "replaced_decks": [
+          "wct2004-aknadin"
+        ],
+        "before": {
+          "tier": 3,
+          "deck": "wct2004-aknadin",
+          "tier_decks": {
+            "2": "wct2004-aknadin-tier2",
+            "3": "wct2004-aknadin"
+          }
+        },
+        "after": {
+          "tier": 3,
+          "deck": "wct2004-aknadin-tier2",
+          "tier_decks": {
+            "3": "wct2004-aknadin-tier2"
+          }
+        }
+      },
+      {
+        "opponent": 210,
+        "name": "Dox",
+        "moves": [
+          {
+            "from_tier": 2,
+            "to_tier": 3,
+            "cpu_win": 28.9,
+            "duels": 33918
+          }
+        ],
+        "replaced_decks": [],
+        "before": {
+          "tier": 2,
+          "deck": "opponent-210-tier-2",
+          "tier_decks": {
+            "2": "opponent-210-tier-2"
+          }
+        },
+        "after": {
+          "tier": 3,
+          "deck": "opponent-210-tier-2",
+          "tier_decks": {
+            "3": "opponent-210-tier-2"
+          }
+        }
+      }
+    ],
+    "skipped": [
+      {
+        "opponent": 60,
+        "name": "Strings",
+        "reason": "user: except Strings",
+        "cpu_win": 28.3
+      },
+      {
+        "opponent": 11,
+        "name": "Yami Marik",
+        "reason": "user: except Yami Marik (also a fixed opponent)",
+        "cpu_win": 29.7
+      },
+      {
+        "opponent": 75,
+        "name": "Obelisk the Tormentor",
+        "reason": "the 29.1% Tier 2 rate was its old Tier 2 deck, replaced in the first batch"
+      },
+      {
+        "opponent": 225,
+        "name": "Ultimate Baseball Kid",
+        "reason": "already moved on main"
+      },
+      {
+        "opponent": 337,
+        "name": "Darknite",
+        "reason": "already moved on main"
+      },
+      {
+        "opponent": 351,
+        "name": "Mage Soldier",
+        "reason": "already moved on main"
+      }
+    ]
+  }
 }
