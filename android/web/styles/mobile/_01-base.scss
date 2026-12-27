@@ -469,6 +469,14 @@ dialog {
 dialog::backdrop {
   background: #020910b8;
 }
+/* Buttons placed side by side straight in a window, or in a row with no gap of its own, touched each other
+   (smoke test 2026-12-25: tutorial prompt, pause window, preload choice, update prompt, survey banner). */
+dialog > button + button,
+dialog .actions > button + button,
+.startup-choice .actions > button + button,
+.survey-banner-actions > button + button {
+  margin-inline-start: 8px;
+}
 .modal-head {
   display: flex;
   justify-content: space-between;

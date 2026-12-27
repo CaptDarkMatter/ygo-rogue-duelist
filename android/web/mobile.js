@@ -543,6 +543,8 @@ import {
 import { spinToWinMarkup, playSpinToWin } from "./src/rewards/spin-to-win.js";
 import { disposedCardsNotice } from "./src/rewards/disposed-cards.js";
 
+import { wakeActGlowBlink } from "./src/duel/act-glow-blink.js";
+
 import { duelLogMarkup } from "./src/duel/duel-log-ui.js";
 import { duelOptionsMarkup, surrenderMarkup } from "./src/duel/duel-options.js";
 import { lowerHandCard, raiseHandCard } from "./src/duel/hand-raise.js";
@@ -11928,6 +11930,7 @@ let handsDrawnFrom = null;
 // Draws (or updates in place) the whole duel board from `snapshot`: both fields, hands, piles, LP, phases, prompt. Hot path: called after every engine message.
 function renderDuel() {
   if (!snapshot) return;
+  wakeActGlowBlink();
   if (!partnerHidden) handsDrawnFrom = snapshot;
   if (
     screen === "duel" &&

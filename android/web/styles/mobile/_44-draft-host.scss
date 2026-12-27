@@ -740,8 +740,10 @@ dialog.card-lookup::backdrop {
 }
 /* Activation glow, option A (user, Dec 20: "go with option A", in "more white-ish yellow" light; Discord item 35, KidCas):
    a near-white rim with a wider two-layer white-yellow glow on everything that can be used or activated now.
-   Same cost as before: box-shadow only, the same 2-step blink, no extra elements. The box-shadow is not !important (an
-   !important value beats the keyframes, so the blink never showed); the id-weighted selector already wins. Compatibility Mode and iOS web keep it still. */
+   Box-shadow only, no extra elements; the id-weighted selector wins. Compatibility Mode and iOS web keep it still.
+   The 2-step blink is the "act-dim" class on <html>, switched by src/duel/act-glow-blink.js once per state: a
+   box-shadow animation restyled every glowing element on every frame (perf, smoke test 2026-12-25). The
+   animation: none values keep switching off any other animation on these elements, as the old one did. */
 :root {
   --act-glow: #fff0b8;
   --act-glow-rgb: 255, 240, 184;
@@ -756,7 +758,19 @@ dialog.card-lookup::backdrop {
     0 0 18px 4px var(--act-glow),
     0 0 38px 10px rgba(var(--act-glow-rgb), 0.55),
     inset 0 0 16px rgba(var(--act-glow-rgb), 0.7);
-  animation: act-rim 1s steps(2) infinite alternate !important;
+  animation: none !important;
+  /* The buttons' own transition (_18-draft.scss) without box-shadow: the blink switches at once, as the animation did. */
+  transition:
+    filter 0.12s,
+    background-color 0.12s,
+    scale 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not(#_) .duel .zone.selectable,
+  :root:not(#_) .duel .zone.reaction-available,
+  :root:not(#_) .duel .reaction-orb.reaction-available {
+    transition: none;
+  }
 }
 :root:not(#_) .duel .hand button.selectable,
 :root:not(#_) .hand button.reaction-available {
@@ -767,16 +781,19 @@ dialog.card-lookup::backdrop {
     0 0 18px 4px var(--act-glow),
     0 0 38px 10px rgba(var(--act-glow-rgb), 0.55),
     inset 0 0 16px rgba(var(--act-glow-rgb), 0.7);
-  animation: act-rim 1s steps(2) infinite alternate;
+  animation: none;
 }
-@keyframes act-rim {
-  to {
-    box-shadow:
-      0 0 0 1px var(--act-glow),
-      0 0 12px 2px var(--act-glow),
-      0 0 26px 6px rgba(var(--act-glow-rgb), 0.4),
-      inset 0 0 10px rgba(var(--act-glow-rgb), 0.55);
-  }
+/* The softer state: halfway between the strong glow and the old keyframes' end, which is what steps(2) showed. */
+:root:not(#_).act-dim .duel .zone.selectable,
+:root:not(#_).act-dim .duel .zone.reaction-available,
+:root:not(#_).act-dim .duel .reaction-orb.reaction-available,
+:root:not(#_).act-dim .duel .hand button.selectable,
+:root:not(#_).act-dim .hand button.reaction-available {
+  box-shadow:
+    0 0 0 1px var(--act-glow),
+    0 0 15px 3px var(--act-glow),
+    0 0 32px 8px rgba(var(--act-glow-rgb), 0.475),
+    inset 0 0 13px rgba(var(--act-glow-rgb), 0.625);
 }
 :root:not(#_) .active-relic-strip button.usable::after {
   box-shadow:

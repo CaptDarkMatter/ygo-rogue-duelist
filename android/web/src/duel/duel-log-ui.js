@@ -93,21 +93,33 @@ const thumbs = (ids, image) =>
       (id) => `<img src="${image(id)}" alt="" loading="lazy" decoding="async">`,
     )
     .join("")}</span>`;
+// One log line as a row: a lost-LP line, a button when it names cards, else plain text.
+function logRow(logs, i, cards, image, codes) {
+  const text = logs[i];
+  const loss = lossPart(text);
+  if (loss) return lossRow(logs, i, loss);
+  const ids = logCards(text, cards, codes?.[i]);
+  return ids.length
+    ? `<button class="log-action${side(text)}" data-do="log-action" data-cards="${ids.join(",")}">${image ? thumbs(ids, image) : ""}<span class="log-text">${esc(text)}</span><small>›</small></button>`
+    : `<p class="log-event${side(text)}">${esc(text)}</p>`;
+}
 // HTML of the whole log. Lines like "Turn 3 · ..." become headings. `image(id)` gives a card picture URL, or null for
 // no thumbnails. `codes[i]`: line i's own cards (engine.js logCodes). Rows with cards are buttons
 // (data-do="log-action", data-cards="id,id") handled in mobile.js.
+// The engine keeps the log newest first and writes "Turn N" when that turn starts, so in the list the turn's line
+// comes after its own actions; each heading is moved above them (smoke test 2026-12-25: actions sat under the next
+// turn's heading).
 export function duelLogMarkup(logs, cards, image = null, codes = []) {
+  let html = "",
+    turnRows = "";
+  logs.forEach((text, i) => {
+    if (TURN.test(text)) {
+      html += `<h4 class="log-turn">${esc(text)}</h4>${turnRows}`;
+      turnRows = "";
+    } else turnRows += logRow(logs, i, cards, image, codes);
+  });
+  html += turnRows;
   return `<div class="duel-log"><p class="log-help">Tap a highlighted action to read the cards involved.</p>${
-    logs
-      .map((text, i) => {
-        if (TURN.test(text)) return `<h4 class="log-turn">${esc(text)}</h4>`;
-        const loss = lossPart(text);
-        if (loss) return lossRow(logs, i, loss);
-        const ids = logCards(text, cards, codes?.[i]);
-        return ids.length
-          ? `<button class="log-action${side(text)}" data-do="log-action" data-cards="${ids.join(",")}">${image ? thumbs(ids, image) : ""}<span class="log-text">${esc(text)}</span><small>›</small></button>`
-          : `<p class="log-event${side(text)}">${esc(text)}</p>`;
-      })
-      .join("") || "<p>No actions yet.</p>"
+    html || "<p>No actions yet.</p>"
   }</div>`;
 }

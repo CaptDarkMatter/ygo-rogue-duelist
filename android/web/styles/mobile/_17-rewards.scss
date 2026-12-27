@@ -1256,4 +1256,9 @@ $banner-ink: #3a2406;
   .draft-character-select .draft-connect-actions {
     padding-bottom: 6px;
   }
+  /* "Quick Match" wrapped to two lines in the 36px row and its second line was cut off (smoke test 2026-12-25). */
+  .draft-character-select .draft-connect-actions > .start-run {
+    white-space: nowrap;
+    font-size: clamp(13px, 4.1vw, 18px);
+  }
 }
