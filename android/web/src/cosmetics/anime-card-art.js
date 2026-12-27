@@ -1,6 +1,6 @@
 // Draws one card in the anime style (Cosmetics › Card Style, user 2026-12-25): the art alone, large, in the anime
-// frame of its card type, with Level stars, the Attribute and ATK/DEF for monsters. Spells and Traps show their icon,
-// which their frame already has, and the symbol of their kind (Continuous, Quick-Play, ...). A randomized card gets the
+// frame of its card type, with Level stars, the Attribute and ATK/DEF for monsters. Spells and Traps show only their
+// frame's own icon, without the symbol of their kind (user, 2026-12-27). A randomized card gets the
 // standard style's rainbow, a Token the Normal frame in grey (2026-12-27). The frames are MOMMOS's (Discord, "Anime Style Card Art"), in
 // assets/anime-card-frames/<kind>.webp at the drawn size.
 // Used by anime-cards.js, which caches the pictures; drawAnimeCard, animeFrameKind, frameFile and tokenFrame are the exports.
@@ -10,7 +10,6 @@ import {
   rainbowWash,
   randomMarker,
 } from "../cards/randomized-card-art.js";
-import { CARD_TYPE_SYMBOLS, SYMBOL_BOX } from "../cards/card-type-symbols.js";
 
 // The picture's size (pixels): 1.5x the 288x420 scans, like the translated pictures (localized-cards.js).
 const ANIME_WIDTH = 432;
@@ -56,21 +55,6 @@ const TYPE_SYNCHRO = 0x2000;
 const TYPE_TOKEN = 0x4000;
 const TYPE_XYZ = 0x800000;
 const TYPE_LINK = 0x4000000;
-// The Spell and Trap kinds with a symbol of their own (card-type-symbols.js).
-const TYPE_SYMBOLS = [
-  [0x10000, "quick-play"],
-  [0x20000, "continuous-spell"],
-  [0x40000, "equip"],
-  [0x80000, "field"],
-  [0x100000, "counter"],
-  [TYPE_RITUAL, "ritual-spell"],
-];
-// That symbol's disc, right of the frame's own Spell/Trap icon: centre and radius (fractions of width / height).
-const SYMBOL_X = 0.7;
-const SYMBOL_Y = 0.842;
-const SYMBOL_R = 0.062;
-// The symbol's size inside its disc, as a share of the disc's width.
-const SYMBOL_FILL = 0.72;
 // The "?" of a randomized card: its centre, in from the art window's top right corner (fraction of width).
 const MARKER_INSET = 0.06;
 const MARKER_FONT = "YGO Matrix SC";
@@ -143,8 +127,7 @@ export function drawAnimeCard(canvas, { card, scan, frame }) {
   if (card.randomized) rainbowWash(ctx, artWindow(), ART_WASH);
   ctx.drawImage(frame, 0, 0, ANIME_WIDTH, ANIME_HEIGHT);
   const type = Number(card.data?.type) || 0;
-  if (type & (TYPE_SPELL | TYPE_TRAP)) drawTypeSymbol(ctx, type);
-  else drawMonsterFacts(ctx, card, type);
+  if (!(type & (TYPE_SPELL | TYPE_TRAP))) drawMonsterFacts(ctx, card, type);
   if (card.randomized) drawRandomLook(ctx);
   return canvas;
 }
@@ -173,33 +156,6 @@ function drawRandomLook(ctx) {
     inset = MARKER_INSET * ANIME_WIDTH;
   randomMarker(ctx, right - inset, top + inset, ANIME_WIDTH, MARKER_FONT);
   rainbowFrame(ctx, ANIME_WIDTH, ANIME_HEIGHT);
-}
-
-// The Spell or Trap's kind as a white symbol on a dark disc (Normal Spells and Traps have none).
-function drawTypeSymbol(ctx, type) {
-  const kind = TYPE_SYMBOLS.find(([flag]) => type & flag)?.[1],
-    symbol = CARD_TYPE_SYMBOLS[kind];
-  if (!symbol) return;
-  const radius = SYMBOL_R * ANIME_WIDTH,
-    scale = (2 * radius * SYMBOL_FILL) / SYMBOL_BOX,
-    path = new Path2D(symbol.path);
-  ctx.save();
-  ctx.translate(SYMBOL_X * ANIME_WIDTH, SYMBOL_Y * ANIME_HEIGHT);
-  ctx.beginPath();
-  ctx.arc(0, 0, radius, 0, Math.PI * 2);
-  ctx.fillStyle = INK;
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = "#f4ead0";
-  ctx.stroke();
-  ctx.scale(scale, scale);
-  ctx.translate(-SYMBOL_BOX / 2, -SYMBOL_BOX / 2);
-  ctx.fillStyle = ctx.strokeStyle = "#ffffff";
-  if (symbol.stroke) {
-    ctx.lineWidth = symbol.stroke;
-    ctx.stroke(path);
-  } else ctx.fill(path);
-  ctx.restore();
 }
 
 // The scan's square art box, stretched over the frame's window.

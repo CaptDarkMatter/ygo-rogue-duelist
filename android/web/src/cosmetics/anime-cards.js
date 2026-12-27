@@ -17,8 +17,8 @@ const ON_CLASS = "anime-cards";
 // The two Card Style previews in Cosmetics (mobile.js cardStyleSetting) keep their own pictures.
 const PREVIEW_ATTRIBUTE = "data-card-style-preview";
 const isOn = () => document.documentElement.classList.contains(ON_CLASS);
-// Raise when the drawing changes, so cached pictures are drawn again (6: Token frame, rainbow, kind symbols).
-const RENDER = 6;
+// Raise when the drawing changes, so cached pictures are drawn again (7: no Spell/Trap kind symbols).
+const RENDER = 7;
 const QUALITY = 0.85; // JPEG quality of the drawn pictures
 const CACHE_NAME = "ygo-anime-cards";
 const MAX_CACHED = 900; // pictures kept (~25 MB at most)

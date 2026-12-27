@@ -1,5 +1,5 @@
 // The symbols of the Spell and Trap kinds (Quick-Play, Continuous, Equip, Field, Ritual, Counter), as SVG path data in a
-// 24x24 box. Used by the deck editor's filters (deck-bar.js) and the anime style cards (anime-card-art.js).
+// 24x24 box. Used by the deck editor's filters (deck-bar.js).
 
 const CONTINUOUS = {
   path: "M12 12c-1.800-2.700-3.400-4-5.300-4a4 4 0 0 0 0 8c1.900 0 3.500-1.300 5.300-4zm0 0c1.800 2.700 3.400 4 5.300 4a4 4 0 0 0 0-8c-1.900 0-3.500 1.300-5.300 4z",
