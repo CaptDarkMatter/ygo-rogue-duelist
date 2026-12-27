@@ -39,6 +39,19 @@ subprocess.run(
     cwd=ROOT,
     check=True,
 )
+# The community's biggest mod must still install, start a run, start in French and uninstall (user, 2026-12-27, after
+# 0.2.69 broke every modded start outside English). It tests the web build just made, as players get it.
+subprocess.run(
+    [
+        sys.executable,
+        "-B",
+        str(ROOT / "tools/mod_compat_check.py"),
+        "--web",
+        str(ROOT / "releases" / ("web-" + version)),
+    ],
+    cwd=ROOT,
+    check=True,
+)
 print("Built Android and web. Publishing is separate.")
 
 subprocess.run(
