@@ -8050,5 +8050,6 @@
  "Mods folder:": "모드 폴더:",
  "Attack Position": "공격 표시",
  "Defense Position": "수비 표시",
- "{0} installed.": "{0}을(를) 설치했습니다."
+ "{0} installed.": "{0}을(를) 설치했습니다.",
+ "Traps can only be Set during your own Main Phase.": "함정은 자신의 메인 페이즈에만 세트할 수 있습니다."
 }

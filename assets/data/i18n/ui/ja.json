@@ -8054,5 +8054,6 @@
  "Halves DEF": "守備力を半分にする",
  "Add to hand?": "手札に加えますか？",
  "Equip 1 Union monster to an appropriate monster": "ユニオンモンスター1体を適切なモンスターに装備する",
- "Reduce DEF to 0": "守備力を0にする"
+ "Reduce DEF to 0": "守備力を0にする",
+ "Traps can only be Set during your own Main Phase.": "罠は自分のメインフェイズにしかセットできません。"
 }

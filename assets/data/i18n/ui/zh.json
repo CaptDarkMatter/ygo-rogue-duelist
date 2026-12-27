@@ -8050,5 +8050,6 @@
  "Mods folder:": "模组文件夹：",
  "Attack Position": "攻击表示",
  "Defense Position": "守备表示",
- "{0} installed.": "已安装 {0}。"
+ "{0} installed.": "已安装 {0}。",
+ "Traps can only be Set during your own Main Phase.": "陷阱只能在你自己的主要阶段盖放。"
 }

@@ -45916,5 +45916,11 @@
   "en": "Seeker",
   "kind": "exact",
   "ctx": "Duelist name"
+ },
+ {
+  "group": "ui",
+  "en": "Traps can only be Set during your own Main Phase.",
+  "kind": "exact",
+  "ctx": "Dec 27, why a Trap in the hand cannot be Set now"
  }
 ]

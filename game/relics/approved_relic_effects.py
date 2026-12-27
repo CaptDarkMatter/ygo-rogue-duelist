@@ -106,10 +106,15 @@ def each_card(var, group):
     """The opening and closing Lua around a per-card loop that registers effects on the player's cards. In a Tag Duel the core
     keeps the partner's Deck, hand and Extra Deck aside until their turn, so a loop run once when the script loads never reaches
     them (behaviour flag 5a313fbb, 2026-11-18: Dragon Lord's Decree never offered to the second duelist). The loop runs again at
-    the start of every Draw Phase and handles each card once."""
+    the start of every Draw Phase and handles each card once. It also runs when a card reaches the hand, for cards made during
+    the turn (Discord, 2026-12-25: a Guardian that Guardian's Armory added in turn 1 could not use Guardian's Call).
+    """
     return (
         f"local given={{}} local function give() for {var} in {group}:Iter() do if not given[{var}] then given[{var}]=true",
-        " end end end give() " + event("EVENT_PHASE_START|PHASE_DRAW", "give()"),
+        " end end end give() "
+        + event("EVENT_PHASE_START|PHASE_DRAW", "give()")
+        + " "
+        + event("EVENT_TO_HAND", "give()"),
     )
 
 

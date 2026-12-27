@@ -7969,5 +7969,6 @@
  "Mods folder:": "Mod klasörü:",
  "Attack Position": "Saldırı Konumu",
  "Defense Position": "Savunma Konumu",
- "{0} installed.": "{0} yüklendi."
+ "{0} installed.": "{0} yüklendi.",
+ "Traps can only be Set during your own Main Phase.": "Tuzaklar yalnızca kendi Ana Aşamanda Kapalı Konabilir."
 }

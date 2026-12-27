@@ -7975,5 +7975,6 @@
  "Mods folder:": "Folder mod:",
  "Attack Position": "Posisi Attack",
  "Defense Position": "Posisi Defense",
- "{0} installed.": "{0} terpasang."
+ "{0} installed.": "{0} terpasang.",
+ "Traps can only be Set during your own Main Phase.": "Trap hanya dapat di-Set di Main Phase-mu sendiri."
 }

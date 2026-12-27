@@ -7996,5 +7996,6 @@
  "Mods folder:": "Dossier des mods :",
  "Attack Position": "Position d'Attaque",
  "Defense Position": "Position de Défense",
- "{0} installed.": "{0} installé."
+ "{0} installed.": "{0} installé.",
+ "Traps can only be Set during your own Main Phase.": "Les Pièges ne peuvent être Posés que pendant votre propre Main Phase."
 }
