@@ -316,6 +316,8 @@ export class CPUDeckEditor {
       onTestDeck,
       testLabel,
     });
+    // The editor on screen, for the card window's − / + (mobile.js inspectDeck; CawsMeCal, Discord Dec 27).
+    CPUDeckEditor.open = this;
     this.cards = content.cards.filter((card) => !isRandomId(card.id));
     this.by = new Map(this.cards.map((card) => [card.id, card]));
     // rows: one per editable deck {key, title, label, original}: CPU decks have key "<character id>:<label>", custom decks "custom:<time>".
@@ -482,6 +484,16 @@ export class CPUDeckEditor {
     return [...this.deck.main, ...this.deck.extra].filter(
       (cardId) => this.by.get(cardId)?.name === name,
     ).length;
+  }
+  // The card window's − / + for one card: copies of this print in the deck, copies of its name, and whether each button
+  // works. Null when the card is not one this editor can use.
+  deckStep(id) {
+    if (!this.by.has(id)) return null;
+    const prints = [...this.deck.main, ...this.deck.extra].filter(
+        (cardId) => cardId === id,
+      ).length,
+      named = this.count(id);
+    return { prints, named, canAdd: named < MAX_COPIES, canRemove: prints > 0 };
   }
   // Adds (+1) or removes (-1) one copy; Fusion cards (TYPE_FUSION) go to the Extra Deck. Keeps MAX_UNDO_STEPS undo steps.
   change(id, delta) {
@@ -1008,6 +1020,7 @@ export class CPUDeckEditor {
   // Removes every listener and dialog this editor added.
   destroy() {
     this.dead = true;
+    if (CPUDeckEditor.open === this) CPUDeckEditor.open = null;
     clearTimeout(this.savedTimer);
     this.cancelHold();
     this.root.removeEventListener("pointerdown", this.deckDown);
