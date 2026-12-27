@@ -14337,6 +14337,12 @@ button:is(.duel-confirm, .duel-cancel) {
   box-shadow: 0 0 35px var(--summon-color), 0 0 80px rgba(0, 0, 0, 0.6666666667);
 }
 
+/* Anime style cards (anime-cards.js) have their art in a larger window at the top: the same part of it shows. */
+.legendary-summon-art.anime-picture {
+  background-size: 104.8% 196.6%;
+  background-position: center 12.4%;
+}
+
 .relic-ask {
   position: absolute;
   inset: 0;

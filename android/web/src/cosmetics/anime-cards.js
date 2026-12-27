@@ -3,16 +3,22 @@
 // once by anime-card-art.js and kept in Cache Storage, so a device draws each card once. Until a picture is ready the
 // standard one shows and is swapped on screen when it lands. "Standard cards" (the default) does nothing here.
 // Cost: one card at a time in idle time, like localized-cards.js; a phone takes ~20-40 ms per card.
-// Imported by mobile.js: setupAnimeCards, animeImage, warmAnimeCards, refreshAnimeCards, animeCardPreview.
-import { animeFrameKind, drawAnimeCard } from "./anime-card-art.js";
+// Imported by mobile.js: setupAnimeCards, animeImage, isAnimePicture, warmAnimeCards, refreshAnimeCards,
+// animeCardPreview.
+import {
+  animeFrameKind,
+  drawAnimeCard,
+  frameFile,
+  tokenFrame,
+} from "./anime-card-art.js";
 
 // The look is on while <html> has this class (display-options.js sets it from the saved setting).
 const ON_CLASS = "anime-cards";
 // The two Card Style previews in Cosmetics (mobile.js cardStyleSetting) keep their own pictures.
 const PREVIEW_ATTRIBUTE = "data-card-style-preview";
 const isOn = () => document.documentElement.classList.contains(ON_CLASS);
-// Raise when the drawing changes, so cached pictures are drawn again (5: larger ATK/DEF, centred in their boxes).
-const RENDER = 5;
+// Raise when the drawing changes, so cached pictures are drawn again (6: Token frame, rainbow, kind symbols).
+const RENDER = 6;
 const QUALITY = 0.85; // JPEG quality of the drawn pictures
 const CACHE_NAME = "ygo-anime-cards";
 const MAX_CACHED = 900; // pictures kept (~25 MB at most)
@@ -31,9 +37,10 @@ let cardOf = () => null,
   puts = 0,
   running = false,
   scheduled = false;
-const urls = new Map(), // id -> blob URL (insertion order = age)
-  failed = new Set(), // cards that cannot be drawn (not retried)
-  urgent = new Set(), // wanted by a screen now
+const drawn = new Map(), // id -> {url, card, facts, picture}, see publish() (insertion order = age)
+  failed = new Map(), // id -> the card record that could not be drawn (not retried)
+  asked = new Set(), // wanted by a screen, being looked up in the cache
+  urgent = new Set(), // wanted by a screen now and not in the cache: to be drawn
   later = new Set(), // the run's deck, drawn in spare time
   frames = new Map(); // frame kind -> Promise of its loaded image
 
@@ -48,14 +55,25 @@ export function setupAnimeCards({ card, source, standard }) {
 // The card's anime picture, or undefined (the caller shows the standard one); schedules it when it is missing.
 export function animeImage(id) {
   if (!isOn()) return undefined;
-  const url = urls.get(id);
-  if (url) return url;
-  if (eligible(id) && !urgent.has(id)) {
-    later.delete(id);
-    urgent.add(id);
-    schedule();
-  }
+  if (isDrawn(id)) return drawn.get(id).url;
+  if (eligible(id) && !urgent.has(id) && !asked.has(id)) request(id);
   return undefined;
+}
+
+// True for the URL of a picture this module drew (legendary-summon.js crops those differently).
+export const isAnimePicture = (url) =>
+  [...drawn.values()].some((entry) => entry.url === url);
+
+// A picture from an earlier session shows as soon as it is read, without waiting for idle time; only a missing one joins
+// the drawing queue (Discord, 2026-12-27: the standard card flashed first on every screen).
+async function request(id) {
+  later.delete(id);
+  asked.add(id);
+  const found = await showCached(id).catch(() => false);
+  asked.delete(id);
+  if (found || !isOn()) return;
+  urgent.add(id);
+  schedule();
 }
 
 // The run's cards, drawn in spare time so the deck editor and the duel find them ready.
@@ -63,7 +81,7 @@ export function warmAnimeCards(ids) {
   if (!isOn() || !ids) return;
   for (const raw of ids) {
     const id = Number(raw);
-    if (eligible(id) && !urls.has(id) && !urgent.has(id)) later.add(id);
+    if (eligible(id) && !isDrawn(id) && !urgent.has(id)) later.add(id);
   }
   if (later.size) schedule();
 }
@@ -72,11 +90,11 @@ export function warmAnimeCards(ids) {
 // as screens redraw).
 export function refreshAnimeCards() {
   if (isOn()) {
-    for (const [id, url] of urls) swapOnScreen(id, sourceOf(id), url);
+    for (const [id, { url }] of drawn) swapOnScreen(id, url);
     return;
   }
   const idOf = new Map();
-  for (const [id, url] of urls) idOf.set(url, id);
+  for (const [id, { url }] of drawn) idOf.set(url, id);
   for (const img of document.images) {
     const id = idOf.get(img.getAttribute("src"));
     if (id !== undefined && !img.hasAttribute(PREVIEW_ATTRIBUTE))
@@ -87,10 +105,23 @@ export function refreshAnimeCards() {
 // A card's anime picture for the Cosmetics preview, drawn now whether or not the setting is on.
 export async function animeCardPreview(id) {
   await make(id);
-  return urls.get(id);
+  return drawn.get(id)?.url;
 }
 
-const eligible = (id) => id > 0 && !failed.has(id) && !!cardOf(id);
+const eligible = (id) =>
+  id > 0 && !!cardOf(id) && failed.get(id) !== cardOf(id);
+
+// Is this card's picture ready? Randomized cards reuse the ids of an earlier run or Draft, so an id alone would show the
+// old card's picture (a Field Spell as a monster, a Level 6 with three stars; Discord, 2026-12-27).
+function isDrawn(id) {
+  const entry = drawn.get(id);
+  if (!entry) return false;
+  const card = cardOf(id);
+  if (entry.card === card) return true;
+  if (!card || entry.facts !== signature(id, card)) return false;
+  entry.card = card; // the same card in a new record: the next check is the quick one
+  return true;
+}
 
 const idle = globalThis.requestIdleCallback
   ? (callback, timeout) =>
@@ -113,7 +144,7 @@ async function step() {
   try {
     await make(id);
   } catch (error) {
-    failed.add(id);
+    failed.set(id, cardOf(id));
     console.warn("Anime card picture", id, error?.message || error);
   } finally {
     running = false;
@@ -132,7 +163,12 @@ const loadImage = (src) =>
   });
 const frameImage = (kind) => {
   if (!frames.has(kind))
-    frames.set(kind, loadImage(`assets/anime-card-frames/${kind}.webp`));
+    frames.set(
+      kind,
+      loadImage(`assets/anime-card-frames/${frameFile(kind)}.webp`).then(
+        (image) => (kind === "token" ? tokenFrame(image) : image),
+      ),
+    );
   return frames.get(kind);
 };
 // FNV-1a over what the picture shows, so a changed card or art gets a new cache entry instead of the old picture.
@@ -144,48 +180,69 @@ function hash(text) {
   }
   return (hashValue >>> 0).toString(36);
 }
+// Where a card's art comes from. A randomized card's own picture is drawn later and has the rainbow in it already, so its
+// art is taken from the card that lends it.
+const artSource = (id, card) =>
+  card.randomized
+    ? `assets/cards/${card.randomized.art_from}.jpg`
+    : sourceOf(id);
 // What the picture depends on: its art and the card's printed facts.
-function signature(card, source) {
+function signature(id, card) {
   const data = card.data || {};
   return [
     RENDER,
-    source,
+    artSource(id, card),
+    card.randomized ? "random" : "",
     data.type,
-    data.level,
+    data.level ?? card.level,
     data.attribute,
     data.attack ?? card.atk,
-    data.defense,
+    data.defense ?? card.defense,
   ].join("|");
 }
+const cacheKey = (id, facts) => `anime-card/${id}-${hash(facts)}.jpg`;
+// Cache Storage, opened once; null where the browser has none.
+const openCache = () =>
+  (cache ??= globalThis.caches
+    ? caches.open(CACHE_NAME).catch(() => null)
+    : Promise.resolve(null));
+// Mod pictures are blob: URLs that change every session; they are drawn again instead of cached.
+const storeFor = async (source) =>
+  source.startsWith("blob:") ? null : openCache();
 
+// Shows the card's picture from Cache Storage; false when it is not there.
+async function showCached(id) {
+  const card = cardOf(id);
+  if (!card) return false;
+  const facts = signature(id, card),
+    store = await storeFor(artSource(id, card)),
+    response = await store?.match(cacheKey(id, facts));
+  if (!response) return false;
+  await publish(id, card, facts, await response.blob());
+  return true;
+}
 // Produces one card's picture: from Cache Storage when present, else drawn and saved, then swapped on screen.
 async function make(id) {
-  if (urls.has(id)) return;
+  if (isDrawn(id) || (await showCached(id).catch(() => false))) return;
   const card = cardOf(id);
   if (!card) throw Error("no card");
-  const source = sourceOf(id),
-    // Mod pictures are blob: URLs that change every session; they are drawn again instead of cached.
-    cacheable = !source.startsWith("blob:"),
-    key = `anime-card/${id}-${hash(signature(card, source))}.jpg`;
-  cache ??= globalThis.caches
-    ? caches.open(CACHE_NAME).catch(() => null)
-    : Promise.resolve(null);
-  const store = cacheable ? await cache : null;
-  let blob = store
-    ? await store
-        .match(key)
-        .then((response) => response?.blob())
-        .catch(() => null)
-    : null;
-  if (!blob) {
-    blob = await drawBlob(card, source);
-    if (store) await save(store, key, blob);
-  }
-  if (urls.has(id)) return;
-  const url = URL.createObjectURL(blob);
-  urls.set(id, url);
+  const facts = signature(id, card),
+    source = artSource(id, card),
+    blob = await drawBlob(card, source),
+    store = await storeFor(source);
+  if (store) await save(store, cacheKey(id, facts), blob);
+  await publish(id, card, facts, blob);
+}
+// Makes a picture the card's own and shows it. `picture` stays referenced: the browser then has the image at hand, and a
+// screen that shows it has no empty frame first.
+async function publish(id, card, facts, blob) {
+  if (isDrawn(id)) return;
+  const url = URL.createObjectURL(blob),
+    picture = await loadImage(url);
+  drawn.delete(id); // a reused id's old picture: the new one counts as the newest
+  drawn.set(id, { url, card, facts, picture });
   forget(id);
-  if (isOn()) swapOnScreen(id, source, url);
+  if (isOn()) swapOnScreen(id, url);
 }
 // Draws the picture and encodes it as a JPEG blob.
 async function drawBlob(card, source) {
@@ -219,8 +276,11 @@ async function save(store, key, blob) {
   for (const request of keys.slice(0, Math.max(0, keys.length - MAX_CACHED)))
     await store.delete(request).catch(() => {});
 }
-// Pictures already on screen change over now: the art's source and the standard picture of the card.
-function swapOnScreen(id, source, url) {
+// Pictures already on screen change over now: the card's own picture and the standard one. A randomized card without its
+// own picture yet shows its art donor's scan, which may also be the real card on this screen; that one is left alone.
+function swapOnScreen(id, url) {
+  const source = sourceOf(id);
+  if (cardOf(id)?.randomized && !source.startsWith("blob:")) return;
   const standard = standardOf(id);
   for (const img of document.images) {
     const src = img.getAttribute("src");
@@ -233,13 +293,13 @@ function swapOnScreen(id, source, url) {
 }
 // Blob URLs beyond MAX_URLS are released unless a picture on screen still uses them (the cache keeps the bytes).
 function forget(keep) {
-  if (urls.size <= MAX_URLS) return;
+  if (drawn.size <= MAX_URLS) return;
   const shown = new Set();
   for (const img of document.images) shown.add(img.getAttribute("src"));
-  for (const [id, url] of urls) {
-    if (urls.size <= MAX_URLS) break;
+  for (const [id, { url }] of drawn) {
+    if (drawn.size <= MAX_URLS) break;
     if (id === keep || shown.has(url)) continue;
-    urls.delete(id);
+    drawn.delete(id);
     URL.revokeObjectURL(url);
   }
 }

@@ -154,6 +154,7 @@ import {
 import {
   animeCardPreview,
   animeImage,
+  isAnimePicture,
   refreshAnimeCards,
   setupAnimeCards,
   warmAnimeCards,
@@ -5698,6 +5699,7 @@ let skipHatOnce = false;
 function presentPacks(packs, done = () => {}, owned = null) {
   const ids = packs.flatMap((pack) => pack.cards || []),
     random = packs.some((pack) => pack.id === RANDOM_PACK.id);
+  warmAnimeCards(ids);
   if (random && skipHatOnce) {
     skipHatOnce = false;
     return drawRandomCards(ids).then(() => showPacks(packs, done, owned));
@@ -12799,6 +12801,7 @@ function legendaryCutIn(code, field, owner, reduced) {
   return playLegendarySummon(code, {
     field,
     image,
+    isAnime: isAnimePicture,
     sound: duelSound,
     voice: juice.summonVoice,
     music: (name) => summonTrack(name, code),
