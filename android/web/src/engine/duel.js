@@ -15,6 +15,7 @@ import {
 } from "../ai/deck-notes.js";
 import { earthshakerPick } from "../ai/earthshaker-policy.js";
 import { keepSacrifice, pickSacrifice } from "../ai/upkeep-guard.js";
+import { relicPlay, relicRule } from "../ai/relic-play.js";
 import { effectMessageCue, effectChoiceCue } from "../duel/effect-feedback.js";
 import { planBattle } from "../ai/battle-planner.js";
 import {
@@ -3187,6 +3188,10 @@ export class MobileDuel extends DuelEngine {
         else if (m.select_cards?.length)
           decision = { type: R.SELECT_UNSELECT_CARD, index: 0 };
       }
+      // Relics that change the right move for whoever owns them (relic-play.js).
+      decision = relicPlay(this, m, decision, () =>
+        smartContext(this, m.player, L, m),
+      );
       // Sacrifices Must Be Made: never end the turn with an empty field while a card can still go there.
       decision = keepSacrifice(this, m, decision);
       decision = pickSacrifice(this, m, decision, (card) =>
@@ -5032,7 +5037,8 @@ export class MobileDuel extends DuelEngine {
     // An attacker whose best target cannot be attacked (The Legendary Fisherman under Umi) still attacks directly when the
     // engine offers it (云洛, Discord 2026-11-26: it went to Main Phase 2 instead).
     if (m.type === M.SELECT_BATTLECMD) {
-      const expert = !!this.aiModifiers?.expertOpponent,
+      // Expert opponents (aiModifiers.expertOpponent) are the CPU's seat; the player's seat follows the search only for lethal.
+      const expert = p === 1 && !!this.aiModifiers?.expertOpponent,
         lethalReach =
           m.attacks.length > 1 &&
           smart.battleDamage(
@@ -5046,7 +5052,12 @@ export class MobileDuel extends DuelEngine {
               0,
             ),
           ) >= this.lp[1 - p];
-      if (p === 1 && (expert || lethalReach) && !theyPickTargets) {
+      // The player's seat uses the search too when the CPU plays it (Millennium Puzzlebox, relic-play.js autopilotLethal).
+      if (
+        (p === 1 || relicRule(this, p, "autopilotLethal")) &&
+        (expert || lethalReach) &&
+        !theyPickTargets
+      ) {
         const plan = planBattle(this, p, L, m, smart);
         if (
           plan &&
