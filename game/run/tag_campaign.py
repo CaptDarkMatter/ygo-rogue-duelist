@@ -42,6 +42,9 @@ import storage
 BOSS_EVERY_N_DUELS = 3  # every third duel is a boss duel (content.BOSS_EVERY)
 REWARD_RULES_VERSION = 5  # run['reward_rules'] of route rewards drawn by the current rules; older saves draw again
 MAX_CART_ITEMS = 60
+# Para and Dox (opponents 209 and 210) are brothers: when the opening roll of a Tag boss pair draws one, the other seat
+# meets the other brother (user, 2026-12-27). Each boss can still be rerolled on its own.
+TAG_BOSS_BROTHERS = {209: 210, 210: 209}
 MAX_CARD_MARKS = 5000  # card marks read from one 'marks' command
 MAX_DECK_INDICES = 100  # pool indices one deck selection may hold
 ROOM_TOOL_MAX_COPIES = 3  # copies of one card the room tool adds at once
@@ -762,10 +765,12 @@ class TagCampaign:
             | set(self.players[1].get("defeated_opponents", []))
         )
         taken = set()
+        fresh = []
         for seat, run in enumerate(self.players):
             plan = boss_preview.planned(run)
             if plan and (plan["opponent"] in base or plan["opponent"] in taken):
                 run.pop("next_boss", None)
+            fresh.append(not boss_preview.planned(run))
             with self.scope(seat):
                 boss_preview.ensure_opponent(
                     run,
@@ -773,10 +778,37 @@ class TagCampaign:
                     game.route_choices,
                     avoid=base | taken | set(run.get("routes") or ()),
                 )
-                boss_preview.ensure_curses(run, self.rng, game.boss_curse_block)
             plan = boss_preview.planned(run)
             if plan:
                 taken.add(plan["opponent"])
+        self.pair_brother_bosses(fresh, base)
+        for seat, run in enumerate(self.players):
+            with self.scope(seat):
+                boss_preview.ensure_curses(run, self.rng, game.boss_curse_block)
+
+    def pair_brother_bosses(self, fresh, base) -> None:
+        """A freshly rolled boss pair with one of the brothers gets the other brother as the other seat's boss.
+        Para has only a Tier 2 deck and Dox only a Tier 3 one, so the paired brother brings his own deck (brother=True).
+        """
+        import boss_preview
+
+        plans = [boss_preview.planned(run) for run in self.players]
+        if not all(plans):
+            return
+        for seat, plan in enumerate(plans):
+            other = 1 - seat
+            brother = TAG_BOSS_BROTHERS.get(plan["opponent"])
+            if (
+                brother is None
+                or plans[other]["opponent"] == brother
+                or not fresh[other]
+                or brother in base
+                or brother in (self.players[other].get("routes") or ())
+            ):
+                continue
+            plans[other].update(opponent=brother, curses=None, brother=True)
+            plans[other].pop("variants", None)
+            return
 
     def reroll_boss(self, old):
         """Replace one of the two shared bosses; the other stays. Returns the new boss."""

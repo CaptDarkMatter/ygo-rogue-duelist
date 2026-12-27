@@ -76,7 +76,12 @@ def planned(run: Run):
     if (
         opponent == run["character"]
         or opponent in run.get("defeated_opponents", [])
-        or opponent not in eligible_opponents(run_timeline.tier_round(run, rd), loop)
+        or (
+            opponent not in eligible_opponents(run_timeline.tier_round(run, rd), loop)
+            and not plan.get(
+                "brother"
+            )  # Tag's paired brother boss plays his own deck in any tier
+        )
     ):
         return None
     return plan
