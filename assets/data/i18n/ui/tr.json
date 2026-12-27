@@ -7970,5 +7970,14 @@
  "Attack Position": "Saldırı Konumu",
  "Defense Position": "Savunma Konumu",
  "{0} installed.": "{0} yüklendi.",
- "Traps can only be Set during your own Main Phase.": "Tuzaklar yalnızca kendi Ana Aşamanda Kapalı Konabilir."
+ "Traps can only be Set during your own Main Phase.": "Tuzaklar yalnızca kendi Ana Aşamanda Kapalı Konabilir.",
+ "Start with mods?": "Modlarla başlatılsın mı?",
+ "Start modded": "Modlarla başlat",
+ "Start vanilla": "Modsuz başlat",
+ "Remove all mods…": "Tüm modları kaldır…",
+ "Remove all mods?": "Tüm modlar kaldırılsın mı?",
+ "Remove all mods": "Tüm modları kaldır",
+ "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "Açık: {0}. \"Modsuz başlat\" yalnızca bu sefer modsuz oynatır; sonraki başlatmada açık kalırlar.",
+ "Remove all mods gives you the game without any mod, even if a mod is broken.": "\"Tüm modları kaldır\", bir mod bozuk olsa bile oyunu modsuz hâline döndürür.",
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "Yüklü tüm modlar bu cihazdan kaldırılır. Oyun kendi dosyalarıyla başlar. Kayıtların kalır. Bu geri alınamaz: bir modu tekrar oynamak için yeniden yükle."
 }

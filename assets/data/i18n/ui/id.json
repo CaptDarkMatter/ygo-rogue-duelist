@@ -7976,5 +7976,14 @@
  "Attack Position": "Posisi Attack",
  "Defense Position": "Posisi Defense",
  "{0} installed.": "{0} terpasang.",
- "Traps can only be Set during your own Main Phase.": "Trap hanya dapat di-Set di Main Phase-mu sendiri."
+ "Traps can only be Set during your own Main Phase.": "Trap hanya dapat di-Set di Main Phase-mu sendiri.",
+ "Start with mods?": "Mulai dengan mod?",
+ "Start modded": "Mulai dengan mod",
+ "Start vanilla": "Mulai tanpa mod",
+ "Remove all mods…": "Hapus semua mod…",
+ "Remove all mods?": "Hapus semua mod?",
+ "Remove all mods": "Hapus semua mod",
+ "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "Aktif: {0}. \"Mulai tanpa mod\" bermain tanpa mod hanya kali ini; mod tetap aktif pada start berikutnya.",
+ "Remove all mods gives you the game without any mod, even if a mod is broken.": "\"Hapus semua mod\" mengembalikan game tanpa mod, bahkan jika ada mod yang rusak.",
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "Semua mod yang terpasang dihapus dari perangkat ini. Game dimulai dengan file aslinya. Save kamu tetap ada. Ini tidak bisa dibatalkan: untuk memainkan mod lagi, pasang kembali."
 }

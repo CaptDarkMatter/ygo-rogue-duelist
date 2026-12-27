@@ -8051,5 +8051,14 @@
  "Attack Position": "공격 표시",
  "Defense Position": "수비 표시",
  "{0} installed.": "{0}을(를) 설치했습니다.",
- "Traps can only be Set during your own Main Phase.": "함정은 자신의 메인 페이즈에만 세트할 수 있습니다."
+ "Traps can only be Set during your own Main Phase.": "함정은 자신의 메인 페이즈에만 세트할 수 있습니다.",
+ "Start with mods?": "모드를 켜고 시작할까요?",
+ "Start modded": "모드로 시작",
+ "Start vanilla": "모드 없이 시작",
+ "Remove all mods…": "모든 모드 제거…",
+ "Remove all mods?": "모든 모드를 제거할까요?",
+ "Remove all mods": "모든 모드 제거",
+ "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "켜짐: {0}. \"모드 없이 시작\"은 이번에만 모드 없이 플레이하며, 다음 시작에는 그대로 켜져 있습니다.",
+ "Remove all mods gives you the game without any mod, even if a mod is broken.": "\"모든 모드 제거\"를 선택하면 모드가 고장 나 있어도 모드 없는 게임으로 돌아갑니다.",
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "설치된 모든 모드를 이 기기에서 제거합니다. 게임은 원래 파일로 시작합니다. 저장 데이터는 유지됩니다. 되돌릴 수 없으며, 모드를 다시 플레이하려면 다시 설치해야 합니다."
 }

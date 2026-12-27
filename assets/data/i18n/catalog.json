@@ -45922,5 +45922,59 @@
   "en": "Traps can only be Set during your own Main Phase.",
   "kind": "exact",
   "ctx": "Dec 27, why a Trap in the hand cannot be Set now"
+ },
+ {
+  "group": "ui",
+  "en": "Start with mods?",
+  "kind": "exact",
+  "ctx": "Dec 27, the windows a start with mods shows"
+ },
+ {
+  "group": "ui",
+  "en": "Start modded",
+  "kind": "exact",
+  "ctx": "Dec 27, the windows a start with mods shows"
+ },
+ {
+  "group": "ui",
+  "en": "Start vanilla",
+  "kind": "exact",
+  "ctx": "Dec 27, the windows a start with mods shows"
+ },
+ {
+  "group": "ui",
+  "en": "Remove all mods…",
+  "kind": "exact",
+  "ctx": "Dec 27, the windows a start with mods shows"
+ },
+ {
+  "group": "ui",
+  "en": "Remove all mods?",
+  "kind": "exact",
+  "ctx": "Dec 27, the windows a start with mods shows"
+ },
+ {
+  "group": "ui",
+  "en": "Remove all mods",
+  "kind": "exact",
+  "ctx": "Dec 27, the windows a start with mods shows"
+ },
+ {
+  "group": "ui",
+  "en": "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.",
+  "kind": "pattern",
+  "ctx": "Dec 27, the windows a start with mods shows"
+ },
+ {
+  "group": "ui",
+  "en": "Remove all mods gives you the game without any mod, even if a mod is broken.",
+  "kind": "exact",
+  "ctx": "Dec 27, the windows a start with mods shows"
+ },
+ {
+  "group": "ui",
+  "en": "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.",
+  "kind": "exact",
+  "ctx": "Dec 27, the windows a start with mods shows"
  }
 ]

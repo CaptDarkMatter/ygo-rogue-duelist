@@ -35,46 +35,47 @@ TERMS = {
 }
 
 
-def add_ui(lang, text):
+def add_ui(lang, text, terms):
     """A data/i18n/ui/<lang>.json text with the missing terms added (unchanged if none are missing)."""
     table = json.loads(text)
     index = LANGS.index(lang)
-    fresh = {key: values[index] for key, values in TERMS.items() if key not in table}
+    fresh = {key: values[index] for key, values in terms.items() if key not in table}
     if not fresh:
         return text
     table.update(fresh)
     return json.dumps(table, ensure_ascii=False, indent=1) + "\n"
 
 
-def add_catalog(text):
+def add_catalog(text, terms, context):
     """A data/i18n/catalog.json text with the missing rows added (unchanged if none are missing)."""
     rows = json.loads(text)
     known = {r["en"] for r in rows}
-    fresh = [key for key in TERMS if key not in known]
+    fresh = [key for key in terms if key not in known]
     if not fresh:
         return text
     for key in fresh:
         kind = "pattern" if "{0}" in key else "exact"
-        rows.append({"group": "ui", "en": key, "kind": kind, "ctx": CTX})
+        rows.append({"group": "ui", "en": key, "kind": kind, "ctx": context})
     return json.dumps(rows, ensure_ascii=False, indent=1) + "\n"
 
 
-def main():
-    for values in TERMS.values():
+def add_terms(terms, context):
+    """Adds the missing `terms` ({English: 12 translations}) to every language and to the catalog."""
+    for values in terms.values():
         assert len(values) == len(LANGS), values[0]
     for lang in LANGS:
         path = ROOT / f"assets/data/i18n/ui/{lang}.json"
         old = path.read_text(encoding="utf8")
-        new = add_ui(lang, old)
+        new = add_ui(lang, old, terms)
         if new != old:
             write_text(path, new, encoding="utf8", newline="\n")
     path = ROOT / "assets/data/i18n/catalog.json"
     old = path.read_text(encoding="utf8")
-    new = add_catalog(old)
+    new = add_catalog(old, terms, context)
     if new != old:
         write_text(path, new, encoding="utf8", newline="\n")
     print("done")
 
 
 if __name__ == "__main__":
-    main()
+    add_terms(TERMS, CTX)

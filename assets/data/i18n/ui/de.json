@@ -7964,5 +7964,14 @@
  "Attack Position": "Angriffsposition",
  "Defense Position": "Verteidigungsposition",
  "{0} installed.": "{0} installiert.",
- "Traps can only be Set during your own Main Phase.": "Fallen können nur in deiner eigenen Main Phase gesetzt werden."
+ "Traps can only be Set during your own Main Phase.": "Fallen können nur in deiner eigenen Main Phase gesetzt werden.",
+ "Start with mods?": "Mit Mods starten?",
+ "Start modded": "Mit Mods starten",
+ "Start vanilla": "Ohne Mods starten",
+ "Remove all mods…": "Alle Mods entfernen…",
+ "Remove all mods?": "Alle Mods entfernen?",
+ "Remove all mods": "Alle Mods entfernen",
+ "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "An: {0}. „Ohne Mods starten“ spielt nur dieses Mal ohne Mods; beim nächsten Start sind sie wieder an.",
+ "Remove all mods gives you the game without any mod, even if a mod is broken.": "„Alle Mods entfernen“ gibt dir das Spiel ohne Mods zurück, auch wenn ein Mod defekt ist.",
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "Alle installierten Mods werden von diesem Gerät entfernt. Das Spiel startet wieder mit seinen eigenen Dateien. Deine Spielstände bleiben. Das kann nicht rückgängig gemacht werden: Um einen Mod wieder zu spielen, installiere ihn erneut."
 }

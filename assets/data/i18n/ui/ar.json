@@ -7984,5 +7984,14 @@
  "Johnny Steps": "جوني ستيبس",
  "Aknamkanon": "أكنامكانون",
  "Seeker": "الباحث",
- "Traps can only be Set during your own Main Phase.": "لا يمكن وضع الفخاخ مقلوبة إلا في مرحلتك الرئيسية."
+ "Traps can only be Set during your own Main Phase.": "لا يمكن وضع الفخاخ مقلوبة إلا في مرحلتك الرئيسية.",
+ "Start with mods?": "البدء مع التعديلات؟",
+ "Start modded": "ابدأ مع التعديلات",
+ "Start vanilla": "ابدأ بدون تعديلات",
+ "Remove all mods…": "إزالة كل التعديلات…",
+ "Remove all mods?": "إزالة كل التعديلات؟",
+ "Remove all mods": "إزالة كل التعديلات",
+ "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "مفعّلة: {0}. «ابدأ بدون تعديلات» يلعب هذه المرة فقط بدون تعديلات؛ وتبقى مفعّلة في البدء التالي.",
+ "Remove all mods gives you the game without any mod, even if a mod is broken.": "«إزالة كل التعديلات» تعيد لك اللعبة بدون أي تعديل، حتى لو كان أحد التعديلات معطوبًا.",
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "تُزال كل التعديلات المثبتة من هذا الجهاز. تبدأ اللعبة من ملفاتها الأصلية. تبقى بيانات الحفظ. لا يمكن التراجع عن ذلك: للعب بتعديل مرة أخرى، ثبّته من جديد."
 }

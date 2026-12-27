@@ -8055,5 +8055,14 @@
  "Add to hand?": "手札に加えますか？",
  "Equip 1 Union monster to an appropriate monster": "ユニオンモンスター1体を適切なモンスターに装備する",
  "Reduce DEF to 0": "守備力を0にする",
- "Traps can only be Set during your own Main Phase.": "罠は自分のメインフェイズにしかセットできません。"
+ "Traps can only be Set during your own Main Phase.": "罠は自分のメインフェイズにしかセットできません。",
+ "Start with mods?": "MODありで起動しますか？",
+ "Start modded": "MODありで起動",
+ "Start vanilla": "MODなしで起動",
+ "Remove all mods…": "すべてのMODを削除…",
+ "Remove all mods?": "すべてのMODを削除しますか？",
+ "Remove all mods": "すべてのMODを削除",
+ "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "オン：{0}。「MODなしで起動」は今回だけMODなしで遊びます。次回の起動ではオンのままです。",
+ "Remove all mods gives you the game without any mod, even if a mod is broken.": "「すべてのMODを削除」を選ぶと、MODが壊れていてもMODなしのゲームに戻ります。",
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "インストール済みのMODをすべてこの端末から削除します。ゲームは元のファイルで起動します。セーブデータは残ります。この操作は取り消せません。MODをまた遊ぶには、もう一度インストールしてください。"
 }

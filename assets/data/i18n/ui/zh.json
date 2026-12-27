@@ -8051,5 +8051,14 @@
  "Attack Position": "攻击表示",
  "Defense Position": "守备表示",
  "{0} installed.": "已安装 {0}。",
- "Traps can only be Set during your own Main Phase.": "陷阱只能在你自己的主要阶段盖放。"
+ "Traps can only be Set during your own Main Phase.": "陷阱只能在你自己的主要阶段盖放。",
+ "Start with mods?": "要启用模组启动吗？",
+ "Start modded": "启用模组启动",
+ "Start vanilla": "不启用模组启动",
+ "Remove all mods…": "移除所有模组…",
+ "Remove all mods?": "要移除所有模组吗？",
+ "Remove all mods": "移除所有模组",
+ "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "已启用：{0}。“不启用模组启动”只在这次不使用模组；下次启动时仍会启用。",
+ "Remove all mods gives you the game without any mod, even if a mod is broken.": "“移除所有模组”会让游戏恢复到没有模组的状态，即使某个模组已损坏。",
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "所有已安装的模组都会从此设备中移除。游戏将使用自带文件启动。你的存档会保留。此操作无法撤销：想再玩某个模组，请重新安装。"
 }

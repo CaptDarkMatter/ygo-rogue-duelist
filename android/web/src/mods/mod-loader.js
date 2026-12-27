@@ -43,6 +43,9 @@ import {
   addLanguage,
   isModLanguage,
   setModTexts,
+  setLanguage,
+  savedLanguage,
+  browserLanguage,
 } from "../core/i18n.js";
 import { levelText } from "../campaign/challenge-level.js";
 import { optionValues, codeModFacts } from "./mod-options.js"; // codeModFacts: Dec 24
@@ -316,6 +319,11 @@ async function loadMods() {
   );
   if (!listed.length) return;
   if (!crashed) crashed = await startMarked();
+  // The windows below come before the game's own start, so the player's language is loaded for them (Discord Dec 27).
+  if (crashed || params.get("mods") !== "on")
+    await setLanguage(savedLanguage() || browserLanguage(), {
+      remember: false,
+    }).catch((error) => console.warn("Language", error));
   // ...and offers to remove every mod (Discord Dec 19 #49), for a mod that stops the game at each start.
   if (crashed) {
     state.skipped = listed.map((mod) => mod.manifest.name);

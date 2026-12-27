@@ -7995,5 +7995,14 @@
  "Defense Position": "Posizione di Difesa",
  "{0} installed.": "{0} installata.",
  "Breaker": "Breaker",
- "Traps can only be Set during your own Main Phase.": "Le Trappole possono essere Posizionate solo durante la tua Main Phase."
+ "Traps can only be Set during your own Main Phase.": "Le Trappole possono essere Posizionate solo durante la tua Main Phase.",
+ "Start with mods?": "Avviare con le mod?",
+ "Start modded": "Avvia con le mod",
+ "Start vanilla": "Avvia senza mod",
+ "Remove all mods…": "Rimuovi tutte le mod…",
+ "Remove all mods?": "Rimuovere tutte le mod?",
+ "Remove all mods": "Rimuovi tutte le mod",
+ "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "Attive: {0}. \"Avvia senza mod\" gioca solo questa volta senza mod; restano attive per il prossimo avvio.",
+ "Remove all mods gives you the game without any mod, even if a mod is broken.": "\"Rimuovi tutte le mod\" ti ridà il gioco senza mod, anche se una mod è rotta.",
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "Tutte le mod installate vengono rimosse da questo dispositivo. Il gioco si avvia con i propri file. I tuoi salvataggi restano. Non si può annullare: per rigiocare una mod, installala di nuovo."
 }

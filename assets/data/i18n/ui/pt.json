@@ -7994,5 +7994,14 @@
  "Defense Position": "Posição de Defesa",
  "{0} installed.": "{0} instalado.",
  "Breaker": "Breaker",
- "Traps can only be Set during your own Main Phase.": "Armadilhas só podem ser Baixadas durante a sua própria Fase Principal."
+ "Traps can only be Set during your own Main Phase.": "Armadilhas só podem ser Baixadas durante a sua própria Fase Principal.",
+ "Start with mods?": "Iniciar com mods?",
+ "Start modded": "Iniciar com mods",
+ "Start vanilla": "Iniciar sem mods",
+ "Remove all mods…": "Remover todos os mods…",
+ "Remove all mods?": "Remover todos os mods?",
+ "Remove all mods": "Remover todos os mods",
+ "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "Ativos: {0}. \"Iniciar sem mods\" joga só desta vez sem mods; eles continuam ativos no próximo início.",
+ "Remove all mods gives you the game without any mod, even if a mod is broken.": "\"Remover todos os mods\" devolve o jogo sem nenhum mod, mesmo que um mod esteja quebrado.",
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "Todos os mods instalados são removidos deste dispositivo. O jogo inicia com os próprios arquivos. Seus saves continuam. Isto não pode ser desfeito: para jogar um mod de novo, instale-o novamente."
 }

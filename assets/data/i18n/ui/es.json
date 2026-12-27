@@ -8019,5 +8019,14 @@
  "Destroy 1 Spell/Trap on the field": "Destruir 1 Mágica/Trampa en el Campo",
  "Reduce DEF to 0": "Reducir la DEF a 0",
  "Special Summon (\"Megarock Dragon\")": "Invocar de Modo Especial (\"Dragón Megarroca\")",
- "Traps can only be Set during your own Main Phase.": "Las Trampas solo pueden Colocarse durante tu propia Main Phase."
+ "Traps can only be Set during your own Main Phase.": "Las Trampas solo pueden Colocarse durante tu propia Main Phase.",
+ "Start with mods?": "¿Iniciar con mods?",
+ "Start modded": "Iniciar con mods",
+ "Start vanilla": "Iniciar sin mods",
+ "Remove all mods…": "Eliminar todos los mods…",
+ "Remove all mods?": "¿Eliminar todos los mods?",
+ "Remove all mods": "Eliminar todos los mods",
+ "On: {0}. Start vanilla plays this start without mods; they stay on in Mods for the next start.": "Activados: {0}. «Iniciar sin mods» juega solo esta vez sin mods; seguirán activados en el próximo inicio.",
+ "Remove all mods gives you the game without any mod, even if a mod is broken.": "«Eliminar todos los mods» te deja el juego sin ningún mod, aunque un mod esté roto.",
+ "Every installed mod is removed from this device. The game starts as it came, from its own files. Your saves stay. This cannot be undone: to play a mod again, install it again.": "Se eliminan de este dispositivo todos los mods instalados. El juego se inicia con sus propios archivos. Tus partidas guardadas se conservan. No se puede deshacer: para volver a jugar un mod, instálalo de nuevo."
 }
