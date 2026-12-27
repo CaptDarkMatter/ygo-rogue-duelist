@@ -19,10 +19,16 @@ const TYPE_TRAP = 4;
 const TYPE_QUICKPLAY = 0x10000;
 const TYPE_CONTINUOUS = 0x20000;
 
-const DEFAULT_MOMENTS = ["enemy_summon", "attack", "reply"];
+// The defaults follow what players did in recorded duels (2026-12-27). They use Traps and Quick-Play Spells right after
+// their own Summons too, but almost never on their own attacks, and seldom turn a Continuous Trap up in their own turn.
+const FREE_MOMENTS = ["summon", "attack:theirs", "reply"];
+const CONTINUOUS_MOMENTS = ["enemy_summon", "attack:theirs", "reply"];
+const MONSTER_MOMENTS = ["enemy_summon", "attack", "reply"];
 const THEIR_END = "end_phase:theirs";
 // An ignition effect is offered in a chain window only right after its player's Summon (the old priority rule).
 const IGNITION_MOMENT = "summon:mine";
+// Breaker, Stealth Bird: the monster's own trigger resolves first, and its ignition effect is offered after that.
+const AFTER_TRIGGER_MOMENT = "chain_end:mine";
 // The event an effect answers -> its moment. Only cards that mix such an effect with one usable at any time need it.
 const EVENT_MOMENTS = [
   [/PHASE_STANDBY/, "standby"],
@@ -107,29 +113,37 @@ function freeMoments(card, script) {
   const { type } = card.data;
   if (type & TYPE_SPELL && !(type & TYPE_QUICKPLAY))
     // Only listed under Spell Sanctuary, which gives Set Spells Quick-Play timing.
-    return [...DEFAULT_MOMENTS, THEIR_END];
+    return [...FREE_MOMENTS, THEIR_END];
   if (type & TYPE_TRAP && type & TYPE_CONTINUOUS)
-    return [...DEFAULT_MOMENTS, THEIR_END, ...namedPhase(card.desc)];
+    return [...CONTINUOUS_MOMENTS, THEIR_END, ...namedPhase(card.desc)];
   if (changesStats(script))
-    // A Trap waits for the Damage Step, where a monster flipped by the attack can be chosen.
+    // A Trap waits for the Damage Step, where a monster flipped by the attack can be chosen. Quick-Play Spells are used
+    // at the attack: asked again in the Damage Step, players almost always passed.
     return type & TYPE_TRAP
       ? ["damage_start", "reply"]
-      : ["attack", "damage_start", "reply"];
+      : ["summon:mine", "attack", "reply"];
   return removesCards(card.desc) || hintsTheirEnd(script)
-    ? [...DEFAULT_MOMENTS, THEIR_END]
-    : DEFAULT_MOMENTS;
+    ? [...FREE_MOMENTS, THEIR_END]
+    : FREE_MOMENTS;
 }
+
+// A monster's own trigger when it is Summoned or flipped face-up.
+const triggersOnArrival = ({ type, code }) =>
+  /EFFECT_TYPE_FLIP/.test(type) ||
+  (/EFFECT_TYPE_SINGLE/.test(type) &&
+    /TRIGGER/.test(type) &&
+    /EVENT_(?:SUMMON|SPSUMMON|FLIP_SUMMON)_SUCCESS|EVENT_FLIP$/.test(code));
 
 // Moments of a group of effects: those usable at any time by `free`, the others by the event they answer. The core
 // lists an event effect only right after its event, so a card with nothing else always asks.
-function effectMoments(effects, free) {
+function effectMoments(effects, free, ignition = [IGNITION_MOMENT]) {
   if (!effects.length) return null;
   const isFree = ({ type, code }) =>
     /IGNITION/.test(type) || !code || /EVENT_FREE_CHAIN/.test(code);
   if (!effects.some(isFree)) return ["any"];
   const moments = effects.flatMap((effect) =>
     /IGNITION/.test(effect.type)
-      ? [IGNITION_MOMENT]
+      ? ignition
       : isFree(effect)
         ? free
         : [eventMoment(effect.code)],
@@ -154,7 +168,10 @@ export function derivedRule(card, script) {
       : effectMoments(helper ? [{ type: "", code: "" }] : played, free),
     effect: effectMoments(
       effects.filter(({ type }) => /QUICK_O|TRIGGER_O|IGNITION/.test(type)),
-      monster ? DEFAULT_MOMENTS : free,
+      monster ? MONSTER_MOMENTS : free,
+      effects.some(triggersOnArrival)
+        ? [IGNITION_MOMENT, AFTER_TRIGGER_MOMENT]
+        : [IGNITION_MOMENT],
     ),
   };
 }

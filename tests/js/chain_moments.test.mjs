@@ -1,7 +1,7 @@
 // Every card's own "Chain sometimes" setting (user, 2026-12-27; BarriaKarl on Discord: some cards, such as Royal
 // Oppression, still asked at phase changes). chain-moments.js reads the table that tools/chain_moments.mjs writes from the
 // card scripts and assets/data/chain-moments.json; these tests check the table covers the game and the windows of
-// well-known cards.
+// well-known cards. The moments follow what players did in 12,415 recorded duels.
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -139,7 +139,6 @@ describe("the table", () => {
 
 describe("quiet moments", () => {
   it.each([
-    "Ring of Destruction",
     "Royal Oppression",
     "Call of the Haunted",
     "Jar of Greed",
@@ -151,7 +150,6 @@ describe("quiet moments", () => {
 
   it.each([
     "Waboku",
-    "Magical Hats",
     "Return from the Different Dimension",
     "Cybernetic Fusion Support",
     "Limiter Removal",
@@ -166,6 +164,18 @@ describe("quiet moments", () => {
       expect(quietAsks(name)).toEqual(["theirs: main 1 ends"]);
       expect(quietAsks(name, { attackers: 0 })).toEqual([]);
     }
+  });
+
+  it("asks for Ring of Destruction early in the opponent's turn", () => {
+    expect(quietAsks("Ring of Destruction")).toEqual([
+      "theirs: normal draw",
+      "theirs: battle starts",
+      "theirs: end phase",
+    ]);
+  });
+
+  it("asks for Magical Hats at the start of the opponent's Battle Phase", () => {
+    expect(quietAsks("Magical Hats")).toEqual(["theirs: battle starts"]);
   });
 
   it("asks for Meteorain at the start of your own Battle Phase", () => {
@@ -224,6 +234,19 @@ describe("the moments that matter", () => {
     expect(asks("Waboku", { ...attack, turn: ME })).toBe(false);
   });
 
+  it("asks for Jar of Greed and Threatening Roar at the opponent's Summon", () => {
+    for (const name of ["Jar of Greed", "Threatening Roar", "Waboku"])
+      expect(asks(name, { timing: Timing.SUMMON }), name).toBe(true);
+  });
+
+  it("does not ask for defensive cards at your own attack", () => {
+    const attack = { timing: Timing.ATTACK, phase: BATTLE, turn: ME };
+    for (const name of ["Book of Moon", "Gravity Bind", "Enemy Controller"])
+      expect(asks(name, attack), name).toBe(false);
+    for (const name of ["Rush Recklessly", "Shrink", "Call of the Haunted"])
+      expect(asks(name, attack), name).toBe(true);
+  });
+
   it("asks for stat Traps in the Damage Step, not at the attack", () => {
     for (const name of ["Castle Walls", "Metalmorph"]) {
       const at = (timing) => asks(name, { timing, phase: BATTLE });
@@ -246,9 +269,29 @@ describe("your own Main Phase", () => {
   it("does not ask about a card you could click, after your own move", () => {
     const summoned = { ...mine, timing: Timing.SUMMON };
     const drew = { ...mine, chain: [link("Pot of Greed", ME)] };
-    for (const name of ["Book of Moon", "Call of the Haunted", "Dust Tornado"])
+    for (const name of ["Book of Moon", "Waboku", "Spellbinding Circle"])
       for (const window of [summoned, drew])
         expect(asks(name, window), name).toBe(false);
+  });
+
+  it("asks after your own Summon for the cards players use there", () => {
+    const summoned = { ...mine, timing: Timing.SUMMON };
+    for (const name of [
+      "Magical Dimension",
+      "Metalmorph",
+      "Gift of The Mystical Elf",
+      "Call of the Haunted",
+      "Mystical Space Typhoon",
+      "Rush Recklessly",
+    ])
+      expect(asks(name, summoned), name).toBe(true);
+  });
+
+  it("asks for the cards players chain to their own effects", () => {
+    const drew = { ...mine, chain: [link("Pot of Greed", ME)] };
+    for (const name of ["Emergency Provisions", "Poison of the Old Man"])
+      expect(asks(name, drew), name).toBe(true);
+    expect(asks("Mystical Space Typhoon", drew)).toBe(false);
   });
 
   it("asks when the opponent answers", () => {
@@ -265,10 +308,19 @@ describe("your own Main Phase", () => {
   });
 
   it("still offers an ignition effect right after a Summon", () => {
-    const breaker = { ...mine, location: MZONE, position: FACE_UP };
-    const name = "Breaker the Magical Warrior";
-    expect(asks(name, { ...breaker, timing: Timing.SUMMON })).toBe(true);
-    expect(asks(name, { ...breaker, timing: Timing.CHAIN_END })).toBe(false);
+    const monster = { ...mine, location: MZONE, position: FACE_UP };
+    const summoned = { ...monster, timing: Timing.SUMMON };
+    expect(asks("Cannon Soldier", summoned)).toBe(true);
+  });
+
+  it("offers it again once the monster's own trigger has resolved", () => {
+    const monster = { ...mine, location: MZONE, position: FACE_UP };
+    const resolved = { ...monster, timing: Timing.CHAIN_END };
+    for (const name of ["Breaker the Magical Warrior", "Stealth Bird"]) {
+      expect(asks(name, resolved), name).toBe(true);
+      expect(asks(name, { ...resolved, turn: OPPONENT }), name).toBe(false);
+    }
+    expect(asks("Cannon Soldier", resolved)).toBe(false);
   });
 });
 

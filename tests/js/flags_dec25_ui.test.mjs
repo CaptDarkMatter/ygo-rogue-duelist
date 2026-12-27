@@ -223,7 +223,7 @@ describe("Chain sometimes with several Set cards", () => {
     expect(asks(equips, 0, MAIN, [{}])).toBe(true);
   });
   it("answers the opponent's moves on your turn, not your own", () => {
-    const all = [...equips, "Metalmorph"],
+    const all = equips,
       set = { controller: 0, location: L.SZONE, sequence: 1 };
     expect(asks(all, Timing.SUMMON, MAIN, [], 0)).toBe(false);
     expect(asks(all, 0, MAIN, [{ controller: 0 }], 0)).toBe(false);

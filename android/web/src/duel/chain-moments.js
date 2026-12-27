@@ -43,8 +43,9 @@ export const CHAIN_MOMENTS = {
   draw: (timing) => !!(timing & Timing.DRAW),
   position: (timing) => !!(timing & Timing.POS_CHANGE),
 };
-// Your own Main Phase: a card that can be used at any time is on the field to click there, so your own Summons and
-// effects are no reason to ask about it (the equip Trap rule of Dec 25, now for every such card).
+// Your own Main Phase: a card that can be used at any time is on the field to click there, so your own effects are no
+// reason to ask about it. A card players do use right after their own Summon has "summon" instead of "enemy_summon", and
+// one they chain to their own effects has "chain" instead of "reply".
 const inOwnMainPhase = (phase, mine) =>
   mine === true && (phase === PHASE_MAIN1 || phase === PHASE_MAIN2);
 // Your own effect that clears more than one card (Heavy Storm, Giant Trunade): what it takes is lost if not chained.
@@ -78,6 +79,9 @@ const GAME_MOMENTS = {
   summoning: ({ timing, chain }) => !timing && !chain.length,
   // The start of the Damage Step, after a face-down monster is flipped by the attack.
   damage_start: ({ timing }) => !!(timing & Timing.DAMAGE_STEP),
+  // A chain has just finished resolving.
+  chain_end: ({ timing, chain }) =>
+    !chain.length && !!(timing & Timing.CHAIN_END),
   battle_begin: ({ timing }) => !!(timing & Timing.BATTLE_START),
   // The end of the opponent's Main Phase 1, while they have a monster that could attack.
   before_attacks: ({ timing, phase, mine, context }) =>
