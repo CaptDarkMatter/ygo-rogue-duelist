@@ -397,6 +397,12 @@ a:SetOperation(function(e) local list=waiting waiting=nil local back=Group.Creat
  if #back==0 then return end used=Duel.GetTurnCount() --[[relic-hint]] Duel.SendtoHand(back,0,REASON_EFFECT) Duel.ConfirmCards(1,back) end) Duel.RegisterEffect(a,0) end"""
 
 
+# Tainted Goddess Blessing's effect description: its own system string, "Activate: Tainted Goddess Blessing"
+# (data/randomizer/prompt-strings.json), so the button on each monster names the relic instead of Maelstrom's plain
+# "Activate" (1150) (user, 2026-12-27; flag 15714cda). relic-usable.js TAINTED_GODDESS_DESC.
+TAINTED_GODDESS_DESC = 1960009001
+
+
 def tainted_goddess() -> str:
     """An Ignition Effect on each face-up monster you control (Maelstrom's way), so it is offered with your other actions.
     The first monster chosen becomes the first Fusion Material named on the revealed monster, the second the second.
@@ -414,7 +420,7 @@ def tainted_goddess() -> str:
     return f"""do local used=-1
 local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table' and (#c.material==2 or #c.material==1) and (c.min_material_count or #c.material)==2 end
 {start}
- local s=Effect.CreateEffect(c) s:SetDescription(1150) s:SetType(EFFECT_TYPE_IGNITION) s:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_CARD_TARGET) s:SetRange(LOCATION_MZONE)
+ local s=Effect.CreateEffect(c) s:SetDescription({TAINTED_GODDESS_DESC}) s:SetType(EFFECT_TYPE_IGNITION) s:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_CARD_TARGET) s:SetRange(LOCATION_MZONE)
  s:SetCondition(function(e,tp) local h=e:GetHandler() return tp==0 and used~=Duel.GetTurnCount() and h:IsControler(0) and h:IsFaceup() end)
  s:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,chkc) if chkc then return false end
   if chk==0 then return Duel.IsExistingMatchingCard(fus,tp,LOCATION_EXTRA,0,1,nil) and Duel.IsExistingTarget(Card.IsFaceup,tp,LOCATION_MZONE,0,2,nil) end
@@ -444,7 +450,9 @@ local function pay(tp,mg,c) if not full(tp) then return ask(tp,mg,c:GetLevel(),c
 
 def silent_rite(once: bool = True):
     """A Ritual Summon procedure on each Ritual Monster in your hand (Fusion Time's method), once per turn. Unbound Rite uses
-    it with no limit (once=False)."""
+    it with no limit (once=False). Silent Rite also sees the Ritual Monsters Thousand-Hand Rite put in the Extra Deck, as
+    Unbound Rite does (user, 2026-12-27; flag 1a9d7523): the same Extra Deck summon, sharing the once per turn.
+    """
     from approved_relic_effects import each_card
 
     start, finish = each_card(
@@ -462,9 +470,10 @@ local function mats(tp,c) return Duel.GetRitualMaterial(tp):Filter(function(m) r
   sg:KeepAlive() e:SetLabelObject(sg) return true end)
  e:SetOperation(function(e,tp,eg,ep,ev,re,r,rp,c) local sg=e:GetLabelObject() if not sg then return end e:SetLabelObject(nil) used=Duel.GetTurnCount() --[[relic-hint]]
   c:SetMaterial(sg) Duel.ReleaseRitualMaterial(sg) sg:DeleteGroup() end)
- c:RegisterEffect(e){finish} end"""
+ c:RegisterEffect(e){finish}"""
     if once:
-        return out
+        return out + "\n" + rite_vault_summon(once=True) + " end"
+    out += " end"
     return out.replace(
         " if used==Duel.GetTurnCount() then return false end", ""
     ).replace(" used=Duel.GetTurnCount() --[[relic-hint]]", " --[[relic-hint]]")
@@ -510,7 +519,7 @@ Group.SelectWithSumEqual=function(g,rp,...) if nothing(rp) then return Group.Cre
 aux.SelectUnselectGroup=function(g,e,rp,...) if nothing(rp) then return Group.CreateGroup() end return su(g,e,rp,...) end end"""
 
 
-def rite_vault_summon() -> str:
+def rite_vault_summon(once: bool = False) -> str:
     """Unbound Rite's summon from the Extra Deck (user 2026-12-15: "make it work like contact fusions where you can click
     special summon in the extra deck"). Ritual Monsters reach the Extra Deck only through Thousand-Hand Rite, which keeps them
     outside the Duel (relics_dec10_c), and the core offers summoning procedures only to cards in a pile. So each of its waiting
@@ -519,20 +528,32 @@ def rite_vault_summon() -> str:
     total Levels equal or exceed its Level (Thousand-Hand Rite banishes hand and GY material, as for its Ritual Spells), then
     Ritual Summon it. RITE_VAULTS / RITE_ON_STORE are Thousand-Hand Rite's: its vault checks, and the calls it makes for each
     card it puts aside. `rp==0` is the owner (the mirrored copy flips it), IsControler(0) too.
+    With `once` (Silent Rite) it shares the `used` turn of the Lua block it is placed in, so the hand and the Extra Deck
+    give one Ritual Summon a turn between them.
     """
-    return "do\n" + RITUAL_PAYMENT + """
+    limit = " and used~=Duel.GetTurnCount()" if once else ""
+    spend = " used=Duel.GetTurnCount()" if once else ""
+    return (
+        "do\n"
+        + RITUAL_PAYMENT
+        + """
 local function waiting(c) for _,f in ipairs(RITE_VAULTS or {}) do if f(c) then return true end end return false end
 local function mats(tp,c) return Duel.GetRitualMaterial(tp):Filter(function(m) return m~=c and m:IsCanBeRitualMaterial(c) end,nil) end
 local function ready(e,tp,c) if not waiting(c) or not c:IsCanBeSpecialSummoned(e,SUMMON_TYPE_RITUAL,tp,false,true) then return false end return payable(tp,mats(tp,c),c) end
 local function add(t) if not t:IsControler(0) then return end
  local x=Effect.CreateEffect(t) x:SetDescription(1171) x:SetCategory(CATEGORY_SPECIAL_SUMMON) x:SetType(EFFECT_TYPE_IGNITION) x:SetProperty(EFFECT_FLAG_UNCOPYABLE)
- x:SetCondition(function(e) return waiting(e:GetHandler()) end)
+ x:SetCondition(function(e) return waiting(e:GetHandler())"""
+        + limit
+        + """ end)
  x:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk) local c=e:GetHandler() if chk==0 then return ready(e,tp,c) end Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,c,1,0,0) end)
- x:SetOperation(function(e,tp) local c=e:GetHandler() if not ready(e,tp,c) then return end local sg=pay(tp,mats(tp,c),c) if not sg or #sg==0 then return end
+ x:SetOperation(function(e,tp) local c=e:GetHandler() if not ready(e,tp,c) then return end local sg=pay(tp,mats(tp,c),c) if not sg or #sg==0 then return end"""
+        + spend
+        + """
   --[[relic-hint]] c:SetMaterial(sg) Duel.ReleaseRitualMaterial(sg) Duel.BreakEffect()
   if Duel.SpecialSummon(c,SUMMON_TYPE_RITUAL,tp,tp,false,true,POS_FACEUP)>0 then c:CompleteProcedure() end end)
  Duel.RegisterEffect(x,0) end
 RITE_ON_STORE=RITE_ON_STORE or {} table.insert(RITE_ON_STORE,add) end"""
+    )
 
 
 def agent_search():

@@ -545,16 +545,29 @@ export function normalizeCard(input, own = []) {
 }
 
 // Every card the mods add or change, in load order: {added: [{mod, raw, card, placement}], changed: [{mod, id, change}]}.
+// Two mods adding the same card ID both load: the card of the mod later in the load order wins, where the earlier one's
+// stood, and the packs and decks both name keep it (user, 2026-12-27, item 24; "Anime level god cards" + "Rogue
+// Duelist Expanded" used to refuse the later mod).
 export function modCards(mods, problems = []) {
   const added = [],
     changed = [],
-    own = modArchetypes(mods, problems);
+    own = modArchetypes(mods, problems),
+    addedAt = new Map();
   for (const mod of mods) {
     const file = readJSON(mod.files, "cards/cards.json");
     if (!file) continue;
     for (const raw of file.add || []) {
       try {
-        added.push({ mod, raw, ...normalizeCard(raw, own) });
+        const entry = { mod, raw, ...normalizeCard(raw, own) },
+          at = addedAt.get(entry.card.id);
+        if (at === undefined) {
+          addedAt.set(entry.card.id, added.length);
+          added.push(entry);
+        } else
+          added[at] = {
+            ...entry,
+            placement: joinPlacements(added[at].placement, entry.placement),
+          };
       } catch (error) {
         problems.push(`${mod.manifest.name}: ${error.message}`);
       }
@@ -563,6 +576,19 @@ export function modCards(mods, problems = []) {
       changed.push({ mod, id: Number(id), change });
   }
   return { added, changed };
+}
+// Both mods' packs and opponent decks for a card two mods add: the earlier mod's first, each entry once.
+function joinPlacements(earlier, later) {
+  const joined = { ...earlier, ...later };
+  for (const key of PLACEMENT)
+    if (Array.isArray(earlier[key]) && Array.isArray(later[key])) {
+      const seen = new Set(later[key].map((entry) => JSON.stringify(entry)));
+      joined[key] = [
+        ...earlier[key].filter((entry) => !seen.has(JSON.stringify(entry))),
+        ...later[key],
+      ];
+    }
+  return joined;
 }
 // The cards made from effect blocks (code-free): Python writes their script and text at start (mod_hooks.py).
 // Also Fusion Monsters with Fusion Materials, Ritual Spells that name their monster and Ritual Monsters (mod_hooks.card_frame),

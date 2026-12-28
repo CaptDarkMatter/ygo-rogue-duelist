@@ -947,9 +947,10 @@ def install(g) -> None:
                         "No different eligible opponent remains. Your coins were not spent."
                     )
                 choices = alternatives
-            # Stall decks are drawn half as often (stall_weights.py, user Dec 15).
+            # Stall decks are drawn half as often (stall_weights.py, user Dec 15), and Tier 1 ones never on duel 2.
             import stall_weights
 
+            choices = stall_weights.early_choices(run, choices)
             run["routes"] = stall_weights.sample(
                 rng,
                 choices,

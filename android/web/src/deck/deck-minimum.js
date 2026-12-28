@@ -2,6 +2,8 @@
 // and tag-ui.js. Python makes the same decisions on its side (approved_relics, campaign.limit_identity), so changes here
 // must match it.
 // Keep the campaign display in step with approved_relics.minimum.
+import { isExtraDeckCard } from "../engine/extra-deck.js";
+
 const BASE_MINIMUM = 20; // smallest Main Deck at the start of a run, and the floor
 const FULL_MINIMUM = 40; // the minimum once grown, and from the second loop on
 const MINIMUM_STEP = 10; // cards per minimum step and per relic copy
@@ -26,6 +28,21 @@ export function fixedDeck(run, character = {}) {
   if (character.copycat) return !randomizedRun(run, character);
   return !!character.engine_deck && !run?.variant;
 }
+const TYPE_MONSTER = 0x1;
+const TYPE_RITUAL = 0x80;
+// Thousand-Hand Rite (relics_dec10_c) puts the Deck's Ritual Monsters in its Extra Deck for the Duel, so they do not count
+// toward the Main Deck minimum (user, 2026-12-27: an all-Ritual Deck with the five Exodia pieces drew Exodia at once).
+// Keep in step with campaign.ritual_set_aside.
+export const ritualSetAside = (run, card) =>
+  copies(run, "thousand_hand_rite") > 0 &&
+  (Number(card?.data?.type) & (TYPE_MONSTER | TYPE_RITUAL)) ===
+    (TYPE_MONSTER | TYPE_RITUAL);
+// The run's deck cards that count as its Main Deck: not Extra Deck cards, nor Ritual Monsters set aside as above.
+export const mainDeckCount = (run, cardOf) =>
+  (run.selected || []).filter((index) => {
+    const card = cardOf(run.pool[index]);
+    return !isExtraDeckCard(card) && !ritualSetAside(run, card);
+  }).length;
 // Mods' deck rules (mod_deck_rules.py, deck-rules.json): Python puts the rules in force into run.deck_rules
 // ({min, max, extra, copies (null = no limit), banlist, cards: {id: copies allowed}, listed, replaced: [relic keys]}); only
 // the keys a mod sets.

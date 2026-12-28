@@ -63,6 +63,25 @@ def is_extra(cid: int):
     return bool(BY_ID[cid]["data"]["type"] & EXTRA_DECK_TYPES)
 
 
+TYPE_MONSTER, TYPE_RITUAL = 0x1, 0x80
+
+
+def ritual_set_aside(run: Run, cid: int):
+    """Whether Thousand-Hand Rite puts this card in its Extra Deck for the Duel (a Ritual Monster), so it does not count
+    toward the Main Deck minimum (user, 2026-12-27: an all-Ritual Deck with the five Exodia pieces drew Exodia at once).
+    Keep in step with android/web/src/deck/deck-minimum.js ritualSetAside."""
+    from approved_relics import copies
+
+    kind = BY_ID[cid]["data"]["type"]
+    ritual_monster = kind & TYPE_MONSTER and kind & TYPE_RITUAL
+    return bool(ritual_monster) and copies(run, "thousand_hand_rite") > 0
+
+
+def main_deck_count(run: Run, cards):
+    """How many of these card IDs count as the Main Deck: not Extra Deck cards, nor Ritual Monsters set aside."""
+    return sum(not is_extra(cid) and not ritual_set_aside(run, cid) for cid in cards)
+
+
 def card_identity(cid: int):
     """Lower-cased name of the card, or of the card it is an alias of (alternate artwork shares its original's name)."""
     card = BY_ID[cid]
@@ -103,8 +122,8 @@ def legal_fixed_cards(main, extra):
 def validate(run: Run):
     """None if the run's deck is legal, else the sentence telling the player what is wrong."""
     cards = deck(run)
-    main = sum(not is_extra(cid) for cid in cards)
-    extra = len(cards) - main
+    main = main_deck_count(run, cards)
+    extra = sum(is_extra(cid) for cid in cards)
     # Mods' deck rules (mod_deck_rules.py): the Main Deck maximum, Extra Deck size and a Forbidden/Limited list.
     import mod_deck_rules
     from approved_relics import minimum
@@ -165,7 +184,7 @@ def auto_deck(run: Run) -> None:
         if (limit is None or counts[limit_identity(cid)] < limit) and not is_extra(cid):
             chosen.append(i)
             counts[limit_identity(cid)] += 1
-        if sum(not is_extra(run["pool"][j]) for j in chosen) >= __import__(
+        if main_deck_count(run, [run["pool"][j] for j in chosen]) >= __import__(
             "approved_relics"
         ).minimum(run):
             break

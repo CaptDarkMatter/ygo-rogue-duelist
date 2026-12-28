@@ -238,6 +238,7 @@ import {
 import {
   deckMinimum,
   deckMinimumNotice,
+  mainDeckCount,
   copyLimitText,
   copyLimit,
   fixedDeck,
@@ -6023,7 +6024,7 @@ const draftCountMarkup = (r, main) => {
       .map((i) => card(r.pool[i]))
       .filter((c) => c && !isExtraDeckCard(c))
       .map((c) => Number(c.data.type)),
-  )} · ${extraDeckMarkup(r.selected.length - main)} <span class="deck-copy-limit${limit === "Maximum three copies." ? " usual" : ""}">${limit}</span>`;
+  )} · ${extraDeckMarkup(r.selected.filter((i) => isExtraDeckCard(card(r.pool[i]))).length)} <span class="deck-copy-limit${limit === "Maximum three copies." ? " usual" : ""}">${limit}</span>`;
 };
 const draftTraitsMarkup = (r) =>
   state.settings.deckTraitCounts
@@ -6061,9 +6062,7 @@ function renderDraft() {
   guessDraftSplit();
   const run = state.run,
     copy = fixedDeck(run, character()),
-    main = run.selected.filter(
-      (i) => !isExtraDeckCard(card(run.pool[i])),
-    ).length,
+    main = mainDeckCount(run, card),
     minimum = deckMinimum(run, character()),
     short = !copy && main < minimum;
   const quickTypes = deckQuickTypes("draft"),
@@ -6423,9 +6422,7 @@ function updateDraft() {
     ? saveDeckScroll(app.querySelector(".deck-split"))
     : null;
   const run = state.run,
-    main = run.selected.filter(
-      (i) => !isExtraDeckCard(card(run.pool[i])),
-    ).length;
+    main = mainDeckCount(run, card);
   const minimum = deckMinimum(run, character()),
     arrow = document.querySelector(".deck-count-arrow");
   if (arrow) {

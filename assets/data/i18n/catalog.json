@@ -46132,5 +46132,11 @@
   "en": "Chain sometimes goes back to its old rules for when to ask.",
   "kind": "exact",
   "ctx": "Settings > Gameplay: Legacy Chain Sometimes"
+ },
+ {
+  "group": "ui",
+  "en": "Activate: Tainted Goddess Blessing",
+  "kind": "exact",
+  "ctx": "relic button (data/randomizer/prompt-strings.json)"
  }
 ]

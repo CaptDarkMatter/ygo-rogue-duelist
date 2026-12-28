@@ -20,6 +20,10 @@ AMPLIFIED_LEVEL = 2  # Challenge Level from which curses are amplified
 TOON_SETCODE = 0x62  # the "Toon" archetype
 MIRROR_RELICS = 2  # relics Relic Mirror gives the opponent
 AMPLIFIED_MIRROR_RELICS = 4  # the same when amplified (duplicates counting)
+# Relics Relic Mirror never copies. Ring of Defense only reports losses in the Duel (its healing comes afterwards), so a
+# copy would do nothing. Solemn Relic's negate, and Royal Guard's, which fuses it in, would negate the player's first
+# effect with their own relic (Deds, Discord Dec 15; user, 2026-12-27: "Relic Mirror skips the Solemn relic").
+NEVER_MIRRORED = ("ring_of_defense", "solemn_relic", "royal_guard")
 RACES = {
     "Warrior": "RACE_WARRIOR",
     "Spellcaster": "RACE_SPELLCASTER",
@@ -758,12 +762,11 @@ def mirror_relics(run: Run):
             else acts_in_duel(key)
         )
     ]
-    # Ring of Defense only reports losses in the Duel; its healing comes afterwards, so a copy would do nothing.
     usable = [
         key
         for key in usable
-        if key != "ring_of_defense"
-        and not (key == "magic_mirror" and copy == "ring_of_defense")
+        if key not in NEVER_MIRRORED
+        and not (key == "magic_mirror" and copy in NEVER_MIRRORED)
     ]
     # Defense Proficiency on both sides on top of Mercy left battle damage near zero and the duel crawled into the
     # slow-duel penalty (Prunk44/user, 2026-11-12): with Mercy, the opponent never gets a copy of it.
