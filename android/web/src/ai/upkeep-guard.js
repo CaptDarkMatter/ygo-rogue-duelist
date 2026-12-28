@@ -20,6 +20,8 @@ const TRIBUTE_FREE_LEVEL = 4;
 const PHASE_END = 0x200;
 // What a Spell or Trap on the field counts as beside a monster's expendable() value: a small monster goes first.
 const BACKROW_VALUE = 1200;
+// Flag 9e2c9444 (Dec 28): our only monster went to the GY although a Spell stood beside it. The last one counts this much more.
+const LAST_MONSTER_VALUE = 1000;
 
 const relicOn = (duel) =>
   [0, 1].some((side) =>
@@ -68,9 +70,11 @@ const askedToSacrifice = (duel, m) =>
 /** The card the CPU gives up to the relic: the one it misses least. `expendable` rates a monster (higher: keep it). */
 export function pickSacrifice(duel, m, decision, expendable) {
   if (!askedToSacrifice(duel, m)) return decision;
+  const monsters = m.selects.filter((c) => c.location === L.MZONE).length;
   const cost = (c) =>
     c.location === L.MZONE
-      ? expendable(duel.query(m.player, L.MZONE)[c.sequence] || c)
+      ? expendable(duel.query(m.player, L.MZONE)[c.sequence] || c) +
+        (monsters === 1 ? LAST_MONSTER_VALUE : 0)
       : BACKROW_VALUE;
   const costs = m.selects.map(cost);
   return {

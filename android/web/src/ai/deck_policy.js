@@ -8,6 +8,7 @@
 // helpers). tools/deck-sim/cpu-review/coverage.mjs reads this file to see which cards have a rule. Hot code (runs for
 // every CPU decision): comments only, no code changes.
 import { ritualMatches } from "./cpu-card-plans.js";
+import { fusionGain } from "./fusion-gain.js";
 // EDOPro card type bits (TYPE_* in constant.lua).
 const TYPE_FUSION = 0x40;
 const TYPE_RITUAL_SPELL = 0x82; // TYPE_SPELL | TYPE_RITUAL
@@ -827,6 +828,16 @@ export function deckPolicy(x) {
     name(f) === (roboDirect() ? "Super Robolady" : "Super Roboyarou")
       ? ROBO_BATTLE_BOOST
       : 0;
+  // The ATK a Fusion gives itself from the Dragons in play (Dark Paladin, Dragon Master Knight).
+  const dragonGain = (f) =>
+    effectsEnabled(p)
+      ? fusionGain(name(f), {
+          own: own.filter(face),
+          enemy: enemy.filter(face),
+          graves: [...grave, ...q(1 - p, L.GRAVE)],
+          isDragon: (x) => race(x) === "Dragon",
+        })
+      : 0;
   // cpu-decks forum review 2026-12-14 (user: Black Luster Soldier's Mystical Sheep #1 is there for the Fusions): King Dragun
   // is made even under a stronger monster, since it Special Summons a Dragon from the hand and shields our Dragons from
   // their targeting (Polymerization with Mystical Sheep #1 and Divine Dragon Ragnarok waited under a 3000 ATK monster).
@@ -840,7 +851,8 @@ export function deckPolicy(x) {
         (a) =>
           a.plan &&
           a.plan.score >= 0 &&
-          (atk(a.c) + weaponBoost(a.c) + roboBoost(a.c) > threat ||
+          (atk(a.c) + weaponBoost(a.c) + roboBoost(a.c) + dragonGain(a.c) >
+            threat ||
             (name(a.c) === "Gatling Dragon" && enemy.length >= 2) ||
             (name(a.c) === "Reaper on the Nightmare" &&
               enemy.length > 0 &&

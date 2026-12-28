@@ -31,6 +31,7 @@ import {
 } from "./custom-card-policy.js";
 import { acceptedReplayRules } from "./replay-rules.js";
 import { deckPolicy, GADGETS } from "./deck_policy.js";
+import { fusionGain } from "./fusion-gain.js";
 import { cpuHints, hasCpuHints } from "./cpu-hints.js";
 import { activatedThisDuel, deckNotes } from "./deck-notes.js";
 import { STAT_CAP } from "../engine/stat-cap.js";
@@ -585,6 +586,14 @@ export function relicTableKinds() {
 // Spells and Traps that only raise our monster's ATK for the battle being fought.
 const BATTLE_BOOSTS = ["Reinforcements", "Rush Recklessly", "Deal of Phantom"];
 const ROBOYAROU_BOOST = 1000;
+// Spellbinding Circle in a chain: the least ATK of a monster worth holding.
+const CIRCLE_CHAIN_ATTACK = 1500;
+// Sakuretsu Armor, Magic Cylinder and Draining Shield wait for an attacker with this much more ATK (agreed Dec 28).
+const LATER_ATTACKER_LEAD = 400;
+// The highest ATK of a monster Masked Dragon and Flying Kamakiri #1 Special Summon.
+const FLOATER_MAX_ATTACK = 1500;
+// Puts Armed Dragon LV3 over every other monster they can bring.
+const LEVEL_THREE_BONUS = 5000;
 // Battle damage we take ourselves to destroy a monster that sends it back (backfireTrade): at most this much, and at most
 // this share of our LP.
 const BACKFIRE_TRADE_DAMAGE = 1000;
@@ -2227,7 +2236,7 @@ export function smartContext(e, p, L, prompt = null) {
         });
       return (
         ready &&
-        (atk(c) + weaponBoost(c) > threat ||
+        (atk(c) + weaponBoost(c) + dragonGain(c) > threat ||
           (name(c) === "Reaper on the Nightmare" &&
             enemy.length > 0 &&
             effectsEnabled(p)) ||
@@ -2288,6 +2297,16 @@ export function smartContext(e, p, L, prompt = null) {
     lvl(x) <= 6 &&
     hand.some((held) => name(held) === "Fusion Weapon")
       ? 1500
+      : 0;
+  // The ATK a Fusion Monster in the Extra Deck gives itself from the Dragons in play (Dark Paladin, Dragon Master Knight).
+  const dragonGain = (x) =>
+    effectsEnabled(p)
+      ? fusionGain(name(x), {
+          own: own.filter(face),
+          enemy: enemy.filter(face),
+          graves: [...grave, ...q(1 - p, L.GRAVE)],
+          isDragon: (y) => race(y) === "Dragon",
+        })
       : 0;
   // The Type a relic bonus checks (Discord, 2026-11-16: Lord of D. turned Dragon by DNA Surgery showed no Dragon relic
   // bonus in hand). On the field it is the card's live Type; a face-up DNA Surgery makes every face-up monster the declared
@@ -3315,6 +3334,37 @@ export function smartContext(e, p, L, prompt = null) {
         ["Umi", "A Legendary Ocean"].includes(name(x)) &&
         !removed.some((r) => same(r, x)),
     );
+  // True when our Masked Dragon or Flying Kamakiri #1 still finds a monster in the Deck once it is destroyed by battle.
+  function deckFloater(c) {
+    if (!effectsEnabled(p) || !enabled(c)) return false;
+    const fits = {
+      "Masked Dragon": (x) => race(x) === "Dragon",
+      "Flying Kamakiri #1": (x) => hasAttribute(x, "WIND"),
+    }[name(c)];
+    return (
+      !!fits &&
+      q(p, L.DECK).some(
+        (x) =>
+          data(x).type & TYPE_MONSTER &&
+          (data(x).attack ?? 0) <= FLOATER_MAX_ATTACK &&
+          fits(x),
+      )
+    );
+  }
+  // Flag 0c023d50 (Dec 28, a player's rule): Armed Dragon LV3 comes from the Deck when it will still be there in our Standby
+  // Phase to become LV5: Waboku or Mirror Force is Set, Waboku resolved this turn, or nothing of theirs can still attack.
+  function levelThreeSafe() {
+    return (
+      !!e.battleProtected?.[p] ||
+      back.some(
+        (x) => !face(x) && ["Waboku", "Mirror Force"].includes(name(x)),
+      ) ||
+      (e.player !== p &&
+        !activeAttackers(1 - p).some(
+          (x) => !x.attack_disabled && !(x.attack_count > 0),
+        ))
+    );
+  }
   // review Dec 23b (506f4812; user: misplay): Spirit Reaper and Reaper on the Nightmare are destroyed by any card effect
   // that targets them. A Set Shrink stayed Set for turns behind their Reaper on the Nightmare. These cheap targeting
   // cards (no other job on the field then) kill it: in our Main Phase, or on its attack in their turn.
@@ -3328,6 +3378,8 @@ export function smartContext(e, p, L, prompt = null) {
     "Spellbinding Circle",
     "Metalmorph",
     "Mind Control",
+    // Flag e132b1e8 (Dec 28): Stim-Pack went on our own Space Mambo in front of their Spirit Reaper.
+    "Stim-Pack",
   ]);
   function reaperPrey(c, n = name(c)) {
     if (!REAPER_AIMS.has(n) || !effectsEnabled(1 - p)) return [];
@@ -4301,6 +4353,14 @@ export function smartContext(e, p, L, prompt = null) {
   ]);
   function printedTargetValue(c) {
     c = [...own, ...enemy, ...back, ...theirBack].find((x) => same(x, c)) || c;
+    // Flag 0c9d641d (Dec 28): the same for one held by our Spellbinding Circle, Shadow Spell or Nightmare Wheel. Compulsory
+    // Evacuation Device returned the Mystic Tomato under our Circle, not the Robotic Knight that could attack.
+    const lock =
+      c.controller === 1 - p &&
+      c.location === L.MZONE &&
+      e.attackLocks?.get?.(`${1 - p}:${c.sequence}`);
+    if (lock && back.some((x) => face(x) && !x.is_disabled && same(x, lock)))
+      return 200;
     if (
       c.controller === 1 - p &&
       c.location === L.MZONE &&
@@ -5184,7 +5244,11 @@ export function smartContext(e, p, L, prompt = null) {
     // destroyed it instead of one of the two Set cards, and the Set Magic Cylinder finished the CPU.
     if (
       face(c) &&
-      ["Call of the Haunted", "Limit Reverse"].includes(name(c)) &&
+      [
+        "Call of the Haunted",
+        "Limit Reverse",
+        "Ninjitsu Art of Transformation",
+      ].includes(name(c)) &&
       e.queriedTargets?.(c)?.length === 0
     )
       return 50;
@@ -5196,6 +5260,16 @@ export function smartContext(e, p, L, prompt = null) {
       q(c.controller, L.MZONE).filter(Boolean).length >= 2
     )
       return 60;
+    // Flag 3847380a (Dec 28): their Megamorph that halves their own monster (they have more LP) is a card to leave alone.
+    if (
+      face(c) &&
+      !c.is_disabled &&
+      c.controller !== p &&
+      name(c) === "Megamorph" &&
+      e.lp[1 - p] > e.lp[p] &&
+      enemy.some((x) => same(x, c.equipCard || c.equip_card))
+    )
+      return 0;
     // flag Dec 7 (3bb0bea125): Butterfly Dagger - Elma goes back to their hand when destroyed: Mystical Space Typhoon on it only
     // cost them 300 ATK for a turn.
     if (face(c) && !c.is_disabled && name(c) === "Butterfly Dagger - Elma")
@@ -6609,6 +6683,9 @@ export function smartContext(e, p, L, prompt = null) {
     // Cyclon Laser equips only to "Gradius". Gradius' Option's ATK and DEF are set to its Gradius's, so an ATK/DEF Equip on it
     // does nothing: boost the Gradius, which raises every Option with it (Vagabond deck review, 2026-11-29).
     if (cardName === "Cyclon Laser" && name(target) !== "Gradius") return false;
+    // Flags 07904820 and ccc5b023 (Dec 28): with no Ninja of ours, Fuhma Shuriken went on the opponent's.
+    if (cardName === "Fuhma Shuriken" && !name(target).includes("Ninja"))
+      return false;
     if (name(target) === "Gradius' Option" && friendlyEquip(source))
       return false;
     return true;
@@ -10286,6 +10363,10 @@ export function smartContext(e, p, L, prompt = null) {
       text = e.cards.get(c.code)?.desc || "";
     // The game's own custom coin toss Spell: its policy lives in custom-card-policy.js.
     if (c.code === COIN_TOSS_SPELL) return coinSpellValue(e, p, L);
+    // Flag f3681145 (Dec 28): Spells from the hand or Set do nothing while every Spell is negated (Enemy Controller was used
+    // on the Silent Swordsman LV7 that negates it).
+    if (spell && spellNegated && !(c.location === L.SZONE && face(c)))
+      return -1;
     const noted = notes.activation(c, chain);
     if (noted !== undefined) return noted;
     // Flags 1960f16c and c53ecc33 (Dec 27): randomized cards that only draw were never activated.
@@ -12093,6 +12174,28 @@ export function smartContext(e, p, L, prompt = null) {
             !x.attack_disabled &&
             !(x.attack_count > 0) &&
             damageAfterAttack(x) < e.lp[p],
+        )
+      )
+        return -1;
+      // Agreed on Discord (Dec 28; flag 38df6ed5: Magic Cylinder took King's Knight, 1800, and Silent Magician, 2200, attacked
+      // next): an attack that costs us no monster is let through while a clearly stronger attacker is still to come, as long
+      // as answering that one leaves us more than half of our LP. A Trap about to be lost does not wait.
+      const costsMonster = own.some(
+        (x) =>
+          same(x, e.attackTarget) && !resilient(x, now) && power(x) <= atk(now),
+      );
+      if (
+        now &&
+        !costsMonster &&
+        !setCardThreatened(c) &&
+        activeAttackers(1 - p).some(
+          (x) =>
+            !same(x, now) &&
+            !x.attack_disabled &&
+            !(x.attack_count > 0) &&
+            atk(x) >= atk(now) + LATER_ATTACKER_LEAD &&
+            removalAffects(c, x, cardName) &&
+            damageAfterAttack(x) * 2 < e.lp[p],
         )
       )
         return -1;
@@ -14459,14 +14562,19 @@ export function smartContext(e, p, L, prompt = null) {
     if (cardName === "Swarm of Scarabs") return enemy.length ? 100 : -1;
     if (cardName === "Swarm of Locusts")
       return theirBack.some((x) => !effectShielded(x)) ? 100 : -1;
-    // Spellbinding Circle: stops a strong or chained monster of theirs.
+    // Spellbinding Circle: stops a strong or chained monster of theirs. Flags 92c9169a and ca919294 (Dec 28): in a chain it
+    // went on a 0 ATK Metal Reflect Slime and a 600 ATK Droll Bird; only an attacker, a real threat or a lost Circle is worth it.
     if (cardName === "Spellbinding Circle")
       return enemy.some(
         (x) =>
           face(x) &&
           removalAffects(c, x, cardName) &&
           !reservedForRemoval(x) &&
-          (chain || (x.position & POS_FACEUP_ATTACK && atk(x) >= 1700)),
+          (chain
+            ? same(x, e.attackCard) ||
+              atk(x) >= CIRCLE_CHAIN_ATTACK ||
+              setCardThreatened(c)
+            : x.position & POS_FACEUP_ATTACK && atk(x) >= 1700),
       )
         ? 85
         : -1;
@@ -16430,7 +16538,9 @@ export function smartContext(e, p, L, prompt = null) {
       // already keeps the defender and our LP safe, so only the kill above is worth a Shrink (base game 04, turn 2: Shrink
       // went on Sky Scout after Waboku had resolved, saving nothing).
       if (e.battleProtected?.[p]) return -1;
-      return (lost(before) && !lost(after)) ||
+      // Flag a54ab63e (Dec 28): Masked Dragon and Flying Kamakiri #1 bring a monster from the Deck when they are destroyed.
+      const replaced = !!defender && deckFloater(defender);
+      return (lost(before) && !lost(after) && !replaced) ||
         (taken(before) >= e.lp[p] && taken(after) < e.lp[p])
         ? 88
         : -1;
@@ -18251,7 +18361,7 @@ export function smartContext(e, p, L, prompt = null) {
     }
     // Equip Spells (0x40000) without their own rule: only with a face-up monster of ours (Megamorph only when behind in Life Points).
     if (cardData.type & TYPE_EQUIP)
-      return own.some(face) &&
+      return own.some((x) => face(x) && equipCompatible(c, x)) &&
         (!/Megamorph/.test(cardName) || e.lp[p] < e.lp[1 - p])
         ? 45
         : -1;
@@ -25843,6 +25953,13 @@ export function smartContext(e, p, L, prompt = null) {
     // cpu-decks forum review 2026-12-14 (Black Luster Soldier deck, Xaddgx's Masked Dragon note): from the Deck, Divine
     // Dragon Ragnarok while Polymerization and a Fusion substitute (or Lord of D.) wait for King Dragun; otherwise another
     // Masked Dragon, which floats again (it took a 1500 Twin-Headed Behemoth or Ragnarok and the chain ended), then by ATK.
+    if (
+      ["Masked Dragon", "Flying Kamakiri #1"].includes(effectName) &&
+      cand.location === L.DECK &&
+      candidateName === "Armed Dragon LV3" &&
+      levelThreeSafe()
+    )
+      return LEVEL_THREE_BONUS + (data(cand).attack ?? 0);
     if (effectName === "Masked Dragon" && cand.location === L.DECK) {
       const pool = [...hand, ...own, ...back],
         dragun =
@@ -27700,6 +27817,13 @@ export function smartContext(e, p, L, prompt = null) {
   }
   // Position for a monster of ours: true = Attack, false = Defense, null = no opinion (the caller then decides by stats). `cardName` is the card name, `c` the card (may be null).
   function position(cardName, c) {
+    // Flag 9be8614e (Dec 28): two Super Roboyarou (2200 ATK in battle) were Special Summoned in Defense Position.
+    if (
+      cardName === "Super Roboyarou" &&
+      effectsEnabled(p) &&
+      projectedAttack(c) + ROBOYAROU_BOOST > threat
+    )
+      return true;
     /* Cat's Ear Tribe face-up: in Attack Position an attacker made 200 ATK trades with it (it wins with The Seal of
    Orichalcos); in Defense Position its 100 DEF loses (Cats deck review, 2026-12-08). */ if (
       cardName === "Cat's Ear Tribe" &&
