@@ -214,14 +214,35 @@ def straight_field() -> str:
     """Straight Field: the Level boost, the one-monster-per-Level lock on Summons and Sets, and the win. A straight seen at
     the start of the player's End Phase wins at the start of the opponent's next End Phase if it is still there; Duel.Win
     passes the 5 monsters' codes in Level order, so the client's Exodia finale shows them that way (win-source.js).
+    The lock lets a Tribute, Ritual or Fusion Summon through when the monster of that Level can be used for it (user,
+    2026-12-28, flag fe2a0158). The core asks before the materials are chosen, so `used_up` only says it could be; if the
+    player keeps it after all, it goes to the GY once the new monster is there.
     """
     return f"""do local armed=false
 local function boost(e,c) return c:GetLevel()*{STRAIGHT_STEP} end
 local a=Effect.GlobalEffect() a:SetType(EFFECT_TYPE_FIELD) a:SetCode(EFFECT_UPDATE_ATTACK) a:SetTargetRange(LOCATION_MZONE,0) a:SetValue(boost) Duel.RegisterEffect(a,0)
 local d=a:Clone() d:SetCode(EFFECT_UPDATE_DEFENSE) Duel.RegisterEffect(d,0)
-local function taken(e,c) local lv=c:GetLevel() return lv>0 and Duel.IsExistingMatchingCard(function(x) return x:GetLevel()==lv end,0,LOCATION_MZONE,0,1,nil) end
+local function same(c) local lv=c:GetLevel() return Duel.GetMatchingGroup(function(x) return x~=c and lv>0 and x:GetLevel()==lv end,0,LOCATION_MZONE,0,nil) end
+local function is(sumtype,kind) return sumtype and sumtype&kind==kind end
+local function used_up(x,c,sumtype)
+ if is(sumtype,SUMMON_TYPE_RITUAL) then return c:GetMaterialCount()>0 or x:IsReleasableByEffect() end
+ if is(sumtype,SUMMON_TYPE_FUSION) then
+  return c:GetMaterialCount()>0 or c:ListsCodeAsMaterial(x:GetCode())
+   or c:CheckFusionMaterial(Duel.GetMatchingGroup(Card.IsMonster,0,LOCATION_HAND|LOCATION_MZONE,0,nil),x,0) end
+ return false end
+local function tributed(x,c) return c:GetTributeRequirement()>0 and x:IsReleasable() end
 for _,code in ipairs({{EFFECT_CANNOT_SUMMON,EFFECT_CANNOT_MSET,EFFECT_CANNOT_SPECIAL_SUMMON}}) do
- local l=Effect.GlobalEffect() l:SetType(EFFECT_TYPE_FIELD) l:SetCode(code) l:SetProperty(EFFECT_FLAG_PLAYER_TARGET) l:SetTargetRange(1,0) l:SetTarget(function(e,c) return taken(e,c) end) Duel.RegisterEffect(l,0)
+ local l=Effect.GlobalEffect() l:SetType(EFFECT_TYPE_FIELD) l:SetCode(code) l:SetProperty(EFFECT_FLAG_PLAYER_TARGET) l:SetTargetRange(1,0)
+ l:SetTarget(function(e,c,sump,sumtype) local g=same(c) if #g==0 then return false end if #g>1 then return true end
+  if code==EFFECT_CANNOT_SPECIAL_SUMMON then return not used_up(g:GetFirst(),c,sumtype) end return not tributed(g:GetFirst(),c) end)
+ Duel.RegisterEffect(l,0)
+end
+for _,code in ipairs({{EVENT_SUMMON_SUCCESS,EVENT_MSET,EVENT_SPSUMMON_SUCCESS}}) do
+ local k=Effect.GlobalEffect() k:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) k:SetCode(code)
+ k:SetOperation(function(e,tp,eg) local kept=Group.CreateGroup()
+  for c in eg:Iter() do if c:IsControler(0) and (c:IsSummonType(SUMMON_TYPE_TRIBUTE) or c:IsSummonType(SUMMON_TYPE_RITUAL) or c:IsSummonType(SUMMON_TYPE_FUSION)) then kept:Merge(same(c)) end end
+  kept:Sub(eg) if #kept>0 then --[[relic-hint]] Duel.SendtoGrave(kept,REASON_RULE) end end)
+ Duel.RegisterEffect(k,0)
 end
 local function straight() local g=Duel.GetMatchingGroup(function(c) return c:GetLevel()>0 end,0,LOCATION_MZONE,0,nil)
  local by={{}} for c in aux.Next(g) do by[c:GetLevel()]=by[c:GetLevel()] or c end

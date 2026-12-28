@@ -188,6 +188,98 @@ describe("Dec 26 wish shadow relics in the core", () => {
     expect(duel.finished.cards.map(Number)).toEqual(LEVELS);
   });
 
+  // Straight Field with `field` on the field and `hand` in the hand (the Deck is only `RITUAL_SPELL`): tries to Summon or
+  // activate `use`, says if it could, and what is on the field and in the GY after it.
+  const RITUAL_SPELL = id("Black Illusion Ritual");
+  const straightWith = ({ field, hand, extra = [], use, tribute }) => {
+    let offered = false;
+    play("straight", {
+      deck: fill(RITUAL_SPELL),
+      setup: [
+        ...field.map((code) => toField(code, 0)),
+        ...hand.map(
+          (code) =>
+            `Duel.SendtoHand(Duel.CreateToken(0,${code}),0,REASON_RULE)`,
+        ),
+        ...extra.map(
+          (code) =>
+            `Duel.SendtoDeck(Duel.CreateToken(0,${code}),0,0,REASON_RULE)`,
+        ),
+      ].join(" "),
+      plan: (m) => {
+        if (m.type === M.SELECT_TRIBUTE && tribute)
+          return {
+            type: R.SELECT_TRIBUTE,
+            indicies: [m.selects.findIndex((c) => c.code === tribute)],
+          };
+        if (m.type !== M.SELECT_IDLECMD || offered) return null;
+        for (const [list, action] of [
+          ["summons", I.SELECT_SUMMON],
+          ["activates", I.SELECT_ACTIVATE],
+        ]) {
+          const index = m[list].findIndex((c) => c.code === use);
+          if (index < 0) continue;
+          offered = true;
+          return { type: R.SELECT_IDLECMD, action, index };
+        }
+        return null;
+      },
+    });
+    const codes = (loc) => cards(0, loc).map((c) => c.code);
+    return { offered, field: codes(L.MZONE), grave: codes(L.GRAVE) };
+  };
+  const OLD = LEVELS[4];
+  const NEW = meta.cards.find(
+    (c) => c.type === "Normal Monster" && c.level === 5 && c.id !== OLD,
+  ).id;
+
+  it("Straight Field: a Tribute Summon may use up the monster of the same Level", () => {
+    const only = straightWith({ field: [OLD], hand: [NEW], use: NEW });
+    expect(only.field).toEqual([NEW]);
+    expect(only.grave).toEqual([OLD]);
+    // Another monster is Tributed instead: the old one can't stay beside the new one.
+    const other = straightWith({
+      field: [OLD, KURIBOH],
+      hand: [NEW],
+      use: NEW,
+      tribute: KURIBOH,
+    });
+    expect(other.field).toEqual([NEW]);
+    expect(other.grave.sort()).toEqual([OLD, KURIBOH].sort());
+  });
+
+  it("Straight Field: a Ritual Summon may use up the monster of the same Level", () => {
+    const RELINQUISHED = id("Relinquished");
+    const ritual = straightWith({
+      field: [KURIBOH],
+      hand: [RELINQUISHED],
+      use: RITUAL_SPELL,
+    });
+    expect(ritual.field).toEqual([RELINQUISHED]);
+    expect(ritual.grave).toContain(KURIBOH);
+  });
+
+  it("Straight Field: a Fusion Summon needs the monster of the same Level as a material", () => {
+    const [GHOST, SERVANT, ROCK, POLY] = [
+      "Flame Ghost",
+      "Skull Servant",
+      "Dissolverock",
+      "Polymerization",
+    ].map(id);
+    const fuse = (field, hand) =>
+      straightWith({
+        field,
+        hand: [...hand, POLY],
+        extra: [GHOST],
+        use: POLY,
+      });
+    const used = fuse([ROCK], [SERVANT]);
+    expect(used.field).toEqual([GHOST]);
+    expect(used.grave).toContain(ROCK);
+    // A Level 3 monster that is no material of Flame Ghost keeps it out.
+    expect(fuse([LEVELS[2]], [SERVANT, ROCK]).offered).toBe(false);
+  });
+
   it("Sacrifices Must Be Made: an empty field at the End Phase loses", () => {
     play("sacrifices", {});
     expect(duel.finished?.player).toBe(1);
