@@ -88,15 +88,7 @@ def run_spec(zip_path, web_dir):
         "YGO_MOD_ZIP": str(zip_path),
         "YGO_WEB_DIR": str(web_dir),
     }
-    # No trace: it copies every file the game loads (the whole 360 MB web build) and made the check take 30+ minutes.
-    command = [
-        str(NODE),
-        str(PLAYWRIGHT_CLI),
-        "test",
-        SPEC,
-        "--workers=1",
-        "--trace=off",
-    ]
+    command = [str(NODE), str(PLAYWRIGHT_CLI), "test", SPEC, "--workers=1"]
     return subprocess.run(command, cwd=ROOT, env=env).returncode
 
 

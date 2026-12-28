@@ -136,9 +136,6 @@ Every JSON file a mod ships uses the same shape:
 
 ## Cards: cards/cards.json
 
-When two mods add a card with the same ID, both load: the card of the mod later in the load order is the one the game
-uses (its text, data, script and picture), and the packs and decks both mods name for it keep it.
-
 A new card or relic may have `"folder": "Dragons"`: the Mod Maker groups its Cards and Relics lists by it (collapsible,
 renamable folders); the game ignores it.
 

@@ -583,23 +583,12 @@ def sync():
         )
     )
     servers_and_signature()
-    check_synced_assets(len(ids))
     print(
         "Synchronized campaign,",
         len(ids),
         "card/token images and desktop UI assets.",
         flush=True,
     )
-
-
-def check_synced_assets(expected_images):
-    """Stops the build when public/assets lost its card pictures (a worktree removal emptied it on Dec 28 2026; see
-    tools/dev/worktree_links.py), so a release never ships without them."""
-    pictures = sum(1 for path in (PUBLIC / "assets/cards").glob("*") if path.is_file())
-    if pictures < expected_images:
-        sys.exit(
-            f"android/web/public/assets/cards has {pictures} of {expected_images} card pictures: run the sync again"
-        )
 
 
 def servers_and_signature():

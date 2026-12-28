@@ -38,11 +38,10 @@ async function clickIfShown(page, name, wait = 4000) {
 }
 
 // Prompts that can come up while the game starts, in any order and only sometimes: preloading and cloud save in a fresh
-// browser (startup-choice.js), in English and French, and the All-in-One's own first-start "Device settings" window
-// (since mod 3.0.39), saved with its defaults. "Start with mods?" (mod-loader.js) is answered by its first button,
+// browser (startup-choice.js), in English and French. "Start with mods?" (mod-loader.js) is answered by its first button,
 // "Start modded", whatever its wording in the language being tested (French puts a space before the "?").
 const STARTUP_PROMPTS =
-  /^(Start sooner|Not now|Commencer plus tôt|Pas maintenant|Save device settings)$/;
+  /^(Start sooner|Not now|Commencer plus tôt|Pas maintenant)$/;
 const PROMPT_POLL = 1000;
 
 // From any (re)load to the main menu, answering the startup prompts as they come.
