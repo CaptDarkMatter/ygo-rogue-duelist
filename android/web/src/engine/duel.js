@@ -15,6 +15,7 @@ import {
 } from "../ai/deck-notes.js";
 import { earthshakerPick } from "../ai/earthshaker-policy.js";
 import { keepSacrifice, pickSacrifice } from "../ai/upkeep-guard.js";
+import { relicPlay, relicRule } from "../ai/relic-play.js";
 import { effectMessageCue, effectChoiceCue } from "../duel/effect-feedback.js";
 import { planBattle } from "../ai/battle-planner.js";
 import {
@@ -593,16 +594,17 @@ export class MobileDuel extends DuelEngine {
       return ((this.expertTarget = target), choice);
     return { ...next, index: keep[next.index] };
   }
-  // The player's Straw Doll (Discord Dec 12, Liliana: the CPU does not play around it; user: "if the relic is in effect it
-  // should attack with it's weaker monster first and then the strong one"). It nullifies the first battle damage the player
+  // The opponent's Straw Doll (Discord Dec 12, Liliana: the CPU does not play around it; user: "if the relic is in effect it
+  // should attack with it's weaker monster first and then the strong one"). It nullifies the first battle damage its owner
   // would take in our turn, once per turn: with only direct attacks left, the weakest planned attack goes first and uses it up.
+  // Either seat: the CPU against the player's Straw Doll, and the player's seat under Millennium Puzzlebox against the
+  // CPU's Relic Mirror copy (user, 2026-12-27: the CPU knows its own relics and the player's).
   strawDollProbeFirst(m, r) {
     const p = m.player,
       foe = 1 - p;
     if (
-      foe !== 0 ||
       m.attacks.length < 2 ||
-      this.strawDollTurn === this.presentationDuel + ":" + this.turn ||
+      this.strawDollTurns?.[foe] === this.presentationDuel + ":" + this.turn ||
       !(this.aiModifiers?.activeRelics?.[foe] || []).includes("straw_doll")
     )
       return r;
@@ -1022,14 +1024,15 @@ export class MobileDuel extends DuelEngine {
       if (lock) this.battleLock = lock.kind ? lock : null;
     }
     this.trackReborn(m);
-    // Straw Doll's hint: the player's once-per-turn battle damage shield is used up this turn (strawDollProbeFirst).
+    // Straw Doll's hint: its owner's (m.player) once-per-turn battle damage shield is used up this turn (strawDollProbeFirst).
     if (
       m.type === M.HINT &&
       m.hint_type === 2 &&
       this.aiModifiers?.relicFeedback?.[Number(m.hint) - 1800000000] ===
         "straw_doll"
     )
-      this.strawDollTurn = this.presentationDuel + ":" + this.turn;
+      (this.strawDollTurns ??= [null, null])[m.player] =
+        this.presentationDuel + ":" + this.turn;
     // Relic cues: hint 1800000000 + relic index = the relic acted; 1850000000 + index = it is about to ask the player something.
     // flag Dec 7 (05f83c7b2d): the cue says whose relic acted. Relic Mirror gives the CPU copies of the player's relics and their
     // hints go to player 1; the player's own Solemn relic used to flash (and count as spent) when the CPU's copy negated a card.
@@ -1037,12 +1040,12 @@ export class MobileDuel extends DuelEngine {
       const relicIndex = Number(m.hint) - RELIC_HINT,
         relic = this.aiModifiers?.relicFeedback?.[relicIndex];
       if (relic) this.visuals.push({ kind: "relic", relic, player: m.player });
-      // Solemn Relic / Royal Guard: the player's once-per-Duel negate is spent (negateShieldUp, user 2026-12-14).
-      if (m.player === 0 && NEGATE_SHIELDS.has(relic))
-        this.negateShieldsSpent = {
-          duel: this.presentationDuel,
-          n: this.negateShieldsUsed() + 1,
-        };
+      // Solemn Relic / Royal Guard: one of its owner's (m.player) once-per-Duel negates is spent (negateShieldUp, user 2026-12-14).
+      if (NEGATE_SHIELDS.has(relic)) {
+        const spent = [0, 1].map((side) => this.negateShieldsUsed(side));
+        spent[m.player]++;
+        this.negateShieldsSpent = { duel: this.presentationDuel, n: spent };
+      }
       const asking =
         this.aiModifiers?.relicFeedback?.[Number(m.hint) - RELIC_ASK_HINT];
       if (asking)
@@ -1855,25 +1858,26 @@ export class MobileDuel extends DuelEngine {
         );
       this.solvingMoves = null;
     }
-    // Boss Monster (player relic, once per Duel) spent: the CPU's link on their Level 7+ monster was negated (flag Nov 30).
-    if (
-      [M.CHAIN_NEGATED, M.CHAIN_DISABLED].includes(m.type) &&
-      !this.bossMonsterSpent &&
-      (this.aiModifiers?.activeRelics?.[0] || []).includes("boss_monster")
-    ) {
-      const link = this.activeChain?.find((c) => c.link === m.chain_size);
+    // Boss Monster (once per Duel) spent: a link targeting its owner's Level 7+ monster was negated (flag Nov 30). Kept per
+    // side (bossMonsterSpent[owner]): the player's relic, or the CPU's Relic Mirror copy that Puzzlebox plays against.
+    if ([M.CHAIN_NEGATED, M.CHAIN_DISABLED].includes(m.type)) {
+      const link = this.activeChain?.find((c) => c.link === m.chain_size),
+        owner = link ? 1 - link.player : -1;
       if (
-        link &&
-        link.player === 1 &&
+        owner >= 0 &&
+        !this.bossMonsterSpent?.[owner] &&
+        (this.aiModifiers?.activeRelics?.[owner] || []).includes(
+          "boss_monster",
+        ) &&
         (link.targets || []).some(
           (t) =>
             t &&
-            t.controller === 0 &&
+            t.controller === owner &&
             t.location === L.MZONE &&
-            (this.query(0, L.MZONE)[t.sequence]?.level ?? 0) >= 7,
+            (this.query(owner, L.MZONE)[t.sequence]?.level ?? 0) >= 7,
         )
       )
-        this.bossMonsterSpent = true;
+        (this.bossMonsterSpent ??= [false, false])[owner] = true;
     }
     // Overwhelming Power (fused relic, once per turn) spent the same way: smart_policy's relicWarded reads overwhelmingTurn (CPU sees the new relics, Dec 12).
     if ([M.CHAIN_NEGATED, M.CHAIN_DISABLED].includes(m.type)) {
@@ -2022,16 +2026,16 @@ export class MobileDuel extends DuelEngine {
         player: m.player,
         wheel: this.name(this.effect?.code) === "Time Wizard",
       });
-    // Jester's Coin: your Standby Phase toss sets the stat forecast, heads +300, tails -300.
+    // Jester's Coin: its owner's Standby Phase toss sets the stat forecast, heads +300, tails -300 (jesterCalls[owner]; the
+    // CPU's seat holds it through Relic Mirror).
     if (
       m.type === M.TOSS_COIN &&
-      m.player === 0 &&
       this.phase === 2 &&
-      (this.aiModifiers?.activeRelics?.[0] || []).includes(
+      (this.aiModifiers?.activeRelics?.[m.player] || []).includes(
         "cursed_jesters_coin",
       )
     ) {
-      this.jesterCall = m.results?.[0] ? 1 : -1;
+      (this.jesterCalls ??= [0, 0])[m.player] = m.results?.[0] ? 1 : -1;
       const cue = this.visuals.at(-1);
       if (cue?.kind === "coin") cue.relic = true;
     }
@@ -3187,6 +3191,10 @@ export class MobileDuel extends DuelEngine {
         else if (m.select_cards?.length)
           decision = { type: R.SELECT_UNSELECT_CARD, index: 0 };
       }
+      // Relics that change the right move for whoever owns them (relic-play.js).
+      decision = relicPlay(this, m, decision, () =>
+        smartContext(this, m.player, L, m),
+      );
       // Sacrifices Must Be Made: never end the turn with an empty field while a card can still go there.
       decision = keepSacrifice(this, m, decision);
       decision = pickSacrifice(this, m, decision, (card) =>
@@ -3235,17 +3243,19 @@ export class MobileDuel extends DuelEngine {
   // Raigeki). Nothing is held back when no cheaper activation is offered. review Dec 25b (Discord, user: "yes teach it to
   // play around it"): in a chain window too. The relic negates on activation, so the chain goes on and the stronger card
   // still gets its chance after the bait.
+  // The shields are the opponent's of the deciding seat `p`: the player's against the CPU, or the CPU's Relic Mirror copies
+  // against the player's seat under Millennium Puzzlebox.
   negateShieldUp(p) {
-    if (p !== 1) return false;
-    const shields = (this.aiModifiers?.activeRelics?.[0] || []).filter((k) =>
-      NEGATE_SHIELDS.has(k),
-    ).length;
-    return shields > this.negateShieldsUsed();
+    const foe = 1 - p,
+      shields = (this.aiModifiers?.activeRelics?.[foe] || []).filter((k) =>
+        NEGATE_SHIELDS.has(k),
+      ).length;
+    return shields > this.negateShieldsUsed(foe);
   }
-  // How many of them this Duel has spent (kept with the Duel it belongs to).
-  negateShieldsUsed() {
+  // How many of `side`'s shields this Duel has spent (kept with the Duel it belongs to).
+  negateShieldsUsed(side) {
     const s = this.negateShieldsSpent;
-    return s && s.duel === this.presentationDuel ? s.n : 0;
+    return s && s.duel === this.presentationDuel ? s.n[side] || 0 : 0;
   }
   negateBaitFirst(m, r) {
     if (!this.negateShieldUp(m.player)) return r;
@@ -5032,7 +5042,8 @@ export class MobileDuel extends DuelEngine {
     // An attacker whose best target cannot be attacked (The Legendary Fisherman under Umi) still attacks directly when the
     // engine offers it (云洛, Discord 2026-11-26: it went to Main Phase 2 instead).
     if (m.type === M.SELECT_BATTLECMD) {
-      const expert = !!this.aiModifiers?.expertOpponent,
+      // Expert opponents (aiModifiers.expertOpponent) are the CPU's seat; the player's seat follows the search only for lethal.
+      const expert = p === 1 && !!this.aiModifiers?.expertOpponent,
         lethalReach =
           m.attacks.length > 1 &&
           smart.battleDamage(
@@ -5046,7 +5057,12 @@ export class MobileDuel extends DuelEngine {
               0,
             ),
           ) >= this.lp[1 - p];
-      if (p === 1 && (expert || lethalReach) && !theyPickTargets) {
+      // The player's seat uses the search too when the CPU plays it (Millennium Puzzlebox, relic-play.js autopilotLethal).
+      if (
+        (p === 1 || relicRule(this, p, "autopilotLethal")) &&
+        (expert || lethalReach) &&
+        !theyPickTargets
+      ) {
         const plan = planBattle(this, p, L, m, smart);
         if (
           plan &&

@@ -629,6 +629,11 @@ export function smartContext(e, p, L, prompt = null) {
     // Disturbed Sleep (relic, 2026-11-13): every End Phase flips each face-down Defense Position monster to face-up Attack
     // Position, so a Set monster spends the opponent's next turn in Attack Position, and its FLIP effect fires.
     sleepFlips = relic(0, "disturbed_sleep") || relic(1, "disturbed_sleep"),
+    // True when `owner`, the other side, still has an unspent Boss Monster (duel.js keeps bossMonsterSpent per side).
+    bossMonsterGuards = (owner) =>
+      owner === 1 - p &&
+      relic(owner, "boss_monster") &&
+      !e.bossMonsterSpent?.[owner],
     swapOriginalStats = (side) => swapParity(e.aiModifiers, side);
   // Reversed Remedy (either owner) and base Effect Reverser: effect damage heals and healing hurts, for both players.
   // Amplified Effect Reverser only flips what the player does to the CPU, so the CPU's own plans stay the same.
@@ -2943,16 +2948,14 @@ export function smartContext(e, p, L, prompt = null) {
     if (notes.wastedRemoval(effectName, target)) return false;
     // Face-down monsters' text is not active or publicly knowable; rely on the
     // engine's live immunity bit for them and evaluate visible text after reveal.
-    // Boss Monster (player relic, once per Duel): the first targeting effect on their face-up Level 7+ monster is negated
-    // and its card destroyed (flag Nov 30, e5348a4a: Tribute to the Doomed and Blowback Dragon were thrown into it).
+    // Boss Monster (once per Duel): the first targeting effect on their face-up Level 7+ monster is negated and its card
+    // destroyed (flag Nov 30, e5348a4a: Tribute to the Doomed and Blowback Dragon were thrown into it). The player's relic,
+    // or the CPU's Relic Mirror copy when Puzzlebox plays the player's seat.
     if (
       targeting &&
       target.location === L.MZONE &&
       face(target) &&
-      (target.controller ?? 1 - p) === 0 &&
-      p === 1 &&
-      relic(0, "boss_monster") &&
-      !e.bossMonsterSpent &&
+      bossMonsterGuards(target.controller ?? 1 - p) &&
       lvl(target) >= 7
     )
       return false;
@@ -6868,11 +6871,7 @@ export function smartContext(e, p, L, prompt = null) {
       face(c) &&
       (c.controller ?? 1 - p) !== p &&
       ((normalMonster(c) && relic(c.controller ?? 1 - p, "normal_barrier")) ||
-        ((c.controller ?? 1 - p) === 0 &&
-          p === 1 &&
-          relic(0, "boss_monster") &&
-          !e.bossMonsterSpent &&
-          lvl(c) >= 7))
+        (bossMonsterGuards(c.controller ?? 1 - p) && lvl(c) >= 7))
     )
       return false;
     // Change of Heart also takes a Set monster: it stops blocking and can be flipped to attack. Players use it on a
@@ -19024,7 +19023,7 @@ export function smartContext(e, p, L, prompt = null) {
             );
             break;
           case "approved_jesters_coin":
-            value = side === 0 ? 300 * (e.jesterCall || 0) : 0;
+            value = 300 * (e.jesterCalls?.[side] || 0);
             break;
           case "variant_chitin_carapace":
           case "fused_insect_swarm":
@@ -19377,7 +19376,7 @@ export function smartContext(e, p, L, prompt = null) {
               : -1000;
             break;
           case "approved_jesters_coin":
-            value = side === 0 ? 300 * (e.jesterCall || 0) : 0;
+            value = 300 * (e.jesterCalls?.[side] || 0);
             break;
           case "variant_swordsman_oath":
             value = setMatch(c, SET_LV) ? 400 : 0;
@@ -25112,10 +25111,7 @@ export function smartContext(e, p, L, prompt = null) {
       e.effect.player === p &&
       cand.location === L.MZONE &&
       face(cand) &&
-      (cand.controller ?? 1 - p) === 0 &&
-      p === 1 &&
-      relic(0, "boss_monster") &&
-      !e.bossMonsterSpent &&
+      bossMonsterGuards(cand.controller ?? 1 - p) &&
       // flag Dec 27b (f3df7f04): a card picked while the effect resolves is not targeted. Magical Dimension destroyed the
       // Dark Magician it had just Summoned instead of their Red-Eyes.
       !e.resolvingChain &&
