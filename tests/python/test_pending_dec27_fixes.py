@@ -78,3 +78,15 @@ def test_scorching_strikes_converts_only_damage_left_after_prevention():
 
     strikes = effects.effect("approved_scorching_strikes")
     assert "Duel.GetBattleDamage(1)>0" in strikes
+
+
+def test_relic_mirror_never_copies_solemn_relic():
+    """Item 51b: Relic Mirror gives the opponent other relics, never Solemn Relic's negate (nor Royal Guard's)."""
+    import passives
+
+    owned = ["solemn_relic", "royal_guard", "ember", "tide"]
+    for seed in range(20):
+        run = g.new_run(YUGI)
+        run.update(curses=["relic_mirror"], artifacts=list(owned), started_at=seed)
+        copied = passives.mirror_relics(run)
+        assert copied and not set(copied) & {"solemn_relic", "royal_guard"}
