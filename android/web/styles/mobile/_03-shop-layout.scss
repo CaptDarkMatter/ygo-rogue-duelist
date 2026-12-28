@@ -61,10 +61,9 @@
 }
 /* The relic that gives a way to Special Summon, beside its name on the button. */
 .choices button img[data-relic-icon] {
-  float: inline-start;
-  width: 40px;
-  height: 40px;
-  margin-inline-end: 8px;
+  flex: none;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
 }
 /* A pile card's own buttons (Special Summon, Activate) in its card window. */

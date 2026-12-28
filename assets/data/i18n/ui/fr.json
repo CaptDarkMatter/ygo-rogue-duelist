@@ -7658,7 +7658,7 @@
  "Removed from your card pool: {0}": "Retiré de votre réserve de cartes : {0}",
  "Victory by the effect of \"Straight Field\"": "Victoire par l'effet de \"Quinte Flush\"",
  "Victory by the effect of \"Sacrifices Must Be Made\"": "Victoire par l'effet de \"Les Sacrifices Sont Nécessaires\"",
- "Tip {0} of {1} · Tap for the next one": "Astuce {0} sur {1} · Touchez pour la suivante",
+ "Tap for the next tip": "Touchez pour l’astuce suivante",
  "Current": "Actuelle",
  "Drop a mod's .zip file here": "Dépose ici le fichier .zip d'un mod",
  "Not cleared": "Pas réussis",

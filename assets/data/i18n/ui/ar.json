@@ -7159,7 +7159,7 @@
  "Removed from your card pool: {0}": "أُزيلت من مقتنياتك: {0}",
  "Victory by the effect of \"Straight Field\"": "فوز بتأثير \"حقل المتتالية\"",
  "Victory by the effect of \"Sacrifices Must Be Made\"": "فوز بتأثير \"لا بد من التضحيات\"",
- "Tip {0} of {1} · Tap for the next one": "النصيحة {0} من {1} · اضغط لعرض التالية",
+ "Tap for the next tip": "اضغط لعرض النصيحة التالية",
  "Current": "الحالية",
  "Drop a mod's .zip file here": "أفلت ملف التعديل بصيغة ZIP هنا",
  "Not cleared": "غير مكتمل",

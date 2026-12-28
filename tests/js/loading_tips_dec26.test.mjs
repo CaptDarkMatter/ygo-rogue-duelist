@@ -52,9 +52,7 @@ describe("loading tips", () => {
     expect(tips).toContain(panel.children[1].textContent);
 
     show(panel, 0);
-    expect(panel.children[0].textContent).toBe(
-      `Tip 1 of ${tips.length} · Tap for the next one`,
-    );
+    expect(panel.children[0].textContent).toBe("Tap for the next tip");
     page.click(panel);
     expect(panel.children[1].textContent).toBe(tips[1]);
   });

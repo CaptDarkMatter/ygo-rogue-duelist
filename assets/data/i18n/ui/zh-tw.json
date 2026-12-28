@@ -7819,7 +7819,7 @@
  "Removed from your card pool: {0}": "已從卡池移除：{0}",
  "Victory by the effect of \"Straight Field\"": "因「順子場地」的效果勝利",
  "Victory by the effect of \"Sacrifices Must Be Made\"": "因「犧牲在所難免」的效果勝利",
- "Tip {0} of {1} · Tap for the next one": "提示 {0}/{1} · 點按查看下一則",
+ "Tap for the next tip": "點按查看下一則提示",
  "Current": "目前",
  "Drop a mod's .zip file here": "將模組 ZIP 檔拖放到此處",
  "Not cleared": "未通關",

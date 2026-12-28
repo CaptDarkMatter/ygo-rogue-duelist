@@ -7710,7 +7710,7 @@
  "Removed from your card pool: {0}": "カードプールから取り除かれた：{0}",
  "Victory by the effect of \"Straight Field\"": "「ストレート・フィールド」の効果による勝利",
  "Victory by the effect of \"Sacrifices Must Be Made\"": "「犠牲は避けられない」の効果による勝利",
- "Tip {0} of {1} · Tap for the next one": "ヒント {0}/{1} · タップで次へ",
+ "Tap for the next tip": "タップで次のヒント",
  "Current": "使用中",
  "Drop a mod's .zip file here": "MODの.zipファイルをここにドロップ",
  "Not cleared": "未クリア",

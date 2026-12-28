@@ -7634,7 +7634,7 @@
  "Removed from your card pool: {0}": "Kart havuzundan çıkarıldı: {0}",
  "Victory by the effect of \"Straight Field\"": "\"Kent Sahası\" etkisiyle zafer",
  "Victory by the effect of \"Sacrifices Must Be Made\"": "\"Fedakârlık Şart\" etkisiyle zafer",
- "Tip {0} of {1} · Tap for the next one": "İpucu {0} / {1} · Sonraki için dokun",
+ "Tap for the next tip": "Sonraki ipucu için dokun",
  "Current": "Geçerli",
  "Drop a mod's .zip file here": "Modun .zip dosyasını buraya bırak",
  "Not cleared": "Tamamlanmadı",

@@ -13,6 +13,7 @@ import {
   B,
   L,
 } from "../../android/web/src/engine/duel.js";
+import { procedureChoices } from "../../android/web/src/duel/effect-chooser.js";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -162,6 +163,24 @@ function s.initial_effect(c) Randomizer.Build(c,s,id) end`;
     });
     expect(tried).toBe(true);
     expect(at(L.MZONE)).toContain(FUSION);
+  });
+
+  it("a relic with two ways to Summon a card says where each takes its materials from", () => {
+    const relic = {
+      key: "oblivion_fusion_destruction",
+      name: "Oblivion Fusion Destruction",
+      text: "Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your Deck. Once per Duel, you can Fusion Summon 1 Fusion Monster from your Extra Deck by banishing its Fusion Materials from your GY.",
+    };
+    const ways = procedureChoices([1, 1], {
+      code: id("Flame Swordsman"),
+      name: () => "Flame Swordsman",
+      text: () => "",
+      hasCard: () => false,
+      granted: () => [relic],
+      relics: [relic],
+    });
+    expect(ways.map((way) => way.relic)).toEqual([relic.key, relic.key]);
+    expect(ways.map((way) => way.place)).toEqual(["Deck", "GY"]);
   });
 
   it("a card several relics can Special Summon asks which, by relic (Lizard, RegalSeraph)", () => {

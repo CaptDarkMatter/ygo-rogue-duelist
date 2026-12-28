@@ -72,7 +72,7 @@
 .effect-chooser .effect-chooser-cancel {
   text-align: center;
 }
-/* The core's summoning-procedure question (2026-11-29): one row per condition, with its source and text. */
+/* The core's summoning-procedure question (2026-11-29): one short row per condition, with its source's icon and name. */
 .choices.procedure-choices,
 .choices.option-choices {
   flex-direction: column;
@@ -85,6 +85,16 @@
   min-width: 0;
   text-align: left;
   padding: 7px 9px;
+}
+.choices.procedure-choices button.effect-choice {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 2px 9px;
+  text-align: start;
+  /* The text shown when two choices can't be told apart by name: on its own line. */
+  > span {
+    flex-basis: 100%;
+  }
 }
 /* The core's option question (2026-12-10): Kunai with Chain's "both" lists its two bullets on two lines; the lines before
    the bullets (who chooses, when) sit above the options. Long texts scroll with the prompt. */

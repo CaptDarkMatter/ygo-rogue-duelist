@@ -11081,9 +11081,22 @@ function summonWayLabel(v) {
 const optionLabel = (x, i) =>
   `<b>${esc(x.head || `Effect ${i + 1}`)}</b>${x.source ? `<small>${esc(`From ${x.source}`)}</small>` : ""}${x.text ? `<span>${esc(x.text)}</span>` : ""}`;
 // The relic or card that gives each procedure is the button's heading (Alius, Discord Dec 18: "show the relic or card
-// name on the buttons"; user, Dec 19: yes); the card's own condition says so.
-const procedureLabel = (x) =>
-  `${relicIcon(x.relic)}<b>${esc(x.own ? "Its own condition" : x.source || "Granted by another card or relic")}</b><small>Special Summon</small>${x.text ? `<span>${esc(x.text)}</span>` : ""}`;
+// name on the buttons"; user, Dec 19: yes); the card's own condition says so. Only the name, not the rules (user, Dec 28),
+// except for choices with the same name: those add where their materials come from, or else their text.
+const procedureName = (x) =>
+  x.own ? "Its own condition" : x.source || "Granted by another card or relic";
+const procedureLabel = (x, all) => {
+  const name = procedureName(x),
+    alike = all.filter((other) => procedureName(other) === name),
+    places = new Set(alike.map((other) => other.place).filter(Boolean));
+  const detail =
+    alike.length < 2
+      ? ""
+      : places.size === alike.length
+        ? `<small>${esc(x.place)}</small>`
+        : x.text && `<span>${esc(x.text)}</span>`;
+  return `${relicIcon(x.relic)}<b>${esc(name)}</b>${detail || ""}`;
+};
 // The small picture of the relic with this key, for a button; empty when no relic gives the choice.
 const relicIcon = (key) => {
   const art = key && content.artifactInfo?.[key]?.art;
@@ -14390,7 +14403,7 @@ function promptMarkup(pending) {
                     ? `<img class="choice-art" src="${image(a.code)}" alt="" loading="lazy" decoding="async">`
                     : "") +
                     (procs?.[i]
-                      ? procedureLabel(procs[i])
+                      ? procedureLabel(procs[i], procs)
                       : opts?.items[i]
                         ? optionLabel(opts.items[i], i)
                         : esc(

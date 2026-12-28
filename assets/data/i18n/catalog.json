@@ -1,9 +1,9 @@
 [
  {
   "group": "ui",
-  "en": "Tip {0} of {1} · Tap for the next one",
-  "kind": "pattern",
-  "ctx": "Dec 26, UI idea 3.3: loading screens, label above the tip; {0} = its number, {1} = how many tips"
+  "en": "Tap for the next tip",
+  "kind": "exact",
+  "ctx": "Dec 26, UI idea 3.3: loading screens, label above the tip"
  },
  {
   "group": "ui",

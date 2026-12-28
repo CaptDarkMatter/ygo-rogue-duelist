@@ -482,8 +482,9 @@ function relicPart(relic, head, ctx) {
 // (Decree's 1104) is the relic that can summon this card: the active relic whose text says "Special Summon" and fits the
 // card best (its quoted name, its Type, Attribute, Fusion/Ritual frame, "Level N or higher"). Since Dec 28 each relic's
 // procedure has a description of its own (passives.py RELIC_SUMMON), which names it outright.
-// facts(code): {race, attribute, level, type}. Returns [{own, source, text, relic}] in the order of `options`; relic is
-// the key of the relic that gives it.
+// facts(code): {race, attribute, level, type}. Returns [{own, source, text, relic, place}] in the order of `options`;
+// relic is the key of the relic that gives it, place where its materials come from when the relic gives several ways.
+const MATERIALS_FROM = /\bfrom your (Deck|GY|hand)\.?\s*$/;
 export function procedureChoices(options, ctx) {
   const code = ctx.code,
     cardName = ctx.name(code),
@@ -530,12 +531,17 @@ export function procedureChoices(options, ctx) {
       { units, parts } = summonParts(r);
     relicUses.set(r.name, n + 1);
     if (n + 1 >= Math.max(1, parts.length)) usedRelics.add(r.name);
-    if (parts.length < 2) return relicPart(r, "Special Summon", ctx);
-    return show(
-      units,
-      localParts(units, ctx.localRelic?.(r.text), true),
-      parts[Math.min(n, parts.length - 1)],
-    );
+    if (parts.length < 2)
+      return { text: relicPart(r, "Special Summon", ctx), place: "" };
+    const part = parts[Math.min(n, parts.length - 1)];
+    return {
+      text: show(
+        units,
+        localParts(units, ctx.localRelic?.(r.text), true),
+        part,
+      ),
+      place: MATERIALS_FROM.exec(units[part].text)?.[1] || "",
+    };
   };
   return options.map((desc) => {
     const named = ctx.granted?.(desc) || [];
@@ -544,7 +550,7 @@ export function procedureChoices(options, ctx) {
         own: false,
         source: named[0].name,
         relic: named[0].key,
-        text: take(named[0]),
+        ...take(named[0]),
       };
     // A system-string procedure (Dragon Lord's Decree's 1104) is one of the relics that register it (passives.py grant
     // marks), when those are known: a relic whose text only fits the card did not give it (user, 2026-12-14).
@@ -595,7 +601,7 @@ export function procedureChoices(options, ctx) {
         own: false,
         source: relic.r.name,
         relic: relic.r.key,
-        text: take(relic.r),
+        ...take(relic.r),
       };
     if (!ownTaken) {
       ownTaken = true;

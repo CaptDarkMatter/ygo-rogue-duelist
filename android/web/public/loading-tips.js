@@ -29,7 +29,7 @@
     panel.dataset.tip = index;
     const label = document.createElement("small"),
       text = document.createElement("b");
-    label.textContent = `Tip ${index + 1} of ${tips.length} · Tap for the next one`;
+    label.textContent = "Tap for the next tip";
     text.textContent = tips[index];
     panel.replaceChildren(label, text);
   }

@@ -7712,7 +7712,7 @@
  "Removed from your card pool: {0}": "카드 풀에서 제거됨: {0}",
  "Victory by the effect of \"Straight Field\"": "\"스트레이트 필드\"의 효과에 의한 승리",
  "Victory by the effect of \"Sacrifices Must Be Made\"": "\"희생은 피할 수 없다\"의 효과에 의한 승리",
- "Tip {0} of {1} · Tap for the next one": "팁 {0}/{1} · 탭하면 다음 팁",
+ "Tap for the next tip": "탭하면 다음 팁",
  "Current": "사용 중",
  "Drop a mod's .zip file here": "모드의 .zip 파일을 여기에 놓으세요",
  "Not cleared": "미클리어",
