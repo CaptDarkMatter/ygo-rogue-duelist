@@ -2,6 +2,11 @@
 
 - Item 65: Labyrinth Tank joins the Paradox Brothers' pack (Common, as in Magic Ruler) and Dark Ruler Ha Des joins
   Dartz's pack (Rare, as in every other duelist pack that has it).
+- Item 66 (Xiilios, flags Dec 25b #28: loadouts whose supporting packs lack their cards): each of the five loadouts
+  named (Power Grid, Living Traps, Magnet Warriors, Egyptian Gods, Fiendish Engine) was checked against its own packs.
+  Only Egyptian Gods missed a card: Obelisk the Tormentor joins Marik Ishtar's pack (Rare, like Slifer and Ra there).
+  The other four already offer every card of theirs from the duelist's pack. pack_additions stays unread (user: fix
+  only these cases).
 
 Each card also joins data/character-pack-coverage-additions.json, so _legacy/tests/game/test_character_pack_coverage.py
 checks that it can be pulled. Re-running changes nothing. The Draft catalog (multiplayer/cloudflare/draft-catalog.json)
@@ -17,15 +22,19 @@ COMMON, RARE = "common", "rare"
 ADDITIONS = {
     "DRAFT-PARADOX-BROTHERS": ("Paradox Brothers", [("Labyrinth Tank", COMMON)]),
     "DRAFT-DARTZ": ("Dartz", [("Dark Ruler Ha Des", RARE)]),
+    "DRAFT-MARIK-ISHTAR": ("Marik Ishtar", [("Obelisk the Tormentor", RARE)]),
 }
 
 
 def card_ids():
-    """Card name -> id, from data/cards.json."""
-    cards = json.loads(
-        (ROOT / "assets/data/cards.json").read_text(encoding="utf-8-sig")
-    )
-    return {c["name"]: c["id"] for c in cards}
+    """Card name -> id, from data/cards.json and data/era-cards.json (where the Egyptian God cards are)."""
+    ids = {}
+    for name in ("cards.json", "era-cards.json"):
+        cards = json.loads(
+            (ROOT / "assets/data" / name).read_text(encoding="utf-8-sig")
+        )
+        ids.update({c["name"]: c["id"] for c in cards})
+    return ids
 
 
 def add_to(packs, ids):

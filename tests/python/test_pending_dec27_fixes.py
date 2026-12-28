@@ -176,3 +176,28 @@ def test_labyrinth_tank_and_dark_ruler_ha_des_join_their_duelists_packs():
     """Item 65: Labyrinth Tank can be pulled from the Paradox Brothers' pack, Dark Ruler Ha Des from Dartz's."""
     assert _pull_chance("DRAFT-PARADOX-BROTHERS", "Labyrinth Tank") > 0
     assert _pull_chance("DRAFT-DARTZ", "Dark Ruler Ha Des") > 0
+
+
+LOADOUTS_WITH_OWN_CARDS = {
+    4: "Fiendish Engine",
+    15: "Living Traps",
+    16: "Power Grid",
+    21: "Magnet Warriors",
+    30: "Egyptian Gods",
+}
+
+
+def test_each_named_loadout_can_pull_its_own_cards_from_its_packs():
+    """Item 66: every card these five loadouts list as theirs (character-variants.json pack_additions, which the game
+    does not read) can be pulled from one of the packs the loadout opens (Egyptian Gods lacked Obelisk the Tormentor).
+    """
+    import character_variants
+    import content
+
+    for index, name in LOADOUTS_WITH_OWN_CARDS.items():
+        loadout = content.CHARACTERS[index]["alternate"]
+        assert loadout["name"] == name
+        for card in character_variants.VARIANTS[str(index)]["pack_additions"]:
+            assert any(
+                _pull_chance(pack, card) > 0 for pack in set(loadout["starting_packs"])
+            ), (name, card)
