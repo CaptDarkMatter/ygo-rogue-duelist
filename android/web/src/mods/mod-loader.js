@@ -473,24 +473,8 @@ let installedMods = [];
 async function activate(enabled) {
   const { order, problems } = loadOrder(enabled, installedMods);
   state.problems.push(...problems);
-  // Two mods adding the same new card ID: the later one is not loaded, and both are named.
-  const seenCards = new Map();
-  for (const mod of order) {
-    try {
-      const cards = readJSON(mod.files, "cards/cards.json");
-      for (const card of cards?.add || []) {
-        const owner = seenCards.get(Number(card.id));
-        if (owner) throw Error(`card ${card.id} is also added by ${owner}`);
-      }
-      for (const card of cards?.add || [])
-        seenCards.set(Number(card.id), mod.manifest.name);
-      state.mods.push(mod);
-    } catch (error) {
-      state.problems.push(
-        `${mod.manifest.name} was not loaded: ${error.message}`,
-      );
-    }
-  }
+  // Two mods adding the same card ID both load; the later mod's card wins (mod-merge.js modCards, user Dec 27).
+  state.mods.push(...order);
   if (!state.mods.length) return;
   state.active = true;
   state.separateSave = state.mods.some(usesOwnSave);
