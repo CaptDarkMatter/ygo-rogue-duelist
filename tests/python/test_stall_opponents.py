@@ -11,6 +11,7 @@ STALL_CARDS = {
     44656491: "Messenger of Peace",
     85742772: "Gravity Bind",
     3136426: "Level Limit - Area B",
+    17078030: "Wall of Revealing Light",
 }
 # Tier -> (round, loop) at which content.opponent_record deals that tier's deck.
 TIER_ROUNDS = {1: (1, 0), 2: (3, 0), 3: (6, 0), 4: (1, 1)}

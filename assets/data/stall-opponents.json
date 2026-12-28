@@ -3,7 +3,8 @@
   "Stall opponents appear less often (weight below) (Thronior, Discord 2026-12-15; user, Dec 15: \"put a 0.5x weight on the stall decks so they only appear half as often\").",
   "A stall deck wins by locking, burning, decking out or an alternate win rather than by attacking. A duelist's deck changes by tier, so each row names the tiers whose deck stalls (4 = later loops). Read by stall_weights.py.",
   "Dec 25: the cpu-decks forum stall decks are tagged too, at the same weight (user, 2026-12-25: \"make sure to tag stall decks as stall decks and make them appear less often\").",
-  "Dec 28: weight 0.3 instead of 0.5, and every deck that runs Messenger of Peace, Gravity Bind or Level Limit counts as a stall deck (user, 2026-12-28); tests/python/test_stall_opponents.py checks new decks."
+  "Dec 28: weight 0.3 instead of 0.5, and every deck that runs Messenger of Peace, Gravity Bind or Level Limit counts as a stall deck (user, 2026-12-28); tests/python/test_stall_opponents.py checks new decks.",
+  "Dec 28 (later): every deck that runs Wall of Revealing Light too (user, 2026-12-28: \"also tag every deck with wall of revealing light as a stall deck\")."
  ],
  "weight": 0.3,
  "decks": [
@@ -480,6 +481,54 @@
     4
    ],
    "why": "Messenger of Peace"
+  },
+  {
+   "opponent": 220,
+   "name": "Wattkid",
+   "tiers": [
+    3
+   ],
+   "why": "Wall of Revealing Light"
+  },
+  {
+   "opponent": 224,
+   "name": "Orichalcos Soldier",
+   "tiers": [
+    2
+   ],
+   "why": "3 Wall of Revealing Light"
+  },
+  {
+   "opponent": 353,
+   "name": "Meadow Mage",
+   "tiers": [
+    2
+   ],
+   "why": "2 Wall of Revealing Light"
+  },
+  {
+   "opponent": 439,
+   "name": "Lp burn",
+   "tiers": [
+    4
+   ],
+   "why": "Wall of Revealing Light"
+  },
+  {
+   "opponent": 441,
+   "name": "King",
+   "tiers": [
+    4
+   ],
+   "why": "Wall of Revealing Light"
+  },
+  {
+   "opponent": 448,
+   "name": "Dartz",
+   "tiers": [
+    4
+   ],
+   "why": "Wall of Revealing Light"
   }
  ]
 }
