@@ -9,9 +9,13 @@ import { test, expect } from "@playwright/test";
 
 const MOD_ZIP = process.env.YGO_MOD_ZIP;
 // Reading, checking and storing a 300 MB mod, and starting Pyodide with it, several times over.
-const WHOLE_TEST = 25 * 60_000;
-const BIG_STEP = 8 * 60_000;
+const WHOLE_TEST = 12 * 60_000;
+const BIG_STEP = 4 * 60_000;
+// One click. Playwright's own default is no limit, so a click on a covered button used to wait out WHOLE_TEST.
+const ONE_CLICK = 30_000;
 const LANGUAGE_KEY = "ygo-language"; // core/i18n.js KEY
+
+test.use({ actionTimeout: ONE_CLICK });
 
 test.skip(!MOD_ZIP, "set YGO_MOD_ZIP (tools/mod_compat_check.py does)");
 
@@ -37,15 +41,25 @@ async function clickIfShown(page, name, wait = 4000) {
   }
 }
 
-// Prompts that can come up while the game starts, in any order and only sometimes: preloading and cloud save in a fresh
-// browser (startup-choice.js), in English and French, and the All-in-One's own first-start "Device settings" window
-// (since mod 3.0.39), saved with its defaults. "Start with mods?" (mod-loader.js) is answered by its first button,
-// "Start modded", whatever its wording in the language being tested (French puts a space before the "?").
+// Windows that can cover the menu while the game starts, in any order and only sometimes: preloading and cloud save in a
+// fresh browser (startup-choice.js), in English and French, the patch notes after an update, and the All-in-One's own
+// first-start "Device settings" window (since mod 3.0.39), saved with its defaults. "Start with mods?" (mod-loader.js) is
+// answered by its first button, "Start modded", whatever its wording in the tested language (French puts a space before
+// the "?").
 const STARTUP_PROMPTS =
-  /^(Start sooner|Not now|Commencer plus tôt|Pas maintenant|Save device settings)$/;
-const PROMPT_POLL = 1000;
+  /^(Start sooner|Not now|Commencer plus tôt|Pas maintenant|Save device settings|Close|Fermer)$/;
+const PROMPT_POLL = 500;
+// A mod can open its window a moment after the menu shows, so the menu has to stay uncovered for this many checks.
+const CLEAR_CHECKS = 4;
 
-// From any (re)load to the main menu, answering the startup prompts as they come.
+// Whether `target` can really be clicked: a trial click fails while a window covers it.
+const clickable = (target) =>
+  target.click({ trial: true, timeout: PROMPT_POLL }).then(
+    () => true,
+    () => false,
+  );
+
+// From any (re)load to an uncovered main menu, answering the startup windows as they come.
 async function reachMainMenu(page, menuButton) {
   const menu = page.getByRole("button", { name: menuButton, exact: true });
   const prompt = page.getByRole("button", { name: STARTUP_PROMPTS }).or(
@@ -56,17 +70,29 @@ async function reachMainMenu(page, menuButton) {
       .first(),
   );
   const end = Date.now() + BIG_STEP;
-  while (!(await menu.isVisible())) {
-    if (Date.now() > end) throw Error(`"${menuButton}" never showed`);
+  let clear = 0;
+  while (clear < CLEAR_CHECKS) {
+    if (Date.now() > end) throw Error(`"${menuButton}" never became clickable`);
     if (await failedStart(page).count())
       throw Error(
         `the game did not start: ${await failedStart(page).first().innerText()}`,
       );
-    if (await prompt.first().isVisible()) await prompt.first().click();
-    else await page.waitForTimeout(PROMPT_POLL);
+    clear = (await clickable(menu)) ? clear + 1 : 0;
+    // Windows can cover each other: try each one, the covered ones fail fast.
+    if (!clear)
+      for (const button of await prompt.all())
+        await button.click({ timeout: PROMPT_POLL }).catch(() => {});
+    await page.waitForTimeout(PROMPT_POLL);
   }
-  // The patch notes window opens over the menu after an update.
-  await clickIfShown(page, /^(Close|Fermer)$/, 3000);
+}
+
+// Clicks a button that restarts the game and waits until the old page is gone; its menu is still clickable until then.
+async function clickAndRestart(page, button) {
+  await page.evaluate(() => (window.beforeRestart = true));
+  await button.click();
+  await page.waitForFunction(() => !window.beforeRestart, null, {
+    timeout: BIG_STEP,
+  });
 }
 
 const failedStart = (page) =>
@@ -102,9 +128,10 @@ test("the All-in-One mod installs, starts a run, works in French and uninstalls"
   });
 
   await test.step("restart with the mod on", async () => {
-    await page
-      .getByRole("button", { name: "Restart game", exact: true })
-      .click();
+    await clickAndRestart(
+      page,
+      page.getByRole("button", { name: "Restart game", exact: true }),
+    );
     await reachMainMenu(page, "New Run");
     await expect(failedStart(page)).toHaveCount(0);
     await expect(page.locator(".mods-count")).toBeVisible();
@@ -140,12 +167,11 @@ test("the All-in-One mod installs, starts a run, works in French and uninstalls"
       .getByRole("button", { name: "Remove", exact: true })
       .first()
       .click();
-    // The confirmation window has its own Remove button.
-    await page
-      .getByRole("button", { name: "Remove", exact: true })
-      .last()
-      .click();
-    // A loaded mod is removed by a restart, before it loads.
+    // The confirmation window has its own Remove button. A loaded mod is removed by a restart, before it loads.
+    await clickAndRestart(
+      page,
+      page.getByRole("button", { name: "Remove", exact: true }).last(),
+    );
     await reachMainMenu(page, "New Run");
     await expect(page.locator(".mods-count")).toHaveCount(0);
   });
