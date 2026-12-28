@@ -5,14 +5,21 @@
 // Dec 24 (OGMagikarps, Discord; "will do the hover thing"): a GUARANTEED PACK button gets the same card with the pack's
 // picture, description and rarest cards (`pack(pid)`), so nobody has to open and close every pack to compare them.
 // Dec 26: the relic pictures in Run History too.
+// Dec 28: the pieces listed on a fused relic (`piece(id)`: name and effect), also inside a window.
 import { pageRect, pageWidth, pageHeight } from "../ui/ui-zoom.js";
 
 const CHIP =
   ".route-relic-chip[data-relic], .encounter-pack[data-pack], .run-relic[data-relic]";
+const PIECE = "[data-fusion-piece]";
 const EDGE = 8; // free space kept between the card and the window's edges
 const GAP = 10; // between the chip and the card
 
-export function installRouteRelicHover({ active, detail, pack = () => "" }) {
+export function installRouteRelicHover({
+  active,
+  detail,
+  pack = () => "",
+  piece = () => "",
+}) {
   let tip = null,
     shown = null;
   const hide = () => {
@@ -49,11 +56,16 @@ export function installRouteRelicHover({ active, detail, pack = () => "" }) {
   };
   document.addEventListener("pointerover", (e) => {
     if (e.pointerType && e.pointerType !== "mouse") return;
-    const chip = e.target.closest?.(CHIP);
-    if (!chip || !active()) return hide();
+    const chip = e.target.closest?.(`${CHIP}, ${PIECE}`),
+      { relic, pack: packId, fusionPiece } = chip?.dataset || {};
+    if (!chip || (!fusionPiece && !active())) return hide();
     if (shown === chip) return;
-    const isPack = !chip.dataset.relic,
-      html = isPack ? pack(chip.dataset.pack) : detail(chip.dataset.relic);
+    const isPack = !relic && !fusionPiece,
+      html = fusionPiece
+        ? piece(fusionPiece)
+        : isPack
+          ? pack(packId)
+          : detail(relic);
     if (!html) return hide();
     if (!tip) {
       tip = document.createElement("div");
@@ -61,8 +73,10 @@ export function installRouteRelicHover({ active, detail, pack = () => "" }) {
       tip.setAttribute("role", "tooltip");
       // A picture that arrives late makes the card taller: place it again (load events do not bubble, so capture).
       tip.addEventListener?.("load", () => shown && place(shown), true);
-      document.body.append(tip);
     }
+    // An open window covers the page, so its card has to be inside it.
+    const parent = (fusionPiece && chip.closest("dialog")) || document.body;
+    if (tip.parentNode !== parent) parent.append(tip);
     shown = chip;
     tip.classList.toggle("route-pack-hover", isPack);
     tip.innerHTML = html;

@@ -28130,11 +28130,37 @@ html.compatibility-mode img[src$="sleeves/cards/rainbow.jpg"] {
 }
 
 .fusion-material li {
+  font-size: 14px;
+  color: #eef3f0;
+}
+
+/* A piece opens to its effect (fusionMaterialMarkup, user 2026-12-28). */
+.fusion-material summary {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  color: #eef3f0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fusion-material summary::-webkit-details-marker {
+  display: none;
+}
+
+.fusion-material summary::after {
+  content: "▾";
+  margin-inline-start: auto;
+  color: #bcdff6;
+}
+
+.fusion-material [open] > summary::after {
+  content: "▴";
+}
+
+.fusion-material details p {
+  margin: 4px 0 2px;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .fusion-material li img {
@@ -42998,7 +43024,8 @@ button.deck-bar-box.on {
   pointer-events: none;
 }
 
-.deck-bar-icon.off {
+.deck-bar-icon.off,
+.frame-face.off {
   filter: grayscale(1);
   opacity: 0.5;
 }
@@ -43110,6 +43137,10 @@ button.deck-bar-box.on {
 
 .frame-face.f-monster {
   background: linear-gradient(135deg, #d9b96c 50%, #d27a3a 50%);
+}
+
+.frame-face.f-spell-trap {
+  background: linear-gradient(135deg, #2fa86a 50%, #cc3f93 50%);
 }
 
 .frame-face.with-symbol::after {

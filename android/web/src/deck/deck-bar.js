@@ -76,8 +76,8 @@ const TAB_FRAMES = {
 };
 // ---- faces ----
 // A small card in the frame's colour (CSS .frame-face.f-<id>).
-const frameFace = (id) =>
-  `<i class="frame-face f-${esc(id)}" aria-hidden="true"></i>`;
+const frameFace = (id, cls = "") =>
+  `<i class="frame-face f-${esc(id)}${cls ? " " + cls : ""}" aria-hidden="true"></i>`;
 const GENRE_ICONS = {
   flip: "genres-flip-effect.png",
   toon: "genres-toon.png",
@@ -148,7 +148,7 @@ function firstFace(kind, key) {
     if (TAB_FRAMES[tab]) return frameFace(TAB_FRAMES[tab]);
     const mod =
       tab && tab !== "All" ? host.tabs?.().find((t) => t.key === tab) : null;
-    return mod ? text(mod.label, "small") : allText();
+    return mod ? text(mod.label, "small") : frameFace("monster", "off");
   }
   if (kind === "subtype") {
     const row =
@@ -156,9 +156,12 @@ function firstFace(kind, key) {
       subtypeChoices([])
         .concat(subtypeChoices(host?.cards?.() || []))
         .find((r) => r[0] === s.subtype);
-    return row ? subtypeFace(row[0], row[3], row[1]) : allText();
+    return row
+      ? subtypeFace(row[0], row[3], row[1])
+      : frameFace("spell-trap", "off");
   }
-  // Attribute and Type keep a picture when off, greyed out (the mockup's DIVINE orb and Divine-Beast icon).
+  // Every box with a picture keeps one when off, greyed out (the mockup's DIVINE orb and Divine-Beast icon; the two
+  // card boxes since Dec 28: both said ALL and looked the same).
   if (kind === "attribute")
     return `<img class="deck-bar-icon${s.attribute ? "" : " off"}" src="${orb(s.attribute || "DIVINE")}" alt="" draggable="false">`;
   if (kind === "race")
@@ -186,8 +189,8 @@ function shownFrames(key) {
     frame = TAB_FRAMES[hosts.get(key)?.tab?.() || "All"];
   return frames.length || !frame ? frames : [frame];
 }
-// Direct access to the three broad frames. The frame window and quick buttons share the same selection: each toggles
-// its frame, All clears them.
+// Direct access to the three broad frames. The frame window and quick buttons share the same selection, but a quick
+// button switches to its frame alone (user, Dec 28); picking several frames is the window's job. All clears them.
 export function deckQuickTypes(key) {
   const tab = hosts.get(key)?.tab?.() || "All",
     frames = shownFrames(key),
@@ -225,7 +228,7 @@ export function deckBarClear(key, filtered = deckBarFiltered(key)) {
 export const deckBarInRow = (key, filtered) =>
   `<div class="deck-bar-group">${deckBarBoxes(key)}${deckBarClearAll(key, filtered, true)}</div>`;
 export const deckBarSearch = (key) =>
-  `<input type="search" class="deck-bar-search" data-deck-bar-search="${esc(key)}" placeholder="Search" aria-label="Search names and effect text" value="${esc(stateOf(key).q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">`;
+  `<input type="search" class="deck-bar-search" data-deck-bar-search="${esc(key)}" placeholder="Search names / effect text" aria-label="Search names and effect text" value="${esc(stateOf(key).q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">`;
 // Boxes, clear buttons and search box in one row, for editors that keep their own header (Tag, Draft Duels, Collector).
 export const deckBarRow = (key, filtered) =>
   `<div class="deck-bar-row">${deckBarBoxes(key)}${deckBarClear(key, filtered)}${deckBarSearch(key)}</div>`;
@@ -367,9 +370,17 @@ function toggle(kind, key, value) {
   if (kind === "frame") host?.setTab?.("All");
   return next;
 }
-// One tap outside a grid (a quick frame button, or a right-click that resets a box): change and redraw at once.
+// A right-click that resets a box: change and redraw at once.
 function pick(kind, key, value) {
   toggle(kind, key, value);
+  hosts.get(key)?.render?.();
+}
+// A quick frame button: show only that frame, or everything again when it was already the only one.
+function switchFrame(key, value) {
+  const frames = shownFrames(key),
+    wasOnlyFrame = frames.length === 1 && frames[0] === value;
+  toggle("frame", key, "");
+  if (!wasOnlyFrame) toggle("frame", key, value);
   hosts.get(key)?.render?.();
 }
 // A grid stays open while values are tapped; the editor behind follows LIVE_SEARCH_MS after the last tap, like the search
@@ -484,7 +495,7 @@ if (typeof document !== "undefined" && document.addEventListener) {
     }
     if (kind === "quick-frame") {
       const value = b.dataset.frame;
-      pick("frame", key, value);
+      switchFrame(key, value);
       if (e.detail === 0)
         document
           .querySelector(

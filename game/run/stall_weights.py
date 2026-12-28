@@ -1,8 +1,8 @@
-"""Stall opponents appear half as often (Thronior, Discord 2026-12-15; user, Dec 15: "put a 0.5x weight on the stall
-decks so they only appear half as often"). data/stall-opponents.json names each stall deck: the opponent and the tiers
-whose deck stalls. Every draw of opponents goes through here: the opponent screen (campaign_expansion.routes), the next
-boss (boss_preview.ensure_opponent) and Tag's fill-ups (tag_campaign). A draw with no stall deck among the choices uses
-rng.sample / rng.choice exactly as before, so seeded runs without one are unchanged.
+"""Stall opponents appear less often: 0.3 times as likely as any other (user, 2026-12-28; 0.5 since 2026-12-15).
+data/stall-opponents.json names each stall deck: the opponent and the tiers whose deck stalls. Every draw of opponents
+goes through here: the opponent screen (campaign_expansion.routes), the next boss (boss_preview.ensure_opponent) and
+Tag's fill-ups (tag_campaign). A draw with no stall deck among the choices uses rng.sample / rng.choice exactly as
+before, so seeded runs without one are unchanged.
 
 Tier 1 stall decks never play duel 2 (user, 2026-12-27: "just make it so that T1 stall decks can't appear on duel 2 at
 all (but they can from duel 3 onwards)"): early_choices() drops them from that duel's draw.
@@ -14,7 +14,7 @@ import game_path
 from game_types import Rng, Run
 
 _DATA = json.loads((game_path.DATA / "stall-opponents.json").read_text(encoding="utf8"))
-WEIGHT = float(_DATA.get("weight", 0.5))
+WEIGHT = float(_DATA.get("weight", 0.3))
 SECOND_DUEL_ROUND = (
     1  # run["round"] counts from 0: round 0 is the opener, round 1 the second duel
 )
@@ -50,7 +50,7 @@ def weight(opponent, deck_tier):
 
 
 def sample(rng: Rng, choices, k, deck_tier):
-    """k different opponents from choices, each stall deck half as likely to be drawn."""
+    """k different opponents from choices, each stall deck WEIGHT times as likely to be drawn."""
     choices = list(choices)
     k = min(k, len(choices))
     if not any((c, deck_tier) in STALL for c in choices):

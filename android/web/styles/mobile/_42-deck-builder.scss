@@ -74,7 +74,8 @@ button.deck-bar-box.on {
   object-fit: contain;
   pointer-events: none;
 }
-.deck-bar-icon.off {
+.deck-bar-icon.off,
+.frame-face.off {
   filter: grayscale(1);
   opacity: 0.5;
 }
@@ -170,6 +171,9 @@ button.deck-bar-box.on {
 }
 .frame-face.f-monster {
   background: linear-gradient(135deg, #d9b96c 50%, #d27a3a 50%);
+}
+.frame-face.f-spell-trap {
+  background: linear-gradient(135deg, #2fa86a 50%, #cc3f93 50%);
 }
 .frame-face.with-symbol::after {
   display: none;

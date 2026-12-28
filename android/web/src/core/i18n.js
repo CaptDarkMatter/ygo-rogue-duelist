@@ -579,6 +579,8 @@ export const foldSearch = (text) => {
     .toLowerCase();
   return lang === "tr" ? folded.replace(/ı/g, "i") : folded;
 };
+// Names a card was printed under before, so a search finds it by those too (user, 2026-12-28: Sky Scout).
+const FORMER_NAMES = { 30532390: "Harpie's Brother Harpies Brother" };
 // Lowercased, accent-free search text of a card (English plus the current language), cached per card.
 export function cardSearchText(card) {
   if (!card) return "";
@@ -595,6 +597,8 @@ export function cardSearchText(card) {
           : localCardText(card),
     text = foldSearch(
       card.name +
+        " " +
+        (FORMER_NAMES[card.id] || "") +
         " " +
         (card.desc || "") +
         (local ? " " + local.name + " " + local.desc : ""),

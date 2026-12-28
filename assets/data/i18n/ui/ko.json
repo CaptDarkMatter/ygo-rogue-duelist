@@ -8106,5 +8106,7 @@
  "Your coins and dice are thrown right away, with no tap to start them.": "자신의 동전과 주사위를 탭하지 않아도 바로 던집니다.",
  "Randomized": "무작위 생성",
  "Selected Levels: {0} / {1} or more. {2}": "선택한 레벨: {0} / {1} 이상. {2}",
- "Selected Levels: {0} / {1} exactly. {2}": "선택한 레벨: {0} / 정확히 {1}. {2}"
+ "Selected Levels: {0} / {1} exactly. {2}": "선택한 레벨: {0} / 정확히 {1}. {2}",
+ "When it saves you, your Deck is banished except its bottom card. Also, in every Duel, your first Standby Phase banishes the top half of your Deck.": "자신을 구했을 때, 덱은 맨 아래 카드를 제외하고 제외된다. 또한 매 듀얼마다 자신의 첫 스탠바이 페이즈에 덱의 위에서 절반이 제외된다.",
+ "You no longer gain coins from duel feats. The spin can also hurt you.": "듀얼 업적으로는 더 이상 코인을 얻지 못한다. 스핀이 해가 될 수도 있다."
 }

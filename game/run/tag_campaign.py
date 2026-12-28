@@ -645,7 +645,7 @@ class TagCampaign:
                 ]
                 choices += self.rng.sample(rest, min(need - len(choices), len(rest)))
 
-            # Stall decks are drawn half as often (user, Dec 15), and Tier 1 ones never on duel 2.
+            # Stall decks are drawn less often (user, Dec 15), and Tier 1 ones never on duel 2.
             import stall_weights
 
             choices = stall_weights.early_choices(run, choices)

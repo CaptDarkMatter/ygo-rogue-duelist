@@ -8040,5 +8040,7 @@
  "Your coins and dice are thrown right away, with no tap to start them.": "تُرمى عملاتك ونردك فورًا، دون نقرة للبدء.",
  "Randomized": "العشوائية",
  "Selected Levels: {0} / {1} or more. {2}": "المستويات المحددة: {0} / {1} أو أكثر. {2}",
- "Selected Levels: {0} / {1} exactly. {2}": "المستويات المحددة: {0} / {1} بالضبط. {2}"
+ "Selected Levels: {0} / {1} exactly. {2}": "المستويات المحددة: {0} / {1} بالضبط. {2}",
+ "When it saves you, your Deck is banished except its bottom card. Also, in every Duel, your first Standby Phase banishes the top half of your Deck.": "عندما ينقذك هذا الأثر، تُنفى مجموعتك ما عدا بطاقتها السفلى. كذلك، في كل مبارزة، تنفي أول مرحلة استعداد لك النصف العلوي من مجموعتك.",
+ "You no longer gain coins from duel feats. The spin can also hurt you.": "لم تعد تكسب عملات من مآثر المبارزة. وقد تضرّك الدورة أيضًا."
 }

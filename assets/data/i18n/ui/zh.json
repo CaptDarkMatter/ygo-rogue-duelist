@@ -8106,5 +8106,7 @@
  "Your coins and dice are thrown right away, with no tap to start them.": "你的硬币和骰子会立即掷出，无需点按开始。",
  "Randomized": "随机生成",
  "Selected Levels: {0} / {1} or more. {2}": "已选等级：{0} / {1}或以上。{2}",
- "Selected Levels: {0} / {1} exactly. {2}": "已选等级：{0} / 正好{1}。{2}"
+ "Selected Levels: {0} / {1} exactly. {2}": "已选等级：{0} / 正好{1}。{2}",
+ "When it saves you, your Deck is banished except its bottom card. Also, in every Duel, your first Standby Phase banishes the top half of your Deck.": "它救下自己时，卡组除最下面1张外全部除外。此外，每次决斗中，自己第1次准备阶段把卡组上面一半除外。",
+ "You no longer gain coins from duel feats. The spin can also hurt you.": "不能再从决斗成就获得金币。转动结果也可能对自己不利。"
 }

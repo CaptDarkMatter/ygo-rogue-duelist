@@ -343,6 +343,7 @@ import { installVectorBackgrounds } from "./src/cosmetics/vector-backgrounds.js"
 import { installAmbientClock } from "./src/audio/ambient-clock.js";
 
 import { play3DToss, tossPair, diceOwners } from "./src/duel/toss-3d.js";
+import { summonShare } from "./src/duel/summon-pace.js";
 import {
   playWheelSpin,
   coinCallLabel,
@@ -6855,6 +6856,8 @@ function routeRelicDetail(id) {
 // var: render() can run before this line on start.
 var routeRelicHover = installRouteRelicHover({
   active: () => !modal.open && !busy,
+  piece: (id) =>
+    `<h3>${esc(content.artifacts[id]?.[0])}</h3><p>${esc(content.artifacts[id]?.[2])}</p>`,
   detail: (id) =>
     content?.artifacts?.[id]
       ? `<h3>${esc(content.artifacts[id][0])}</h3>${routeRelicDetail(id)}`
@@ -13245,7 +13248,14 @@ async function playDuelCue(
     playLifeCue(cue, { field, owner, motion });
     return true;
   }
-  return playBoardCue(cue, { field, playerAction, quick, owner, motion });
+  return playBoardCue(cue, {
+    field,
+    playerAction,
+    quick,
+    owner,
+    motion,
+    share: summonShare(cue, next, engine.pending),
+  });
 }
 
 // One chain panel stays up while chain cues follow one another, so an activation and its
@@ -13436,13 +13446,13 @@ function playLifeCue(cue, { field, owner, motion, lethal = false }) {
   );
 }
 
-// Board cues: turns, phases, summons, sets, attacks, draws and moves.
+// Board cues: turns, phases, summons, sets, attacks, draws and moves. `share` shortens the group summons (summon-pace.js).
 async function playBoardCue(
   cue,
-  { field, playerAction, quick, owner, motion },
+  { field, playerAction, quick, owner, motion, share = 1 },
 ) {
   const reduced = motion.reduced,
-    pace = cueWindow(cue, quick),
+    pace = share * cueWindow(cue, quick),
     removal = cue.kind === "move" ? removalKind(cue.reason) : null,
     cueAnimations = [];
   let label = ["set", "summon", "attack", "move", "draw"].includes(cue.kind)
@@ -13542,7 +13552,7 @@ async function playBoardCue(
           : null,
       source = landed?.el || handCard || cueAnchor(cue.from),
       target = cueAnchor(cue.to),
-      duration = cue.kind === "draw" ? 35 : quick ? 100 : 260;
+      duration = share * (cue.kind === "draw" ? 35 : quick ? 100 : 260);
     let hold = 0;
     if (landed?.same) {
       showMovedCard(cue);
@@ -21616,8 +21626,10 @@ function fusionMaterialMarkup(id) {
     owned = (tagUI?.view?.run || state.run)?.artifacts,
     marks = !!owned && !owned.includes(id);
   // Unstable DNA (2026-11-21): pieces it always needs are listed first, then "Any 1 of:" the rest.
+  // Each piece says what it does (CawsMeCal, Discord; user, 2026-12-28): a tap opens its effect, a mouse over it shows it in
+  // the opponent screen's hover card (route-relic-hover.js).
   const item = (piece) =>
-      `<li${marks ? (owned.includes(piece) ? ' class="owned"' : ' class="missing"') : ""}>${art(piece) ? `<img src="${relicImage(art(piece))}" alt="" loading="lazy" decoding="async">` : ""}<span>${esc(content.artifacts[piece]?.[0] || piece)}</span>${marks && owned.includes(piece) ? "<i>Owned</i>" : ""}</li>`,
+      `<li${marks ? (owned.includes(piece) ? ' class="owned"' : ' class="missing"') : ""}><details name="fusion-piece"><summary data-fusion-piece="${esc(piece)}">${art(piece) ? `<img src="${relicImage(art(piece))}" alt="" loading="lazy" decoding="async">` : ""}<span>${esc(content.artifacts[piece]?.[0] || piece)}</span>${marks && owned.includes(piece) ? "<i>Owned</i>" : ""}</summary><p>${esc(content.artifacts[piece]?.[2])}</p></details></li>`,
     need = materials.required || [],
     rest = materials.pieces.filter((piece) => !need.includes(piece)),
     any = materials.needed - need.length;

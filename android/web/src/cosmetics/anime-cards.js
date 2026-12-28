@@ -18,8 +18,8 @@ const ON_CLASS = "anime-cards";
 // The two Card Style previews in Cosmetics (mobile.js cardStyleSetting) keep their own pictures.
 const PREVIEW_ATTRIBUTE = "data-card-style-preview";
 const isOn = () => document.documentElement.classList.contains(ON_CLASS);
-// Raise when the drawing changes, so cached pictures are drawn again (7: no Spell/Trap kind symbols).
-const RENDER = 7;
+// Raise when the drawing changes, so cached pictures are drawn again (8: MOMMOS's stars and Attributes).
+const RENDER = 8;
 const QUALITY = 0.85; // JPEG quality of the drawn pictures
 const CACHE_NAME = "ygo-anime-cards";
 const MAX_CACHED = 900; // pictures kept (~25 MB at most)
@@ -44,7 +44,8 @@ const drawn = new Map(), // id -> {url, card, facts, picture}, see publish() (in
   asked = new Set(), // wanted by a screen, being looked up in the cache
   urgent = new Set(), // wanted by a screen now and not in the cache: to be drawn
   later = new Set(), // the run's deck, drawn in spare time
-  frames = new Map(); // frame kind -> Promise of its loaded image
+  frames = new Map(); // frame kind, or MARKERS -> Promise of its loaded image
+const MARKERS = "markers"; // the strip of Attributes and the Level star, loaded like a frame
 
 // mobile.js passes {card, source, standard}: the card record by id, the picture to take the art from (the scan, or a
 // mod's) and the picture shown without this look (the translated one in another language).
@@ -257,15 +258,17 @@ async function publish(id, card, facts, blob) {
 }
 // Draws the picture and encodes it as a JPEG blob.
 async function drawBlob(card, source) {
-  const [scan, frame] = await Promise.all([
+  const [scan, frame, markers] = await Promise.all([
     loadImage(source),
     frameOrRetry(animeFrameKind(card)),
+    frameOrRetry(MARKERS),
     document.fonts?.load(FONT_SPEC).catch(() => {}),
   ]);
   const canvas = drawAnimeCard(document.createElement("canvas"), {
     card,
     scan,
     frame,
+    markers,
   });
   const blob = await new Promise((resolve, reject) =>
     canvas.toBlob(

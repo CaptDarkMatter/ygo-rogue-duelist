@@ -54,7 +54,7 @@ CURSED_PARTS = {
     ),
     "cursed_spin_to_win": (
         "After each Duel you win, spin a slot machine with 3 reels: gain Reel 1 × Reel 2 coins, then apply Reel 3's effect.",
-        "You no longer gain coins from duel feats.",
+        "You no longer gain coins from duel feats. The spin can also hurt you.",
     ),
     "cursed_mass_confusion": (
         "During each End Phase, each face-up monster on the field goes to a random player, so you can take your opponent's monsters.",

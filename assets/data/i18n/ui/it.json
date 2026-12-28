@@ -8050,5 +8050,7 @@
  "Your coins and dice are thrown right away, with no tap to start them.": "Le tue monete e i tuoi dadi vengono lanciati subito, senza toccare per iniziare.",
  "Randomized": "Casuali",
  "Selected Levels: {0} / {1} or more. {2}": "Livelli selezionati: {0} / {1} o più. {2}",
- "Selected Levels: {0} / {1} exactly. {2}": "Livelli selezionati: {0} / esattamente {1}. {2}"
+ "Selected Levels: {0} / {1} exactly. {2}": "Livelli selezionati: {0} / esattamente {1}. {2}",
+ "When it saves you, your Deck is banished except its bottom card. Also, in every Duel, your first Standby Phase banishes the top half of your Deck.": "Quando ti salva, il tuo Deck viene bandito tranne la carta in fondo. Inoltre, in ogni Duello, la tua prima Standby Phase bandisce la metà superiore del tuo Deck.",
+ "You no longer gain coins from duel feats. The spin can also hurt you.": "Non ottieni più monete dalle imprese nei Duelli. Il giro può anche danneggiarti."
 }

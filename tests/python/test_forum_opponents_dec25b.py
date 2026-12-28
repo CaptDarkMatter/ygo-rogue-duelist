@@ -132,14 +132,14 @@ def test_portraits_backgrounds_and_texts_are_in_place():
             assert row["name"] in table and row["theme"] in table, (row["name"], lang)
 
 
-def test_stall_decks_are_drawn_half_as_often():
+def test_stall_decks_are_drawn_less_often():
     for cid, tier in STALL_DEC25.items():
         assert tier in [int(t) for t in _rows()[cid]["tier_decks"]], cid
-        assert stall_weights.weight(cid, tier) == stall_weights.WEIGHT == 0.5, cid
+        assert stall_weights.weight(cid, tier) == stall_weights.WEIGHT, cid
     assert stall_weights.weight(392, 1) == 1.0  # Blue attacks: not a stall deck
     picks = [
         stall_weights.choice(random.Random(seed), [394, 392], 1) for seed in range(4000)
     ]
     assert (
-        0.29 < picks.count(394) / len(picks) < 0.38
-    )  # weight 0.5 against 1: one draw in three
+        0.19 < picks.count(394) / len(picks) < 0.27
+    )  # weight 0.3 against 1: 3 draws in 13

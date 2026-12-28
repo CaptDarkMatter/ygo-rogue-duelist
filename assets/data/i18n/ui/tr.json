@@ -8025,5 +8025,7 @@
  "Your coins and dice are thrown right away, with no tap to start them.": "Paraların ve zarların, başlatmak için dokunmana gerek kalmadan hemen atılır.",
  "Randomized": "Rastgele",
  "Selected Levels: {0} / {1} or more. {2}": "Seçilen Seviyeler: {0} / {1} veya daha fazla. {2}",
- "Selected Levels: {0} / {1} exactly. {2}": "Seçilen Seviyeler: {0} / tam olarak {1}. {2}"
+ "Selected Levels: {0} / {1} exactly. {2}": "Seçilen Seviyeler: {0} / tam olarak {1}. {2}",
+ "When it saves you, your Deck is banished except its bottom card. Also, in every Duel, your first Standby Phase banishes the top half of your Deck.": "Seni kurtardığında, Destenin en alttaki kartı hariç tamamı sürgün edilir. Ayrıca her Düelloda ilk Bekleme Aşaman Destenin üst yarısını sürgün eder.",
+ "You no longer gain coins from duel feats. The spin can also hurt you.": "Artık düello başarılarından altın kazanmazsın. Çevirme sana zarar da verebilir."
 }

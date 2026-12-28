@@ -1,8 +1,8 @@
 // Draws one card in the anime style (Cosmetics › Card Style, user 2026-12-25): the art alone, large, in the anime
 // frame of its card type, with Level stars, the Attribute and ATK/DEF for monsters. Spells and Traps show only their
 // frame's own icon, without the symbol of their kind (user, 2026-12-27). A randomized card gets the
-// standard style's rainbow, a Token the Normal frame in grey (2026-12-27). The frames are MOMMOS's (Discord, "Anime Style Card Art"), in
-// assets/anime-card-frames/<kind>.webp at the drawn size.
+// standard style's rainbow, a Token the Normal frame in grey (2026-12-27). The frames, stars and Attributes are MOMMOS's
+// (Discord, "Anime Style Card Art"), in assets/anime-card-frames: <kind>.webp at the drawn size and markers.webp.
 // Used by anime-cards.js, which caches the pictures; drawAnimeCard, animeFrameKind, frameFile and tokenFrame are the exports.
 import {
   ART_WASH,
@@ -31,9 +31,12 @@ const STAR_SIZE = 44 / 742;
 const STAR_STEP = 47 / 742;
 const STAR_RIGHT = 590 / 742;
 const MAX_STARS = 12;
-// Attribute disc: centre and radius (fractions of width / height as named).
+// Attribute: centre and diameter (fractions of width), large enough to read its small kana.
 const ATTRIBUTE_X = 642 / 742;
-const ATTRIBUTE_R = 36 / 742;
+const ATTRIBUTE_SIZE = 82 / 742;
+// markers.webp: one row of square cells of this many pixels, the seven Attributes and then the Level star.
+const MARKER_CELL = 84;
+const STAR_CELL = 7;
 // ATK and DEF: centres of the two boxes' light insides (x 70-332 and 412-676, y 898-1013 of the 742x1077 frame).
 const ATK_X = 201 / 742;
 const DEF_X = 544 / 742;
@@ -68,18 +71,16 @@ const UNKNOWN_STAT = 0;
 const UNKNOWN_SCALE = 1.5;
 // The Egyptian Gods (card ids) have their own frames.
 const GOD_FRAMES = { 10000000: "obelisk", 10000010: "ra", 10000020: "slifer" };
-// EDOPro ATTRIBUTE_* flags -> the anime's kanji and disc colours [light, dark].
-const ATTRIBUTES = {
-  0x1: ["地", "#a27a46", "#4d3519"], // EARTH
-  0x2: ["水", "#5aa0ec", "#173f86"], // WATER
-  0x4: ["炎", "#f0604a", "#7d1209"], // FIRE
-  0x8: ["風", "#6cc57a", "#155e27"], // WIND
-  0x10: ["光", "#f1d77c", "#8c6a12"], // LIGHT
-  0x20: ["闇", "#a46ccc", "#3b1658"], // DARK
-  0x40: ["神", "#7a7a7a", "#151515"], // DIVINE
+// EDOPro ATTRIBUTE_* flags -> their cell in markers.webp.
+const ATTRIBUTE_CELLS = {
+  0x1: 0, // EARTH
+  0x2: 1, // WATER
+  0x4: 2, // FIRE
+  0x8: 3, // WIND
+  0x10: 4, // LIGHT
+  0x20: 5, // DARK
+  0x40: 6, // DIVINE
 };
-const KANJI_FONT =
-  '"Noto Sans CJK JP","Noto Sans JP","Yu Gothic","Meiryo","Hiragino Sans",serif';
 
 // The frame a card uses: "token" (tokenFrame) or one of the files in assets/anime-card-frames.
 export function animeFrameKind(card) {
@@ -117,8 +118,8 @@ export function tokenFrame(normalFrame) {
   return canvas;
 }
 
-// Draws the card on canvas from its scan (the art) and its frame picture, both loaded images; returns the canvas.
-export function drawAnimeCard(canvas, { card, scan, frame }) {
+// Draws the card on canvas from its scan (the art), its frame and the markers strip, all loaded images; returns the canvas.
+export function drawAnimeCard(canvas, { card, scan, frame, markers }) {
   canvas.width = ANIME_WIDTH;
   canvas.height = ANIME_HEIGHT;
   const ctx = canvas.getContext("2d");
@@ -127,7 +128,8 @@ export function drawAnimeCard(canvas, { card, scan, frame }) {
   if (card.randomized) rainbowWash(ctx, artWindow(), ART_WASH);
   ctx.drawImage(frame, 0, 0, ANIME_WIDTH, ANIME_HEIGHT);
   const type = Number(card.data?.type) || 0;
-  if (!(type & (TYPE_SPELL | TYPE_TRAP))) drawMonsterFacts(ctx, card, type);
+  if (!(type & (TYPE_SPELL | TYPE_TRAP)))
+    drawMonsterFacts(ctx, card, type, markers);
   if (card.randomized) drawRandomLook(ctx);
   return canvas;
 }
@@ -141,10 +143,11 @@ const artWindow = () => [
 ];
 
 // Level, Attribute, ATK and DEF. A Token's record has them beside its data, not in it (content.tokenCards).
-function drawMonsterFacts(ctx, card, type) {
+function drawMonsterFacts(ctx, card, type, markers) {
   const { level, attribute, attack, defense } = card.data || {};
-  if (!(type & TYPE_LINK)) drawStars(ctx, (level ?? card.level) & LEVEL_MASK);
-  drawAttribute(ctx, Number(attribute) || 0);
+  if (!(type & TYPE_LINK))
+    drawStars(ctx, markers, (level ?? card.level) & LEVEL_MASK);
+  drawAttribute(ctx, markers, Number(attribute) || 0);
   drawStat(ctx, ATK_X, attack ?? card.atk);
   // A Link Monster has no DEF.
   if (!(type & TYPE_LINK)) drawStat(ctx, DEF_X, defense ?? card.defense);
@@ -178,70 +181,49 @@ function drawArt(ctx, scan) {
   );
 }
 
-// The anime's round orange-red Level stars, centred above the ATK/DEF boxes.
-function drawStars(ctx, level) {
-  const count = Math.min(level, MAX_STARS),
-    radius = (STAR_SIZE * ANIME_WIDTH) / 2,
-    step = STAR_STEP * ANIME_WIDTH,
-    y = STAR_ROW_Y * ANIME_HEIGHT,
-    rowWidth = (count - 1) * step + 2 * radius,
-    right = Math.min((ANIME_WIDTH + rowWidth) / 2, STAR_RIGHT * ANIME_WIDTH);
-  for (let i = 0; i < count; i++) {
-    const x = right - radius - (count - 1 - i) * step;
-    const glow = ctx.createRadialGradient(
-      x - radius * 0.3,
-      y - radius * 0.35,
-      radius * 0.1,
-      x,
-      y,
-      radius,
-    );
-    glow.addColorStop(0, "#ffe7a0");
-    glow.addColorStop(0.45, "#f26a1b");
-    glow.addColorStop(1, "#8d1c05");
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fillStyle = glow;
-    ctx.fill();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = "#4a1203";
-    ctx.stroke();
-  }
+// One cell of the markers strip, centred at x on the star row and `size` pixels wide.
+function drawMarker(ctx, markers, cell, x, size) {
+  ctx.drawImage(
+    markers,
+    cell * MARKER_CELL,
+    0,
+    MARKER_CELL,
+    MARKER_CELL,
+    x - size / 2,
+    STAR_ROW_Y * ANIME_HEIGHT - size / 2,
+    size,
+    size,
+  );
 }
 
-// The Attribute as a shaded disc with its kanji, as the anime prints it.
-function drawAttribute(ctx, attribute) {
-  const look = ATTRIBUTES[attribute];
-  if (!look) return;
-  const [kanji, light, dark] = look,
-    radius = ATTRIBUTE_R * ANIME_WIDTH,
-    x = ATTRIBUTE_X * ANIME_WIDTH,
-    y = STAR_ROW_Y * ANIME_HEIGHT;
-  const shade = ctx.createRadialGradient(
-    x - radius * 0.35,
-    y - radius * 0.4,
-    radius * 0.1,
-    x,
-    y,
-    radius,
+// The anime's round orange-red Level stars, centred above the ATK/DEF boxes.
+function drawStars(ctx, markers, level) {
+  const count = Math.min(level, MAX_STARS),
+    size = STAR_SIZE * ANIME_WIDTH,
+    step = STAR_STEP * ANIME_WIDTH,
+    rowWidth = (count - 1) * step + size,
+    right = Math.min((ANIME_WIDTH + rowWidth) / 2, STAR_RIGHT * ANIME_WIDTH);
+  for (let i = 0; i < count; i++)
+    drawMarker(
+      ctx,
+      markers,
+      STAR_CELL,
+      right - size / 2 - (count - 1 - i) * step,
+      size,
+    );
+}
+
+// The Attribute's disc, right of the stars.
+function drawAttribute(ctx, markers, attribute) {
+  const cell = ATTRIBUTE_CELLS[attribute];
+  if (cell === undefined) return;
+  drawMarker(
+    ctx,
+    markers,
+    cell,
+    ATTRIBUTE_X * ANIME_WIDTH,
+    ATTRIBUTE_SIZE * ANIME_WIDTH,
   );
-  shade.addColorStop(0, light);
-  shade.addColorStop(1, dark);
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
-  ctx.fillStyle = shade;
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = "#f4ead0";
-  ctx.stroke();
-  ctx.font = `700 ${Math.round(radius * 1.25)}px ${KANJI_FONT}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "rgba(0,0,0,.6)";
-  ctx.strokeText(kanji, x, y + 1);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(kanji, x, y + 1);
 }
 
 // One ATK or DEF number centred in its box; "?" below zero.
