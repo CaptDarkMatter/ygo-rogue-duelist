@@ -34836,7 +34836,8 @@ button.start-run.start-run-unlock:disabled {
    deck box, with a still glow. One compositor-only loop (the 400% layer slides with transform, roster-rainbow, never
    repainted). It is a pseudo-element, which animation-speed.js does not slow, so it steps every 60 ms itself (6 s,
    steps(100)) and ambient-clock.js puts it on the shared idle ticks. It holds still under Reduce Motion, Performance
-   and Compatibility Mode, once sold and while a pack opens. */
+   and Compatibility Mode, once sold and while a pack opens. On phones and tablets it is a still background without
+   the extra layer or the picture's shadow (itch, 2026-12-28: an Android player's app closed in every shop with one). */
 .shop-product.shop-deck {
   isolation: isolate;
   padding: 6px;
@@ -34888,6 +34889,17 @@ html.compatibility-mode .shop-product.shop-deck::before {
   will-change: auto;
 }
 
+@media (pointer: coarse) {
+  .shop-product.shop-deck::before {
+    content: none;
+  }
+  .shop-product.shop-deck:not(.sold) {
+    background: linear-gradient(90deg, #ff4f8b, #ff9f43, #ffe45c, #5cf08f, #45c8ff);
+  }
+  .shop-product.shop-deck .product-art > img {
+    filter: none;
+  }
+}
 /* Opponent deck viewer (Nori, Discord 2026-11-19): as wide as the pack view, so wide screens show more cards per row and
    more rows; the window keeps its height cap and scrolls. */
 #modal:has(.opponent-deck-grid) {
