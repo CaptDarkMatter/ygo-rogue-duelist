@@ -518,7 +518,7 @@
 .card-pick-results {
   min-height: var(--pick-height);
 }
-.card-pick-results .cardgrid {
+.card-pick-results .card-list {
   max-height: var(--pick-height);
   padding: 4px;
   overflow-y: auto;
@@ -689,7 +689,6 @@ span.card-pick-art {
   width: 20px;
   height: 20px;
 }
-.pick-more,
 .pick-empty {
   margin: 8px 0 0;
   font-size: 12px;

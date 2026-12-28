@@ -18789,7 +18789,6 @@ button:disabled {
 .cde-select,
 .cde-search,
 .cde footer,
-.cde-pagination,
 .cde nav {
   display: flex;
   align-items: center;
@@ -18931,11 +18930,6 @@ button:disabled {
 .cde-card > div button {
   padding: 3px 10px;
   font-size: 20px;
-}
-
-.cde-pagination {
-  justify-content: center;
-  margin-top: 5px;
 }
 
 .cde footer details {
@@ -19204,6 +19198,13 @@ button:disabled {
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
+  /* card-list.js keeps the cards in place itself when earlier ones are added. */
+  overflow-anchor: none;
+}
+
+.cde-pool > [data-list-end] {
+  flex: none;
+  height: 1px;
 }
 
 .cde-library {
@@ -24010,7 +24011,7 @@ textarea,
   min-height: var(--pick-height);
 }
 
-.card-pick-results .cardgrid {
+.card-pick-results .card-list {
   max-height: var(--pick-height);
   padding: 4px;
   overflow-y: auto;
@@ -24198,7 +24199,6 @@ span.card-pick-art {
   height: 20px;
 }
 
-.pick-more,
 .pick-empty {
   margin: 8px 0 0;
   font-size: 12px;

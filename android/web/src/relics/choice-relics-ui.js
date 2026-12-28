@@ -1,7 +1,7 @@
 // Used by mobile.js (the relic-choice windows), plus draft-ui.js, tag-ui.js and sandbox-setup.js through the
 // shared markup helpers.
 // Prompts for relics that ask for a choice when acquired: Relic Picker, Card Picker, Name Changer and the weighted relics.
-// The run holds the pending choice (choice_relics.py); these only draw it. Lists stay short so typing stays smooth.
+// The run holds the pending choice (choice_relics.py); these only draw it.
 import { safe } from "../packs/experience-ui.js";
 import { fusionHint, pureChaosMarkup } from "./relic-inspect.js";
 import { cardMatchesQuery, localCardText, foldSearch } from "../core/i18n.js";
@@ -10,9 +10,8 @@ import { isRandomId } from "../collector/collector-rules.js";
 // 50K survey, Dec 10: the deck editor's filters, and the chosen card's text under the list.
 import { searches, searchButton, matchesSearch } from "../cards/card-search.js";
 
-// Card id 190000050 (Ancient Treasure), never offered by the Card Picker. RESULTS is how many cards the picker lists.
-const ANCIENT_TREASURE = 190000050,
-  RESULTS = 60;
+// Card id 190000050 (Ancient Treasure), never offered by the Card Picker.
+const ANCIENT_TREASURE = 190000050;
 // The Card Picker's current search text, type filter and selected card id (state kept between redraws).
 export const cardPick = { q: "", type: "all", selected: null };
 export const namePick = { q: "", selected: null };
@@ -127,7 +126,7 @@ const typeOf = (card) =>
     : card.data.type & TYPE_SPELL
       ? "spell"
       : "trap";
-// The Card Picker window: search box and type filter over the result grid from cardPickResults, and beside it the chosen
+// The Card Picker window: search box and type filter over the list of cardPickMatches, and beside it the chosen
 // card (cardPickChosen) with the confirm button right below.
 export function cardPickMarkup(btn) {
   return `<div class="name-pick card-pick"><p>Choose any card in the game to add to your card pool.</p><div class="pick-tools"><input id="card-pick-search" type="search" placeholder="Search card name or text" autocomplete="off" value="${safe(cardPick.q)}"><div class="pick-chips" role="group" aria-label="Card type">${TYPES.map(([id, label]) => `<button type="button" class="${cardPick.type === id ? "active" : ""}" data-do="card-pick-type" data-type="${id}">${label}</button>`).join("")}</div><span class="pick-filter">${searchButton("card-pick")}</span></div><div class="card-pick-results"></div><aside class="card-pick-side"><div class="card-pick-text" aria-live="polite"></div><div class="pick-confirm">${btn("Choose a card", "card-pick-confirm", "disabled", "main-action")}</div></aside></div>`;
@@ -138,8 +137,8 @@ export function cardPickChosen(card, { image, facts, text }) {
     ? `<button type="button" class="card-pick-art" data-inspect="${card.id}" aria-label="${safe(card.name)}"><img src="${image(card.id)}" alt="" draggable="false"></button><div><h4>${safe(card.name)}</h4>${facts}<p class="card-text">${safe(text)}</p></div>`
     : '<span class="card-pick-art"><img src="assets/card-back.jpg" alt="" draggable="false"></span>';
 }
-// At most RESULTS cards, filtered by type and search text; the selected card is highlighted via cardButton.
-export function cardPickResults(content, { cardButton }) {
+// Every card that fits the type and the search, in the order the picker lists them.
+export function cardPickMatches(content) {
   const words = cardPick.q.toLowerCase().split(/\s+/).filter(Boolean);
   const list = content.cards.filter(
     (card) =>
@@ -155,9 +154,11 @@ export function cardPickResults(content, { cardButton }) {
     named = (card) =>
       foldSearch(card.name).includes(query) ||
       foldSearch(localCardText(card)?.name || "").includes(query);
-  list.sort((a, b) => named(b) - named(a) || a.name.localeCompare(b.name));
-  const shown = list.slice(0, RESULTS);
-  return `${shown.length ? `<div class="cardgrid">${shown.map((card) => cardButton(card.id, `data-do="card-pick-select" data-code="${card.id}"`, card.id === cardPick.selected)).join("")}</div>` : '<p class="pick-empty">No card matches.</p>'}${list.length > RESULTS ? `<p class="pick-more">Showing ${RESULTS} of ${list.length}. Type to narrow the list.</p>` : ""}`;
+  // Worked out once per card: sorting the whole pool compares each name many times.
+  const nameHits = new Set(list.filter(named));
+  return list.sort(
+    (a, b) => nameHits.has(b) - nameHits.has(a) || a.name.localeCompare(b.name),
+  );
 }
 
 // The Name Changer window: archetype search around the list from namePickResults.

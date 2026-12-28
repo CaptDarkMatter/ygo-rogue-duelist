@@ -501,7 +501,7 @@ import {
   cardPick,
   cardPickMarkup,
   cardPickChosen,
-  cardPickResults,
+  cardPickMatches,
   namePick,
   namePickMarkup,
   namePickResults,
@@ -3543,11 +3543,37 @@ document.addEventListener(
 // The chosen card's Type line and, for monsters, its Level, ATK and DEF.
 const pickedFacts = (c) =>
   `<div class="badges">${cardBadges(c)}</div>${c.data.type & TYPE_MONSTER ? `<div class="stats"><img class="genre-icon" src="assets/icons/level-star.png" alt="Level"> ${c.level} · ATK ${statText(c.atk)} / DEF ${statText(c.defense)}</div>` : ""}`;
-// Redraws the result list of the card-picking relic window after the search text changes.
+let cardPickList = null;
+// Draws the Card Picker's endless list (card-list.js) from the top: every card that fits the search and the type.
+function drawCardPickList(box) {
+  const cards = cardPickMatches(content);
+  cardPickList?.stop();
+  box.innerHTML = cardListMarkup(
+    cards.length ? "" : '<p class="pick-empty">No card matches.</p>',
+  );
+  cardPickList = startCardList(box.querySelector(".card-list"), {
+    count: cards.length,
+    tile: (index) => {
+      const { id } = cards[index];
+      return pickCardButton(
+        id,
+        `data-do="card-pick-select" data-code="${id}"`,
+        id === cardPick.selected,
+      );
+    },
+  });
+}
+// Redraws the Card Picker after a new search, type or filter.
 function refreshCardPick() {
   const box = modal.querySelector(".card-pick-results");
   if (!box) return;
-  box.innerHTML = cardPickResults(content, { cardButton: pickCardButton });
+  drawCardPickList(box);
+  showPickedCard();
+}
+// Marks the chosen card in the Card Picker's list, which stays as it is, and shows its text and the confirm button.
+function showPickedCard() {
+  for (const tile of modal.querySelectorAll(".card-pick-results [data-code]"))
+    tile.classList.toggle("selected", +tile.dataset.code === cardPick.selected);
   const picked = card(cardPick.selected),
     b = modal.querySelector('[data-do="card-pick-confirm"]');
   if (b) {
@@ -18560,7 +18586,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
   // Selects a card in the card-picking window.
   if (a === "card-pick-select") {
     cardPick.selected = +el.dataset.code;
-    refreshCardPick();
+    showPickedCard();
     return;
   }
   // Confirms the picked card.

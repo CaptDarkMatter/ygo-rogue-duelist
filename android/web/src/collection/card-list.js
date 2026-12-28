@@ -1,4 +1,5 @@
-// The endless list of Collection › Cards (user, 2026-12-25: "scroll on instead of 60 pages"). Only the cards near the
+// The endless list of Collection › Cards (user, 2026-12-25: "scroll on instead of 60 pages"), the Card Picker and the
+// custom deck editor (user, 2026-12-28). Only the cards near the
 // ones on show are drawn: more are added at either end as the player scrolls, and a letter or the End key starts the
 // list somewhere else without drawing what lies between.
 //
@@ -23,12 +24,20 @@ export const cardListMarkup = (empty) =>
 
 // Fills the list. count: how many cards there are; tile(index): one card's markup; letterAt(index): the letter it is
 // filed under, or null when the list is not in name order; onLetter(letter): the letter now on show;
+// grid: the selector of the cards' grid in the box;
 // place: what a former list's place() returned, to come back to the same spot.
 export function startCardList(
   box,
-  { count, tile, letterAt = () => null, onLetter = () => {}, place = null },
+  {
+    count,
+    tile,
+    letterAt = () => null,
+    onLetter = () => {},
+    grid: gridSelector = ".cardgrid",
+    place = null,
+  },
 ) {
-  const grid = box.querySelector(".cardgrid"),
+  const grid = box.querySelector(gridSelector),
     ends = [...box.querySelectorAll("[data-list-end]")];
   // The cards drawn now: from up to (not including) to.
   let from = 0,
