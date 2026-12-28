@@ -19,6 +19,14 @@ const headers = {
 };
 const reply = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers });
+const badRequest = (error) =>
+  reply(
+    {
+      error:
+        error instanceof SyntaxError ? "Invalid backup JSON" : error.message,
+    },
+    400,
+  );
 // CODE = legacy recovery code; TOKEN = legacy write token (sha-256 hex); HEX64 = id / auth of encrypted saves.
 const CODE = /^SB-[A-F0-9]{24}$/,
   TOKEN = /^[a-f0-9]{64}$/,
@@ -120,21 +128,38 @@ export function backupSummary(data) {
     runs: Number(profile.runs) || 0,
   };
 }
-// Single Durable Object for all backups; requests are queued through this.tail so storage updates never interleave.
+// Single Durable Object for all backups. Requests for one encrypted save wait for each other (inTurn), and so do the legacy
+// and maintainer ones among themselves (this.tail), so storage updates of one backup never interleave. Until 2026-12-28
+// every request waited in one queue: about 25 a second fit through, and a busy evening made everyone's save time out.
 export class BackupRegistry {
   constructor(ctx, env) {
     this.ctx = ctx;
     this.env = env;
     this.tail = Promise.resolve();
+    this.turns = new Map(); // save id -> the last job queued for it
     // In memory only (lost when the object sleeps): rates = per-address request count {n, until} for the 40/minute
     // limit; saved = time of each encrypted save id's last write, for the 20 s save spacing.
     this.rates = new Map();
     this.saved = new Map();
   }
-  // Chains each request after the previous one, so storage reads and writes of two requests never interleave.
   fetch(request) {
-    const job = this.tail.then(() => this.handle(request));
+    return this.handle(request);
+  }
+  // Runs a legacy or maintainer job after the previous one.
+  inLine(work) {
+    const job = this.tail.then(work);
     this.tail = job.catch(() => {});
+    return job;
+  }
+  // Runs a job for one encrypted save after the jobs already waiting for that save; other saves do not wait.
+  inTurn(id, work) {
+    const job = (this.turns.get(id) || Promise.resolve()).then(work),
+      turn = job
+        .catch(() => {})
+        .then(() => {
+          if (this.turns.get(id) === turn) this.turns.delete(id);
+        });
+    this.turns.set(id, turn);
     return job;
   }
   // Parses the op from the last path segment, checks admin token / legacy block / rate limit, reads the capped body, then dispatches.
@@ -188,10 +213,20 @@ export class BackupRegistry {
         raw += decoder.decode(value, { stream: true });
       }
       raw += decoder.decode();
-      const body = JSON.parse(raw),
-        storage = this.ctx.storage;
+      const body = JSON.parse(raw);
       if (["save", "load", "delete"].includes(op))
-        return await this.encrypted(op, body, now);
+        return await this.inTurn(String(body.id), () =>
+          this.encrypted(op, body, now),
+        );
+      return await this.inLine(() => this.legacy(op, body, now));
+    } catch (error) {
+      return badRequest(error);
+    }
+  }
+  // The old unencrypted backups: list, export, forget and put.
+  async legacy(op, body, now) {
+    const storage = this.ctx.storage;
+    try {
       if (op === "list") {
         const options = { prefix: "meta:", limit: LIST_PAGE };
         if (
@@ -303,15 +338,7 @@ export class BackupRegistry {
       });
       return reply({ code: body.code, updatedAt: now });
     } catch (error) {
-      return reply(
-        {
-          error:
-            error instanceof SyntaxError
-              ? "Invalid backup JSON"
-              : error.message,
-        },
-        400,
-      );
+      return badRequest(error);
     }
   }
   // Encrypted cloud saves (2026-10-29). The device turns the player's cloud save code into a lookup id, a write
@@ -405,9 +432,7 @@ export class BackupRegistry {
   }
   // Storage limitation: an encrypted save nobody has updated for a year is deleted, checked once a day.
   alarm() {
-    const job = this.tail.then(() => this.sweep());
-    this.tail = job.catch(() => {});
-    return job;
+    return this.inLine(() => this.sweep());
   }
   // Checks at most 1000 encrypted saves per alarm, 100 per list call, and remembers where it stopped in 'sweep:after'
   // so the next day's alarm goes on from there.
@@ -430,9 +455,14 @@ export class BackupRegistry {
         if (meta.updatedAt < cutoff) {
           // The save id follows the 4-character 'enc:' prefix.
           const id = metaKey.slice(4);
-          await storage.transaction(async (tx) => {
-            for (const blobKey of blobKeys(id, meta)) await tx.delete(blobKey);
-            await tx.delete(metaKey);
+          // In that save's own queue, and read again: the player may have saved in the meantime.
+          await this.inTurn(id, async () => {
+            const row = await storage.get(metaKey);
+            if (!row || row.updatedAt >= cutoff) return;
+            await storage.transaction(async (tx) => {
+              for (const blobKey of blobKeys(id, row)) await tx.delete(blobKey);
+              await tx.delete(metaKey);
+            });
           });
         }
       }
