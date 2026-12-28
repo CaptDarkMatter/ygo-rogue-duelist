@@ -206,10 +206,13 @@ e:SetOperation(function(e,tp) --[[relic-hint]] Duel.PayLPCost(tp,{cost}) end) Du
 
 def biblical_greed() -> str:
     """Each time you draw: draw 1 more, then lose 200 LP per card drawn (both draws). The relic's own draw (re==e) does not
-    draw again, and the opening hand is not drawn "each time you draw" (turn 0). passives.py puts a relic hint before Duel.Draw and Duel.SetLP, so neither may sit inside an expression.
+    draw again, and the opening hand is not drawn "each time you draw" (turn 0). Nor does a second copy answer it (Magic
+    Mirror): the two copies drew for each other until the Deck was empty (flags a406d9e6 and c8ff23fc, 2026-12-28).
+    passives.py puts a relic hint before Duel.Draw and Duel.SetLP, so neither may sit inside an expression.
     """
     return f"""do local e=Effect.GlobalEffect() e:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) e:SetCode(EVENT_DRAW)
-e:SetCondition(function(e,tp,eg,ep,ev,re) return ep==0 and ev>0 and re~=e and Duel.GetTurnCount()>0 end)
+BIBLICAL_GREED=BIBLICAL_GREED or {{}} BIBLICAL_GREED[e]=true
+e:SetCondition(function(e,tp,eg,ep,ev,re) return ep==0 and ev>0 and not (re and BIBLICAL_GREED[re]) and Duel.GetTurnCount()>0 end)
 e:SetOperation(function(e,tp,eg,ep,ev) local before=Duel.GetFieldGroupCount(0,LOCATION_HAND,0)
  Duel.Draw(0,1,REASON_EFFECT)
  local n=ev+math.max(0,Duel.GetFieldGroupCount(0,LOCATION_HAND,0)-before) Duel.SetLP(0,math.max(0,Duel.GetLP(0)-{GREED_LP_PER_CARD}*n)) end)

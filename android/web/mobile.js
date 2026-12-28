@@ -14254,7 +14254,8 @@ function promptMarkup(pending) {
     // (Mulligan's Offer, user 2026-12-21); with opponent's field cards among the choices it stays at the foot of the field.
     if (!offBoard.length) {
       const tag = relicTag(pending);
-      if (!fromHand)
+      // Ritual materials always show the running Level total, also when none is in the hand (Discord Dec 28, TimeLord).
+      if (!fromHand && pending.type !== M.SELECT_SUM)
         return hint || tag
           ? `<div class="field-selection field-hint"><div class="field-selection-panel">${tag}${hint ? `<strong>${esc(hint)}</strong>` : ""}</div></div>`
           : "";

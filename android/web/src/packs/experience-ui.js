@@ -143,7 +143,7 @@ export function materialStatus(message, selected, engine, M) {
     const valid = engine.sumValid(message, indices);
     return {
       valid,
-      text: `Selected Levels: ${low === high ? low : low + "–" + high} / ${message.amount}${message.select_max ? " or more" : ""}. ${valid ? "Valid materials." : "Choose a valid combination; extra unnecessary materials cannot be used."}`,
+      text: `Selected Levels: ${low === high ? low : low + "–" + high} / ${message.amount}${message.select_max ? " or more" : " exactly"}. ${valid ? "Valid materials." : "Choose a valid combination; extra unnecessary materials cannot be used."}`,
     };
   }
   const units = indices.reduce(

@@ -5336,6 +5336,8 @@ export class MobileDuel extends DuelEngine {
             )
           )
             continue;
+          // Every opposing monster may be safe from battle (flag ef49e8fe, Dec 28: the CPU stopped moving).
+          if (!cands.length) continue;
           const worst = cands.reduce((w, x) => (x.cand < w.cand ? x : w));
           score = worst.cand;
           bestTarget = worst.t;
