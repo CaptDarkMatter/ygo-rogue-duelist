@@ -6105,7 +6105,7 @@ ACTS["cold_wave"] = dict(
 )
 ACTS["limiter_removal"] = dict(
     fits={"s_quick"},
-    text="double your face-up Machine monsters' ATK until the End Phase, then destroy them",
+    text="double the ATK of all face-up Machine monsters you currently control until the end of this turn, and destroy those monsters during the End Phase of this turn",
     damage_step=True,
     real_only=True,
 )
@@ -8935,6 +8935,12 @@ ACTS["destroy_extreme_all"] = dict(
     fits=ACTIVATED,
     text="destroy the {filter} with the {extreme} {stat} on the field",
     real_only=True,
+)
+# A filter that already says where ("face-up monster(s) on the field", "... your opponent controls") needs no second
+# "on the field" after the stat (item 74, Dec 27: "destroy the face-up monster(s) on the field with the highest ATK on
+# the field"); the Lua compares only the monsters the filter names.
+_PLACE_TWICE = re.compile(
+    r"\b(on the field|you control|your opponent controls)( with the (?:highest|lowest) (?:ATK|DEF)) on the field\b"
 )
 AURAS["sel_unaffected_opp_spells"] = dict(
     fits=STAY,
@@ -14267,7 +14273,8 @@ def effect_text(card: Card):
         pre = cost + (", then " if cost and tclause else "") + tclause
         body = (pre + "; " + effects) if pre else effects
         # "You can" needs a verb after it: "You can this card gains 400 ATK" becomes "You can activate this effect; this
-        # card gains 400 ATK" (official wording when there is no cost or target).
+        # card gains 400 ATK" (official wording when there is no cost or target). So does an effect that starts with its
+        # own duration: "You can activate this effect; for the rest of this turn ...".
         first = effects.split(" ")[0].lower()
         if (
             not one_shot
@@ -14287,6 +14294,10 @@ def effect_text(card: Card):
                     "each",
                     "the",
                     "at",
+                    # "You can for the rest of this turn ..." / "You can after {n} turns ..." (item 74, Dec 27)
+                    "for",
+                    "after",
+                    "until",
                 )
                 or first[:1].isdigit()
             )
@@ -14561,7 +14572,7 @@ def _tidy(text):
         lambda m: m.group(1)[:1].upper() + m.group(1)[1:] + " during the Battle Phase.",
         text,
     )
-    text = _refer_back(text)
+    text = _PLACE_TWICE.sub(r"\1\2", _refer_back(text))
     text = re.sub(
         r"(monster\(s\)[^.]*?(?<!draw it, )\b(?:banish|destroy|return|send|shuffle|equip)) it\b",
         r"\1 them",
@@ -14701,10 +14712,15 @@ def _refer_back(text):
     text = " ".join(out)
 
     # "..., then destroy all your face-up Level 1 Normal Monsters" after the same group was named: "then destroy them"
+    # Not after the same verb on another group: "destroy the face-up monster(s) with the highest ATK, then destroy them"
+    # read as destroying the same cards twice (item 74, Dec 27); the group stays named there.
     def them(m):
+        before = m.string[: m.start()].split(". ")[-1]
+        verb = m.group(1).split()[-1]
+        same_verb = re.search(rf"\b{verb}\b", before.split(";")[-1], re.I)
         return (
             m.group(1) + "them"
-            if m.group(3) in m.string[: m.start()].split(". ")[-1]
+            if m.group(3) in before and not same_verb
             else m.group(0)
         )
 
