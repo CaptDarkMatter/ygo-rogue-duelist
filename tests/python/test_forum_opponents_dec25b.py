@@ -40,7 +40,7 @@ NEW = {
     402: ("Kaoruko Himekoji", [4]),
     403: ("Kekeru Goyu", [1]),
     404: ("Kokorano", [3]),
-    405: ("Kurijada", [2]),
+    405: ("Kurijada", [3]),  # Tier 2 -> 3, user 2026-12-28 (tier-moves-2026-12-28.json)
     406: ("Mayumi", [1]),
     407: ("Miyuki Sakurai", [2]),
     408: ("Mr. Karita", [1]),
@@ -52,13 +52,16 @@ NEW = {
     414: ("Shotaro Akaboshi", [1]),
     415: ("Shougo Aoyama", [2]),
     416: ("Street Fighter", [2]),
-    417: ("Warashibe", [1]),
+    417: (
+        "Warashibe",
+        [2],
+    ),  # Tier 1 -> 2, user 2026-12-28 (tier-moves-2026-12-28.json)
 }
 CREATOR = "UberTrainer3000"
 # Opening Duel opponent -> its tutorial variant (tutorial-18.ydk is variant 17)
 OPENING_VARIANTS = {390: 17, 400: 18}
 # Stall decks tagged on 2026-12-25: identity -> the tier whose deck stalls
-STALL_DEC25 = {333: 2, 357: 1, 337: 3, 351: 3, 356: 1, 369: 3, 394: 1, 404: 3, 405: 2}
+STALL_DEC25 = {333: 2, 357: 1, 337: 3, 351: 3, 356: 1, 369: 3, 394: 1, 404: 3, 405: 3}
 
 
 def _json(path):
@@ -89,7 +92,8 @@ def test_each_deck_plays_only_in_its_own_tier():
             eligible = cid in content.eligible_opponents(stage, 0)
             assert eligible == (tier in tiers), (name, tier)
             if tier in tiers:
-                assert index[f"opponent-{cid}-tier-{tier}"]
+                # A tier move keeps the deck's file name (tier-moves-2026-12-28.json), so look it up by the row.
+                assert index[_rows()[cid]["tier_decks"][str(tier)]]
                 assert len(content.opponent_record(stage, cid)["main"]) >= 40, name
         endless = cid in content.eligible_opponents(ENDLESS_ROUND, ENDLESS_LOOP)
         assert endless == (4 in tiers) == (str(cid) in tier4), name
