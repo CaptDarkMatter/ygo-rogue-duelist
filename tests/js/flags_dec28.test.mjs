@@ -30,6 +30,7 @@ const LP = 8000;
 const RUNS = {
   twice: { artifacts: ["cursed_youre_getting_triggered"] },
   morph: { artifacts: ["rapid_morph"] },
+  ways: { artifacts: ["fusion_time", "soul_fusion", "rapid_morph"] },
   greed: { artifacts: ["cursed_pot_of_biblical_greed"] },
   greeds: {
     artifacts: ["cursed_pot_of_biblical_greed", "cursed_pot_of_biblical_greed"],
@@ -161,6 +162,38 @@ function s.initial_effect(c) Randomizer.Build(c,s,id) end`;
     });
     expect(tried).toBe(true);
     expect(at(L.MZONE)).toContain(FUSION);
+  });
+
+  it("a card several relics can Special Summon asks which, by relic (Lizard, RegalSeraph)", () => {
+    const SWORDSMAN = id("Flame Swordsman");
+    const token = (name) => `Duel.CreateToken(0,${id(name)})`;
+    let ways = null;
+    play("ways", {
+      extra: [SWORDSMAN],
+      setup: ["Flame Manipulator", "Masaki the Legendary Swordsman"]
+        .map(
+          (name) =>
+            `Duel.MoveToField(${token(name)},0,0,LOCATION_MZONE,POS_FACEUP_ATTACK,true) Duel.SendtoGrave(${token(name)},REASON_RULE)`,
+        )
+        .join(" "),
+      turns: 1,
+      plan: (m) => {
+        if (m.type === M.SELECT_OPTION)
+          ways ??= m.options.flatMap((o) => duel.relicGrants[String(o)]);
+        if (m.type !== M.SELECT_IDLECMD || ways || !m.special_summons?.length)
+          return null;
+        return {
+          type: R.SELECT_IDLECMD,
+          action: I.SELECT_SPECIAL_SUMMON,
+          index: 0,
+        };
+      },
+    });
+    expect([...ways].sort()).toEqual([
+      "fusion_time",
+      "rapid_morph",
+      "soul_fusion",
+    ]);
   });
 
   it("two copies of Biblical Greed do not draw for each other (flags a406d9e6, c8ff23fc)", () => {

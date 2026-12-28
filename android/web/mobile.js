@@ -11063,7 +11063,14 @@ const optionLabel = (x, i) =>
 // The relic or card that gives each procedure is the button's heading (Alius, Discord Dec 18: "show the relic or card
 // name on the buttons"; user, Dec 19: yes); the card's own condition says so.
 const procedureLabel = (x) =>
-  `<b>${esc(x.own ? "Its own condition" : x.source || "Granted by another card or relic")}</b><small>Special Summon</small>${x.text ? `<span>${esc(x.text)}</span>` : ""}`;
+  `${relicIcon(x.relic)}<b>${esc(x.own ? "Its own condition" : x.source || "Granted by another card or relic")}</b><small>Special Summon</small>${x.text ? `<span>${esc(x.text)}</span>` : ""}`;
+// The small picture of the relic with this key, for a button; empty when no relic gives the choice.
+const relicIcon = (key) => {
+  const art = key && content.artifactInfo?.[key]?.art;
+  return art
+    ? relicArtwork(relicImage(art), 'data-relic-icon loading="lazy"')
+    : "";
+};
 // Opens the effect chooser popup for a card with more than one possible effect or procedure.
 function openEffectChooser(acts, code, where) {
   removeActions();
@@ -15727,21 +15734,37 @@ function riteSpellsMarkup(player, kind) {
       ? `<div class="cardgrid pile-inspection">${spells
           .map(
             (entry) =>
-              `<div>${cardButton(entry.code, `data-inspect="${entry.code}"`)}${legalCardActions(
-                0,
-                entry.location,
-                entry.sequence,
-                entry.code,
-              )
-                .map(
-                  (a) =>
-                    `<button data-do="pile-action" data-address="0,${entry.location},${entry.sequence},${entry.code}" data-action="${a.response.action}" data-index="${a.response.index}">${esc(a.label.split(" · ")[0])}</button>`,
-                )
-                .join("")}</div>`,
+              `<div>${cardButton(entry.code, `data-inspect="${entry.code}"`)}${pileActionButtons(0, entry.location, entry)}</div>`,
           )
           .join("")}</div>`
       : ""
   }`;
+}
+// The buttons under a card of a pile window: what can be done with it now. A card with several ways to be Special Summoned
+// has one Special Summon button; the window that follows names each way (procedureOptions), as on the board.
+function pileActionButtons(player, loc, { sequence, code }) {
+  const isSpecial = (a) =>
+    a.response.type === R.SELECT_IDLECMD &&
+    a.response.action === I.SELECT_SPECIAL_SUMMON;
+  return legalCardActions(player, loc, sequence, code)
+    .filter((a, i, all) => !isSpecial(a) || all.findIndex(isSpecial) === i)
+    .map(
+      (a) =>
+        `<button data-do="pile-action" data-address="${player},${loc},${sequence},${code}" data-action="${a.response.action}" data-index="${a.response.index}">${esc(a.label.split(" · ")[0])}</button>`,
+    )
+    .join("");
+}
+// The same buttons in the card's own window when it was opened from a pile (Sir Klackles, Discord 2026-12-28).
+function addPileActions(card) {
+  const buttons = card
+      ?.closest?.(".pile-inspection > div")
+      ?.querySelectorAll('[data-do="pile-action"]'),
+    effect = modal.querySelector(".inspect .inspect-effect");
+  if (!buttons?.length || !effect) return;
+  const row = document.createElement("div");
+  row.className = "inspect-pile-actions";
+  row.append(...[...buttons].map((button) => button.cloneNode(true)));
+  effect.after(row);
 }
 // A watched CPU duel (watchPresenter) shows each side under its duelist's name, and both Decks and Extra Decks (Xaddgx, Dec 15).
 const watchedName = (player) =>
@@ -15758,24 +15781,18 @@ function showPile(player, kind) {
   if (kind === "deck" && tagUI?.watching) return showDeckList(player);
   // The Deck stays hidden; it only lists the cards that can Special Summon themselves from it right now.
   if (kind === "deck") {
-    const summons = busy ? [] : pileSummons(player, "deck");
+    // A card with two ways to be Summoned is listed twice: once is enough here.
+    const summons = (busy ? [] : pileSummons(player, "deck")).filter(
+      (entry, i, all) =>
+        all.findIndex((x) => x.sequence === entry.sequence) === i,
+    );
     if (!summons.length) return toast("This pile is hidden.");
     return dialog(
       "Special Summon from your Deck",
       `<div class="cardgrid pile-inspection pile-pictures">${summons
         .map(
           (entry) =>
-            `<div>${cardButton(entry.code, `data-inspect="${entry.code}"`)}${legalCardActions(
-              0,
-              L.DECK,
-              entry.sequence,
-              entry.code,
-            )
-              .map(
-                (a) =>
-                  `<button data-do="pile-action" data-address="0,${L.DECK},${entry.sequence},${entry.code}" data-action="${a.response.action}" data-index="${a.response.index}">${esc(a.label.split(" · ")[0])}</button>`,
-              )
-              .join("")}</div>`,
+            `<div>${cardButton(entry.code, `data-inspect="${entry.code}"`)}${pileActionButtons(0, L.DECK, entry)}</div>`,
         )
         .join("")}</div>`,
     );
@@ -15806,22 +15823,16 @@ function showPile(player, kind) {
           kind === "grave" ||
           entry.position & POS_FACEUP
             ? `<div>${cardButton(entry.code, `data-inspect="${entry.code}" data-location="${player},${entry.location ?? { extra: L.EXTRA, grave: L.GRAVE, banished: L.REMOVED }[kind]},${entry.sequence}"`)}${
-                !busy
-                  ? legalCardActions(
+                busy
+                  ? ""
+                  : pileActionButtons(
                       player,
                       entry.location ??
                         { extra: L.EXTRA, grave: L.GRAVE, banished: L.REMOVED }[
                           kind
                         ],
-                      entry.sequence,
-                      entry.code,
+                      entry,
                     )
-                      .map(
-                        (a) =>
-                          `<button data-do="pile-action" data-address="${player},${entry.location ?? { extra: L.EXTRA, grave: L.GRAVE, banished: L.REMOVED }[kind]},${entry.sequence},${entry.code}" data-action="${a.response.action}" data-index="${a.response.index}">${esc(a.label.split(" · ")[0])}</button>`,
-                      )
-                      .join("")
-                  : ""
               }</div>`
             : '<img src="assets/card-back.jpg" alt="Face-down banished card">',
         )
@@ -16016,6 +16027,7 @@ document.addEventListener("click", async (e) => {
     if (el.dataset.inspect) {
       setPreview(+el.dataset.inspect, el);
       inspect(+el.dataset.inspect);
+      if (screen === "duel") addPileActions(el);
     } else if (el.dataset.pile) {
       const [player, kind] = el.dataset.pile.split(",");
       if (kind === "deck" && +player === 0) showDeckActions(el);
@@ -16065,6 +16077,7 @@ document.addEventListener("click", async (e) => {
     if (el.dataset.inspect) {
       if (screen === "duel") setPreview(+el.dataset.inspect, el);
       inspect(+el.dataset.inspect);
+      if (screen === "duel") addPileActions(el);
       return;
     }
 
@@ -18975,6 +18988,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
         x.response.index === +el.dataset.index,
     );
     if (!choice) return;
+    while (inspectParent) closeDialog(); // pressed in the card's own window: the pile behind it closes too
     closeDialog();
     return stageChoice(choice.response, choice.label, code, {
       controller: player,
@@ -19355,6 +19369,7 @@ installCardNav({
   openCard: (id, pool, el) => {
     if (screen === "duel") setPreview(id, el);
     inspect(id, pool);
+    if (screen === "duel") addPileActions(el);
   },
   shop: () => (tagUI ? tagUI.view?.run : state.run)?.shop,
   openShop: (index) => {
@@ -23630,6 +23645,7 @@ function inspectElement(el) {
   if (screen === "duel") setPreview(id, el);
   noteCardNavSource(el);
   inspect(id);
+  if (screen === "duel") addPileActions(el);
   return true;
 }
 // Controller buttons replay existing inputs; these hooks cover what has no pointer equivalent.

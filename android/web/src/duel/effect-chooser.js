@@ -480,8 +480,10 @@ function relicPart(relic, head, ctx) {
 // lists the card once per procedure and then asks which with a SELECT_OPTION of the procedures' descriptions: no
 // description or the card's own string is its own condition; another card's string is that card's; a system string
 // (Decree's 1104) is the relic that can summon this card: the active relic whose text says "Special Summon" and fits the
-// card best (its quoted name, its Type, Attribute, Fusion/Ritual frame, "Level N or higher").
-// facts(code): {race, attribute, level, type}. Returns [{own, source, text}] in the order of `options`.
+// card best (its quoted name, its Type, Attribute, Fusion/Ritual frame, "Level N or higher"). Since Dec 28 each relic's
+// procedure has a description of its own (passives.py RELIC_SUMMON), which names it outright.
+// facts(code): {race, attribute, level, type}. Returns [{own, source, text, relic}] in the order of `options`; relic is
+// the key of the relic that gives it.
 export function procedureChoices(options, ctx) {
   const code = ctx.code,
     cardName = ctx.name(code),
@@ -536,6 +538,14 @@ export function procedureChoices(options, ctx) {
     );
   };
   return options.map((desc) => {
+    const named = ctx.granted?.(desc) || [];
+    if (named.length === 1)
+      return {
+        own: false,
+        source: named[0].name,
+        relic: named[0].key,
+        text: take(named[0]),
+      };
     // A system-string procedure (Dragon Lord's Decree's 1104) is one of the relics that register it (passives.py grant
     // marks), when those are known: a relic whose text only fits the card did not give it (user, 2026-12-14).
     const where = descriptionOwner(desc, ctx),
@@ -580,7 +590,13 @@ export function procedureChoices(options, ctx) {
         text: cardPart(where.owner, "Special Summon", ctx),
       };
     const relic = fits()[0];
-    if (relic) return { own: false, source: relic.r.name, text: take(relic.r) };
+    if (relic)
+      return {
+        own: false,
+        source: relic.r.name,
+        relic: relic.r.key,
+        text: take(relic.r),
+      };
     if (!ownTaken) {
       ownTaken = true;
       return { own: true, source: "", text: ownText };

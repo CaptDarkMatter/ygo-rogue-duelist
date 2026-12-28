@@ -16,6 +16,9 @@ from game_types import Run
 # Beast-Warrior in script() below.
 # Hint numbers for the client (duel.js): one of these plus the relic's index in ART_INFO says which relic it is about.
 RELIC_HINT = 1800000000  # the relic acted
+# The description of the Special Summon a relic gives a card (plus the relic's index), so the client names the relic when a
+# card has several ways to be Special Summoned (Lizard and RegalSeraph on Discord, 2026-12-28; effect-chooser.js).
+RELIC_SUMMON = 1870000000
 AMPLIFIED_LEVEL = 2  # Challenge Level from which curses are amplified
 TOON_SETCODE = 0x62  # the "Toon" archetype
 MIRROR_RELICS = 2  # relics Relic Mirror gives the opponent
@@ -245,6 +248,13 @@ local t=r:Clone() t:SetCode(EFFECT_CHANGE_ATTRIBUTE) t:SetValue({attribute}) if 
             + re.escape(label)
             + r")(?:Duel\.Hint\(HINT_SELECTMSG,0,|(?<![\w.])if (?:not )?Duel\.Select(?:YesNo|EffectYesNo|Option)\(0,|(?<![\w.])local [\w,]+=Duel\.(?:AnnounceCoin|AnnounceNumber|SelectOption)\(0\b)",
             lambda m: label + m.group(0),
+            text,
+        )
+        # A summon procedure gets the relic's own description, in place of a shared or missing one.
+        summon = f"SetDescription({RELIC_SUMMON + list(ART_INFO).index(current_relic)})"
+        text = re.sub(
+            r"(\w+):SetCode\(EFFECT_SPSUMMON_PROC\)",
+            lambda m: f"{m.group(0)} {m.group(1)}:{summon}",
             text,
         )
         # An effect the relic gives a card carries the relic's key next to its description (a Lua comment), so the client's
