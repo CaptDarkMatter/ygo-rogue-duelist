@@ -119,3 +119,45 @@ def test_ritual_monsters_set_aside_by_thousand_hand_rite_do_not_count_as_main_de
     run["pool"] += others[5:minimum]
     run["selected"] = list(range(len(run["pool"])))
     assert g.validate(run) is None
+
+
+def test_tainted_goddess_button_names_the_relic_in_every_language():
+    """Item 51d (flag 15714cda): Tainted Goddess Blessing's effect has its own system string, so its button on each
+    monster reads "Activate: Tainted Goddess Blessing" (translated) instead of Maelstrom's plain "Activate".
+    """
+    import json
+    import re
+    from pathlib import Path
+
+    import relics_dec9b
+
+    root = Path(__file__).resolve().parents[2]
+    desc = relics_dec9b.TAINTED_GODDESS_DESC
+    label = "Activate: Tainted Goddess Blessing"
+    assert f"SetDescription({desc})" in relics_dec9b.tainted_goddess()
+    strings = json.loads(
+        (root / "assets/data/randomizer/prompt-strings.json").read_text(encoding="utf8")
+    )
+    assert strings[str(desc)] == label
+    usable = (root / "android/web/src/relics/relic-usable.js").read_text(
+        encoding="utf8"
+    )
+    assert re.search(rf"TAINTED_GODDESS_DESC = {desc};", usable)
+    for lang in (
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "id",
+        "it",
+        "ja",
+        "ko",
+        "pt",
+        "tr",
+        "zh",
+        "zh-tw",
+    ):
+        table = json.loads(
+            (root / f"assets/data/i18n/ui/{lang}.json").read_text(encoding="utf-8-sig")
+        )
+        assert table.get(label), lang

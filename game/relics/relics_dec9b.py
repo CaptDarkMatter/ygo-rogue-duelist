@@ -397,6 +397,12 @@ a:SetOperation(function(e) local list=waiting waiting=nil local back=Group.Creat
  if #back==0 then return end used=Duel.GetTurnCount() --[[relic-hint]] Duel.SendtoHand(back,0,REASON_EFFECT) Duel.ConfirmCards(1,back) end) Duel.RegisterEffect(a,0) end"""
 
 
+# Tainted Goddess Blessing's effect description: its own system string, "Activate: Tainted Goddess Blessing"
+# (data/randomizer/prompt-strings.json), so the button on each monster names the relic instead of Maelstrom's plain
+# "Activate" (1150) (user, 2026-12-27; flag 15714cda). relic-usable.js TAINTED_GODDESS_DESC.
+TAINTED_GODDESS_DESC = 1960009001
+
+
 def tainted_goddess() -> str:
     """An Ignition Effect on each face-up monster you control (Maelstrom's way), so it is offered with your other actions.
     The first monster chosen becomes the first Fusion Material named on the revealed monster, the second the second.
@@ -414,7 +420,7 @@ def tainted_goddess() -> str:
     return f"""do local used=-1
 local function fus(c) return c:IsType(TYPE_FUSION) and type(c.material)=='table' and (#c.material==2 or #c.material==1) and (c.min_material_count or #c.material)==2 end
 {start}
- local s=Effect.CreateEffect(c) s:SetDescription(1150) s:SetType(EFFECT_TYPE_IGNITION) s:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_CARD_TARGET) s:SetRange(LOCATION_MZONE)
+ local s=Effect.CreateEffect(c) s:SetDescription({TAINTED_GODDESS_DESC}) s:SetType(EFFECT_TYPE_IGNITION) s:SetProperty(EFFECT_FLAG_UNCOPYABLE|EFFECT_FLAG_CARD_TARGET) s:SetRange(LOCATION_MZONE)
  s:SetCondition(function(e,tp) local h=e:GetHandler() return tp==0 and used~=Duel.GetTurnCount() and h:IsControler(0) and h:IsFaceup() end)
  s:SetTarget(function(e,tp,eg,ep,ev,re,r,rp,chk,chkc) if chkc then return false end
   if chk==0 then return Duel.IsExistingMatchingCard(fus,tp,LOCATION_EXTRA,0,1,nil) and Duel.IsExistingTarget(Card.IsFaceup,tp,LOCATION_MZONE,0,2,nil) end
