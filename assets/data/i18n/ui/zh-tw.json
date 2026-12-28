@@ -8106,5 +8106,14 @@
  "Season 0 of Ultimate Collector has ended. The next season starts in a future update.": "終極收藏家第 0 賽季已結束。下一賽季將在之後的更新中開始。",
  "Season 0 has ended. The next season comes in a future update.": "第 0 賽季已結束。下一賽季將在之後的更新中到來。",
  "Legacy Chain Sometimes": "舊版「有時連鎖」",
- "Chain sometimes goes back to its old rules for when to ask.": "「有時連鎖」恢復為以前的詢問時機規則。"
+ "Chain sometimes goes back to its old rules for when to ask.": "「有時連鎖」恢復為以前的詢問時機規則。",
+ "You attack {0} with {1}.": "你用{1}攻擊了{0}。",
+ "Opponent attacks {0} with {1}.": "對方用{1}攻擊了{0}。",
+ "You attack directly with {0}.": "你用{0}直接攻擊。",
+ "Opponent attacks directly with {0}.": "對方用{0}直接攻擊。",
+ "{0} destroyed by battle": "{0}被戰鬥破壞",
+ "Added {0} from the Deck": "從牌組將{0}加入手牌",
+ "a monster": "一隻怪獸",
+ "a face-down monster": "一隻裡側表示怪獸",
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "如果此裝置已與其他裝置連接（連接裝置），連接也會解除。其他裝置會保留各自的進度。"
 }

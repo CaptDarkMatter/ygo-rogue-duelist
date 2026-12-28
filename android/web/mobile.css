@@ -163,6 +163,7 @@ img {
 }
 
 .loading {
+  height: 100vh;
   height: 100dvh;
   display: grid;
   place-content: center;
@@ -210,6 +211,7 @@ header .coins {
 
 /* Generic page building blocks shared by every screen: .page, .scroll, .row, .panel, .cardgrid and the .cardbtn card button. */
 .page {
+  height: 100vh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -529,6 +531,7 @@ dialog {
   border: 2px solid transparent;
   border-radius: 10px;
   max-width: min(90vw, 850px);
+  max-height: 88vh;
   max-height: 88dvh;
   padding: 20px;
 }
@@ -555,7 +558,8 @@ dialog .actions > button + button,
   top: -20px;
   background: #102732;
   z-index: 2;
-  padding: 10px;
+  /* No side padding: the title starts on the same line as the window's text (smoke test 2026-12-25, item 1). */
+  padding: 10px 0;
 }
 
 .modal-head h2 {
@@ -570,6 +574,7 @@ dialog .actions > button + button,
 }
 
 .inspect img {
+  max-height: 65vh;
   max-height: 65dvh;
 }
 
@@ -676,6 +681,7 @@ dialog .actions > button + button,
 
 /* Title screen / main menu: the title, the card carousel, menu cards, the footer and the floating particles. */
 .title {
+  height: 100vh;
   height: 100dvh;
   background: radial-gradient(ellipse, rgba(18, 63, 70, 0.5333333333), rgba(2, 9, 17, 0.9333333333)), url("assets/character-select-background.png") center/cover;
   display: flex;
@@ -794,6 +800,7 @@ dialog .actions > button + button,
 
 @keyframes particle {
   from {
+    transform: translateY(100vh);
     transform: translateY(100dvh);
     opacity: 0;
   }
@@ -816,6 +823,7 @@ dialog .actions > button + button,
 /* Classic EDOPro/Tag Force geometry. Monster rows meet at the phase strip. */
 .duel {
   width: 100vw;
+  height: 100vh;
   height: 100dvh;
   display: grid;
   grid-template-columns: 22% 78%;
@@ -836,6 +844,7 @@ dialog .actions > button + button,
 
 .inspection > img {
   width: 100%;
+  max-height: 52vh;
   max-height: 52dvh;
   object-fit: contain;
 }
@@ -1029,11 +1038,11 @@ dialog .actions > button + button,
   pointer-events: none;
 }
 
-/* A zone the player can pick pulses with the rim animation (keyframes below). */
+/* A zone the player can pick. In a duel the activation glow (_44-draft-host.scss) replaces this look and blinks it;
+   its old rim animation was always switched off there and is gone (smoke test 2026-12-25, item 10). */
 .zone.selectable {
   border: 3px solid var(--ui-accent);
   box-shadow: 0 0 14px var(--ui-accent), inset 0 0 12px rgba(var(--ui-accent-rgb), 0.4);
-  animation: rim 1s steps(2) infinite alternate;
 }
 
 .zone .sword {
@@ -1187,6 +1196,7 @@ dialog .actions > button + button,
   padding: 5px;
   box-shadow: 0 5px 18px rgba(0, 0, 0, 0.8);
   border-radius: 5px;
+  max-height: 75vh;
   max-height: 75dvh;
   overflow: auto;
   min-width: 150px;
@@ -1220,6 +1230,7 @@ dialog .actions > button + button,
 
 .prompt .cardgrid {
   grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  max-height: 25vh;
   max-height: 25dvh;
   overflow: auto;
 }
@@ -1286,7 +1297,7 @@ dialog .actions > button + button,
   animation: phase 0.9s forwards;
 }
 
-/* Animations of the float-up LP number, the phase banner and the selectable-zone rim. */
+/* Animations of the float-up LP number and the phase banner. */
 @keyframes lp {
   0% {
     opacity: 0;
@@ -1315,56 +1326,6 @@ dialog .actions > button + button,
   }
   100% {
     opacity: 0;
-  }
-}
-/* The rim pulse is an eased curve sampled every 10%; with steps(2) per segment over 1 s it changes every 50 ms
-   (the ambient-clock tick, see the Battery note above .duel-particles i). */
-@keyframes rim {
-  0% {
-    box-shadow: 0 0 14px var(--ui-accent), inset 0 0 12px rgba(var(--ui-accent-rgb), 0.4);
-  }
-  10% {
-    box-shadow: 0 0 13.15px var(--ui-accent), inset 0 0 11.34px rgba(var(--ui-accent-rgb), 0.4);
-  }
-  20% {
-    box-shadow: 0 0 11.34px var(--ui-accent), inset 0 0 9.93px rgba(var(--ui-accent-rgb), 0.4);
-  }
-  30% {
-    box-shadow: 0 0 9.38px var(--ui-accent), inset 0 0 8.41px rgba(var(--ui-accent-rgb), 0.4);
-  }
-  40% {
-    box-shadow: 0 0 7.86px var(--ui-accent), inset 0 0 7.22px rgba(var(--ui-accent-rgb), 0.4);
-  }
-  50% {
-    box-shadow: 0 0 6.78px var(--ui-accent), inset 0 0 6.38px rgba(var(--ui-accent-rgb), 0.4);
-  }
-  60% {
-    box-shadow: 0 0 6.03px var(--ui-accent), inset 0 0 5.8px rgba(var(--ui-accent-rgb), 0.4);
-  }
-  70% {
-    box-shadow: 0 0 5.53px var(--ui-accent), inset 0 0 5.41px rgba(var(--ui-accent-rgb), 0.4);
-  }
-  80% {
-    box-shadow: 0 0 5.22px var(--ui-accent), inset 0 0 5.17px rgba(var(--ui-accent-rgb), 0.4);
-  }
-  90% {
-    box-shadow: 0 0 5.05px var(--ui-accent), inset 0 0 5.04px rgba(var(--ui-accent-rgb), 0.4);
-  }
-  100% {
-    box-shadow: 0 0 5px var(--ui-accent), inset 0 0 5px rgba(var(--ui-accent-rgb), 0.4);
-  }
-}
-/* A selectable pile keeps the field refresh's own pile shadow, which cannot blend into the rim, so its rim has always
-   flipped: the pile's look until the ease curve passed half-way (31.5% of each pulse), then the faint rim. The stepped
-   rim above would make piles pulse smoothly instead, so they keep that flip, written out (battery, 2026-11-07). */
-:where(html:not(.classic-field):not(.ios-web)) .zone.pile.selectable {
-  animation-name: rim-pile;
-  animation-timing-function: step-end;
-}
-
-@keyframes rim-pile {
-  31.5%, 100% {
-    box-shadow: 0 0 5px var(--ui-accent), inset 0 0 5px rgba(var(--ui-accent-rgb), 0.4);
   }
 }
 /* Short landscape screens (phones turned sideways, height 550px or less): compact duel layout. */
@@ -1459,8 +1420,10 @@ dialog .actions > button + button,
     height: 42px;
   }
   .menu-card {
+    max-height: 69vh;
     max-height: 69dvh;
     width: auto;
+    height: 69vh;
     height: 69dvh;
   }
   .title h1 {
@@ -2309,6 +2272,7 @@ footer {
 }
 
 .opponent > img {
+  height: clamp(45px, 15vh, 120px);
   height: clamp(45px, 15dvh, 120px);
   flex-shrink: 0;
 }
@@ -2657,6 +2621,7 @@ footer {
 .encounter-hero {
   width: 100%;
   flex: none;
+  height: clamp(100px, 23vh, 220px);
   height: clamp(100px, 23dvh, 220px);
   margin-bottom: 14px;
   min-height: 0;
@@ -2716,6 +2681,7 @@ footer {
   }
   .roster {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-height: 29vh;
     max-height: 29dvh;
     flex-shrink: 0;
   }
@@ -2830,6 +2796,7 @@ footer {
 
 .portrait img {
   width: 100%;
+  height: clamp(64px, 12vh, 92px);
   height: clamp(64px, 12dvh, 92px);
   object-fit: cover;
   object-position: top center;
@@ -3239,6 +3206,7 @@ footer {
   }
   .character-select-page .roster {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-height: 38vh;
     max-height: 38dvh;
     min-height: 180px;
   }
@@ -3416,6 +3384,7 @@ footer {
     flex-basis: auto;
   }
   .character-select-page:not(.draft-character-select):not(.tag-offline-select) .has-roster-tools .duelist-hero {
+    height: clamp(90px, 10vh, 120px);
     height: clamp(90px, 10dvh, 120px);
   }
 }
@@ -4480,11 +4449,13 @@ button.gallery-backdrop:focus-visible {
 .gallery-viewer-portrait .gallery-viewer-art img {
   display: block;
   max-width: 100%;
+  max-height: 68vh;
   max-height: 68dvh;
   object-fit: contain;
 }
 
 .gallery-viewer-backdrop .gallery-viewer-art {
+  width: min(100%, 131.5555555556vh);
   width: min(100%, 131.5555555556dvh);
   aspect-ratio: 16/9;
   overflow: hidden;
@@ -4555,10 +4526,12 @@ button.gallery-backdrop:focus-visible {
     flex: 0 1 44%;
   }
   .gallery-viewer-portrait.has-info .gallery-viewer-art img {
+    max-height: 74vh;
     max-height: 74dvh;
   }
   .gallery-viewer-portrait.has-info .gallery-info {
     flex: 1 1 56%;
+    max-height: 74vh;
     max-height: 74dvh;
     overflow: auto;
   }
@@ -5169,7 +5142,9 @@ button.gallery-backdrop:focus-visible {
 
 .loading-wizard {
   display: block;
+  width: clamp(72px, 27vh, 180px);
   width: clamp(72px, 27dvh, 180px);
+  height: clamp(72px, 27vh, 180px);
   height: clamp(72px, 27dvh, 180px);
   justify-self: center;
   margin: 0 auto 10px;
@@ -5177,6 +5152,7 @@ button.gallery-backdrop:focus-visible {
 }
 
 .loading h1 {
+  font-size: clamp(20px, 6vh, 42px);
   font-size: clamp(20px, 6dvh, 42px);
 }
 
@@ -5452,6 +5428,7 @@ img[data-tag=pack] {
 
 .cpu-inspect-card > img {
   width: 100%;
+  max-height: 42vh;
   max-height: 42dvh;
   object-fit: contain;
 }
@@ -5946,6 +5923,7 @@ img[data-tag=pack] {
   }
   .cpu-setup .roster {
     min-height: 170px;
+    max-height: 40vh;
     max-height: 40dvh;
   }
   .cpu-setup .duelist-selection {
@@ -5985,6 +5963,7 @@ img[data-tag=pack] {
   margin: 0;
   width: 100vw;
   max-width: none;
+  height: 100vh;
   height: 100dvh;
   max-height: none;
   padding: 0;
@@ -6010,8 +5989,10 @@ img[data-tag=pack] {
 }
 
 .exodia-finale-cards img {
+  width: min(16vw, 40vh, 210px);
   width: min(16vw, 40dvh, 210px);
   height: auto;
+  max-height: 70vh;
   max-height: 70dvh;
   object-fit: contain;
   filter: drop-shadow(0 0 16px rgba(255, 196, 77, 0.5333333333));
@@ -6089,7 +6070,9 @@ img[data-tag=pack] {
 .pack-theatre {
   width: min(1100px, 96vw);
   max-width: 96vw;
+  height: min(760px, 94vh);
   height: min(760px, 94dvh);
+  max-height: 94vh;
   max-height: 94dvh;
   padding: 0;
   overflow: hidden;
@@ -6155,6 +6138,7 @@ img[data-tag=pack] {
 }
 
 .pack-open img {
+  height: min(42vh, 330px);
   height: min(42dvh, 330px);
   filter: drop-shadow(0 0 22px rgba(255, 232, 160, 0.5019607843));
 }
@@ -6887,7 +6871,9 @@ img[data-tag=pack] {
 .pack-theatre {
   width: 100vw;
   max-width: 100vw;
+  height: 100vh;
   height: 100dvh;
+  max-height: 100vh;
   max-height: 100dvh;
   border: 0;
   border-radius: 0;
@@ -6898,6 +6884,7 @@ img[data-tag=pack] {
   position: fixed;
   inset: 0;
   width: 100vw;
+  height: 100vh;
   height: 100dvh;
   object-fit: fill;
   opacity: 0.65;
@@ -8089,6 +8076,7 @@ img[data-tag=pack] {
 dialog:has(.relic-ledger) {
   width: min(920px, 94vw);
   max-width: 94vw;
+  max-height: 90vh;
   max-height: 90dvh;
 }
 
@@ -8499,6 +8487,7 @@ dialog:has(.inspect) {
 
 .effect-search {
   width: min(510px, 94vw);
+  max-height: 90vh;
   max-height: 90dvh;
   padding: 12px;
   box-sizing: border-box;
@@ -8512,6 +8501,7 @@ dialog:has(.inspect) {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  max-height: 82vh;
   max-height: 82dvh;
 }
 
@@ -8793,6 +8783,7 @@ dialog:has(.victory-receipt)[open] {
   }
   .inspect > img {
     width: auto;
+    height: min(32vh, 290px);
     height: min(32dvh, 290px);
     max-width: 100%;
     justify-self: center;
@@ -8827,6 +8818,7 @@ dialog:has(.victory-receipt)[open] {
     grid-row: 1/7;
     width: 100%;
     height: 100%;
+    max-height: 30vh;
     max-height: 30dvh;
     align-self: start;
   }
@@ -9087,6 +9079,7 @@ dialog:has(.victory-receipt)[open] {
   /* Card inspect window on short landscape phones: smaller art beside the text, header scrolls with the content. */
   dialog:has(.inspect) {
     padding: 10px;
+    max-height: 96vh;
     max-height: 96dvh;
     width: min(1000px, 96vw);
     max-width: 96vw;
@@ -9105,6 +9098,7 @@ dialog:has(.victory-receipt)[open] {
     gap: 12px;
   }
   .inspect > img {
+    max-height: 70vh;
     max-height: 70dvh;
     width: 110px;
   }
@@ -9184,6 +9178,7 @@ dialog:has(.victory-receipt)[open] {
   }
   dialog:has(.save-slot-grid) {
     width: min(650px, 94vw);
+    max-height: 96vh;
     max-height: 96dvh;
     padding: 10px;
   }
@@ -9215,6 +9210,7 @@ dialog:has(.victory-receipt)[open] {
     padding: 5px;
   }
   dialog:has(.victory-receipt) {
+    max-height: 96vh;
     max-height: 96dvh;
   }
   /* Win screen (receipt, loot, Next button). */
@@ -9239,10 +9235,12 @@ dialog:has(.victory-receipt)[open] {
   .effect-search {
     width: min(740px, 96vw);
     max-width: 96vw;
+    max-height: 96vh;
     max-height: 96dvh;
     padding: 8px;
   }
   .effect-search form {
+    max-height: 90vh;
     max-height: 90dvh;
     gap: 5px;
   }
@@ -9577,6 +9575,7 @@ dialog:has(.inspect) .inspect {
     flex-wrap: wrap;
     gap: 3px;
     overflow-x: hidden;
+    max-height: 15vh;
     max-height: 15dvh;
     overflow-y: auto;
     scrollbar-width: none;
@@ -9817,6 +9816,7 @@ dialog:has(.inspect) .inspect {
 
 @supports (height: 1dvh) {
   .title {
+    --menu-vh: 1vh;
     --menu-vh: 1dvh;
   }
 }
@@ -9826,6 +9826,7 @@ dialog:has(.inspect) .inspect {
     padding-bottom: calc(22px + var(--safe-bottom));
   }
   .title > .game-logo {
+    height: clamp(76px, 15vh, 140px);
     height: clamp(76px, 15dvh, 140px);
     max-width: 82vw;
     margin: 4px auto 12px;
@@ -9853,12 +9854,14 @@ dialog:has(.inspect) .inspect {
     pointer-events: none;
   }
   .title .menu-card h3 {
+    font-size: clamp(15px, 2.2vh, 20px);
     font-size: clamp(15px, 2.2dvh, 20px);
   }
   .title .menu-card .art {
     margin: 7px 2px;
   }
   .title .menu-card p {
+    font-size: clamp(10px, 1.5vh, 13px);
     font-size: clamp(10px, 1.5dvh, 13px);
     padding: 5px;
   }
@@ -10009,8 +10012,13 @@ dialog:has(.inspect) .inspect {
   border-radius: inherit;
   pointer-events: none;
   box-shadow: 0 0 15px rgba(255, 233, 152, 0.9333333333), inset 0 0 12px rgba(255, 215, 99, 0.4);
-  opacity: 0;
-  animation: ultra-glow 3.36s steps(4) infinite;
+  opacity: 0.7;
+}
+
+/* The glow fades on the once-a-second "act-dim" switch (src/duel/act-glow-blink.js) instead of a looping animation
+   (smoke test 2026-12-25, item 10). */
+:root.act-dim .shop-product.shop-ultra::before {
+  opacity: 0.15;
 }
 
 .shop-ultra .product-art::after {
@@ -10025,54 +10033,7 @@ dialog:has(.inspect) .inspect {
   z-index: 2;
 }
 
-/* Glow and sparkle curves sampled into even keyframes for the steps() above (keep them evenly spaced). */
-@keyframes ultra-glow {
-  0% {
-    opacity: 0;
-  }
-  7.1429% {
-    opacity: 0.034;
-  }
-  14.2857% {
-    opacity: 0.136;
-  }
-  21.4286% {
-    opacity: 0.302;
-  }
-  28.5714% {
-    opacity: 0.498;
-  }
-  35.7143% {
-    opacity: 0.664;
-  }
-  42.8571% {
-    opacity: 0.766;
-  }
-  50% {
-    opacity: 0.8;
-  }
-  57.1429% {
-    opacity: 0.766;
-  }
-  64.2857% {
-    opacity: 0.664;
-  }
-  71.4286% {
-    opacity: 0.498;
-  }
-  78.5714% {
-    opacity: 0.302;
-  }
-  85.7143% {
-    opacity: 0.136;
-  }
-  92.8571% {
-    opacity: 0.034;
-  }
-  100% {
-    opacity: 0;
-  }
-}
+/* The sparkle curve sampled into even keyframes for the steps() above (keep them evenly spaced). */
 @keyframes ultra-sparkle {
   0% {
     opacity: 0.2;
@@ -10502,6 +10463,7 @@ img.relic-artwork {
 
 dialog:has(.coin-bonuses) {
   width: min(620px, 94vw);
+  max-height: 88vh;
   max-height: 88dvh;
   overflow: hidden;
 }
@@ -10522,6 +10484,7 @@ dialog:has(.coin-bonuses)::backdrop {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  max-height: calc(88vh - 100px);
   max-height: calc(88dvh - 100px);
 }
 
@@ -10605,6 +10568,7 @@ dialog:has(.coin-bonuses)::backdrop {
   margin: auto;
   width: min(850px, 100vw - 24px);
   height: max-content;
+  max-height: calc(100vh - 24px);
   max-height: calc(100dvh - 24px);
   box-sizing: border-box;
   display: block;
@@ -10767,6 +10731,7 @@ dialog:has(.coin-bonuses)::backdrop {
   #modal:has(.inspect) .inspect > img {
     width: auto;
     max-width: 100%;
+    height: 27vh;
     height: 27dvh;
     max-height: 230px;
     justify-self: center;
@@ -10775,6 +10740,7 @@ dialog:has(.coin-bonuses)::backdrop {
     display: block;
   }
   .relic-only-shop .relics {
+    min-height: 30vh;
     min-height: 30dvh;
   }
   .tag-duel-banner {
@@ -10806,6 +10772,7 @@ dialog:has(.coin-bonuses)::backdrop {
   .cpu-watch .cpu-inspect-card > img {
     grid-column: 1;
     grid-row: 1/8;
+    max-height: 20vh;
     max-height: 20dvh;
     width: 100%;
     align-self: start;
@@ -10970,6 +10937,7 @@ dialog:has(.coin-bonuses)::backdrop {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  max-height: 32vh;
   max-height: 32dvh;
   padding: 3px;
   overflow-y: auto;
@@ -11366,6 +11334,12 @@ dialog:has(.coin-bonuses)::backdrop {
   /* The free size inside a 12 px margin (or the notch), then the window's own size in it. */
   --inspect-room-x: calc(var(--modal-viewport-width, 100vw) - 24px);
   --inspect-room-y: calc(
+    var(--modal-viewport-height, 100vh) - max(12px, var(--safe-top)) - max(
+        12px,
+        var(--safe-bottom)
+      )
+  );
+  --inspect-room-y: calc(
     var(--modal-viewport-height, 100dvh) - max(12px, var(--safe-top)) - max(
         12px,
         var(--safe-bottom)
@@ -11645,6 +11619,7 @@ html {
 /* Full-height app shell: html, body and #app. */
 body {
   width: 100%;
+  height: 100vh;
   height: 100vh;
   height: 100dvh;
   max-width: 100%;
@@ -11979,6 +11954,7 @@ body.room-code-shown {
 
 .chain-cue img {
   height: 90px;
+  max-height: 22vh;
   max-height: 22dvh;
   width: auto;
 }
@@ -12748,6 +12724,7 @@ button:is(.duel-confirm, .duel-cancel) {
 .collector-result {
   position: relative;
   isolation: isolate;
+  min-height: min(650px, 78vh);
   min-height: min(650px, 78dvh);
   display: flex;
   flex-direction: column;
@@ -12790,6 +12767,7 @@ button:is(.duel-confirm, .duel-cancel) {
 }
 
 .collector-result-portrait {
+  height: clamp(100px, 25vh, 270px);
   height: clamp(100px, 25dvh, 270px);
   max-width: 70%;
   object-fit: contain;
@@ -13116,6 +13094,7 @@ button:is(.duel-confirm, .duel-cancel) {
   .collector-result {
     box-sizing: border-box;
     min-height: 0;
+    height: calc(100vh - 100px);
     height: calc(100dvh - 100px);
     padding: 12px 18px 12px 34%;
     gap: 5px;
@@ -15579,6 +15558,7 @@ button.encounter-reveal:disabled {
     gap: 4px 14px;
   }
   .page.boss .routes .opponent .encounter-hero {
+    height: clamp(90px, 100vh - 235px, 155px);
     height: clamp(90px, 100dvh - 235px, 155px);
     min-height: 0;
     max-height: 155px;
@@ -16081,6 +16061,7 @@ button.encounter-reveal:disabled {
 }
 
 .reset-names {
+  max-height: 34vh;
   max-height: 34dvh;
   margin: 0 0 16px;
   padding-inline-start: 20px;
@@ -16467,6 +16448,7 @@ input.switch:focus-visible {
   #modal.duel-settings-dock[open] {
     width: 100%;
     inset: 0 0 auto;
+    height: 43vh;
     height: 43dvh;
     padding: max(20px, env(safe-area-inset-top)) 16px 12px;
     border-radius: 0 0 14px 14px;
@@ -16748,7 +16730,9 @@ input.switch:focus-visible {
 dialog:has(> .reward-screen) {
   box-sizing: border-box;
   width: min(1100px, 100vw - 16px);
+  height: calc(var(--modal-viewport-height, 100vh) - 20px);
   height: calc(var(--modal-viewport-height, 100dvh) - 20px);
+  max-height: calc(100vh - 20px);
   max-height: calc(100dvh - 20px);
   padding: 12px;
   overflow: hidden;
@@ -17114,8 +17098,14 @@ dialog:has(> .reward-screen) > .modal-head h2 {
 }
 
 .reward-slot.spinning::before {
-  opacity: 0.55;
-  animation: reward-bulbs 0.85s ease-in-out infinite alternate;
+  opacity: 0.65;
+}
+
+/* The bulbs blink on the once-a-second "act-dim" switch (src/duel/act-glow-blink.js), not a looping animation
+   (smoke test 2026-12-25, item 10). */
+:root.act-dim .reward-slot.spinning::before,
+:root.act-dim .reward-slot.spinning .reward-slot-frame::before {
+  opacity: 0.2;
 }
 
 .reward-card {
@@ -17191,14 +17181,6 @@ dialog:has(> .reward-screen) > .modal-head h2 {
   to {
     box-shadow: inset 0 0 24px rgba(197, 112, 246, 0.4666666667);
     border-color: #b9e6ff;
-  }
-}
-@keyframes reward-bulbs {
-  from {
-    opacity: 0.2;
-  }
-  to {
-    opacity: 0.65;
   }
 }
 @keyframes reward-shine {
@@ -17294,6 +17276,7 @@ dialog:has(> .reward-screen) > .modal-head h2 {
   position: fixed;
   inset: 0;
   width: 100vw;
+  height: 100vh;
   height: 100dvh;
   max-width: none;
   max-height: none;
@@ -17604,6 +17587,7 @@ dialog:has(> .reward-screen) > .modal-head h2 {
 /* Compact single rewards; confirmation follows the reroll row. */
 dialog:has(> .reward-screen.single-reward) {
   width: min(380px, 100vw - 24px);
+  height: min(640px, var(--modal-viewport-height, 100vh) - 32px);
   height: min(640px, var(--modal-viewport-height, 100dvh) - 32px);
 }
 
@@ -17641,6 +17625,7 @@ dialog:has(> .reward-screen.single-reward) {
   }
   dialog:has(> .reward-screen.single-reward) {
     width: min(420px, 100vw - 24px);
+    height: calc(var(--modal-viewport-height, 100vh) - 16px);
     height: calc(var(--modal-viewport-height, 100dvh) - 16px);
   }
 }
@@ -17669,6 +17654,7 @@ dialog:has(> .reward-screen.single-reward) {
 /* Reward tally window, duel emotes picker. */
 dialog:has(> .reward-tally) {
   width: min(460px, 100vw - 24px);
+  max-height: calc(var(--modal-viewport-height, 100vh) - 24px);
   max-height: calc(var(--modal-viewport-height, 100dvh) - 24px);
   box-sizing: border-box;
   overflow: hidden;
@@ -17689,6 +17675,7 @@ dialog:has(> .reward-tally) {
 }
 
 .reward-tally-lines {
+  max-height: 45vh;
   max-height: 45dvh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -18142,8 +18129,7 @@ dialog:has(.reward-screen)::backdrop {
 }
 
 .reward-slot.spinning .reward-slot-frame::before {
-  opacity: 0.55;
-  animation: reward-bulbs 0.85s ease-in-out infinite alternate;
+  opacity: 0.65;
 }
 
 .reward-slot.ultra-reward .reward-slot-frame {
@@ -18766,6 +18752,7 @@ button:disabled {
 /* CPU deck editor (cpu-deck-editor.js, the "Deck editor" of Watch CPU duel and Free Duels): one card tile per ID,
    bounded independent panes. A full-height page padded clear of the notch and gesture bar. */
 .cde {
+  height: 100vh;
   height: 100dvh;
   box-sizing: border-box;
   padding: max(8px, var(--safe-top)) max(10px, var(--safe-right)) max(8px, var(--safe-bottom));
@@ -19017,6 +19004,7 @@ button:disabled {
 /* Export window: the deck picture beside its text list (stacked on narrow phones). */
 .cde-export {
   width: min(1000px, 94vw);
+  max-height: 90vh;
   max-height: 90dvh;
   box-sizing: border-box;
   padding: 12px;
@@ -19036,6 +19024,7 @@ button:disabled {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+  max-height: 72vh;
   max-height: 72dvh;
   overflow: auto;
 }
@@ -19269,7 +19258,9 @@ button:disabled {
 /* Deck picker dialog: "Choose a character" portrait grid with category tabs, then the tier picker of that character. */
 .cde-picker {
   width: min(850px, 94vw);
+  height: min(740px, 90vh);
   height: min(740px, 90dvh);
+  max-height: 90vh;
   max-height: 90dvh;
   box-sizing: border-box;
   padding: 12px;
@@ -19381,7 +19372,9 @@ button:disabled {
     height: 48px;
   }
   .cde-picker {
+    height: 94vh;
     height: 94dvh;
+    max-height: 94vh;
     max-height: 94dvh;
   }
   .cde-tier-picker {
@@ -19872,6 +19865,7 @@ button:disabled {
 }
 /* Refresh the usable height after mobile browser chrome and orientation changes. */
 body {
+  height: var(--app-viewport-height, 100vh);
   height: var(--app-viewport-height, 100dvh);
 }
 
@@ -20162,6 +20156,7 @@ button.navigation-icon-button > .navigation-icon {
 .tutorial-enlarged {
   display: block;
   max-width: 100%;
+  max-height: 75vh;
   max-height: 75dvh;
   object-fit: contain;
   margin: auto;
@@ -20219,6 +20214,7 @@ button.navigation-icon-button > .navigation-icon {
   pointer-events: none;
   box-sizing: border-box;
   width: min(330px, 100vw - 16px);
+  max-height: calc(100vh - 16px);
   max-height: calc(100dvh - 16px);
   overflow: hidden;
   padding: 14px;
@@ -20338,6 +20334,7 @@ button.navigation-icon-button > .navigation-icon {
 /* Startup artwork: prominent logo above the smaller loading mascot. */
 .startup-loading > .game-logo {
   width: auto;
+  height: clamp(72px, 27vh, 180px);
   height: clamp(72px, 27dvh, 180px);
   max-width: 80vw;
   margin: 0 auto 10px;
@@ -20614,8 +20611,10 @@ button.navigation-icon-button > .navigation-icon {
     padding-bottom: calc(8px + var(--safe-bottom));
   }
   .character-select-page:not(.draft-character-select):not(.tag-offline-select) .roster {
+    flex: 0 1 34vh;
     flex: 0 1 34dvh;
     min-height: 0;
+    max-height: 34vh;
     max-height: 34dvh;
     overflow-y: auto;
   }
@@ -20854,11 +20853,13 @@ button.navigation-icon-button > .navigation-icon {
 }
 /* Keep opposing hand cards clear of the board, in either phone orientation. */
 .duel:not(.cpu-watch) .field-wrap {
+  padding-top: clamp(24px, 5vh, 42px);
   padding-top: clamp(24px, 5dvh, 42px);
   box-sizing: border-box;
 }
 
 .duel:not(.cpu-watch) .enemy-hand {
+  height: clamp(22px, 4.5vh, 38px);
   height: clamp(22px, 4.5dvh, 38px);
   top: 1px;
   max-height: none;
@@ -20914,6 +20915,7 @@ button.navigation-icon-button > .navigation-icon {
 
 .starting-deck img {
   max-width: min(240px, 70vw);
+  max-height: 46vh;
   max-height: 46dvh;
   object-fit: contain;
 }
@@ -20931,6 +20933,7 @@ button.navigation-icon-button > .navigation-icon {
   transform: translate(-50%, -50%);
   width: 92vw;
   max-width: 850px;
+  height: 90vh;
   height: 90vh;
   height: 90dvh;
   max-height: 900px;
@@ -20972,6 +20975,7 @@ button.navigation-icon-button > .navigation-icon {
 
 .deck-preview-overlay > .deck-inspect > img {
   width: 100%;
+  max-height: 65vh;
   max-height: 65dvh;
   object-fit: contain;
 }
@@ -21303,6 +21307,7 @@ button.navigation-icon-button > .navigation-icon {
   .active-curse-strip {
     order: 2;
     max-width: 32%;
+    max-height: 15vh;
     max-height: 15dvh;
     flex-wrap: wrap;
     align-content: start;
@@ -21463,6 +21468,7 @@ button.navigation-icon-button > .navigation-icon {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
+  max-height: 65vh;
   max-height: 65dvh;
   overflow: auto;
   padding: 4px;
@@ -21724,6 +21730,7 @@ button.navigation-icon-button > .navigation-icon {
 }
 @media (orientation: portrait) {
   .duel > .portrait-relics {
+    max-height: 15vh;
     max-height: 15dvh;
     overflow-y: auto;
     overflow-x: hidden;
@@ -22109,6 +22116,7 @@ button.navigation-icon-button > .navigation-icon {
 dialog.cpu-test-picker {
   width: min(620px, 94vw);
   max-width: 94vw;
+  max-height: 90vh;
   max-height: 90dvh;
   padding: 12px;
   background: #10232c;
@@ -22147,6 +22155,7 @@ dialog.cpu-test-picker::backdrop {
 .cpu-test-deck-list {
   display: grid;
   gap: 6px;
+  max-height: 68vh;
   max-height: 68dvh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -22182,6 +22191,7 @@ dialog.cpu-test-picker::backdrop {
 /* Super-rare pack pull glow. */
 @media (orientation: portrait) {
   .cpu-test-deck-list {
+    max-height: 72vh;
     max-height: 72dvh;
   }
   .cpu-test-picker > header h2 {
@@ -22208,6 +22218,7 @@ dialog.cpu-test-picker::backdrop {
   bottom: var(--shopkeeper-shelf-offset, -26px) !important;
   width: 66% !important;
   height: calc(100% - 8px) !important;
+  max-height: 50vh !important;
   max-height: 50dvh !important;
   z-index: 0 !important;
   pointer-events: none !important;
@@ -23559,6 +23570,7 @@ textarea,
 .cursed-reward {
   display: grid;
   grid-template: auto minmax(0, 1fr) auto/minmax(0, 1fr) auto minmax(0, 1fr);
+  height: 100vh;
   height: 100dvh;
   padding: 14px 20px;
   overflow: hidden;
@@ -24264,51 +24276,16 @@ span.card-pick-art {
   opacity: 0;
 }
 
-/* Battery (2026-11-07): the heartbeat ticks on the shared ambient clock (ambient-clock.js), 60 ms on screen. A
-   pseudo-element's loop is not slowed by animation-speed.js, so it steps every 60 ms itself: its eased curve sampled
-   once per tick, 19 ticks (1.14 s, was 1.15 s), held with steps(1). */
+/* The heartbeat beats on the once-a-second "act-dim" switch (src/duel/act-glow-blink.js): its looping animation
+   repainted this half-screen layer every 60 ms (smoke test 2026-12-25, item 10). */
 .fx-danger.critical::after {
-  animation: fx-heartbeat 1.14s steps(1) infinite;
+  opacity: 0.6;
 }
 
-@keyframes fx-heartbeat {
-  0% {
-    opacity: 0;
-  }
-  5.2632% {
-    opacity: 0.409;
-  }
-  10.5263% {
-    opacity: 0.748;
-  }
-  15.7895% {
-    opacity: 0.482;
-  }
-  21.0526% {
-    opacity: 0.187;
-  }
-  26.3158% {
-    opacity: 0.293;
-  }
-  31.5789% {
-    opacity: 0.565;
-  }
-  36.8421% {
-    opacity: 0.583;
-  }
-  42.1053% {
-    opacity: 0.457;
-  }
-  47.3684% {
-    opacity: 0.242;
-  }
-  52.6316% {
-    opacity: 0.062;
-  }
-  57.8947%, 100% {
-    opacity: 0;
-  }
+:root.act-dim .fx-danger.critical::after {
+  opacity: 0.1;
 }
+
 .life.fx-critical strong {
   color: #ff6b6b;
 }
@@ -24906,69 +24883,24 @@ body.settings-dialog-open .floating-chain-control {
   opacity: 0;
 }
 
-/* Battery (2026-11-07): the same ease-in-out pulse sampled into 16 even keyframes on the shared ambient clock
-   (100 ms segments in two steps at 1.6 s, 50 ms segments in one at .8 s). */
+/* The pulse switches on the once-a-second "act-dim" class (src/duel/act-glow-blink.js) instead of a looping
+   animation (smoke test 2026-12-25, item 10). Critical is brighter than danger. */
 .zone.pile[data-fx-deck=danger] > .fx-pile-glow {
-  animation: fx-pile-pulse 1.6s steps(2) infinite;
+  opacity: 0.75;
 }
 
 .zone.pile[data-fx-deck=critical] > .fx-pile-glow {
-  animation: fx-pile-pulse 0.8s steps(1) infinite;
+  opacity: 0.9;
 }
 
-@keyframes fx-pile-pulse {
-  0% {
-    opacity: 0.25;
-  }
-  6.25% {
-    opacity: 0.27;
-  }
-  12.5% {
-    opacity: 0.334;
-  }
-  18.75% {
-    opacity: 0.44;
-  }
-  25% {
-    opacity: 0.575;
-  }
-  31.25% {
-    opacity: 0.71;
-  }
-  37.5% {
-    opacity: 0.816;
-  }
-  43.75% {
-    opacity: 0.88;
-  }
-  50% {
-    opacity: 0.9;
-  }
-  56.25% {
-    opacity: 0.88;
-  }
-  62.5% {
-    opacity: 0.816;
-  }
-  68.75% {
-    opacity: 0.71;
-  }
-  75% {
-    opacity: 0.575;
-  }
-  81.25% {
-    opacity: 0.44;
-  }
-  87.5% {
-    opacity: 0.334;
-  }
-  93.75% {
-    opacity: 0.27;
-  }
-  100% {
-    opacity: 0.25;
-  }
+:root.act-dim .zone.pile[data-fx-deck=danger] > .fx-pile-glow {
+  opacity: 0.3;
 }
+
+:root.act-dim .zone.pile[data-fx-deck=critical] > .fx-pile-glow {
+  opacity: 0.4;
+}
+
 .fx-chain-tint {
   position: absolute;
   inset: 0;
@@ -25649,6 +25581,7 @@ textarea,
   --hero: 92px;
   --pad: 6px;
   --deck: 22px;
+  --pack-height: clamp(40px, 6.5vh, 60px);
   --pack-height: clamp(40px, 6.5dvh, 60px);
   position: relative;
   grid-template-columns: var(--hero) minmax(0, 1fr) 60px;
@@ -26337,6 +26270,7 @@ textarea,
 }
 #modal.run-card-modal {
   width: min(560px, 94vw);
+  max-height: 94vh;
   max-height: 94dvh;
 }
 
@@ -26380,9 +26314,13 @@ textarea,
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0;
-  white-space: nowrap;
+  /* A crowded header wraps the title onto a second line instead of cutting it with "…" (smoke test
+     2026-12-25: "Build your deck", "Choose a duelist", "Loop 1 · Duel 6 / 9"). Only between words. */
+  white-space: normal;
+  overflow-wrap: normal;
+  line-height: 1.1;
+  max-height: 2.2em;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .page > header .tools,
@@ -28539,6 +28477,7 @@ h3.with-run-strip {
     gap: 10px;
   }
   .character-select-page:not(.draft-character-select):not(.tag-offline-select) .duelist-hero {
+    height: clamp(135px, 17.5vh, 175px);
     height: clamp(135px, 17.5dvh, 175px);
   }
   .character-select-page:not(.draft-character-select):not(.tag-offline-select) .duelist-hero > img {
@@ -28555,6 +28494,7 @@ h3.with-run-strip {
     line-height: 1.15;
   }
   .character-select-page:not(.draft-character-select):not(.tag-offline-select) .signature-cards img {
+    max-height: clamp(90px, 12vh, 125px);
     max-height: clamp(90px, 12dvh, 125px);
   }
   .character-select-page:not(.draft-character-select):not(.tag-offline-select) .starting-relic {
@@ -30382,12 +30322,15 @@ html:not([lang^=en]) .reward-start-label {
    360x800 shape (36x42 px at 360 wide). Taller screens keep the proportional split. */
 @media (orientation: portrait) {
   .duel {
+    grid-template-rows: minmax(84px, 1fr) 34px minmax(min(60vw + 239px, 100vh - 165px), 1.75fr);
     grid-template-rows: minmax(84px, 1fr) 34px minmax(min(60vw + 239px, 100dvh - 165px), 1.75fr);
   }
   .duel:has(> .portrait-relics) {
+    grid-template-rows: minmax(84px, 1fr) 34px auto minmax(min(60vw + 239px, 100vh - 165px), 1.75fr) !important;
     grid-template-rows: minmax(84px, 1fr) 34px auto minmax(min(60vw + 239px, 100dvh - 165px), 1.75fr) !important;
   }
   .duel:has(> .portrait-relics .active-relic-strip:empty):not(:has(.tag-duel-banner)) {
+    grid-template-rows: minmax(84px, 1fr) 34px minmax(min(60vw + 239px, 100vh - 165px), 1.75fr);
     grid-template-rows: minmax(84px, 1fr) 34px minmax(min(60vw + 239px, 100dvh - 165px), 1.75fr);
   }
   /* The duel sits lower (user's mock-up, 2026-11-10). 34px of the 36px bottom cushion becomes a row under the card panel,
@@ -31220,6 +31163,7 @@ html:not([lang^=en]) .reward-start-label {
   grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
   grid-auto-rows: max-content;
   gap: 10px;
+  max-height: min(42vh, 340px);
   max-height: min(42dvh, 340px);
   padding: 8px;
   border-radius: 8px;
@@ -31409,6 +31353,7 @@ button.start-run,
 dialog:has(> .relic-card) {
   width: min(430px, 94vw);
   max-width: 94vw;
+  max-height: 92vh;
   max-height: 92dvh;
   border-color: transparent;
   background: linear-gradient(#143340, #0d222c);
@@ -32280,7 +32225,6 @@ dialog:has(.relic-ledger) {
 .lesson-target {
   outline: 3px solid var(--ui-accent) !important;
   outline-offset: 2px;
-  animation: lesson-glow 1s steps(2, jump-none) infinite;
   position: relative;
   z-index: 5;
 }
@@ -32294,18 +32238,17 @@ dialog:has(.relic-ledger) {
 .hand img.lesson-target,
 .inspection > img.lesson-target {
   outline: none !important;
-  animation-name: lesson-glow-card;
   filter: drop-shadow(0 0 2px var(--ui-accent)) drop-shadow(0 0 7px var(--ui-accent));
 }
 
-@keyframes lesson-glow-card {
-  from {
-    filter: drop-shadow(0 0 2px var(--ui-accent)) drop-shadow(0 0 7px var(--ui-accent));
-  }
-  to {
-    filter: drop-shadow(0 0 2px var(--ui-accent)) drop-shadow(0 0 4px var(--ui-accent));
-  }
+/* Its softer state on the duel's once-a-second "act-dim" switch (src/duel/act-glow-blink.js) instead of a filter
+   animation, which restyled the card on every frame (smoke test 2026-12-25, item 10). */
+:root.act-dim .hand img.lesson-target,
+:root.act-dim .inspection > img.lesson-target {
+  filter: drop-shadow(0 0 2px var(--ui-accent)) drop-shadow(0 0 4px var(--ui-accent));
 }
+
+/* Still used by the shop tour (.shop-tour-target), which stays as it is (pending input 2026-12-27, item 52). */
 @keyframes lesson-glow {
   from {
     outline-color: var(--ui-accent);
@@ -33751,8 +33694,10 @@ textarea) {
 
 #modal .card-art-full img {
   width: auto;
+  height: min(100vh - 24px, (100vw - 24px) * 1.458);
   height: min(100dvh - 24px, (100vw - 24px) * 1.458);
   max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
   max-height: calc(100dvh - 24px);
   object-fit: contain;
   border-radius: 1.5%;
@@ -34356,6 +34301,7 @@ button.start-run.start-run-unlock:disabled {
 .boot-details pre {
   margin: 8px 0 0;
   padding: 8px;
+  max-height: 32vh;
   max-height: 32dvh;
   overflow: auto;
   white-space: pre-wrap;
@@ -34546,6 +34492,7 @@ button.start-run.start-run-unlock:disabled {
 #modal.char-marks-modal[open] {
   width: calc(100vw - 16px);
   max-width: none;
+  height: calc(100vh - 16px);
   height: calc(100dvh - 16px);
   max-height: none;
   display: flex;
@@ -34662,6 +34609,7 @@ button.start-run.start-run-unlock:disabled {
   position: absolute;
   left: 50%;
   top: 44%;
+  height: min(30vh, 30vw, 280px);
   height: min(30dvh, 30vw, 280px);
   aspect-ratio: 59/86;
   translate: -50% -50%;
@@ -34751,8 +34699,10 @@ button.start-run.start-run-unlock:disabled {
 
 .final-countdown-finale .fc-burn-flame {
   position: absolute;
+  bottom: -4vh;
   bottom: -4dvh;
   width: max(36vw, 240px);
+  height: 118vh;
   height: 118dvh;
   transform-origin: 50% 100%;
   opacity: 0;
@@ -34760,13 +34710,16 @@ button.start-run.start-run-unlock:disabled {
 
 .final-countdown-finale .fc-burn-flame.front {
   width: max(30vw, 200px);
+  height: 80vh;
   height: 80dvh;
+  bottom: -6vh;
   bottom: -6dvh;
 }
 
 .final-countdown-finale .exodia-finale-result {
   z-index: 3;
   align-items: flex-end;
+  padding-bottom: 7vh;
   padding-bottom: 7dvh;
 }
 
@@ -35005,6 +34958,7 @@ html.compatibility-mode .shop-product.shop-deck::before {
 }
 
 #modal:has(.pack-term-filter:not([hidden])) {
+  min-height: min(var(--pack-term-height, 0px), 88vh);
   min-height: min(var(--pack-term-height, 0px), 88dvh);
 }
 
@@ -36309,7 +36263,6 @@ html.compatibility-mode .shop-product.shop-deck::before {
 .duel .zone.hand-drag-dest {
   outline: 3px solid var(--ui-accent);
   outline-offset: 2px;
-  animation: lesson-glow 1s steps(2, jump-none) infinite;
 }
 
 .attack-drag-card.hand-drag-card,
@@ -36866,6 +36819,7 @@ dialog.survey-modal {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 8px;
+  max-height: min(56vh, max(150px, 88vh - 275px));
   max-height: min(56dvh, max(150px, 88dvh - 275px));
   overflow: auto;
   padding: 2px;
@@ -37384,6 +37338,7 @@ dialog.sandbox-relic-picker {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 6px;
+  max-height: 62vh;
   max-height: 62dvh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -37446,11 +37401,13 @@ dialog.sandbox-relic-picker {
 @media (orientation: portrait) {
   .sandbox-relic-list {
     grid-template-columns: 1fr;
+    max-height: 64vh;
     max-height: 64dvh;
   }
 }
 @media (max-height: 550px) {
   .sandbox-relic-list {
+    max-height: 54vh;
     max-height: 54dvh;
   }
   .sandbox-relic-icon {
@@ -38157,6 +38114,7 @@ dialog.sandbox-relic-picker {
 /* Upright phones: the search field's row comes out of the duelists' share, so the panel below keeps its height. */
 @media (max-width: 650px) and (orientation: portrait) {
   .character-select-page.cpu-setup:not(.draft-character-select) .roster {
+    flex-basis: clamp(170px, 100vh - 640px, 34vh);
     flex-basis: clamp(170px, 100dvh - 640px, 34dvh);
   }
 }
@@ -38891,6 +38849,7 @@ button.fusion-hint:focus-visible b {
 }
 
 .music-panes {
+  --music-list-height: min(56vh, 520px);
   --music-list-height: min(56dvh, 520px);
 }
 
@@ -38961,6 +38920,7 @@ button.fusion-hint:focus-visible b {
 }
 @media (max-width: 759px) {
   .music-panes {
+    --music-list-height: min(60vh, 620px);
     --music-list-height: min(60dvh, 620px);
   }
   .music-intro:has(+ .music-panes.picking),
@@ -38974,6 +38934,7 @@ button.fusion-hint:focus-visible b {
 /* A phone on its side: the lists get the height of the line above them. */
 @media (max-height: 480px) {
   .music-panes {
+    --music-list-height: 52vh;
     --music-list-height: 52dvh;
   }
   .music-intro {
@@ -39070,6 +39031,7 @@ button.fusion-hint:focus-visible b {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-height: min(62vh, 560px);
   max-height: min(62dvh, 560px);
   overflow: auto;
   padding: 2px;
@@ -39205,6 +39167,7 @@ button.fusion-hint:focus-visible b {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  max-height: 62vh;
   max-height: 62dvh;
   overflow: auto;
   padding-right: 2px;
@@ -39754,6 +39717,7 @@ button.fusion-hint:focus-visible b {
 /* Effect chooser (2026-11-29): one Activate opens this list of the card's effects, each with its own text. An action pop. */
 .action-pop.effect-chooser {
   width: min(380px, 100vw - 24px);
+  max-height: calc(100vh - 16px);
   max-height: calc(100dvh - 16px);
   gap: 5px;
   padding: 7px;
@@ -39945,6 +39909,7 @@ button.fusion-hint:focus-visible b {
   right: calc(var(--screen-right) + 8px);
   bottom: calc(var(--screen-bottom) + 8px);
   width: min(360px, 100vw - 16px);
+  height: min(440px, 100vh - 16px);
   height: min(440px, 100dvh - 16px);
   box-sizing: border-box;
   display: flex;
@@ -39966,6 +39931,7 @@ button.fusion-hint:focus-visible b {
     left: 8px;
     right: 8px;
     width: auto;
+    height: min(62vh, 480px);
     height: min(62dvh, 480px);
   }
 }
@@ -42021,6 +41987,7 @@ button.t-face:hover {
   flex-direction: column;
   gap: 8px;
   width: min(900px, 100%);
+  max-height: calc(100vh - 20px);
   max-height: calc(100vh - 20px);
   max-height: calc(100dvh - 20px);
   box-sizing: border-box;
@@ -44606,8 +44573,12 @@ button.start-run):not(.cardbtn):not(:has(> img)):not(.phases *):not(.hand *) {
   box-shadow: none !important;
 }
 
+/* Past phases: dark grey on full paper, marked by a dashed edge instead of fading the whole pill. The shared 0.78
+   opacity left them at 1.8-2.6 : 1 (smoke test 2026-12-25, item 7); this is about 7 : 1. */
 :root[data-duel-theme=paper] .duel .phases button:disabled:not(.active) {
-  color: #8a8a8a !important;
+  color: #555555 !important;
+  opacity: 1 !important;
+  border-style: dashed !important;
 }
 
 :root[data-duel-theme=paper] .duel .zone {
@@ -45491,6 +45462,7 @@ textarea) {
 
 .shiny-popup-card {
   position: relative;
+  width: min(52vw, 210px, 34vh);
   width: min(52vw, 210px, 34dvh);
 }
 
@@ -45526,6 +45498,7 @@ dialog.card-lookup {
   margin: 0;
   width: min(470px, 46vw);
   max-width: none;
+  height: 100vh;
   height: 100dvh;
   max-height: none;
   padding: 0;
@@ -45754,6 +45727,7 @@ dialog.card-lookup::backdrop {
   dialog.card-lookup {
     inset: auto 0 0 0;
     width: 100vw;
+    height: min(82vh, 760px);
     height: min(82dvh, 760px);
     border-left: 0;
     border-top: 1px solid #8dc4cf;
@@ -46085,6 +46059,7 @@ small) {
 }
 
 .survey-150k .poll-card-grid {
+  max-height: min(42vh, 360px);
   max-height: min(42dvh, 360px);
 }
 

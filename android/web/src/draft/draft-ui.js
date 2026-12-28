@@ -92,6 +92,8 @@ const DRAFT_DECK_SORTS = [
   DECK_SEARCH = "online-draft-deck";
 // How long the resize listener waits before checking the split view again.
 const RESIZE_DEBOUNCE_MS = 200;
+// assets/sfx sound the players in a room hear when someone joins it (as Tag rooms, tag-session.js).
+const PLAYER_JOINED_SOUND = "reward-ding";
 // A seat counts as connected when the Worker saw it this recently.
 const SEEN_WITHIN_MS = 15000;
 // How long a Worker request may take.
@@ -906,6 +908,12 @@ export class DraftUI extends CollectorUI {
       result.seat !== this.seat
     )
       this.closeHub();
+    // Pending input 2026-12-27, item 53: the players waiting in a room hear a chime when someone joins its code.
+    if (
+      this.room?.code === result.room.code &&
+      result.room.players.length > (this.room.players?.length || 0)
+    )
+      playUISound(PLAYER_JOINED_SOUND);
     this.hydrate(result);
     this.serverOffset = result.now - Date.now();
     this.session.connected = true;

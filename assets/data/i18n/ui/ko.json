@@ -8086,5 +8086,14 @@
  "Season 0 of Ultimate Collector has ended. The next season starts in a future update.": "얼티밋 컬렉터 시즌 0이 종료되었습니다. 다음 시즌은 향후 업데이트에서 시작됩니다.",
  "Season 0 has ended. The next season comes in a future update.": "시즌 0이 종료되었습니다. 다음 시즌은 향후 업데이트에서 찾아옵니다.",
  "Legacy Chain Sometimes": "이전 방식의 가끔 체인",
- "Chain sometimes goes back to its old rules for when to ask.": "\"가끔 체인\"이 언제 물어볼지를 이전 규칙으로 되돌립니다."
+ "Chain sometimes goes back to its old rules for when to ask.": "\"가끔 체인\"이 언제 물어볼지를 이전 규칙으로 되돌립니다.",
+ "You attack {0} with {1}.": "당신이 {1}(으)로 {0}을(를) 공격했습니다.",
+ "Opponent attacks {0} with {1}.": "상대가 {1}(으)로 {0}을(를) 공격했습니다.",
+ "You attack directly with {0}.": "당신이 {0}(으)로 직접 공격했습니다.",
+ "Opponent attacks directly with {0}.": "상대가 {0}(으)로 직접 공격했습니다.",
+ "{0} destroyed by battle": "{0}이(가) 전투로 파괴됨",
+ "Added {0} from the Deck": "덱에서 {0}을(를) 패에 넣었다",
+ "a monster": "몬스터",
+ "a face-down monster": "뒷면 표시 몬스터",
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "이 기기가 다른 기기와 연결되어 있다면(기기 연결) 연결도 해제됩니다. 다른 기기는 진행 상황을 유지합니다."
 }

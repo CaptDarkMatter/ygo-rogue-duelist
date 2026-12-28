@@ -8054,5 +8054,14 @@
  "Season 0 of Ultimate Collector has ended. The next season starts in a future update.": "La temporada 0 de Coleccionista Definitivo ha terminado. La próxima temporada empezará en una futura actualización.",
  "Season 0 has ended. The next season comes in a future update.": "La temporada 0 ha terminado. La próxima llegará en una futura actualización.",
  "Legacy Chain Sometimes": "Encadenar a veces (clásico)",
- "Chain sometimes goes back to its old rules for when to ask.": "«Encadenar a veces» vuelve a sus reglas antiguas sobre cuándo preguntar."
+ "Chain sometimes goes back to its old rules for when to ask.": "«Encadenar a veces» vuelve a sus reglas antiguas sobre cuándo preguntar.",
+ "You attack {0} with {1}.": "Atacas a {0} con {1}.",
+ "Opponent attacks {0} with {1}.": "El adversario ataca a {0} con {1}.",
+ "You attack directly with {0}.": "Atacas directamente con {0}.",
+ "Opponent attacks directly with {0}.": "El adversario ataca directamente con {0}.",
+ "{0} destroyed by battle": "{0} destruido en batalla",
+ "Added {0} from the Deck": "Añadió {0} desde el Deck",
+ "a monster": "un monstruo",
+ "a face-down monster": "un monstruo boca abajo",
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "Si este dispositivo está vinculado a otros (Vincular dispositivos), también se desvincula. Los otros dispositivos conservan su progreso."
 }

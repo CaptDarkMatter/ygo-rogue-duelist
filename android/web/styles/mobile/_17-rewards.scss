@@ -22,8 +22,13 @@
   box-shadow: inset 0 0 20px #c570f655;
 }
 .reward-slot.spinning::before {
-  opacity: 0.55;
-  animation: reward-bulbs 0.85s ease-in-out infinite alternate;
+  opacity: 0.65;
+}
+/* The bulbs blink on the once-a-second "act-dim" switch (src/duel/act-glow-blink.js), not a looping animation
+   (smoke test 2026-12-25, item 10). */
+:root.act-dim .reward-slot.spinning::before,
+:root.act-dim .reward-slot.spinning .reward-slot-frame::before {
+  opacity: 0.2;
 }
 .reward-card {
   position: relative;
@@ -108,14 +113,6 @@
   to {
     box-shadow: inset 0 0 24px #c570f677;
     border-color: #b9e6ff;
-  }
-}
-@keyframes reward-bulbs {
-  from {
-    opacity: 0.2;
-  }
-  to {
-    opacity: 0.65;
   }
 }
 @keyframes reward-shine {
@@ -1097,8 +1094,7 @@ $banner-ink: #3a2406;
   pointer-events: none;
 }
 .reward-slot.spinning .reward-slot-frame::before {
-  opacity: 0.55;
-  animation: reward-bulbs 0.85s ease-in-out infinite alternate;
+  opacity: 0.65;
 }
 .reward-slot.ultra-reward .reward-slot-frame {
   border-color: #ffe7a0;

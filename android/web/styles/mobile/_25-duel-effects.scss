@@ -66,66 +66,19 @@
   );
   opacity: 0;
 }
-/* Battery (2026-11-07): the same ease-in-out pulse sampled into 16 even keyframes on the shared ambient clock
-   (100 ms segments in two steps at 1.6 s, 50 ms segments in one at .8 s). */
+/* The pulse switches on the once-a-second "act-dim" class (src/duel/act-glow-blink.js) instead of a looping
+   animation (smoke test 2026-12-25, item 10). Critical is brighter than danger. */
 .zone.pile[data-fx-deck="danger"] > .fx-pile-glow {
-  animation: fx-pile-pulse 1.6s steps(2) infinite;
+  opacity: 0.75;
 }
 .zone.pile[data-fx-deck="critical"] > .fx-pile-glow {
-  animation: fx-pile-pulse 0.8s steps(1) infinite;
+  opacity: 0.9;
 }
-@keyframes fx-pile-pulse {
-  0% {
-    opacity: 0.25;
-  }
-  6.25% {
-    opacity: 0.27;
-  }
-  12.5% {
-    opacity: 0.334;
-  }
-  18.75% {
-    opacity: 0.44;
-  }
-  25% {
-    opacity: 0.575;
-  }
-  31.25% {
-    opacity: 0.71;
-  }
-  37.5% {
-    opacity: 0.816;
-  }
-  43.75% {
-    opacity: 0.88;
-  }
-  50% {
-    opacity: 0.9;
-  }
-  56.25% {
-    opacity: 0.88;
-  }
-  62.5% {
-    opacity: 0.816;
-  }
-  68.75% {
-    opacity: 0.71;
-  }
-  75% {
-    opacity: 0.575;
-  }
-  81.25% {
-    opacity: 0.44;
-  }
-  87.5% {
-    opacity: 0.334;
-  }
-  93.75% {
-    opacity: 0.27;
-  }
-  100% {
-    opacity: 0.25;
-  }
+:root.act-dim .zone.pile[data-fx-deck="danger"] > .fx-pile-glow {
+  opacity: 0.3;
+}
+:root.act-dim .zone.pile[data-fx-deck="critical"] > .fx-pile-glow {
+  opacity: 0.4;
 }
 .fx-chain-tint {
   position: absolute;

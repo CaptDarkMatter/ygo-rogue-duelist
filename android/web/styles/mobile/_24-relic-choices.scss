@@ -793,50 +793,13 @@ span.card-pick-art {
   background: inherit;
   opacity: 0;
 }
-/* Battery (2026-11-07): the heartbeat ticks on the shared ambient clock (ambient-clock.js), 60 ms on screen. A
-   pseudo-element's loop is not slowed by animation-speed.js, so it steps every 60 ms itself: its eased curve sampled
-   once per tick, 19 ticks (1.14 s, was 1.15 s), held with steps(1). */
+/* The heartbeat beats on the once-a-second "act-dim" switch (src/duel/act-glow-blink.js): its looping animation
+   repainted this half-screen layer every 60 ms (smoke test 2026-12-25, item 10). */
 .fx-danger.critical::after {
-  animation: fx-heartbeat 1.14s steps(1) infinite;
+  opacity: 0.6;
 }
-@keyframes fx-heartbeat {
-  0% {
-    opacity: 0;
-  }
-  5.2632% {
-    opacity: 0.409;
-  }
-  10.5263% {
-    opacity: 0.748;
-  }
-  15.7895% {
-    opacity: 0.482;
-  }
-  21.0526% {
-    opacity: 0.187;
-  }
-  26.3158% {
-    opacity: 0.293;
-  }
-  31.5789% {
-    opacity: 0.565;
-  }
-  36.8421% {
-    opacity: 0.583;
-  }
-  42.1053% {
-    opacity: 0.457;
-  }
-  47.3684% {
-    opacity: 0.242;
-  }
-  52.6316% {
-    opacity: 0.062;
-  }
-  57.8947%,
-  100% {
-    opacity: 0;
-  }
+:root.act-dim .fx-danger.critical::after {
+  opacity: 0.1;
 }
 .life.fx-critical strong {
   color: #ff6b6b;

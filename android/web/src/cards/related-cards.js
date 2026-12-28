@@ -28,6 +28,41 @@ export const inSet = (set, code) =>
   (code & BASE_ARCHETYPE_MASK) === (set & BASE_ARCHETYPE_MASK) &&
   (code & set) === set;
 
+// EDOPro TYPE_MONSTER and TYPE_FUSION bits (constant.lua).
+const TYPE_MONSTER = 0x1;
+const TYPE_FUSION = 0x40;
+const ATTRIBUTES = "LIGHT|DARK|EARTH|WATER|FIRE|WIND|DIVINE";
+// A material named by Type or Attribute in a Fusion's first line: "5 Dragon monsters", "1 FIRE monster",
+// "1 Warrior-Type monster". Quoted names are taken out first; they are linked by name.
+const GENERIC_MATERIAL = new RegExp(
+  `\\b(?:(${ATTRIBUTES})\\s+)?([A-Z][a-z]+(?:[ -][A-Z][a-z]+)?)?(?:-Type)?\\s+monsters?\\b`,
+  "g",
+);
+
+// Pending input 2026-12-27, item 58: a Fusion is listed under its materials' Related cards. Named materials are quoted
+// in its text; this adds the monsters that fit a material it names only by Type or Attribute (Five-Headed Dragon:
+// "5 Dragon monsters"). Returns their ids; [] for any other card.
+function genericMaterials(card, cards) {
+  if (!(Number(card.data?.type) & TYPE_FUSION)) return [];
+  const line = String(card.desc || "")
+    .split("\n")[0]
+    .replace(QUOTED, "");
+  const found = [];
+  for (const [, attribute, race] of line.matchAll(GENERIC_MATERIAL)) {
+    const raceName = race && race !== "Effect" && race !== "Fusion" && race;
+    if (!attribute && !raceName) continue;
+    for (const other of cards)
+      if (
+        other.id !== card.id &&
+        Number(other.data?.type) & TYPE_MONSTER &&
+        (!attribute || other.attribute === attribute) &&
+        (!raceName || other.race === raceName)
+      )
+        found.push(other.id);
+  }
+  return found;
+}
+
 let cached = null;
 // Builds (and caches for the same `cards` array) the name links between cards: names = card -> cards its text names,
 // namedBy = card -> cards whose text names it, canonical(id) = the first card with the same name (so alternate arts are one card).
@@ -78,6 +113,7 @@ export function relatedIndex(cards, archetypes = []) {
         for (const id of archetypeMembers(sets.get(name)))
           link(from, canonical(id));
     }
+    for (const id of genericMaterials(card, cards)) link(from, canonical(id));
   }
   cached = { cards, names, namedBy, canonical, byName };
   return cached;
