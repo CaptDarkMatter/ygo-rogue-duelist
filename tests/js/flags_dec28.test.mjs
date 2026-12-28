@@ -32,6 +32,7 @@ const RUNS = {
   twice: { artifacts: ["cursed_youre_getting_triggered"] },
   morph: { artifacts: ["rapid_morph"] },
   ways: { artifacts: ["fusion_time", "soul_fusion", "rapid_morph"] },
+  heart: { artifacts: ["cursed_heartstrings"] },
   greed: { artifacts: ["cursed_pot_of_biblical_greed"] },
   greeds: {
     artifacts: ["cursed_pot_of_biblical_greed", "cursed_pot_of_biblical_greed"],
@@ -224,5 +225,10 @@ function s.initial_effect(c) Randomizer.Build(c,s,id) end`;
     const one = drawn("greed") - none;
     expect(one).toBeGreaterThan(0);
     expect(drawn("greeds") - none).toBe(one * 2);
+  });
+
+  it("Heartstrings deals 200 damage at the End Phase of your turn (user)", () => {
+    play("heart", { turns: 1 });
+    expect(duel.lp[0]).toBe(LP - 200);
   });
 });

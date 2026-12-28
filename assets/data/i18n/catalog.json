@@ -34339,7 +34339,7 @@
  },
  {
   "group": "relic",
-  "en": "Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase: You take 500 damage.",
+  "en": "Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase: You take 200 damage.",
   "kind": "exact",
   "ctx": "relic effect (cursed_heartstrings)"
  },
@@ -41197,7 +41197,7 @@
  },
  {
   "group": "relic",
-  "en": "Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase: You take 500 damage.",
+  "en": "Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase: You take 200 damage.",
   "kind": "exact",
   "ctx": "relic (shadow relic halves, Bounty List)"
  },

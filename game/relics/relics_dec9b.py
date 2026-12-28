@@ -154,7 +154,7 @@ CURSED = [
         74,
         "heartstrings",
         "Heartstrings",
-        "Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase: You take 500 damage.",
+        "Each time you gain LP, monsters you control gain ATK/DEF equal to half the LP you gained. Each time you lose LP, monsters you control lose ATK/DEF equal to half the LP you lost. At the start of your End Phase: You take 200 damage.",
         "Change of Heart",
     ),
     (
@@ -606,9 +606,12 @@ def barbarians_rage() -> str:
 e:SetTarget(function(e,c) return c:IsAttackPos() end) Duel.RegisterEffect(e,0) end"""
 
 
+HEARTSTRINGS_DAMAGE = 200  # was 500 (user, 2026-12-28)
+
+
 def heartstrings():
     """Heartstrings (shadow relic): your monsters gain half of each LP gain and lose half of each LP loss (damage or cost),
-    and you take 500 damage at the start of your End Phase."""
+    and you take HEARTSTRINGS_DAMAGE at the start of your End Phase."""
     from approved_relic_effects import event, phase
 
     gain = event(
@@ -623,7 +626,10 @@ def heartstrings():
             gain,
             event("EVENT_DAMAGE", lose, f"ep==0 and ev>=2 and {has}"),
             event("EVENT_PAY_LPCOST", lose, f"ep==0 and ev>=2 and {has}"),
-            phase("END", "--[[relic-hint]] Duel.Damage(0,500,REASON_EFFECT)"),
+            phase(
+                "END",
+                f"--[[relic-hint]] Duel.Damage(0,{HEARTSTRINGS_DAMAGE},REASON_EFFECT)",
+            ),
         )
     )
 

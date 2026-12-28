@@ -884,6 +884,7 @@ import {
   setUploadRules,
   recordStat,
   recordRunResult,
+  relicResultGroups,
   recordCpuResult,
   fetchCpuStats,
   startStats,
@@ -22628,26 +22629,11 @@ const relicStatsSearch = (id) =>
   !(state.profile?.fused_relics || []).includes(id)
     ? content.artifacts[id][0]
     : relicSearchText(id);
-// Finished solo runs per relic held at the end ("r:relic:w|l"), most played first. Retired relics are left out.
+// Finished solo runs per relic held at the end, in a table each for normal, fused and shadow relics (relicResultGroups).
 function relicStatsMarkup(results) {
-  const tally = new Map();
-  for (const [statKey, count] of Object.entries(results)) {
-    const match = /^r:([a-z0-9_]+):([wl])$/.exec(statKey);
-    if (
-      !match ||
-      !content.artifacts[match[1]] ||
-      (content.retiredArtifacts || []).includes(match[1])
-    )
-      continue;
-    const total = tally.get(match[1]) || { id: match[1], w: 0, l: 0 };
-    total[match[2]] += Number(count) || 0;
-    tally.set(match[1], total);
-  }
-  const rows = [...tally.values()].sort(
-    (a, b) => b.w + b.l - (a.w + a.l) || b.w - a.w,
-  );
-  if (!rows.length) return "";
-  // One table (Relics or Shadow relics), nothing when empty.
+  const groups = relicResultGroups(results, content);
+  if (!Object.values(groups).some((rows) => rows.length)) return "";
+  // One table, nothing when empty.
   const table = (title, list) =>
     list.length
       ? `<div class="stats-group"><h2>${title}</h2><div class="character-stats-wrap"><table class="character-stats-table relic-stats-table"><thead><tr><th scope="col">Relic</th><th scope="col">Runs</th><th scope="col">Won</th><th scope="col">Win rate</th></tr></thead><tbody>${list
@@ -22660,11 +22646,8 @@ function relicStatsMarkup(results) {
       : "";
   return `<section class="relic-stats"><p>Finished solo runs by the relics they ended with.</p>${statsSearch("relics", "Search relics")}${table(
     "Relics",
-    rows.filter((row) => !isShadowRelic(row.id, content.artifactInfo)),
-  )}${table(
-    "Shadow relics",
-    rows.filter((row) => isShadowRelic(row.id, content.artifactInfo)),
-  )}<p class="stats-no-match" hidden>No matching relics.</p></section>`;
+    groups.normal,
+  )}${table("Fused relics", groups.fused)}${table("Shadow relics", groups.shadow)}<p class="stats-no-match" hidden>No matching relics.</p></section>`;
 }
 
 // Stats tables: tap a column heading to sort by it (again to reverse); the search box filters rows by name.
