@@ -46138,5 +46138,59 @@
   "en": "Activate: Tainted Goddess Blessing",
   "kind": "exact",
   "ctx": "relic button (data/randomizer/prompt-strings.json)"
+  },
+  {
+   "group": "ui",
+  "en": "You attack {0} with {1}.",
+  "kind": "pattern",
+  "ctx": "duel.js"
+ },
+ {
+  "group": "ui",
+  "en": "Opponent attacks {0} with {1}.",
+  "kind": "pattern",
+  "ctx": "duel.js"
+ },
+ {
+  "group": "ui",
+  "en": "You attack directly with {0}.",
+  "kind": "pattern",
+  "ctx": "duel.js"
+ },
+ {
+  "group": "ui",
+  "en": "Opponent attacks directly with {0}.",
+  "kind": "pattern",
+  "ctx": "duel.js"
+ },
+ {
+  "group": "ui",
+  "en": "{0} destroyed by battle",
+  "kind": "pattern",
+  "ctx": "duel.js"
+ },
+ {
+  "group": "ui",
+  "en": "Added {0} from the Deck",
+  "kind": "pattern",
+  "ctx": "duel.js"
+ },
+ {
+  "group": "ui",
+  "en": "a monster",
+  "kind": "exact",
+  "ctx": "duel.js"
+ },
+ {
+  "group": "ui",
+  "en": "a face-down monster",
+  "kind": "exact",
+  "ctx": "duel.js"
+ },
+ {
+  "group": "ui",
+  "en": "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.",
+  "kind": "exact",
+  "ctx": "mobile.js"
  }
 ]

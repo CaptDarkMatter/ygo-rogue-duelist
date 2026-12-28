@@ -1,5 +1,7 @@
 // Before anything: window.localStorage never reads as null (storage-guard.js, Discord Dec 9).
 import "./src/core/storage-guard.js";
+// Then the fallbacks for built-ins old Android WebViews lack (webview-fallbacks.js), before any module uses them.
+import "./src/platform/webview-fallbacks.js";
 // mobile.js: the game client's main module. It owns every screen (title, character select, deck editor, routes, shop,
 // duel, collection, statistics, settings, gallery, online lobbies), the duel board and its animations, sound and music,
 // and the bridge to the Python backend (campaign rules run in Pyodide; the duel engine is EDOPro compiled to
@@ -7014,6 +7016,8 @@ function leaveClosedShop(r) {
 // Draws the shop screen: stock, prices, rerolls, relics, the shopkeeper and the player's coins.
 function renderShop() {
   drawShopStock();
+  wakeActGlowBlink(); // the Ultra products' glow
+
   if (state.run?.free_packs?.length && !modal.open)
     setTimeout(() => {
       if (screen === "shop" && !modal.open) void showFreePacks();
@@ -11429,6 +11433,18 @@ function shinySide(c, player, loc, seq) {
     tag.localSeat;
   return seat === tag.localSeat ? 0 : 2;
 }
+// A field card's foil. A token shines when the card that made it is shiny for that card's side (duel.js
+// trackTokenSource; pending input 2026-12-27, item 56).
+function fieldShinyFoil(live, player, loc, seq) {
+  const source =
+    loc === L.MZONE && engine?.tokenSources?.get(player + ":" + seq);
+  return source?.code
+    ? shinyFoil(
+        source.code,
+        shinySide({ owner: source.player }, player, loc, seq),
+      )
+    : shinyFoil(live.code, shinySide(live, player, loc, seq));
+}
 // After the duel (user, Dec 22): the window that shows the card that turned shiny in it (shiny-cards.js).
 function shinyPopup(code) {
   if (code && card(code))
@@ -11557,7 +11573,7 @@ function zone(live, player, loc, seq, col, row, label = "") {
       1;
   // Dec 23b: a face-up negated card (is_disabled, the core's STATUS_DISABLED, as the dual screen reads it) gets "negated":
   // greyed out by CSS only (_02-duel-field.scss), no per-frame work.
-  return `<button class="zone ${player ? "enemy" : ""} ${!live ? "empty" : ""}${locked ? " locked-zone" : ""}${known && !hidden && live.is_disabled ? " negated" : ""} ${loc === L.SZONE && seq === 5 ? "field-spell-zone" : ""} ${mon && live && live.position & 12 ? "defense" : ""} ${option || target ? "selectable" : ""}${attack ? " can-attack" : ""}${!attack && mon && player === 0 && live && live.position & 1 && canDragIntoBattle(pending) ? " can-attack-next" : ""} ${target && targetPicked(pending, target.i) ? "target-picked" : ""}" style="grid-column:${col};grid-row:${row}" data-zone="${player},${loc},${seq}"${locked ? ' title="Locked zone"' : ""} ${target ? `data-field-target="${target.i}"` : ""} ${known ? `data-code="${live.code}" data-preview="${live.code}"` : ""}${known && !hidden ? ` data-frame="${cardFrame(live.code)}"` : ""}>${live ? `<img src="${hidden && !live.watchRevealed ? fieldBack(live, player, loc, seq) : image(live.code)}" alt="${known ? esc(card(live.code)?.name) : "Face-down card"}">${known && !hidden ? shinyFoil(live.code, shinySide(live, player, loc, seq)) : ""}${hidden && live.watchRevealed ? '<span class="cpu-set-badge">SET</span>' : ""}${masked ? '<span class="masked-badge" title="Blindfold" aria-hidden="true">?</span>' : ""}` : loc === L.SZONE && seq === 5 ? '<span class="field-spell-icon" aria-hidden="true"></span>' : esc(label || "")}${known && mon && !hidden ? `<span class="power"><b data-stat="attack" data-value="${live.attack}" class="${live.attack > (card(live.code)?.atk ?? live.attack) ? "stat-up" : live.attack < (card(live.code)?.atk ?? live.attack) ? "stat-down" : ""}">${statText(live.attack)}</b> / <b data-stat="defense" data-value="${live.defense}">${statText(live.defense)}</b></span>` : ""}${known && !hidden ? cardCountersMarkup(live) : ""}${known && mon ? levelChangeMarkup(live) : ""}${attack ? '<span class="sword" role="img" aria-label="Can attack" title="Can attack"></span>' : ""}</button>`;
+  return `<button class="zone ${player ? "enemy" : ""} ${!live ? "empty" : ""}${locked ? " locked-zone" : ""}${known && !hidden && live.is_disabled ? " negated" : ""} ${loc === L.SZONE && seq === 5 ? "field-spell-zone" : ""} ${mon && live && live.position & 12 ? "defense" : ""} ${option || target ? "selectable" : ""}${attack ? " can-attack" : ""}${!attack && mon && player === 0 && live && live.position & 1 && canDragIntoBattle(pending) ? " can-attack-next" : ""} ${target && targetPicked(pending, target.i) ? "target-picked" : ""}" style="grid-column:${col};grid-row:${row}" data-zone="${player},${loc},${seq}"${locked ? ' title="Locked zone"' : ""} ${target ? `data-field-target="${target.i}"` : ""} ${known ? `data-code="${live.code}" data-preview="${live.code}"` : ""}${known && !hidden ? ` data-frame="${cardFrame(live.code)}"` : ""}>${live ? `<img src="${hidden && !live.watchRevealed ? fieldBack(live, player, loc, seq) : image(live.code)}" alt="${known ? esc(card(live.code)?.name) : "Face-down card"}">${known && !hidden ? fieldShinyFoil(live, player, loc, seq) : ""}${hidden && live.watchRevealed ? '<span class="cpu-set-badge">SET</span>' : ""}${masked ? '<span class="masked-badge" title="Blindfold" aria-hidden="true">?</span>' : ""}` : loc === L.SZONE && seq === 5 ? '<span class="field-spell-icon" aria-hidden="true"></span>' : esc(label || "")}${known && mon && !hidden ? `<span class="power"><b data-stat="attack" data-value="${live.attack}" class="${live.attack > (card(live.code)?.atk ?? live.attack) ? "stat-up" : live.attack < (card(live.code)?.atk ?? live.attack) ? "stat-down" : ""}">${statText(live.attack)}</b> / <b data-stat="defense" data-value="${live.defense}">${statText(live.defense)}</b></span>` : ""}${known && !hidden ? cardCountersMarkup(live) : ""}${known && mon ? levelChangeMarkup(live) : ""}${attack ? '<span class="sword" role="img" aria-label="Can attack" title="Can attack"></span>' : ""}</button>`;
 }
 
 // Contact Fusions such as XY-Dragon Cannon are Special Summoned straight from the Extra Deck, with no Spell to prompt them.
@@ -18388,11 +18404,12 @@ async function action(a, el = { dataset: {} }, silent = false) {
     return;
   }
 
-  // Resetting all progress: one window whose delete button works only when held (user, 2026-12-25, UI ideas 90.3).
+  // Resetting all progress: one window whose delete button works only when held (user, 2026-12-25, UI ideas 90.3). It says that
+  // the device is unlinked too (storage.reset_progress; pending input 2026-12-27, item 58).
   if (a === "reset-progress") {
     dialog(
       "Delete all progress?",
-      `<p>Your run, achievements and all unlocks will be erased.</p><p>This permanently deletes all progress. You will start again with Yugi and Kaiba.</p><div class="reset-progress-actions">${btn("Keep my progress", "close", "", "primary")}${holdButton("Hold to delete everything", "reset-progress-final", RESET_HOLD_MS)}</div>`,
+      `<p>Your run, achievements and all unlocks will be erased.</p><p>This permanently deletes all progress. You will start again with Yugi and Kaiba.</p><p>If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.</p><div class="reset-progress-actions">${btn("Keep my progress", "close", "", "primary")}${holdButton("Hold to delete everything", "reset-progress-final", RESET_HOLD_MS)}</div>`,
     );
     return;
   }

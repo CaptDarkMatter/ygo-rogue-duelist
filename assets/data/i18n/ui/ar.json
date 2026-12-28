@@ -8020,5 +8020,14 @@
  "Season 0 has ended. The next season comes in a future update.": "انتهى الموسم 0. يأتي الموسم التالي في تحديث قادم.",
  "Legacy Chain Sometimes": "السلسلة أحيانًا (القديمة)",
  "Chain sometimes goes back to its old rules for when to ask.": "يعود خيار \"السلسلة أحيانًا\" إلى قواعده القديمة في تحديد وقت السؤال.",
- "Activate: Tainted Goddess Blessing": "تفعيل: بركة الإلهة الملوثة"
+ "Activate: Tainted Goddess Blessing": "تفعيل: بركة الإلهة الملوثة",
+ "You attack {0} with {1}.": "تهاجم {0} بـ {1}.",
+ "Opponent attacks {0} with {1}.": "يهاجم الخصم {0} بـ {1}.",
+ "You attack directly with {0}.": "تهاجم مباشرةً بـ {0}.",
+ "Opponent attacks directly with {0}.": "يهاجم الخصم مباشرةً بـ {0}.",
+ "{0} destroyed by battle": "دُمّر {0} في المعركة",
+ "Added {0} from the Deck": "أضاف {0} من المجموعة",
+ "a monster": "وحش",
+ "a face-down monster": "وحش مقلوب",
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "إذا كان هذا الجهاز مرتبطًا بأجهزة أخرى (ربط الأجهزة)، فسيُلغى ربطه أيضًا. تحتفظ الأجهزة الأخرى بتقدّمها."
 }

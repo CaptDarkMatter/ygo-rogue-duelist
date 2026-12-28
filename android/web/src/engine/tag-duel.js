@@ -44,6 +44,8 @@ const LOG_SIDES = [
   [/^Opponent loses /, "You lose "],
   [/^You activate /, "Opponent activates "],
   [/^Opponent activates /, "You activate "],
+  [/^You attack /, "Opponent attacks "],
+  [/^Opponent attacks /, "You attack "],
   [/^You pay /, "Opponent pays "],
   [/^Opponent pays /, "You pay "],
   [/^You recover /, "Opponent recovers "],

@@ -8012,5 +8012,14 @@
  "Season 0 has ended. The next season comes in a future update.": "Musim 0 telah berakhir. Musim berikutnya hadir di pembaruan mendatang.",
  "Legacy Chain Sometimes": "Chain Kadang-kadang Lama",
  "Chain sometimes goes back to its old rules for when to ask.": "\"Chain kadang-kadang\" kembali ke aturan lamanya tentang kapan bertanya.",
- "Activate: Tainted Goddess Blessing": "Aktifkan: Tainted Goddess Blessing"
+ "Activate: Tainted Goddess Blessing": "Aktifkan: Tainted Goddess Blessing",
+ "You attack {0} with {1}.": "Kamu menyerang {0} dengan {1}.",
+ "Opponent attacks {0} with {1}.": "Lawan menyerang {0} dengan {1}.",
+ "You attack directly with {0}.": "Kamu menyerang langsung dengan {0}.",
+ "Opponent attacks directly with {0}.": "Lawan menyerang langsung dengan {0}.",
+ "{0} destroyed by battle": "{0} hancur dalam pertarungan",
+ "Added {0} from the Deck": "Menambahkan {0} dari Deck",
+ "a monster": "sebuah monster",
+ "a face-down monster": "sebuah monster tertutup",
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "Jika perangkat ini terhubung ke perangkat lain (Hubungkan perangkat), hubungannya juga diputus. Perangkat lain tetap menyimpan progresnya."
 }

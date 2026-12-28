@@ -1,9 +1,12 @@
 // Activation glow blink (perf, smoke test 2026-12-25): one "act-dim" class on <html> switched once per state replaces
-// a box-shadow animation that restyled every glowing element on every frame. It runs only while a duel is on screen.
+// a box-shadow animation that restyled every glowing element on every frame. It runs only while a duel, an Ultra shop
+// product or a spinning reward slot is on screen, and stays still under Reduce Motion.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const classes = new Set();
 let duelOnScreen = true;
+let reducedMotion = false;
+globalThis.matchMedia = () => ({ matches: reducedMotion });
 // The few document parts act-glow-blink.js reads.
 globalThis.document = {
   hidden: false,
@@ -16,7 +19,7 @@ globalThis.document = {
     },
   },
   querySelector: (selector) =>
-    selector === ".duel" && duelOnScreen ? {} : null,
+    selector.split(", ").includes(".duel") && duelOnScreen ? {} : null,
 };
 const { wakeActGlowBlink } =
   await import("../../android/web/src/duel/act-glow-blink.js");
@@ -65,5 +68,13 @@ describe("activation glow blink", () => {
     vi.advanceTimersByTime(3600);
     expect(classes.has("act-dim")).toBe(false);
     document.hidden = false;
+  });
+
+  it("stays in the strong state under Reduce Motion", () => {
+    reducedMotion = true;
+    wakeActGlowBlink();
+    vi.advanceTimersByTime(3600);
+    expect(classes.has("act-dim")).toBe(false);
+    reducedMotion = false;
   });
 });

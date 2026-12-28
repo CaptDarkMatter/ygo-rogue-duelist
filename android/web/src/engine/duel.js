@@ -4,7 +4,7 @@ import { rankedDecision } from "../ai/cpu-ranking.js";
 import { tributeSelection } from "../ai/cpu-card-plans.js";
 import { trackEffectTargets } from "../duel/selection-feedback.js";
 import { forcedSourceCode, battleLockState } from "./prompt-sources.js";
-import { battleCause } from "./log-lines.js";
+import { attackLine, battleCause } from "./log-lines.js";
 import { relicGrants } from "../duel/effect-chooser.js";
 import { dnaSurgeryRace } from "../ai/dna-surgery-policy.js";
 import { warlordsKeep } from "../ai/warlords-policy.js";
@@ -61,6 +61,37 @@ const TYPE_FLIP = 0x200000;
 const TYPE_EQUIP_SPELL = 0x40002; // TYPE_SPELL | TYPE_EQUIP
 const TYPE_RITUAL_MONSTER = 0x81; // TYPE_MONSTER | TYPE_RITUAL
 const TYPE_RITUAL_SPELL = 0x82; // TYPE_SPELL | TYPE_RITUAL
+// EDOPro move reasons (REASON_* in constant.lua) and the face-up position bits (POS_FACEUP_ATTACK | POS_FACEUP_DEFENSE).
+const REASON_DESTROY = 0x1;
+const REASON_BATTLE = 0x20;
+const FACE_UP = 0x5;
+// Duel log wording for an attack target whose name is hidden.
+const FACE_DOWN_TARGET = "a face-down monster";
+// Splits the codes a search revealed into those that came from the Deck (taken out of `fromDeckCodes`) and the others.
+function splitSearched(shown, fromDeckCodes) {
+  const fromDeck = [],
+    others = [];
+  for (const code of shown) {
+    const index = fromDeckCodes.indexOf(code);
+    if (index < 0) others.push(code);
+    else {
+      fromDeckCodes.splice(index, 1);
+      fromDeck.push(code);
+    }
+  }
+  return { fromDeck, others };
+}
+// The reason bits of a MSG_MOVE: the parsed field, else read from the raw message (bytes 25-28).
+function moveReason(m) {
+  return (
+    Number(
+      m.reason ??
+        (m.wire?.length >= 29
+          ? new DataView(Uint8Array.from(m.wire).buffer).getUint32(25, true)
+          : 0),
+    ) >>> 0
+  );
+}
 // Relic cue hints from passives.py: RELIC_HINT + relic index (the relic acted), RELIC_ASK_HINT + index (it is about to
 // ask something); one band of RELIC_HINT_BAND per kind of cue, up to RELIC_HINT_END.
 const RELIC_HINT = 1800000000;
@@ -425,6 +456,7 @@ export class MobileDuel extends DuelEngine {
     this.summonedMonsters = new Map();
     this.specialMonsters = new Map();
     this.resolvingChain = 0;
+    this.tokenSources = null;
     this.forcedSource = 0;
     this.fieldKnowledge = new FieldKnowledge();
     this.exodiaPlan = [false, false];
@@ -807,6 +839,11 @@ export class MobileDuel extends DuelEngine {
     const who = (p) => (p === 0 ? "You · " : "Opponent · "),
       open = (c) => !!(c && (c.isPublic || c.is_public));
     const list = (codes) => codes.map((code) => this.name(code)).join(", ");
+    // Cards that came from the Deck to a hand this phase and are not shown yet: when the search reveals them, the log
+    // says where they came from (pending input 2026-12-27, item 54).
+    if (m.type === M.NEW_PHASE || m.type === M.NEW_TURN)
+      this.searchedFromDeck = null;
+    const searched = (this.searchedFromDeck ??= [[], []]);
     if (m.type === M.DRAW) {
       const hand = this.query(m.player, L.HAND).filter(Boolean);
       const shown = (m.drawn || [])
@@ -844,6 +881,8 @@ export class MobileDuel extends DuelEngine {
             " to the hand (revealed)",
           [code],
         );
+      else if (m.from?.location === L.DECK)
+        searched[m.to.controller]?.push(code);
     }
     if (
       m.type === M.CONFIRM_CARDS &&
@@ -862,9 +901,56 @@ export class MobileDuel extends DuelEngine {
                 !open(hand[c.sequence]),
             )
             .map((c) => c.code);
-        if (shown.length)
-          this.addLog(who(side) + "Revealed " + list(shown), shown);
+        const { fromDeck, others } = splitSearched(shown, searched[side]);
+        if (fromDeck.length)
+          this.addLog(
+            who(side) + "Added " + list(fromDeck) + " from the Deck",
+            fromDeck,
+          );
+        if (others.length)
+          this.addLog(who(side) + "Revealed " + list(others), others);
       }
+    }
+  }
+  // Pending input 2026-12-27, item 56: a token remembers the card whose effect made it ({code, player}), so a token made
+  // by one of the player's shiny cards is drawn shiny too (mobile.js fieldShinyFoil). Keys are "controller:sequence" of
+  // the Monster Zone; leaving the zone forgets it.
+  trackTokenSource(m) {
+    if (
+      m.type === M.SPSUMMONING &&
+      this.resolvingChain &&
+      this.data[Number(m.code)]?.type & TYPE_TOKEN
+    )
+      (this.tokenSources ??= new Map()).set(`${m.controller}:${m.sequence}`, {
+        ...this.effect,
+      });
+    if (m.type === M.MOVE && m.from?.location === L.MZONE)
+      this.tokenSources?.delete(`${m.from.controller}:${m.from.sequence}`);
+  }
+  // Pending input 2026-12-27, item 52 (smoke test 2026-12-25): attacks and monsters destroyed by battle go in the duel
+  // log too. Only public things: a face-down target is "a face-down monster", a masked monster "a monster".
+  logBattle(m) {
+    const monster = (at) => {
+      const card = at && this.query(at.controller, L.MZONE)[at.sequence];
+      if (!card?.code) return "a monster";
+      if (this.maskedMonsters?.isMasked(at, L)) return "a monster";
+      return card.position & FACE_UP ? this.name(card.code) : FACE_DOWN_TARGET;
+    };
+    if (m.type === M.ATTACK && m.card) {
+      const attacker = monster(m.card),
+        target = m.target ? monster(m.target) : "";
+      this.addLog(attackLine(m.card.controller, attacker, target));
+    }
+    if (m.type === M.MOVE && m.from?.location === L.MZONE) {
+      const reason = moveReason(m),
+        code = Number(m.card);
+      if (code && reason & REASON_DESTROY && reason & REASON_BATTLE)
+        this.addLog(
+          (m.from.controller === 0 ? "You · " : "Opponent · ") +
+            this.name(code) +
+            " destroyed by battle",
+          [code],
+        );
     }
   }
   // True when `viewer` may see this hand card's code: it is public, or was revealed to them (revealedHands).
@@ -1512,6 +1598,8 @@ export class MobileDuel extends DuelEngine {
     this.ordealMemory(m);
     this.handMemory(m);
     this.logOpenHand(m);
+    this.logBattle(m);
+    this.trackTokenSource(m);
     if (
       m.type === M.SHUFFLE_HAND ||
       m.type === M.TAG_SWAP ||

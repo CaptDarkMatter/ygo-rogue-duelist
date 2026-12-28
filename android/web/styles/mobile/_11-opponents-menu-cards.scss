@@ -408,8 +408,12 @@
   box-shadow:
     0 0 15px #ffe998ee,
     inset 0 0 12px #ffd76366;
-  opacity: 0;
-  animation: ultra-glow 3.36s steps(4) infinite;
+  opacity: 0.7;
+}
+/* The glow fades on the once-a-second "act-dim" switch (src/duel/act-glow-blink.js) instead of a looping animation
+   (smoke test 2026-12-25, item 10). */
+:root.act-dim .shop-product.shop-ultra::before {
+  opacity: 0.15;
 }
 .shop-ultra .product-art::after {
   content: "\2726\2002\00b7\2002\2727";
@@ -422,54 +426,7 @@
   animation: ultra-sparkle 2.52s steps(2) infinite;
   z-index: 2;
 }
-/* Glow and sparkle curves sampled into even keyframes for the steps() above (keep them evenly spaced). */
-@keyframes ultra-glow {
-  0% {
-    opacity: 0;
-  }
-  7.1429% {
-    opacity: 0.034;
-  }
-  14.2857% {
-    opacity: 0.136;
-  }
-  21.4286% {
-    opacity: 0.302;
-  }
-  28.5714% {
-    opacity: 0.498;
-  }
-  35.7143% {
-    opacity: 0.664;
-  }
-  42.8571% {
-    opacity: 0.766;
-  }
-  50% {
-    opacity: 0.8;
-  }
-  57.1429% {
-    opacity: 0.766;
-  }
-  64.2857% {
-    opacity: 0.664;
-  }
-  71.4286% {
-    opacity: 0.498;
-  }
-  78.5714% {
-    opacity: 0.302;
-  }
-  85.7143% {
-    opacity: 0.136;
-  }
-  92.8571% {
-    opacity: 0.034;
-  }
-  100% {
-    opacity: 0;
-  }
-}
+/* The sparkle curve sampled into even keyframes for the steps() above (keep them evenly spaced). */
 @keyframes ultra-sparkle {
   0% {
     opacity: 0.2;

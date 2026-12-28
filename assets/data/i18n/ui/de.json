@@ -8000,5 +8000,14 @@
  "Season 0 has ended. The next season comes in a future update.": "Saison 0 ist beendet. Die nächste Saison kommt mit einem späteren Update.",
  "Legacy Chain Sometimes": "Manchmal anketten (alt)",
  "Chain sometimes goes back to its old rules for when to ask.": "„Manchmal anketten“ fragt wieder nach den alten Regeln.",
- "Activate: Tainted Goddess Blessing": "Aktivieren: Segen der befleckten Göttin"
+ "Activate: Tainted Goddess Blessing": "Aktivieren: Segen der befleckten Göttin",
+ "You attack {0} with {1}.": "Du greifst {0} mit {1} an.",
+ "Opponent attacks {0} with {1}.": "Gegner greift {0} mit {1} an.",
+ "You attack directly with {0}.": "Du greifst direkt mit {0} an.",
+ "Opponent attacks directly with {0}.": "Gegner greift direkt mit {0} an.",
+ "{0} destroyed by battle": "{0} durch Kampf zerstört",
+ "Added {0} from the Deck": "{0} aus dem Deck hinzugefügt",
+ "a monster": "ein Monster",
+ "a face-down monster": "ein verdecktes Monster",
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "Ist dieses Gerät mit anderen verknüpft (Geräte verknüpfen), wird die Verknüpfung ebenfalls aufgehoben. Die anderen Geräte behalten ihren Fortschritt."
 }

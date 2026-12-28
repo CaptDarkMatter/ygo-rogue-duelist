@@ -8033,5 +8033,14 @@
  "Season 0 has ended. The next season comes in a future update.": "La saison 0 est terminée. La prochaine arrive dans une future mise à jour.",
  "Legacy Chain Sometimes": "Chaîner parfois (ancien)",
  "Chain sometimes goes back to its old rules for when to ask.": "« Chaîner parfois » reprend ses anciennes règles pour savoir quand demander.",
- "Activate: Tainted Goddess Blessing": "Activer: Bénédiction de la Déesse Corrompue"
+ "Activate: Tainted Goddess Blessing": "Activer: Bénédiction de la Déesse Corrompue",
+ "You attack {0} with {1}.": "Vous attaquez {0} avec {1}.",
+ "Opponent attacks {0} with {1}.": "L'adversaire attaque {0} avec {1}.",
+ "You attack directly with {0}.": "Vous attaquez directement avec {0}.",
+ "Opponent attacks directly with {0}.": "L'adversaire attaque directement avec {0}.",
+ "{0} destroyed by battle": "{0} détruit au combat",
+ "Added {0} from the Deck": "A ajouté {0} depuis le Deck",
+ "a monster": "un monstre",
+ "a face-down monster": "un monstre face verso",
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "Si cet appareil est lié à d'autres (Lier des appareils), il est aussi délié. Les autres appareils gardent leur progression."
 }

@@ -16,6 +16,14 @@ export const battleCause = (attacker, target) =>
     ? `Battle: ${attacker} against ${target}`
     : `${attacker} attacks directly`;
 
+/** "You attack Kuriboh with Dark Magician." or "Opponent attacks directly with X."; target is "" for a direct attack. */
+export const attackLine = (player, attacker, target) => {
+  const verb = player === 0 ? "You attack" : "Opponent attacks";
+  return target
+    ? `${verb} ${target} with ${attacker}.`
+    : `${verb} directly with ${attacker}.`;
+};
+
 // What lossLine writes, taken apart again.
 const LOSS = /^(You lose|Opponent loses) [\d,.]+ LP/;
 

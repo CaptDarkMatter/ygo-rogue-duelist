@@ -33,9 +33,13 @@
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0;
-  white-space: nowrap;
+  /* A crowded header wraps the title onto a second line instead of cutting it with "…" (smoke test
+     2026-12-25: "Build your deck", "Choose a duelist", "Loop 1 · Duel 6 / 9"). Only between words. */
+  white-space: normal;
+  overflow-wrap: normal;
+  line-height: 1.1;
+  max-height: 2.2em;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 .page > header .tools,
 .page:has(.draft-scroll) > header .tools {

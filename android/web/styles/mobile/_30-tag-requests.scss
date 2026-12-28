@@ -1327,7 +1327,6 @@ dialog:has(.relic-ledger) {
 .lesson-target {
   outline: 3px solid var(--ui-accent) !important;
   outline-offset: 2px;
-  animation: lesson-glow 1s steps(2, jump-none) infinite;
   position: relative;
   z-index: 5;
 }
@@ -1339,20 +1338,17 @@ dialog:has(.relic-ledger) {
 .hand img.lesson-target,
 .inspection > img.lesson-target {
   outline: none !important;
-  animation-name: lesson-glow-card;
   filter: drop-shadow(0 0 2px var(--ui-accent))
     drop-shadow(0 0 7px var(--ui-accent));
 }
-@keyframes lesson-glow-card {
-  from {
-    filter: drop-shadow(0 0 2px var(--ui-accent))
-      drop-shadow(0 0 7px var(--ui-accent));
-  }
-  to {
-    filter: drop-shadow(0 0 2px var(--ui-accent))
-      drop-shadow(0 0 4px var(--ui-accent));
-  }
+/* Its softer state on the duel's once-a-second "act-dim" switch (src/duel/act-glow-blink.js) instead of a filter
+   animation, which restyled the card on every frame (smoke test 2026-12-25, item 10). */
+:root.act-dim .hand img.lesson-target,
+:root.act-dim .inspection > img.lesson-target {
+  filter: drop-shadow(0 0 2px var(--ui-accent))
+    drop-shadow(0 0 4px var(--ui-accent));
 }
+/* Still used by the shop tour (.shop-tour-target), which stays as it is (pending input 2026-12-27, item 52). */
 @keyframes lesson-glow {
   from {
     outline-color: var(--ui-accent);

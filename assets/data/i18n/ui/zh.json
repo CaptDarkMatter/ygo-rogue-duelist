@@ -8087,5 +8087,14 @@
  "Season 0 has ended. The next season comes in a future update.": "第 0 赛季已结束。下一赛季将在之后的更新中到来。",
  "Legacy Chain Sometimes": "旧版“有时连锁”",
  "Chain sometimes goes back to its old rules for when to ask.": "“有时连锁”恢复为以前的询问时机规则。",
- "Activate: Tainted Goddess Blessing": "发动：污秽女神的祝福"
+ "Activate: Tainted Goddess Blessing": "发动：污秽女神的祝福",
+ "You attack {0} with {1}.": "你用{1}攻击了{0}。",
+ "Opponent attacks {0} with {1}.": "对方用{1}攻击了{0}。",
+ "You attack directly with {0}.": "你用{0}直接攻击。",
+ "Opponent attacks directly with {0}.": "对方用{0}直接攻击。",
+ "{0} destroyed by battle": "{0}被战斗破坏",
+ "Added {0} from the Deck": "从卡组将{0}加入手卡",
+ "a monster": "一只怪兽",
+ "a face-down monster": "一只里侧表示怪兽",
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "如果此设备已与其他设备连接（连接设备），连接也会解除。其他设备会保留各自的进度。"
 }

@@ -8091,5 +8091,14 @@
  "Season 0 has ended. The next season comes in a future update.": "シーズン0は終了しました。次のシーズンは今後のアップデートで登場します。",
  "Legacy Chain Sometimes": "旧「時々チェーン」",
  "Chain sometimes goes back to its old rules for when to ask.": "「時々チェーン」の確認のタイミングを以前のルールに戻します。",
- "Activate: Tainted Goddess Blessing": "発動：穢れし女神の祝福"
+ "Activate: Tainted Goddess Blessing": "発動：穢れし女神の祝福",
+ "You attack {0} with {1}.": "あなたは{1}で{0}を攻撃した。",
+ "Opponent attacks {0} with {1}.": "相手は{1}で{0}を攻撃した。",
+ "You attack directly with {0}.": "あなたは{0}で直接攻撃した。",
+ "Opponent attacks directly with {0}.": "相手は{0}で直接攻撃した。",
+ "{0} destroyed by battle": "{0}は戦闘で破壊された",
+ "Added {0} from the Deck": "デッキから{0}を手札に加えた",
+ "a monster": "モンスター",
+ "a face-down monster": "裏側表示モンスター",
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "この端末が他の端末とリンクしている場合（端末をリンク）、リンクも解除されます。他の端末の進行状況はそのまま残ります。"
 }

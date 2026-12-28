@@ -3,6 +3,7 @@
 // (backend) and sends the guest (seat 1) its view; during a duel both devices run their own TagDuel (tag-duel.js) from
 // one shared log of answers. Created by tag-ui.js, collector-ui.js and spectate-ui.js (spectators use the exports below
 // to check the host).
+import { playUISound } from "../audio/ui-sounds.js";
 import { partnerSleeve } from "../cosmetics/sleeves.js";
 import { phaseCheckpoint } from "../core/state-update.js";
 import {
@@ -75,6 +76,8 @@ const PROTOCOL = 5,
 // The game's content (2.2 MB as JSON) never changes after loading, so each Tag session reuses its hash (2026-11-09).
 // A partner's mod list is shown with at most this many names.
 const MAX_PARTNER_MODS = 20;
+// assets/sfx sound played to the host when a guest joins its room (reward-ding.wav, a short bright chime).
+const PARTNER_JOINED_SOUND = "reward-ding";
 // The guest waits at most this long for a finished duel's last animations before the next screen.
 const LAST_ANIMATIONS_MS = 15000;
 // Leaving waits at most this long for the partner's acknowledgement.
@@ -539,6 +542,13 @@ export class TagSession {
         this.tell(await this.greeting(true));
         this.sendChatHistory();
       }
+      // Pending input 2026-12-27, item 53: the host hears a chime when someone joins the room's code (a lobby seat).
+      if (
+        !this.connected &&
+        this.seat === 0 &&
+        (!this.active || this.view?.phase === "lobby")
+      )
+        playUISound(PARTNER_JOINED_SOUND);
       this.partnerLeft = false;
       this.connected = true;
       try {
