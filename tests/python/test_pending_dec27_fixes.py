@@ -90,3 +90,32 @@ def test_relic_mirror_never_copies_solemn_relic():
         run.update(curses=["relic_mirror"], artifacts=list(owned), started_at=seed)
         copied = passives.mirror_relics(run)
         assert copied and not set(copied) & {"solemn_relic", "royal_guard"}
+
+
+def test_ritual_monsters_set_aside_by_thousand_hand_rite_do_not_count_as_main_deck():
+    """Item 51a: with Thousand-Hand Rite the Ritual Monsters wait in its Extra Deck, so the Main Deck minimum counts only
+    the other cards (an all-Ritual Deck with the five Exodia pieces drew Exodia at once).
+    """
+    rituals = [
+        c["id"]
+        for c in g.CARDS
+        if c["data"]["type"] & g.TYPE_MONSTER
+        and c["data"]["type"] & g.TYPE_RITUAL
+        and not g.is_extra(c["id"])
+    ]
+    others = [
+        c["id"]
+        for c in g.CARDS
+        if not c["data"]["type"] & g.TYPE_RITUAL and not g.is_extra(c["id"])
+    ]
+    run = g.new_run(YUGI)
+    minimum = __import__("approved_relics").minimum(run)
+    run["pool"] = rituals[:minimum] + others[:5]
+    run["selected"] = list(range(len(run["pool"])))
+    assert g.validate(run) is None
+    run["artifacts"].append("thousand_hand_rite")
+    assert g.main_deck_count(run, g.deck(run)) == 5
+    assert "main deck needs" in g.validate(run)
+    run["pool"] += others[5:minimum]
+    run["selected"] = list(range(len(run["pool"])))
+    assert g.validate(run) is None

@@ -43,6 +43,7 @@ import { revealPrice } from "../relics/jar-relics.js";
 import {
   deckMinimum,
   deckMaximum,
+  mainDeckCount,
   fixedDeck,
   overCopyLimit,
   tapLimit,
@@ -750,9 +751,7 @@ export class TagUI {
       characterInfo = this.content.characters[run.character],
       fixed = fixedDeck(run, characterInfo),
       minimum = deckMinimum(run, characterInfo),
-      count = run.selected.filter(
-        (i) => !isExtraDeckCard(this.cardById(run.pool[i])),
-      ).length;
+      count = mainDeckCount(run, (id) => this.cardById(id));
     return {
       count,
       minimum,
@@ -997,7 +996,7 @@ export class TagUI {
                 .map((i) => lookup(run.pool[i]))
                 .filter((c) => c && !isExtraDeckCard(c))
                 .map((c) => Number(c.data.type)),
-            )} · ${extraDeckMarkup(run.selected.length - main)}${/* The default copy limit is not stated (user, Dec 15) */ run.artifacts.includes("broken_limiter") ? " · No copy limit (Broken Limiter)." : ""}${/* 50K survey, Dec 10: Attribute/Type counts as in solo */ deckTraitsLine(run.selected.map((i) => lookup(run.pool[i])).filter((card) => card && !isExtraDeckCard(card)))}</p><p class="draft-inspect-help">${fixed ? "Fixed deck is read-only." : !locked ? "" : inFinale ? "You are ready · tapping a card cancels it" : "Locked in · tapping a card unlocks your pick"}${inFinale ? ` ${clockMarkup(this.finaleClock.left)}` : ""}</p></div>${ready}</div>${bountyBanner(run)}${deckToolbar(this, { searchKey: "tag-deck", sorts: TAG_DECK_SORTS, idPrefix: "tag", action: (label, name, attrs) => button(label, name, attrs) })}${cards}</div>`
+            )} · ${extraDeckMarkup(run.selected.filter((i) => isExtraDeckCard(lookup(run.pool[i]))).length)}${/* The default copy limit is not stated (user, Dec 15) */ run.artifacts.includes("broken_limiter") ? " · No copy limit (Broken Limiter)." : ""}${/* 50K survey, Dec 10: Attribute/Type counts as in solo */ deckTraitsLine(run.selected.map((i) => lookup(run.pool[i])).filter((card) => card && !isExtraDeckCard(card)))}</p><p class="draft-inspect-help">${fixed ? "Fixed deck is read-only." : !locked ? "" : inFinale ? "You are ready · tapping a card cancels it" : "Locked in · tapping a card unlocks your pick"}${inFinale ? ` ${clockMarkup(this.finaleClock.left)}` : ""}</p></div>${ready}</div>${bountyBanner(run)}${deckToolbar(this, { searchKey: "tag-deck", sorts: TAG_DECK_SORTS, idPrefix: "tag", action: (label, name, attrs) => button(label, name, attrs) })}${cards}</div>`
           : `<div class="tag-pick-bar">${boss ? "<h2>Boss Duel</h2>" : ""}${coins}<div class="tag-draft-controls" role="status" aria-live="polite">${pickLine}</div></div><div class="routes tag-routes">${opponents}</div>`;
 
     // The shop's deck editor trades too (user, 2026-11-23; AngelSad on Discord looked for it there on 2026-11-22).
@@ -3107,9 +3106,7 @@ export class TagUI {
         const view = this.view,
           run = view.run,
           characterInfo = this.content.characters[run.character],
-          main = run.selected.filter(
-            (i) => !isExtraDeckCard(this.cardById(run.pool[i])),
-          ).length;
+          main = mainDeckCount(run, (id) => this.cardById(id));
 
         if (view.ready[view.seat] && view.opponents[view.seat] === id)
           await this.session.request("unready");
