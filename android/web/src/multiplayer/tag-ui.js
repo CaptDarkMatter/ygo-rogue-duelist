@@ -229,6 +229,7 @@ const TAG_DECK_SORTS = [
   "ATK",
   "DEF",
   "Level",
+  "Randomized",
   "Oldest",
 ];
 // The scrolling deck area (see the note above).

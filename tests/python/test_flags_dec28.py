@@ -5,6 +5,7 @@ Monsters, and randomized cards used from the hand that say they are discarded.
 import campaign as g
 import campaign_expansion  # noqa: F401  (adds the run rules to campaign)
 import draft_relics
+import mod_hooks
 import randomizer
 import sandbox
 
@@ -55,3 +56,15 @@ def test_every_effect_used_by_discarding_the_card_needs_the_discard():
     assert from_hand
     for key in from_hand:
         assert DISCARD in randomizer.ACTS[key].get("needs", ()), key
+
+
+def test_a_mod_fusion_can_ask_for_a_divine_material():
+    materials = [{"k": "attr", "v": "DIVINE"}, {"k": "attr", "v": "DARK"}]
+    card = {"type": "Fusion Monster", "materials": materials}
+    spec = {"frame": "fusion"}
+    assert mod_hooks.summon_spec(card, spec, g, randomizer) is None
+    assert spec["materials"][0] == {
+        "k": "attr",
+        "v": mod_hooks.ATTRIBUTE_DIVINE,
+        "text": "1 DIVINE monster",
+    }

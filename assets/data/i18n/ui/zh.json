@@ -8101,5 +8101,10 @@
  "Fusion Monsters belong in the Extra Deck.": "融合怪兽应放在额外卡组中。",
  "Only Fusion Monsters belong in the Extra Deck.": "额外卡组中只能放融合怪兽。",
  "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "组建40–60张的主卡组、0–15张的副卡组和0–15张的额外卡组。后两者可以为空。使用你拥有的卡，并遵循2004年4月的TCG禁限卡表。可以使用本游戏中的所有卡。",
- "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "胜者从对方的初始主卡组、副卡组和额外卡组中选择五张卡，并晋升一个段位：铜 → 银 → 金 → 传说 → 神。神是最高段位。“决斗者历史”会记录你的比赛和奖品。"
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "胜者从对方的初始主卡组、副卡组和额外卡组中选择五张卡，并晋升一个段位：铜 → 银 → 金 → 传说 → 神。神是最高段位。“决斗者历史”会记录你的比赛和奖品。",
+ "Automatic Coins and Dice": "自动掷硬币和骰子",
+ "Your coins and dice are thrown right away, with no tap to start them.": "你的硬币和骰子会立即掷出，无需点按开始。",
+ "Randomized": "随机生成",
+ "Selected Levels: {0} / {1} or more. {2}": "已选等级：{0} / {1}或以上。{2}",
+ "Selected Levels: {0} / {1} exactly. {2}": "已选等级：{0} / 正好{1}。{2}"
 }

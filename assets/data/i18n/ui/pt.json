@@ -8044,5 +8044,10 @@
  "Fusion Monsters belong in the Extra Deck.": "Monstros de Fusão ficam no Deck Adicional.",
  "Only Fusion Monsters belong in the Extra Deck.": "Somente Monstros de Fusão ficam no Deck Adicional.",
  "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "Monte um Deck Principal de 40–60 cards, um Side Deck de 0–15 cards e um Deck Adicional de 0–15 cards. Ambos podem ficar vazios. Use cards que você possui, seguindo as restrições do TCG de abril de 2004. Todos os cards disponíveis neste jogo podem ser usados.",
- "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "O vencedor escolhe cinco cards dos Decks Principal, Side e Adicional iniciais do oponente e sobe um posto: Bronze → Prata → Ouro → Lenda → Deus. Deus é o posto mais alto. O Histórico do Duelista registra suas partidas e prêmios."
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "O vencedor escolhe cinco cards dos Decks Principal, Side e Adicional iniciais do oponente e sobe um posto: Bronze → Prata → Ouro → Lenda → Deus. Deus é o posto mais alto. O Histórico do Duelista registra suas partidas e prêmios.",
+ "Automatic Coins and Dice": "Moedas e dados automáticos",
+ "Your coins and dice are thrown right away, with no tap to start them.": "Suas moedas e seus dados são lançados na hora, sem tocar para começar.",
+ "Randomized": "Aleatórios",
+ "Selected Levels: {0} / {1} or more. {2}": "Níveis selecionados: {0} / {1} ou mais. {2}",
+ "Selected Levels: {0} / {1} exactly. {2}": "Níveis selecionados: {0} / exatamente {1}. {2}"
 }

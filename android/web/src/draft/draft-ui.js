@@ -88,6 +88,7 @@ const DRAFT_DECK_SORTS = [
     "ATK",
     "DEF",
     "Level",
+    "Randomized",
     "Oldest",
   ],
   DECK_SEARCH = "online-draft-deck";

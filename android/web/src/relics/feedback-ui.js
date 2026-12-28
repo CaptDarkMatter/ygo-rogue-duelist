@@ -166,6 +166,9 @@ export function frameLevelName(a, b) {
     a.id - b.id
   );
 }
+// Sort order "Randomized" (DonMega, Discord 2026-12-28): randomized cards first, each group by card frame.
+export const randomizedFirst = (a, b) =>
+  Number(!!b.randomized) - Number(!!a.randomized) || frameLevelName(a, b);
 
 // The attributes as one text, "FIRE / WATER"
 export function effectiveAttribute(card, run, index) {

@@ -23,6 +23,7 @@ export const SETTINGS_RESET_KEYS = {
     "sharedMarks",
     "doubleClickPlay",
     "legacyChainSometimes",
+    "autoToss",
     "fasterAnimations",
     "skipPackAnimations",
     "explainActions",

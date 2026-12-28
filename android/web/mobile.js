@@ -186,6 +186,7 @@ import {
 } from "./src/relics/feedback-ui.js";
 import {
   frameLevelName,
+  randomizedFirst,
   deckCardMarkup,
   modifiedCard,
   deckStats,
@@ -5819,6 +5820,7 @@ const DRAFT_SORTS = [
   "ATK",
   "DEF",
   "Level",
+  "Randomized",
   "Oldest",
 ];
 // Sort and Deck status stay as the player left them, across duels and runs (deck-sort-preference.js).
@@ -5942,6 +5944,10 @@ function draftSortedFresh(pool, selected, anyStatus) {
   if (draftSort === "Default")
     return base.sort(
       (a, b) => frameLevelName(card(pool[a]), card(pool[b])) || a - b,
+    );
+  if (draftSort === "Randomized")
+    return base.sort(
+      (a, b) => randomizedFirst(card(pool[a]), card(pool[b])) || a - b,
     );
   if (draftSort === "Attribute")
     return attributeOrder(base, pool, card, state.run);
@@ -7983,6 +7989,11 @@ document.addEventListener("change", async (e) => {
   await command("settings", state.settings);
 });
 document.addEventListener("change", async (e) => {
+  if (!e.target.matches("[data-auto-toss]")) return;
+  state.settings.autoToss = e.target.checked;
+  await command("settings", state.settings);
+});
+document.addEventListener("change", async (e) => {
   if (!e.target.matches("[data-deck-columns-auto]")) return;
   const auto = e.target.checked,
     slider = document.getElementById("deck-columns");
@@ -8736,6 +8747,12 @@ function gameplaySettings() {
       "Chain sometimes goes back to its old rules for when to ask.",
       "data-legacy-chain",
       !!state.settings.legacyChainSometimes,
+    ) +
+    settingToggle(
+      "Automatic Coins and Dice",
+      "Your coins and dice are thrown right away, with no tap to start them.",
+      "data-auto-toss",
+      !!state.settings.autoToss,
     ) +
     manualResponseWindowSetting() +
     cpuDelaySetting() +
@@ -13163,7 +13180,12 @@ async function playDuelCue(
         revealedCardsUi,
       ),
     );
-    const hold = tagUI?.watching ? tagUI.revealHold() : null,
+    // With Millennium Puzzlebox nobody has to be there to close it (Mars92, Discord Dec 27).
+    const hold = tagUI?.watching
+        ? tagUI.revealHold()
+        : puzzleboxDuel()
+          ? PUZZLEBOX_REVEAL_MS
+          : null,
       shut =
         hold == null
           ? 0
@@ -13186,13 +13208,16 @@ async function playDuelCue(
     const pair = tossPair(cue, next);
     if (pair) merged.add(pair);
     cue = diceOwners(cue, pair);
-    // A relic's own toss (Jester's Coin) plays at once; only solo card tosses wait for your tap,
+    // A relic's own toss (Jester's Coin) plays at once, and every toss with Automatic Coins and Dice or while the CPU
+    // plays for you (Mars92, Discord Dec 27); only other solo card tosses wait for your tap,
     // because in Tag a tap nobody knows they owe leaves one player's screen stuck.
     // Your CPU partner's tosses in a Free Duels Tag Duel play at once too.
     try {
       if (
         (cue.player === 0 || pair?.player === 0) &&
         !cue.relic &&
+        !state.settings.autoToss &&
+        !puzzleboxDuel() &&
         !tagUI &&
         !(sandbox?.tag && owner.activeSeats?.[0] === 1) &&
         !(await waitForTossStart(
@@ -15185,6 +15210,7 @@ function scheduleAI() {
 let partnerAnswer = false;
 // Millennium Puzzlebox (puzzlebox.js): in the campaign the CPU answers the player's own prompts the same way, in both
 // players' turns.
+const PUZZLEBOX_REVEAL_MS = 1600; // how long cards revealed in a Duel the CPU plays for you stay on screen
 const puzzleboxContext = () => ({ sandbox, tag: tagUI, lesson });
 const puzzleboxDuel = () =>
   screen === "duel" && cpuPlaysForYou(state.run, puzzleboxContext());

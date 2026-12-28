@@ -46222,5 +46222,35 @@
   "en": "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.",
   "kind": "exact",
   "ctx": "review of Dec 28 (Draft, duel and Settings)"
+ },
+ {
+  "group": "ui",
+  "en": "Automatic Coins and Dice",
+  "kind": "exact",
+  "ctx": "review of Dec 28 (Draft, duel and Settings)"
+ },
+ {
+  "group": "ui",
+  "en": "Your coins and dice are thrown right away, with no tap to start them.",
+  "kind": "exact",
+  "ctx": "review of Dec 28 (Draft, duel and Settings)"
+ },
+ {
+  "group": "ui",
+  "en": "Randomized",
+  "kind": "exact",
+  "ctx": "review of Dec 28 (Draft, duel and Settings)"
+ },
+ {
+  "group": "ui",
+  "en": "Selected Levels: {0} / {1} or more. {2}",
+  "kind": "pattern",
+  "ctx": "review of Dec 28 (Draft, duel and Settings)"
+ },
+ {
+  "group": "ui",
+  "en": "Selected Levels: {0} / {1} exactly. {2}",
+  "kind": "pattern",
+  "ctx": "review of Dec 28 (Draft, duel and Settings)"
  }
 ]

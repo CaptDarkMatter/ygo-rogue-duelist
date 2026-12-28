@@ -8105,5 +8105,10 @@
  "Fusion Monsters belong in the Extra Deck.": "融合モンスターはエクストラデッキに入れます。",
  "Only Fusion Monsters belong in the Extra Deck.": "エクストラデッキには融合モンスターしか入れられません。",
  "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "メインデッキ40〜60枚、サイドデッキ0〜15枚、エクストラデッキ0〜15枚で構築します。サイドデッキとエクストラデッキは空でもかまいません。所持しているカードを使い、2004年4月のTCG制限に従ってください。このゲームで使えるカードはすべて使用できます。",
- "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "勝者は相手の初期メイン・サイド・エクストラデッキからカードを5枚選び、ランクが1つ上がります：ブロンズ → シルバー → ゴールド → レジェンド → ゴッド。ゴッドが最高ランクです。「デュエリストの履歴」に対戦と賞品が記録されます。"
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "勝者は相手の初期メイン・サイド・エクストラデッキからカードを5枚選び、ランクが1つ上がります：ブロンズ → シルバー → ゴールド → レジェンド → ゴッド。ゴッドが最高ランクです。「デュエリストの履歴」に対戦と賞品が記録されます。",
+ "Automatic Coins and Dice": "コインとサイコロを自動で投げる",
+ "Your coins and dice are thrown right away, with no tap to start them.": "自分のコインとサイコロが、タップしなくてもすぐに投げられます。",
+ "Randomized": "ランダム生成",
+ "Selected Levels: {0} / {1} or more. {2}": "選択したレベル：{0} / {1}以上。{2}",
+ "Selected Levels: {0} / {1} exactly. {2}": "選択したレベル：{0} / ちょうど{1}。{2}"
 }

@@ -8026,5 +8026,10 @@
  "Fusion Monsters belong in the Extra Deck.": "Monster Fusion ditempatkan di Extra Deck.",
  "Only Fusion Monsters belong in the Extra Deck.": "Hanya Monster Fusion yang boleh ada di Extra Deck.",
  "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "Susun Main Deck 40–60 kartu, Side Deck 0–15 kartu, dan Extra Deck 0–15 kartu. Keduanya boleh kosong. Gunakan kartu yang kamu miliki, mengikuti batasan TCG April 2004. Semua kartu yang tersedia di game ini boleh digunakan.",
- "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "Pemenang memilih lima kartu dari Main, Side, dan Extra Deck awal lawan dan naik satu peringkat: Perunggu → Perak → Emas → Legenda → Dewa. Dewa adalah peringkat tertinggi. Riwayat Duelist mencatat pertandingan dan hadiahmu."
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "Pemenang memilih lima kartu dari Main, Side, dan Extra Deck awal lawan dan naik satu peringkat: Perunggu → Perak → Emas → Legenda → Dewa. Dewa adalah peringkat tertinggi. Riwayat Duelist mencatat pertandingan dan hadiahmu.",
+ "Automatic Coins and Dice": "Koin dan Dadu Otomatis",
+ "Your coins and dice are thrown right away, with no tap to start them.": "Koin dan dadumu langsung dilempar, tanpa perlu ketuk untuk memulai.",
+ "Randomized": "Acak",
+ "Selected Levels: {0} / {1} or more. {2}": "Level Terpilih: {0} / {1} atau lebih. {2}",
+ "Selected Levels: {0} / {1} exactly. {2}": "Level Terpilih: {0} / tepat {1}. {2}"
 }

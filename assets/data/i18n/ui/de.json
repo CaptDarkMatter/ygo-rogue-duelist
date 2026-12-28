@@ -8014,5 +8014,10 @@
  "Fusion Monsters belong in the Extra Deck.": "Fusionsmonster gehören ins Extra Deck.",
  "Only Fusion Monsters belong in the Extra Deck.": "Nur Fusionsmonster gehören ins Extra Deck.",
  "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "Baue ein Main Deck aus 40–60 Karten, ein Side Deck aus 0–15 Karten und ein Extra Deck aus 0–15 Karten. Side und Extra Deck dürfen leer sein. Verwende Karten, die du besitzt, gemäß den TCG-Beschränkungen vom April 2004. Alle in diesem Spiel verfügbaren Karten sind erlaubt.",
- "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "Der Sieger wählt fünf Karten aus dem Start-Main-, Side- und Extra Deck des Gegners und steigt einen Rang auf: Bronze → Silber → Gold → Legende → Gott. Gott ist der höchste Rang. Der Duellanten-Verlauf erfasst deine Matches und Preise."
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "Der Sieger wählt fünf Karten aus dem Start-Main-, Side- und Extra Deck des Gegners und steigt einen Rang auf: Bronze → Silber → Gold → Legende → Gott. Gott ist der höchste Rang. Der Duellanten-Verlauf erfasst deine Matches und Preise.",
+ "Automatic Coins and Dice": "Automatische Münzen und Würfel",
+ "Your coins and dice are thrown right away, with no tap to start them.": "Deine Münzen und Würfel werden sofort geworfen, ohne Tippen zum Starten.",
+ "Randomized": "Zufällig erzeugt",
+ "Selected Levels: {0} / {1} or more. {2}": "Gewählte Stufen: {0} / {1} oder mehr. {2}",
+ "Selected Levels: {0} / {1} exactly. {2}": "Gewählte Stufen: {0} / genau {1}. {2}"
 }

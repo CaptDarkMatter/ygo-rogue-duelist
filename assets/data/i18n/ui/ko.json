@@ -8101,5 +8101,10 @@
  "Fusion Monsters belong in the Extra Deck.": "융합 몬스터는 엑스트라 덱에 넣습니다.",
  "Only Fusion Monsters belong in the Extra Deck.": "엑스트라 덱에는 융합 몬스터만 넣을 수 있습니다.",
  "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "메인 덱 40–60장, 사이드 덱 0–15장, 엑스트라 덱 0–15장으로 덱을 만드세요. 사이드 덱과 엑스트라 덱은 비워 둘 수 있습니다. 보유한 카드를 2004년 4월 TCG 제한에 따라 사용하세요. 이 게임의 모든 카드를 사용할 수 있습니다.",
- "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "승자는 상대의 시작 메인 덱, 사이드 덱, 엑스트라 덱에서 카드 5장을 고르고 등급이 하나 오릅니다: 브론즈 → 실버 → 골드 → 레전드 → 갓. 갓이 최고 등급입니다. 듀얼리스트 기록에 매치와 상품이 기록됩니다."
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "승자는 상대의 시작 메인 덱, 사이드 덱, 엑스트라 덱에서 카드 5장을 고르고 등급이 하나 오릅니다: 브론즈 → 실버 → 골드 → 레전드 → 갓. 갓이 최고 등급입니다. 듀얼리스트 기록에 매치와 상품이 기록됩니다.",
+ "Automatic Coins and Dice": "동전과 주사위 자동 던지기",
+ "Your coins and dice are thrown right away, with no tap to start them.": "자신의 동전과 주사위를 탭하지 않아도 바로 던집니다.",
+ "Randomized": "무작위 생성",
+ "Selected Levels: {0} / {1} or more. {2}": "선택한 레벨: {0} / {1} 이상. {2}",
+ "Selected Levels: {0} / {1} exactly. {2}": "선택한 레벨: {0} / 정확히 {1}. {2}"
 }

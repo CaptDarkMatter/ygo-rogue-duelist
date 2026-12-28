@@ -8045,5 +8045,10 @@
  "Fusion Monsters belong in the Extra Deck.": "I Mostri Fusione vanno nell’Extra Deck.",
  "Only Fusion Monsters belong in the Extra Deck.": "Solo i Mostri Fusione vanno nell’Extra Deck.",
  "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "Costruisci un Main Deck di 40–60 carte, un Side Deck di 0–15 carte e un Extra Deck di 0–15 carte. Entrambi possono essere vuoti. Usa le carte che possiedi, seguendo le restrizioni TCG di aprile 2004. Tutte le carte disponibili in questo gioco possono essere usate.",
- "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "Il vincitore sceglie cinque carte dal Main Deck, dal Side Deck e dall’Extra Deck iniziali dell'avversario e sale di un grado: Bronzo → Argento → Oro → Leggenda → Divino. Divino è il grado più alto. La Cronologia del duellante registra i tuoi match e i premi."
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "Il vincitore sceglie cinque carte dal Main Deck, dal Side Deck e dall’Extra Deck iniziali dell'avversario e sale di un grado: Bronzo → Argento → Oro → Leggenda → Divino. Divino è il grado più alto. La Cronologia del duellante registra i tuoi match e i premi.",
+ "Automatic Coins and Dice": "Monete e dadi automatici",
+ "Your coins and dice are thrown right away, with no tap to start them.": "Le tue monete e i tuoi dadi vengono lanciati subito, senza toccare per iniziare.",
+ "Randomized": "Casuali",
+ "Selected Levels: {0} / {1} or more. {2}": "Livelli selezionati: {0} / {1} o più. {2}",
+ "Selected Levels: {0} / {1} exactly. {2}": "Livelli selezionati: {0} / esattamente {1}. {2}"
 }

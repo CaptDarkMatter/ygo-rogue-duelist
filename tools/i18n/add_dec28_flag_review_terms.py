@@ -40,7 +40,7 @@ def main(base=ROOT / "assets/data/i18n"):
         {
             "group": "ui",
             "en": en,
-            "kind": "exact",
+            "kind": "pattern" if "{0}" in en else "exact",
             "ctx": "review of Dec 28 (Draft, duel and Settings)",
         }
         for en in keys

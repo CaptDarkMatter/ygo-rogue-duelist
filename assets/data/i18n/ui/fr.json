@@ -8047,5 +8047,10 @@
  "Fusion Monsters belong in the Extra Deck.": "Les Monstres Fusion vont dans l’Extra Deck.",
  "Only Fusion Monsters belong in the Extra Deck.": "Seuls les Monstres Fusion vont dans l’Extra Deck.",
  "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "Construisez un Main Deck de 40 à 60 cartes, un Side Deck de 0 à 15 cartes et un Extra Deck de 0 à 15 cartes. Ces deux derniers peuvent être vides. Utilisez les cartes que vous possédez, en respectant les restrictions TCG d'avril 2004. Toutes les cartes disponibles dans ce jeu peuvent être utilisées.",
- "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "Le vainqueur choisit cinq cartes parmi le Main Deck, le Side Deck et l’Extra Deck de départ de l'adversaire et monte d'un rang : Bronze → Argent → Or → Légende → Dieu. Dieu est le rang le plus élevé. L'Historique du duelliste enregistre vos matchs et vos récompenses."
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "Le vainqueur choisit cinq cartes parmi le Main Deck, le Side Deck et l’Extra Deck de départ de l'adversaire et monte d'un rang : Bronze → Argent → Or → Légende → Dieu. Dieu est le rang le plus élevé. L'Historique du duelliste enregistre vos matchs et vos récompenses.",
+ "Automatic Coins and Dice": "Pièces et dés automatiques",
+ "Your coins and dice are thrown right away, with no tap to start them.": "Vos pièces et vos dés sont lancés aussitôt, sans toucher pour démarrer.",
+ "Randomized": "Aléatoires",
+ "Selected Levels: {0} / {1} or more. {2}": "Niveaux sélectionnés : {0} / {1} ou plus. {2}",
+ "Selected Levels: {0} / {1} exactly. {2}": "Niveaux sélectionnés : {0} / exactement {1}. {2}"
 }

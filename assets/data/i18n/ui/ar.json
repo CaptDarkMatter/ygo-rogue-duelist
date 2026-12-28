@@ -8035,5 +8035,10 @@
  "Fusion Monsters belong in the Extra Deck.": "مكان وحوش الدمج في المجموعة الإضافية.",
  "Only Fusion Monsters belong in the Extra Deck.": "المجموعة الإضافية لوحوش الدمج فقط.",
  "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "ابنِ مجموعة رئيسية من 40–60 بطاقة، ومجموعة جانبية من 0–15 بطاقة، ومجموعة إضافية من 0–15 بطاقة. يمكن أن تكون الأخيرتان فارغتين. استخدم بطاقات تملكها، وفق قيود TCG لشهر أبريل 2004. يمكن استخدام كل البطاقات المتاحة في هذه اللعبة.",
- "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "يختار الفائز خمس بطاقات من مجموعات الخصم الأولى الرئيسية والجانبية والمجموعة الإضافية، ويتقدم رتبة واحدة: برونزي ← فضي ← ذهبي ← أسطورة ← إله. الإله هو أعلى رتبة. يسجل سجل المبارز مبارياتك وجوائزك."
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "يختار الفائز خمس بطاقات من مجموعات الخصم الأولى الرئيسية والجانبية والمجموعة الإضافية، ويتقدم رتبة واحدة: برونزي ← فضي ← ذهبي ← أسطورة ← إله. الإله هو أعلى رتبة. يسجل سجل المبارز مبارياتك وجوائزك.",
+ "Automatic Coins and Dice": "عملات ونرد تلقائية",
+ "Your coins and dice are thrown right away, with no tap to start them.": "تُرمى عملاتك ونردك فورًا، دون نقرة للبدء.",
+ "Randomized": "العشوائية",
+ "Selected Levels: {0} / {1} or more. {2}": "المستويات المحددة: {0} / {1} أو أكثر. {2}",
+ "Selected Levels: {0} / {1} exactly. {2}": "المستويات المحددة: {0} / {1} بالضبط. {2}"
 }

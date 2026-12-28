@@ -382,6 +382,7 @@ def settings(saved=None):
         sharedMarks=bool(saved.get("sharedMarks", False)),
         doubleClickPlay=bool(saved.get("doubleClickPlay", False)),
         legacyChainSometimes=bool(saved.get("legacyChainSometimes", False)),
+        autoToss=bool(saved.get("autoToss", False)),
         performanceMode=bool(saved.get("performanceMode", False)),
         fasterAnimations=bool(saved.get("fasterAnimations", False)),
         skipPackAnimations=bool(saved.get("skipPackAnimations", False)),
