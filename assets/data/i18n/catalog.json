@@ -46264,5 +46264,53 @@
   "en": "You no longer gain coins from duel feats. The spin can also hurt you.",
   "kind": "exact",
   "ctx": "relic"
+ },
+ {
+  "group": "ui",
+  "en": "Share replay",
+  "kind": "exact",
+  "ctx": "collection"
+ },
+ {
+  "group": "ui",
+  "en": "Open a replay file",
+  "kind": "exact",
+  "ctx": "collection"
+ },
+ {
+  "group": "ui",
+  "en": "The last 100 duels on this device.",
+  "kind": "exact",
+  "ctx": "collection"
+ },
+ {
+  "group": "ui",
+  "en": "No replays yet",
+  "kind": "exact",
+  "ctx": "collection"
+ },
+ {
+  "group": "ui",
+  "en": "Replay download started.",
+  "kind": "exact",
+  "ctx": "collection"
+ },
+ {
+  "group": "ui",
+  "en": "This file is not a replay from this game.",
+  "kind": "exact",
+  "ctx": "collection"
+ },
+ {
+  "group": "ui",
+  "en": "Could not share the replay. Try again.",
+  "kind": "exact",
+  "ctx": "collection"
+ },
+ {
+  "group": "ui",
+  "en": "This replay was made with mods. Without them it may stop early.",
+  "kind": "exact",
+  "ctx": "collection"
  }
 ]

@@ -425,6 +425,11 @@ public final class MainActivity extends Activity {
             if(bytes==null)return null;
             final String base=(name==null?"Image":name.replaceAll("[^a-zA-Z0-9 _.()-]","_"));
             final String filename=base.substring(0,Math.min(90,base.length()))+".png";
+            return shareableFile(filename,bytes);
+        }
+
+        // Puts the bytes into the share folder, replacing the last shared file. Returns its address, or null on failure.
+        private Uri shareableFile(String filename,byte[] bytes) {
             final File folder=ShareImageProvider.directory(MainActivity.this);
             if(!folder.isDirectory() && !folder.mkdirs())return null;
             File[] old=folder.listFiles();
@@ -458,6 +463,23 @@ public final class MainActivity extends Activity {
                     send.setClipData(clip);
                     startActivity(android.content.Intent.createChooser(send,"Share image"));
                 }catch(RuntimeException e){exportNotice("Could not share the image. Please try again.");}
+            });
+            return true;
+        }
+
+        /** Called by replay-files.js: opens the share window with a replay file (gzip bytes as Base64, name ending in .ygoreplay). */
+        @JavascriptInterface public boolean shareReplay(String name,String base64) {
+            if(name==null || !name.matches("[A-Za-z0-9 _-]{1,105}\\.ygoreplay") || base64==null || base64.length()>4000000)return false;
+            final byte[] bytes;
+            try{bytes=android.util.Base64.decode(base64,android.util.Base64.DEFAULT);}catch(IllegalArgumentException e){return false;}
+            final Uri uri=shareableFile(name,bytes);
+            if(uri==null)return false;
+            runOnUiThread(() -> {
+                try{
+                    android.content.Intent send=new android.content.Intent(android.content.Intent.ACTION_SEND).setType("application/octet-stream").putExtra(android.content.Intent.EXTRA_STREAM,uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    send.setClipData(android.content.ClipData.newUri(getContentResolver(),"Replay",uri));
+                    startActivity(android.content.Intent.createChooser(send,null));
+                }catch(RuntimeException e){exportNotice("Could not share the replay. Please try again.");}
             });
             return true;
         }

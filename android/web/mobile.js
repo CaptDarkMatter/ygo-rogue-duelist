@@ -880,6 +880,14 @@ import {
   noteSlowDecision,
 } from "./src/ai/cpu-slow-report.js";
 import { ReplayViewer } from "./src/replays/duel-replay-viewer.js";
+import {
+  packReplayFile,
+  readReplayFile,
+  replayFileName,
+  replayTeams,
+  shareReplayFile,
+} from "./src/replays/replay-files.js";
+import { replayTiles } from "./src/collection/replay-list.js";
 
 import {
   setUploadRules,
@@ -7235,6 +7243,7 @@ const COLLECTION_TABS = [
   ["relics", "Relics"],
   ["decks", "My decks"],
   ["history", "Run History"],
+  ["replays", "Replays"],
   ["collectors", "Ultimate Collectors"],
   ["achievements", "Achievements"],
 ];
@@ -7596,6 +7605,10 @@ function renderCollection() {
     collectionKind = "cards";
   if (collectionKind === "history") {
     renderRunHistory();
+    return;
+  }
+  if (collectionKind === "replays") {
+    void renderReplays();
     return;
   }
   if (collectionKind === "packs") renderPackCollection();
@@ -17784,6 +17797,14 @@ async function action(a, el = { dataset: {} }, silent = false) {
     if (el.dataset.replay) await watchReplay(el.dataset.replay);
     return;
   }
+  if (a === "share-replay") {
+    await shareReplay(el.dataset.replay);
+    return;
+  }
+  if (a === "open-replay-file") {
+    pickReplayFile();
+    return;
+  }
   // Switches the run history between its runs list and records view.
   if (a === "history-view") {
     historyView = el.dataset.view === "records" ? "records" : "runs";
@@ -18641,10 +18662,9 @@ async function action(a, el = { dataset: {} }, silent = false) {
   }
 
   // Uploads saved replays to the replay server.
-  // Watch replays in Settings: Run History, where each run lists its saved duels.
+  // Watch replays in Settings: the Collection's list of kept duels.
   if (a === "replays-open") {
-    collectionKind = "history";
-    historyView = "runs";
+    collectionKind = "replays";
     go("collection");
     return;
   }
@@ -21793,38 +21813,129 @@ async function markRunReplays() {
     );
   }
 }
+// Every duelist a replay can name: the roster and Watch CPU duel's extra opponents.
+const replayDuelists = () => ({
+  ...content.characters,
+  ...content.cpuWatchOpponents,
+});
+// Collection > Replays: every duel kept on this device, newest first (replay-list.js).
+async function renderReplays() {
+  const rows = await replayRows().catch(() => []);
+  if (screen !== "collection" || collectionKind !== "replays") return;
+  const tiles = replayTiles(rows, {
+    characters: replayDuelists(),
+    esc,
+    language: document.documentElement.lang,
+  });
+  shell(
+    "Collection",
+    `${collectionNavigation("replays")}<div class="replay-tools"><p class="muted">The last 100 duels on this device.</p>${btn("Open a replay file", "open-replay-file")}</div><div class="scroll">${
+      tiles
+        ? `<div class="replay-grid">${tiles}</div>`
+        : '<div class="panel"><h2>No replays yet</h2><p>Your next duels are saved here.</p></div>'
+    }</div>`,
+  );
+}
+// Exports a kept duel as a file to send to someone.
+async function shareReplay(id) {
+  try {
+    const row = (await replayRows()).find((x) => x.id === id),
+      record = row && (await loadReplay(id));
+    if (!record) throw Error("This replay is no longer available.");
+    const characters = replayDuelists(),
+      teams = replayTeams(row.meta),
+      names = teams?.map((side) =>
+        side.map((who) => characters[who]?.name || "Unknown").join(" and "),
+      );
+    const bytes = await packReplayFile(record, {
+        teams,
+        characters,
+        modded: row.modded,
+      }),
+      done = await shareReplayFile(bytes, replayFileName(names, row.at));
+    if (done) toast(done);
+  } catch (error) {
+    toast(error.message);
+  }
+}
+// Asks for a replay file someone sent and plays it. It is not added to the kept duels.
+function pickReplayFile() {
+  const input = document.createElement("input");
+  // No accept list: phones grey out files whose type they do not know.
+  input.type = "file";
+  input.hidden = true;
+  document.body.append(input);
+  input.addEventListener("cancel", () => input.remove());
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    input.remove();
+    if (!file) return;
+    try {
+      const { record, teams } = await readReplayFile(file, replayDuelists());
+      if (record.modded)
+        toast(
+          "This replay was made with mods. Without them it may stop early.",
+        );
+      playReplay(record, teams, { opened: true });
+    } catch (error) {
+      toast(error.message);
+    }
+  });
+  input.click();
+}
 // Loads a stored replay and plays it in the replay viewer.
 async function watchReplay(id) {
   const record = await loadReplay(id).catch(() => null),
-    meta = (await runReplayIndex()).find((x) => x.id === id)?.meta;
-  if (!record || !meta) {
+    row = record && (await replayRows()).find((x) => x.id === id);
+  if (!row) {
     toast("This replay is no longer available.");
     return;
   }
+  playReplay(record, replayTeams(row.meta), { meta: row.meta });
+}
+// Stands in for a duelist a replay does not name (an older Tag or Draft duel, or a character from a mod).
+const UNKNOWN_DUELIST = -1;
+// Plays a duel's record. teams: replay-files.js replayTeams. meta: the run it is from, for a duel of this device.
+// opened: it came from a file, so it cannot be flagged as this player's own duel.
+function playReplay(record, teams, { meta = null, opened = false } = {}) {
+  const characters = replayDuelists(),
+    known = (id) => (characters[id] ? id : UNKNOWN_DUELIST),
+    sides = record.start?.[10] ? 2 : 1, // duelists per side: engine.start's Tag teams
+    seats = [0, 1].map((side) =>
+      Array.from({ length: sides }, (_, seat) => known(teams?.[side]?.[seat])),
+    ),
+    returnTo = collectionKind === "replays" ? "replays" : "history";
+  characters[UNKNOWN_DUELIST] = {
+    ...content.characters[0],
+    name: "Unknown duelist",
+    sprite: "time-wizard.png",
+  };
   // prepare: an older replay of this run's own duel takes the run's randomized cards (flag 10b84ca9, Dec 13).
   screen = "cpu";
   clearTimeout(aiTimer);
   track("duel");
   cpuViewer = new ReplayViewer({
     root: app,
-    content,
+    content: { ...content, characters },
     inspect,
     dialog,
     presenter: watchPresenter,
     record,
-    characters: [meta.character, meta.opponent],
+    characters: seats.map((side) => side[0]),
+    teams: seats,
     prepare:
       state.run &&
-      meta.started_at === state.run.started_at &&
+      meta?.started_at === state.run.started_at &&
       meta.character === state.run.character
         ? prepareEngine
         : null,
-    onFlag: (duel, context) =>
-      openBehaviourReport(captureBehaviour(duel, context)),
+    onFlag: opened
+      ? null
+      : (duel, context) => openBehaviourReport(captureBehaviour(duel, context)),
     onExit: async () => {
       cpuViewer = null;
       replayRandom = null; // Dec 23b
-      collectionKind = "history";
+      collectionKind = returnTo;
       go("collection");
     },
   });

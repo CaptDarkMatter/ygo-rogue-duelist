@@ -22,6 +22,7 @@ import { TagPeer } from "./tag-peer.js";
 import { TagDuel } from "../engine/tag-duel.js";
 import { M } from "../engine/duel.js";
 import { replayVersion } from "../generated/replay-version.js";
+import { findDuelist } from "../replays/replay-files.js";
 import { modsInfo } from "../mods/mod-loader.js";
 import { isDuelAdmin, isRunAdmin, showAdminText } from "./room-admin.js";
 import {
@@ -1112,6 +1113,17 @@ export class TagSession {
       this.onPacks(event),
     );
   }
+  // Keeps who plays this duel with its replay, for the pictures in Collection > Replays.
+  noteDuelists() {
+    const record = this.engine.replayRecord,
+      characters = this.content.characters;
+    if (!record || !characters) return;
+    record.meta = {
+      teams: this.engine.tagNames.map((side) =>
+        side.map((name) => findDuelist(characters, null, name)),
+      ),
+    };
+  }
   async startEngine(config) {
     await this.randomLoad;
     this.engine = this.duelFactory
@@ -1122,6 +1134,7 @@ export class TagSession {
         ]).init();
     this.randomCards?.prepare?.(this.engine);
     this.engine.startTag(config);
+    this.noteDuelists();
     this.duelSeed = config.seed;
     this.log = [];
     this.resyncs = 0;

@@ -309,6 +309,9 @@ export function startRecording(engine, args) {
     ...(randomCards.length ? { randomCards } : {}),
   };
 }
+// Whether a card number is a randomized card's.
+export const randomIdRange = (id) =>
+  Number.isInteger(id) && id >= 191000000 && id < 201000000;
 // Randomized cards (ids 191000000+, random-cards.js) exist only in the engine of their run: the replay keeps the ones its
 // duel uses (decks, relic script, and ids those cards' scripts name), so Run History and flag review can replay it later.
 // Without them the replay viewer stopped at the first randomized card's effect (flag 10b84ca9, Discord, Dec 13).
@@ -317,7 +320,7 @@ export function randomCardsUsed(engine, args) {
     out = [],
     add = (c) => {
       const n = Number(c);
-      if (Number.isInteger(n) && n >= 191000000 && n < 201000000) ids.add(n);
+      if (randomIdRange(n)) ids.add(n);
     };
   const scan = (text) => {
     for (const m of String(text || "").matchAll(/\b(?:19[1-9]|200)\d{6}\b/g))

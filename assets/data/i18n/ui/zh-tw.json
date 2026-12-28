@@ -8128,5 +8128,13 @@
  "Selected Levels: {0} / {1} or more. {2}": "已選等級：{0} / {1}或以上。{2}",
  "Selected Levels: {0} / {1} exactly. {2}": "已選等級：{0} / 正好{1}。{2}",
  "When it saves you, your Deck is banished except its bottom card. Also, in every Duel, your first Standby Phase banishes the top half of your Deck.": "它拯救我方時，牌組除最下方1張外全部除外。此外，每次決鬥中，我方第1次準備階段將牌組上方一半除外。",
- "You no longer gain coins from duel feats. The spin can also hurt you.": "無法再從決鬥成就獲得金幣。轉動結果也可能對我方不利。"
+ "You no longer gain coins from duel feats. The spin can also hurt you.": "無法再從決鬥成就獲得金幣。轉動結果也可能對我方不利。",
+ "Share replay": "分享錄像",
+ "Open a replay file": "開啟錄像檔案",
+ "The last 100 duels on this device.": "此裝置上最近的100場決鬥。",
+ "No replays yet": "還沒有錄像",
+ "Replay download started.": "錄像已開始下載。",
+ "This file is not a replay from this game.": "此檔案不是本遊戲的錄像。",
+ "Could not share the replay. Try again.": "無法分享錄像。請再試一次。",
+ "This replay was made with mods. Without them it may stop early.": "此錄像是在使用模組時錄製的。沒有這些模組，播放可能會提前停止。"
 }

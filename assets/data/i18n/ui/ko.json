@@ -8108,5 +8108,13 @@
  "Selected Levels: {0} / {1} or more. {2}": "선택한 레벨: {0} / {1} 이상. {2}",
  "Selected Levels: {0} / {1} exactly. {2}": "선택한 레벨: {0} / 정확히 {1}. {2}",
  "When it saves you, your Deck is banished except its bottom card. Also, in every Duel, your first Standby Phase banishes the top half of your Deck.": "자신을 구했을 때, 덱은 맨 아래 카드를 제외하고 제외된다. 또한 매 듀얼마다 자신의 첫 스탠바이 페이즈에 덱의 위에서 절반이 제외된다.",
- "You no longer gain coins from duel feats. The spin can also hurt you.": "듀얼 업적으로는 더 이상 코인을 얻지 못한다. 스핀이 해가 될 수도 있다."
+ "You no longer gain coins from duel feats. The spin can also hurt you.": "듀얼 업적으로는 더 이상 코인을 얻지 못한다. 스핀이 해가 될 수도 있다.",
+ "Share replay": "리플레이 공유",
+ "Open a replay file": "리플레이 파일 열기",
+ "The last 100 duels on this device.": "이 기기의 최근 듀얼 100개입니다.",
+ "No replays yet": "아직 리플레이가 없습니다",
+ "Replay download started.": "리플레이 다운로드를 시작했습니다.",
+ "This file is not a replay from this game.": "이 파일은 이 게임의 리플레이가 아닙니다.",
+ "Could not share the replay. Try again.": "리플레이를 공유할 수 없습니다. 다시 시도해 주세요.",
+ "This replay was made with mods. Without them it may stop early.": "이 리플레이는 모드를 사용해 기록되었습니다. 모드가 없으면 도중에 멈출 수 있습니다."
 }

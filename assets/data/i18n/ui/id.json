@@ -8033,5 +8033,13 @@
  "Selected Levels: {0} / {1} or more. {2}": "Level Terpilih: {0} / {1} atau lebih. {2}",
  "Selected Levels: {0} / {1} exactly. {2}": "Level Terpilih: {0} / tepat {1}. {2}",
  "When it saves you, your Deck is banished except its bottom card. Also, in every Duel, your first Standby Phase banishes the top half of your Deck.": "Saat relik ini menyelamatkanmu, Deck-mu di-banish kecuali kartu paling bawah. Selain itu, di setiap Duel, Standby Phase pertamamu mem-banish setengah bagian atas Deck-mu.",
- "You no longer gain coins from duel feats. The spin can also hurt you.": "Kamu tidak lagi mendapatkan Koin dari pencapaian Duel. Putaran juga bisa merugikanmu."
+ "You no longer gain coins from duel feats. The spin can also hurt you.": "Kamu tidak lagi mendapatkan Koin dari pencapaian Duel. Putaran juga bisa merugikanmu.",
+ "Share replay": "Bagikan replay",
+ "Open a replay file": "Buka file replay",
+ "The last 100 duels on this device.": "100 duel terakhir di perangkat ini.",
+ "No replays yet": "Belum ada replay",
+ "Replay download started.": "Unduhan replay dimulai.",
+ "This file is not a replay from this game.": "File ini bukan replay dari game ini.",
+ "Could not share the replay. Try again.": "Replay tidak dapat dibagikan. Coba lagi.",
+ "This replay was made with mods. Without them it may stop early.": "Replay ini direkam dengan mod. Tanpa mod itu, replay bisa berhenti lebih awal."
 }

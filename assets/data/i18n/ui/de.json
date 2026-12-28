@@ -8021,5 +8021,13 @@
  "Selected Levels: {0} / {1} or more. {2}": "Gewählte Stufen: {0} / {1} oder mehr. {2}",
  "Selected Levels: {0} / {1} exactly. {2}": "Gewählte Stufen: {0} / genau {1}. {2}",
  "When it saves you, your Deck is banished except its bottom card. Also, in every Duel, your first Standby Phase banishes the top half of your Deck.": "Wenn es dich rettet, wird dein Deck bis auf die unterste Karte verbannt. Außerdem verbannt in jedem Duell deine erste Standby Phase die obere Hälfte deines Decks.",
- "You no longer gain coins from duel feats. The spin can also hurt you.": "Du erhältst keine Münzen mehr durch Duell-Erfolge. Der Dreh kann dir auch schaden."
+ "You no longer gain coins from duel feats. The spin can also hurt you.": "Du erhältst keine Münzen mehr durch Duell-Erfolge. Der Dreh kann dir auch schaden.",
+ "Share replay": "Wiederholung teilen",
+ "Open a replay file": "Wiederholungsdatei öffnen",
+ "The last 100 duels on this device.": "Die letzten 100 Duelle auf diesem Gerät.",
+ "No replays yet": "Noch keine Wiederholungen",
+ "Replay download started.": "Download der Wiederholung gestartet.",
+ "This file is not a replay from this game.": "Diese Datei ist keine Wiederholung aus diesem Spiel.",
+ "Could not share the replay. Try again.": "Die Wiederholung konnte nicht geteilt werden. Versuche es erneut.",
+ "This replay was made with mods. Without them it may stop early.": "Diese Wiederholung wurde mit Mods aufgenommen. Ohne sie kann sie vorzeitig stoppen."
 }
