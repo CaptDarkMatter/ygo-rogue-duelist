@@ -42,3 +42,39 @@ def test_only_stall_decks_left_are_still_drawn():
         assert stall_weights.early_choices(run, stall + [-1]) == [-1]
     finally:
         stall_weights.tier = original
+
+
+# Item 44: three relic rulings, checked against the official ones and kept as they are (user, 2026-12-27: "follow
+# official Yu-Gi-Oh! rulings"). These tests pin the Lua that gives each ruling.
+
+
+def test_ashen_droll_stops_standby_adds_from_the_deck():
+    """(a) Ashen Droll is Droll & Lock Bird's lock: no card is added from the Deck to the hand except by a draw, whatever
+    adds it, so a relic's Standby Phase add waits (standby_hand only takes cards that IsAbleToHand).
+    """
+    import approved_relic_effects as effects
+
+    lock = effects.ashen_droll(1)
+    assert "EFFECT_CANNOT_TO_HAND" in lock and "LOCATION_DECK" in lock
+    assert "c:IsAbleToHand()" in effects.standby_hand("true")
+
+
+def test_necrovalley_throne_protects_from_effects_not_from_replacement():
+    """(b) A Field Spell replaced by a newly activated one is destroyed by the game's rules, which no "cannot be
+    destroyed" effect stops (Field Barrier needs its own "cannot activate" line for that), so the Throne does not stop it.
+    """
+    import relic_fusions
+
+    throne = relic_fusions.effect("fused_necrovalley_throne")
+    assert "EFFECT_INDESTRUCTABLE_EFFECT" in throne
+    assert "EFFECT_CANNOT_ACTIVATE" not in throne
+
+
+def test_scorching_strikes_converts_only_damage_left_after_prevention():
+    """(c) "Battle damage your opponent would take" is 0 under Tornado Wall and other battle damage prevention, so there is
+    nothing to inflict as effect damage (as Rainbow Life gains nothing from damage Waboku made 0).
+    """
+    import approved_relic_effects as effects
+
+    strikes = effects.effect("approved_scorching_strikes")
+    assert "Duel.GetBattleDamage(1)>0" in strikes
