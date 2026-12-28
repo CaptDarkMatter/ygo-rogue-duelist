@@ -34,6 +34,8 @@ export const resets = [
   { id: "2026-12-25:351:t3", opponent: 351, tier: 3 }, // Mage Soldier, Tier 2 -> 3
   { id: "2026-12-25:349:t1", opponent: 349, tier: 1 }, // Knights of Jackal, Tier 2 -> 1
   { id: "2026-12-25:365:t1", opponent: 365, tier: 1 }, // Sebek, Tier 2 -> 1
+  { id: "2026-12-28:417:t2", opponent: 417, tier: 2 }, // Warashibe, Tier 1 -> 2
+  { id: "2026-12-28:405:t3", opponent: 405, tier: 3 }, // Kurijada, Tier 2 -> 3
 ];
 
 export const skipped = [

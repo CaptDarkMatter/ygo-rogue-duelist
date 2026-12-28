@@ -3352,10 +3352,10 @@
     {
       "character": 405,
       "name": "Kurijada",
-      "tier": 2,
+      "tier": 3,
       "deck": "opponent-405-tier-2",
       "tier_decks": {
-        "2": "opponent-405-tier-2"
+        "3": "opponent-405-tier-2"
       },
       "sprite": "opponents/kurijada.png",
       "background": "character-backgrounds/137.jpg",
@@ -3628,10 +3628,10 @@
     {
       "character": 417,
       "name": "Warashibe",
-      "tier": 1,
+      "tier": 2,
       "deck": "opponent-417-tier-1",
       "tier_decks": {
-        "1": "opponent-417-tier-1"
+        "2": "opponent-417-tier-1"
       },
       "sprite": "opponents/warashibe.png",
       "background": "character-backgrounds/149.jpg",
