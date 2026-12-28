@@ -8015,5 +8015,10 @@
  "Added {0} from the Deck": "Desteden {0} eklendi",
  "a monster": "bir canavar",
  "a face-down monster": "yüzü kapalı bir canavar",
- "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "Bu cihaz başka cihazlara bağlıysa (Cihazları bağla), bağlantısı da kaldırılır. Diğer cihazlar ilerlemelerini korur."
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "Bu cihaz başka cihazlara bağlıysa (Cihazları bağla), bağlantısı da kaldırılır. Diğer cihazlar ilerlemelerini korur.",
+ "Extra Deck may contain 0–15 cards.": "Ekstra Deste 0–15 kart içerebilir.",
+ "Fusion Monsters belong in the Extra Deck.": "Füzyon Canavarları Ekstra Desteye aittir.",
+ "Only Fusion Monsters belong in the Extra Deck.": "Ekstra Destede yalnızca Füzyon Canavarları bulunabilir.",
+ "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "40–60 kartlık bir Ana Deste, 0–15 kartlık bir Yan Deste ve 0–15 kartlık bir Ekstra Deste kur. İkisi de boş bırakılabilir. Nisan 2004 TCG kısıtlamalarına uyarak sahip olduğun kartları kullan. Bu oyunda bulunan tüm kartlar kullanılabilir.",
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "Kazanan, rakibin başlangıç Ana, Yan ve Ekstra Destelerinden beş kart seçer ve bir rütbe yükselir: Bronz → Gümüş → Altın → Efsane → Tanrı. Tanrı en yüksek rütbedir. Düellocu Geçmişi maçlarınızı ve ödüllerinizi kaydeder."
 }

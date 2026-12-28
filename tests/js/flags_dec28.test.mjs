@@ -29,6 +29,7 @@ const DECK = 40;
 const LP = 8000;
 const RUNS = {
   twice: { artifacts: ["cursed_youre_getting_triggered"] },
+  morph: { artifacts: ["rapid_morph"] },
   greed: { artifacts: ["cursed_pot_of_biblical_greed"] },
   greeds: {
     artifacts: ["cursed_pot_of_biblical_greed", "cursed_pot_of_biblical_greed"],
@@ -58,7 +59,10 @@ const fill = (code) => Array.from({ length: DECK }, () => code);
 const at = (loc) => duel.query(0, loc).map((c) => c?.code || 0);
 
 // `setup` runs at the start of the first Draw Phase; `plan(m)` answers player 0's prompts it wants to.
-function play(key, { deck = fill(KURIBOH), setup = "", turns = 2, plan }) {
+function play(
+  key,
+  { deck = fill(KURIBOH), extra = [], setup = "", turns = 2, plan },
+) {
   const hook = `local s=Effect.GlobalEffect() s:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) s:SetCode(EVENT_PHASE_START|PHASE_DRAW) s:SetOperation(function(e) e:Reset() ${setup} end) Duel.RegisterEffect(s,0)`;
   duel.start(
     deck,
@@ -67,7 +71,7 @@ function play(key, { deck = fill(KURIBOH), setup = "", turns = 2, plan }) {
     LP,
     5,
     5,
-    [],
+    extra,
     [],
     `${hook}\n${scripts[key]}`,
   );
@@ -107,6 +111,56 @@ describe("Dec 28 fixes in the core", () => {
     });
     expect(used).toBe(true);
     expect(at(L.SZONE)).toContain(card);
+  });
+
+  it("Rapid Morph takes a randomized Fusion Monster with generic materials (RegalSeraph)", () => {
+    const FUSION = 191999302;
+    const TYPE_EFFECT_FUSION = 0x61;
+    duel.cards.set(FUSION, {
+      id: FUSION,
+      name: "Dealt",
+      desc: "",
+      type: "Fusion Monster",
+    });
+    duel.data = {
+      ...duel.data,
+      [FUSION]: {
+        ...duel.data[KURIBOH],
+        code: FUSION,
+        type: TYPE_EFFECT_FUSION,
+        level: 4,
+      },
+    };
+    duel.scripts["randomizer.lua"] = fs
+      .readFileSync(
+        path.join(ROOT, "assets/data/randomizer/randomizer.lua"),
+        "utf8",
+      )
+      .replace(/^\uFEFF/, "");
+    duel.scripts[`c${FUSION}.lua`] =
+      `if not Randomizer then Duel.LoadScript("randomizer.lua") end
+local s,id=GetID()
+s.rand={slot="fusion",frame="fusion",mats={{k="low"},{k="high"}},acts={},conds={},costs={},limits={},others={},effects={}}
+function s.initial_effect(c) Randomizer.Build(c,s,id) end`;
+    let tried = false;
+    play("morph", {
+      extra: [FUSION],
+      setup: `Duel.MoveToField(Duel.CreateToken(0,${KURIBOH}),0,0,LOCATION_MZONE,POS_FACEUP_ATTACK,true)`,
+      turns: 1,
+      plan: (m) => {
+        const index =
+          m.special_summons?.findIndex((c) => c.code === FUSION) ?? -1;
+        if (m.type !== M.SELECT_IDLECMD || index < 0 || tried) return null;
+        tried = true;
+        return {
+          type: R.SELECT_IDLECMD,
+          action: I.SELECT_SPECIAL_SUMMON,
+          index,
+        };
+      },
+    });
+    expect(tried).toBe(true);
+    expect(at(L.MZONE)).toContain(FUSION);
   });
 
   it("two copies of Biblical Greed do not draw for each other (flags a406d9e6, c8ff23fc)", () => {

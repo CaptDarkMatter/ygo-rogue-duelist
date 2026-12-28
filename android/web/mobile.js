@@ -23072,7 +23072,7 @@ function showDefeatedCollector(index) {
       [
         ["main", "Main Deck"],
         ["side", "Side Deck"],
-        ["extra", "Fusion Deck"],
+        ["extra", "Extra Deck"],
       ]
         .map(([key, label]) => {
           const ids = duelist.defeatedDeck[key] || [];
@@ -24109,6 +24109,8 @@ installMouseDetails(
   app,
   (el) => {
     if (modal.open || !content) return null;
+    // The opponent screen's packs have their own card (route-relic-hover.js); both showed at once (Eriko, Dec 27).
+    if (el.closest(".encounter-pack")) return null;
 
     let id = Number(el.dataset.preview || el.dataset.id),
       run = tagUI?.view?.run || state.run;

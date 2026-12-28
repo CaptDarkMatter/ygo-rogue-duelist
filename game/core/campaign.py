@@ -27,6 +27,7 @@ BY_NAME = {}
 TYPE_MONSTER = 0x1
 # Types that keep a monster out of a starting deck: TYPE_FUSION 0x40, TYPE_RITUAL 0x80 and TYPE_SPSUMMON 0x2000000
 # (monsters that need a Special Summon).
+TYPE_FUSION = 0x40
 NOT_STARTER_TYPES = 0x40 | 0x80 | 0x2000000
 MAX_COPIES = 3  # the usual copy limit of one card name
 # Largest Main and Extra Deck of a fixed player deck (legal_fixed_cards).
@@ -212,13 +213,31 @@ def auto_score(run: Run, i):
     return card["atk"] - TRIBUTE_COST * tributes + bonus
 
 
+def needs_fusion_monster(cid: int) -> bool:
+    """A Spell or Trap that is only good with a Fusion Monster: Polymerization, Fusion Sage, Metamorphosis..."""
+    card = BY_ID[cid]
+    if card["data"]["type"] & TYPE_MONSTER:
+        return False
+    text = f"{card['name']} {card.get('desc', '')}"
+    return any(words in text for words in ("Polymerization", "Fusion Monster"))
+
+
 def auto_order(run: Run, chosen, options):
     """The pool indices `options`, best first for a deck that already holds `chosen`: the strongest starters until the
     deck has its share of them, then everything by auto_score (Discord, Dec 25: a 400 ATK monster went in before any
-    Spell or Trap)."""
+    Spell or Trap). Fusion Spells come last while the deck has no Fusion Monster (Discord, Dec 28).
+    """
     from approved_relics import minimum
 
-    ranked = sorted(options, key=lambda i: auto_score(run, i), reverse=True)
+    fusions = any(BY_ID[run["pool"][i]]["data"]["type"] & TYPE_FUSION for i in chosen)
+    ranked = sorted(
+        options,
+        key=lambda i: (
+            fusions or not needs_fusion_monster(run["pool"][i]),
+            auto_score(run, i),
+        ),
+        reverse=True,
+    )
     starters = [i for i in ranked if normal_starter(run["pool"][i])]
     held = sum(normal_starter(run["pool"][i]) for i in chosen)
     first = starters[: max(0, round(minimum(run) * STARTER_SHARE) - held)]

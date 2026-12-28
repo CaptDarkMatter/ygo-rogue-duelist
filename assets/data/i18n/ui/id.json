@@ -8021,5 +8021,10 @@
  "Added {0} from the Deck": "Menambahkan {0} dari Deck",
  "a monster": "sebuah monster",
  "a face-down monster": "sebuah monster tertutup",
- "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "Jika perangkat ini terhubung ke perangkat lain (Hubungkan perangkat), hubungannya juga diputus. Perangkat lain tetap menyimpan progresnya."
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "Jika perangkat ini terhubung ke perangkat lain (Hubungkan perangkat), hubungannya juga diputus. Perangkat lain tetap menyimpan progresnya.",
+ "Extra Deck may contain 0–15 cards.": "Extra Deck boleh berisi 0–15 kartu.",
+ "Fusion Monsters belong in the Extra Deck.": "Monster Fusion ditempatkan di Extra Deck.",
+ "Only Fusion Monsters belong in the Extra Deck.": "Hanya Monster Fusion yang boleh ada di Extra Deck.",
+ "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "Susun Main Deck 40–60 kartu, Side Deck 0–15 kartu, dan Extra Deck 0–15 kartu. Keduanya boleh kosong. Gunakan kartu yang kamu miliki, mengikuti batasan TCG April 2004. Semua kartu yang tersedia di game ini boleh digunakan.",
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "Pemenang memilih lima kartu dari Main, Side, dan Extra Deck awal lawan dan naik satu peringkat: Perunggu → Perak → Emas → Legenda → Dewa. Dewa adalah peringkat tertinggi. Riwayat Duelist mencatat pertandingan dan hadiahmu."
 }

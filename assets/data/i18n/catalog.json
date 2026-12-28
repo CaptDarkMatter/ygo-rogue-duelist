@@ -46138,9 +46138,9 @@
   "en": "Activate: Tainted Goddess Blessing",
   "kind": "exact",
   "ctx": "relic button (data/randomizer/prompt-strings.json)"
-  },
-  {
-   "group": "ui",
+ },
+ {
+  "group": "ui",
   "en": "You attack {0} with {1}.",
   "kind": "pattern",
   "ctx": "duel.js"
@@ -46192,5 +46192,35 @@
   "en": "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.",
   "kind": "exact",
   "ctx": "mobile.js"
+ },
+ {
+  "group": "ui",
+  "en": "Extra Deck may contain 0–15 cards.",
+  "kind": "exact",
+  "ctx": "review of Dec 28 (Draft, duel and Settings)"
+ },
+ {
+  "group": "ui",
+  "en": "Fusion Monsters belong in the Extra Deck.",
+  "kind": "exact",
+  "ctx": "review of Dec 28 (Draft, duel and Settings)"
+ },
+ {
+  "group": "ui",
+  "en": "Only Fusion Monsters belong in the Extra Deck.",
+  "kind": "exact",
+  "ctx": "review of Dec 28 (Draft, duel and Settings)"
+ },
+ {
+  "group": "ui",
+  "en": "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.",
+  "kind": "exact",
+  "ctx": "review of Dec 28 (Draft, duel and Settings)"
+ },
+ {
+  "group": "ui",
+  "en": "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.",
+  "kind": "exact",
+  "ctx": "review of Dec 28 (Draft, duel and Settings)"
  }
 ]

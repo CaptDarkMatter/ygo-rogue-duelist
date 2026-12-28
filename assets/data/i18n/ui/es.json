@@ -8064,5 +8064,10 @@
  "Added {0} from the Deck": "Añadió {0} desde el Deck",
  "a monster": "un monstruo",
  "a face-down monster": "un monstruo boca abajo",
- "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "Si este dispositivo está vinculado a otros (Vincular dispositivos), también se desvincula. Los otros dispositivos conservan su progreso."
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "Si este dispositivo está vinculado a otros (Vincular dispositivos), también se desvincula. Los otros dispositivos conservan su progreso.",
+ "Extra Deck may contain 0–15 cards.": "El Deck Extra puede contener 0–15 cartas.",
+ "Fusion Monsters belong in the Extra Deck.": "Los Monstruos de Fusión van en el Deck Extra.",
+ "Only Fusion Monsters belong in the Extra Deck.": "Solo los Monstruos de Fusión van en el Deck Extra.",
+ "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "Construye un Deck Principal de 40–60 cartas, un Side Deck de 0–15 cartas y un Deck Extra de 0–15 cartas. Ambos pueden estar vacíos. Usa cartas que tengas, siguiendo las restricciones del TCG de abril de 2004. Se pueden usar todas las cartas disponibles en este juego.",
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "El ganador elige cinco cartas de los Decks Principal, Side y Extra iniciales del adversario y sube un rango: Bronce → Plata → Oro → Leyenda → Dios. Dios es el rango más alto. El Historial del duelista registra tus enfrentamientos y premios."
 }

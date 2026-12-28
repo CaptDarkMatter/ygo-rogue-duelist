@@ -3453,9 +3453,13 @@ COSTS["send_self_hand_cost"] = dict(
     text="send this card from your hand to the GY as cost",
     real_only=True,
 )
+# Effects used by discarding this card (Kuriboh, Charm of Shabti): dealt without the discard, the card said nothing of it
+# (Cootaloo on Discord, 2026-12-28).
+DISCARDED = ("discard_self_hand",)
 ACTS["negate_discard_effect"] = dict(
     fits={"m_main"},
     hand=True,
+    needs=DISCARDED,
     text="negate that effect activation, and if you do, destroy that card",
     real_only=True,
 )
@@ -3514,12 +3518,14 @@ ACTS["no_battle_damage_turn"] = dict(
 ACTS["no_battle_damage_this_battle"] = dict(
     fits={"m_main"},
     hand=True,
+    needs=DISCARDED,
     text="You take no Battle Damage from that battle",
     real_only=True,
 )
 ACTS["indestructible_battle_selector_turn"] = dict(
     fits={"m_main"},
     hand=True,
+    needs=DISCARDED,
     text="your {filter} monsters cannot be destroyed by battle this turn",
     real_only=True,
 )
@@ -7157,6 +7163,7 @@ ACTS["emissary_search_each_player"] = dict(
 ACTS["archfiend_general_search"] = dict(
     fits={"m_main"},
     hand=True,
+    needs=DISCARDED,
     text='add 1 "Pandemonium" from your Deck to your hand',
     real_only=True,
 )
@@ -7691,6 +7698,7 @@ ACTS["electric_virus_control"] = dict(
     fits={"m_main"},
     target=True,
     hand=True,
+    needs=DISCARDED,
     text="target 1 face-up Machine or Dragon monster your opponent controls; take control of it until the End Phase",
     real_only=True,
 )
@@ -17635,9 +17643,11 @@ def _deal_effect(
         elif n["ev"]:
             ev = grab(f"{kind}|conds|event", free)
         w_conds = [q for c, q in with_ if c == "conds"]
-        w_costs = [q for c, q in with_ if c == "costs"] + [
-            dict(q) for a in acts for q in a.get("_cost", [])
-        ]
+        w_costs = [dict(q) for a in acts for q in a.get("_cost", [])]
+        own_costs = {q["k"] for q in w_costs}
+        w_costs = [
+            q for c, q in with_ if c == "costs" and q["k"] not in own_costs
+        ] + w_costs
         if ev and any(CONDS[q["k"]]["kind"] == "event" for q in w_conds):
             ev = None
         states = [

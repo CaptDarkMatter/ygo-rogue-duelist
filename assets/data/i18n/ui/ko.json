@@ -8096,5 +8096,10 @@
  "Added {0} from the Deck": "덱에서 {0}을(를) 패에 넣었다",
  "a monster": "몬스터",
  "a face-down monster": "뒷면 표시 몬스터",
- "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "이 기기가 다른 기기와 연결되어 있다면(기기 연결) 연결도 해제됩니다. 다른 기기는 진행 상황을 유지합니다."
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "이 기기가 다른 기기와 연결되어 있다면(기기 연결) 연결도 해제됩니다. 다른 기기는 진행 상황을 유지합니다.",
+ "Extra Deck may contain 0–15 cards.": "엑스트라 덱은 0–15장으로 구성할 수 있습니다.",
+ "Fusion Monsters belong in the Extra Deck.": "융합 몬스터는 엑스트라 덱에 넣습니다.",
+ "Only Fusion Monsters belong in the Extra Deck.": "엑스트라 덱에는 융합 몬스터만 넣을 수 있습니다.",
+ "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "메인 덱 40–60장, 사이드 덱 0–15장, 엑스트라 덱 0–15장으로 덱을 만드세요. 사이드 덱과 엑스트라 덱은 비워 둘 수 있습니다. 보유한 카드를 2004년 4월 TCG 제한에 따라 사용하세요. 이 게임의 모든 카드를 사용할 수 있습니다.",
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "승자는 상대의 시작 메인 덱, 사이드 덱, 엑스트라 덱에서 카드 5장을 고르고 등급이 하나 오릅니다: 브론즈 → 실버 → 골드 → 레전드 → 갓. 갓이 최고 등급입니다. 듀얼리스트 기록에 매치와 상품이 기록됩니다."
 }

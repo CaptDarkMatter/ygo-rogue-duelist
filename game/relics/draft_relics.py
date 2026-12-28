@@ -88,8 +88,9 @@ def shadow(key: str) -> bool:
     return key in ar.CURSED_IDS or key.startswith("cursed_")
 
 
-def eligible():
+def eligible(online=True):
     """Every relic that changes a duel: no shop/coin relics, removed relics or relics that ask for a campaign choice.
+    `online` False is for Free Duels against the CPU (sandbox.py), which also offer the relics kept out of online matches.
     Shadow relics were included from 2026-11-13 and are left out since 2026-12-23 (shadow); fused relics are not
     offered (user, 2026-11-15: they made matches unfair too fast)."""
     import re
@@ -104,8 +105,7 @@ def eligible():
             or key in ar.CHOICE_RELICS
             or key in relic_fusions.KEYS
             or key in NOT_IN_DUEL
-            or key in PVP_BANNED
-            or shadow(key)
+            or (online and (key in PVP_BANNED or shadow(key)))
             or info.get("tag") == "economy"
         ):
             continue

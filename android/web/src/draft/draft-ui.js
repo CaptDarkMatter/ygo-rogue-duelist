@@ -19,6 +19,7 @@ import {
   roomSize,
   teamOf,
   teamSeats,
+  teamRelics,
   duelOrder,
   draftClockTurns,
   autoDraftDeck,
@@ -549,14 +550,6 @@ export class DraftUI extends CollectorUI {
       ? teamSeats(room, this.myTeam(room)).find((seat) => seat !== this.seat)
       : null;
   }
-  // Relics drafted by every member of a team, without duplicates.
-  teamRelics(room, team) {
-    return [
-      ...new Set(
-        teamSeats(room, team).flatMap((seat) => room.relics?.[seat] || []),
-      ),
-    ];
-  }
   // The host's partner choice in a 2v2 lobby: one button per other seat, the current partner pressed.
   // 2v2 lobby (user, 2026-11-26): four slots, the first two always Team A and the last two Team B. Until the draft starts
   // the host drags a player from one slot to another (or taps one slot, then another); whoever is there, or the open
@@ -835,15 +828,13 @@ export class DraftUI extends CollectorUI {
   }
   // Relic scripts for the duel (draft_relics.duel_setup), built the same way on both clients from the room. clock: Ominous
   // Clock's turns from the room's earlier duels (collector-rules.js draftClockTurns, Discord Dec 10).
-  // A 2v2 team plays both partners' relics together (once each, as in Tag), with both decks as its cards.
+  // A 2v2 team plays both partners' relics together (every copy), with both decks as its cards.
   async duelSetup(room) {
     if (!room.loop || !room.relics?.some((relics) => relics.length)) return {};
     if (room.size === 4) {
       const order = duelOrder(room);
       return await this.python("draft-duel-setup", {
-        relics: order.map((seats) =>
-          this.teamRelics(room, teamOf(room, seats[0])),
-        ),
+        relics: order.map((seats) => teamRelics(room, teamOf(room, seats[0]))),
         characters: order.map((seats) => room.players[seats[0]].character),
         decks: order.map((seats) => ({
           main: seats.flatMap((i) => room.decks[i].main || []),
@@ -866,7 +857,7 @@ export class DraftUI extends CollectorUI {
   duelRelics(room) {
     return room.loop
       ? room.size === 4
-        ? this.teamRelics(room, this.myTeam(room))
+        ? teamRelics(room, this.myTeam(room))
         : [...(room.relics?.[this.seat] || [])]
       : [];
   }
@@ -874,7 +865,7 @@ export class DraftUI extends CollectorUI {
   opponentRelics(room) {
     return room.loop
       ? room.size === 4
-        ? this.teamRelics(room, 1 - this.myTeam(room))
+        ? teamRelics(room, 1 - this.myTeam(room))
         : [...(room.relics?.[1 - this.seat] || [])]
       : [];
   }
@@ -1696,7 +1687,7 @@ export class DraftUI extends CollectorUI {
       )
         throw Error(`Maximum three copies of ${card.name}.`);
       if (fusion && ids.filter((other) => isExtraDeckCard(other)).length >= 15)
-        throw Error("Fusion Deck may contain 0–15 cards.");
+        throw Error("Extra Deck may contain 0–15 cards.");
       if (
         !fusion &&
         ids.filter((other) => !isExtraDeckCard(other)).length >= 60

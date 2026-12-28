@@ -8030,5 +8030,10 @@
  "a monster": "وحش",
  "a face-down monster": "وحش مقلوب",
  "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "إذا كان هذا الجهاز مرتبطًا بأجهزة أخرى (ربط الأجهزة)، فسيُلغى ربطه أيضًا. تحتفظ الأجهزة الأخرى بتقدّمها.",
- "FLIP: Target 1 monster your opponent controls; destroy that target.\nWhen this card is sent from the hand to the Graveyard: Target 1 Flip monster in your Graveyard, except this card; return that target to the hand.": "قلب: استهدف وحشًا 1 يتحكم به خصمك؛ دمّر ذلك الهدف.\nعند إرسال هذه البطاقة من اليد إلى المقبرة: استهدف وحش قلب 1 في مقبرتك، باستثناء هذه البطاقة؛ أعد ذلك الهدف إلى اليد."
+ "FLIP: Target 1 monster your opponent controls; destroy that target.\nWhen this card is sent from the hand to the Graveyard: Target 1 Flip monster in your Graveyard, except this card; return that target to the hand.": "قلب: استهدف وحشًا 1 يتحكم به خصمك؛ دمّر ذلك الهدف.\nعند إرسال هذه البطاقة من اليد إلى المقبرة: استهدف وحش قلب 1 في مقبرتك، باستثناء هذه البطاقة؛ أعد ذلك الهدف إلى اليد.",
+ "Extra Deck may contain 0–15 cards.": "يمكن أن تحتوي المجموعة الإضافية على 0–15 بطاقة.",
+ "Fusion Monsters belong in the Extra Deck.": "مكان وحوش الدمج في المجموعة الإضافية.",
+ "Only Fusion Monsters belong in the Extra Deck.": "المجموعة الإضافية لوحوش الدمج فقط.",
+ "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "ابنِ مجموعة رئيسية من 40–60 بطاقة، ومجموعة جانبية من 0–15 بطاقة، ومجموعة إضافية من 0–15 بطاقة. يمكن أن تكون الأخيرتان فارغتين. استخدم بطاقات تملكها، وفق قيود TCG لشهر أبريل 2004. يمكن استخدام كل البطاقات المتاحة في هذه اللعبة.",
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "يختار الفائز خمس بطاقات من مجموعات الخصم الأولى الرئيسية والجانبية والمجموعة الإضافية، ويتقدم رتبة واحدة: برونزي ← فضي ← ذهبي ← أسطورة ← إله. الإله هو أعلى رتبة. يسجل سجل المبارز مبارياتك وجوائزك."
 }

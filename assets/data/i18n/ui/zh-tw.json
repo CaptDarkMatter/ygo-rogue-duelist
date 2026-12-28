@@ -8116,5 +8116,10 @@
  "Added {0} from the Deck": "從牌組將{0}加入手牌",
  "a monster": "一隻怪獸",
  "a face-down monster": "一隻裡側表示怪獸",
- "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "如果此裝置已與其他裝置連接（連接裝置），連接也會解除。其他裝置會保留各自的進度。"
+ "If this device is linked to others (Link devices), it is unlinked too. The other devices keep their progress.": "如果此裝置已與其他裝置連接（連接裝置），連接也會解除。其他裝置會保留各自的進度。",
+ "Extra Deck may contain 0–15 cards.": "額外牌組可以有0–15張卡。",
+ "Fusion Monsters belong in the Extra Deck.": "融合怪獸應放在額外牌組中。",
+ "Only Fusion Monsters belong in the Extra Deck.": "額外牌組中只能放融合怪獸。",
+ "Build a Main Deck of 40–60 cards, a Side Deck of 0–15 cards, and an Extra Deck of 0–15 cards. Both can be empty. Use cards you own, following the April 2004 TCG restrictions. All cards available in this game may be used.": "組建40–60張的主牌組、0–15張的副牌組和0–15張的額外牌組。後兩者可以為空。使用你擁有的卡，並遵循2004年4月的TCG禁限卡表。可以使用本遊戲中的所有卡。",
+ "The winner chooses five cards from the opponent’s starting Main, Side and Extra Decks and advances one rank: Bronze → Silver → Gold → Legend → God. God is the highest rank. Duelist History records your matches and prizes.": "勝者從對方的初始主牌組、副牌組和額外牌組中選擇五張卡，並晉升一個段位：銅 → 銀 → 金 → 傳說 → 神。神是最高段位。“決鬥者歷史”會記錄你的比賽和獎品。"
 }
