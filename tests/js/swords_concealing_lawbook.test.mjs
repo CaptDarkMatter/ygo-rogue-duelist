@@ -27,8 +27,8 @@ const POS_FACEDOWN = 10; // a Set Spell/Trap
 const LAST_TURN = 9;
 const STEP_LIMIT = 2000;
 
-// The turn on which player 0's Swords left the field, or null if they were still there after LAST_TURN.
-async function swordsLeaveTurn(withLawbook) {
+// The turn on which the last of player 0's Swords left the field, or null if they were still there after LAST_TURN.
+async function swordsLeaveTurn({ withLawbook = false, copies = 1 } = {}) {
   const scripts = json("android/web/public/scripts.json");
   scripts[SWORDS_SCRIPT] = fs.readFileSync(
     path.join(ROOT, "card-scripts/official", SWORDS_SCRIPT),
@@ -41,6 +41,7 @@ async function swordsLeaveTurn(withLawbook) {
   const core = duel.core,
     startDuel = core.startDuel;
   const toPlay = withLawbook ? [SWORDS, LAWBOOK] : [SWORDS];
+  let copiesPlayed = 0;
   // Swords in the hand; Solomon's Lawbook (a Normal Trap) already Set, so both can be activated on turn 1.
   core.startDuel = function (h) {
     core.startDuel = startDuel;
@@ -55,7 +56,8 @@ async function swordsLeaveTurn(withLawbook) {
         sequence: 0,
         position,
       });
-    place(SWORDS, L.HAND, POS_FACEUP_ATTACK);
+    for (let copy = 0; copy < copies; copy++)
+      place(SWORDS, L.HAND, POS_FACEUP_ATTACK);
     if (withLawbook) place(LAWBOOK, L.SZONE, POS_FACEDOWN);
     return startDuel.call(this, h);
   };
@@ -65,7 +67,8 @@ async function swordsLeaveTurn(withLawbook) {
   const swordsOnField = () =>
     duel.query(0, L.SZONE).some((c) => c?.code === SWORDS);
   for (let i = 0; i < STEP_LIMIT && !state.finished; i++) {
-    if (swordsPlayed && !swordsOnField()) return duel.turn;
+    if (swordsPlayed && copiesPlayed === copies && !swordsOnField())
+      return duel.turn;
     if (duel.turn > LAST_TURN) return null;
     const m = duel.pending;
     if (!m) break;
@@ -74,6 +77,7 @@ async function swordsLeaveTurn(withLawbook) {
       const next = toPlay.find((code) =>
         m.activates?.some((a) => a.code === code),
       );
+      if (next === SWORDS && m.player === 0 && duel.turn === 1) copiesPlayed++;
       const index = m.activates?.findIndex((a) => a.code === next);
       r =
         m.player === 0 && duel.turn === 1 && next
@@ -89,9 +93,12 @@ async function swordsLeaveTurn(withLawbook) {
 
 describe("item 14: Swords of Concealing Light leave on the 2nd Standby Phase that happens", () => {
   it("leave on turn 5 without Solomon's Lawbook", async () => {
-    expect(await swordsLeaveTurn(false)).toBe(5);
+    expect(await swordsLeaveTurn()).toBe(5);
+  }, 120_000);
+  it("two copies played on one turn both leave on turn 5 (R.Pfunden on Discord, Dec 28)", async () => {
+    expect(await swordsLeaveTurn({ copies: 2 })).toBe(5);
   }, 120_000);
   it("leave on turn 7 when Solomon's Lawbook skips the turn-3 Standby Phase", async () => {
-    expect(await swordsLeaveTurn(true)).toBe(7);
+    expect(await swordsLeaveTurn({ withLawbook: true })).toBe(7);
   }, 120_000);
 });

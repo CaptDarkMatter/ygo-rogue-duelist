@@ -2067,6 +2067,10 @@ class TagCampaign:
                 }
             )
 
+        # One coin toss for the team: the duel below is built from seat 0's run, and each screen counts its turns from its own
+        # run, so a partner with another toss saw a turn number one off (CaptDarkMatter on Discord, 2026-12-28).
+        self.players[1]["first_player"] = self.players[0]["first_player"]
+
         from collections import Counter
 
         # Both seats carry the same persistent curses (LVL 6); each seat adds its own boss's curses. Two bosses with the same
