@@ -63,6 +63,22 @@ const SIXTH_SENSE_HAND = 3;
 const MILL_RACE_EARLY = 20;
 // Archfiend's Oath pays 500 LP a turn: only above this many LP.
 const OATH_LP_FLOOR = 3000;
+// Change of Heart / Brain Control used to kill their Reaper (item 33), on the temporaryControlValue scale: a real steal is
+// 10000 + its ATK, an opened lethal 20000+. Brain Control's 800 LP are paid only above this many LP.
+const REAPER_NIGHTMARE_KILL = 14000;
+const SPIRIT_REAPER_KILL = 5000;
+const BRAIN_CONTROL_LP_FLOOR = 1800;
+// The Agent of Judgment - Saturn is thrown in Main Phase 2 for a burn of at least its own ATK (item 34).
+const SATURN_BURN_WORTH = 2400;
+// Pyramid Energy's options (low bits of the option code): 0 = +200 ATK, 1 = +500 DEF to our face-up monsters.
+const PYRAMID_ATK_OPTION = 0n;
+const PYRAMID_DEF_OPTION = 1n;
+// The line older randomized cards carry for a Quick Effect Special Summon from the hand (item 37, review-dec21-z).
+const OPP_TURN_HAND_SUMMON =
+  /If it is your opponent's turn, you can Special Summon this card from your hand/i;
+const MONSTER_ZONES = 5;
+// Tribute worth of our own Lava Golem (it burns us 1000 each Standby Phase): cheaper than any real monster.
+const LAVA_GOLEM_TRIBUTE_WORTH = 200;
 // The three monsters Gate Guardian is Special Summoned by Tributing.
 const GATE_GUARDIAN_PIECES = ["Sanga of the Thunder", "Kazejin", "Suijin"];
 // Card types a "declare a card type" prompt offers (the options of Vampire Lord and Vampire Lady).
@@ -1071,7 +1087,8 @@ export function smartContext(e, p, L, prompt = null) {
     [...own, ...hand].some((x) => name(x) === "Blowback Dragon") &&
     q(p, L.EXTRA).some((x) => name(x) === "Gatling Dragon");
   // Lava Golem deck review, 2026-11-30: a Lava Golem on our field burns us 1000 in each of our Standby Phases: cheap
-  // Tribute fodder, and the first to go once our LP are low.
+  // Tribute fodder, and the first to go once our LP are low. Pending input 2026-12-27 item 37 (flag 8540c648): head-to-head,
+  // always cheap won over cheap only at 3000 LP or less (145-143 against 144-144), so it is cheap at any LP.
   // Dandylion deck review (Xaddgx, 2026-12-08): our Dandylion sent from the field leaves two Fluff Tokens (it needs 2 free
   // zones), so it is the cheapest Tribute or cost there is, cheaper than a Token.
   // cpu-decks forum review Dec 24 (g7, Continuous Bomber): our armed Immortal of Thunder costs 5000 LP when it goes to the GY,
@@ -1116,9 +1133,7 @@ export function smartContext(e, p, L, prompt = null) {
           effectsEnabled(p) &&
           name(c) === "Lava Golem" &&
           !c.is_disabled
-        ? e.lp[p] <= 3000
-          ? 200
-          : 1500
+        ? LAVA_GOLEM_TRIBUTE_WORTH
         : hexKept(c)
           ? 2600
           : c.location === L.MZONE &&
@@ -1852,6 +1867,21 @@ export function smartContext(e, p, L, prompt = null) {
       const index = options.findIndex(
         (x) => (BigInt(x) & 0xfffffn) === (simochiUp() ? 1n : 0n),
       );
+      if (index >= 0) return index;
+    }
+    // Pending input 2026-12-27 item 34: Pyramid Energy had no chooser and always took +200 ATK. +500 DEF when it answers an
+    // attack on our Defense Position monster; ATK otherwise (our attacks, or a battle in Attack Position).
+    if (
+      effectName === "Pyramid Energy" &&
+      e.cpuReviewRules?.pyramidPick?.[p] !== false
+    ) {
+      const target =
+          e.player !== p && e.attackTarget
+            ? own.find((x) => same(x, e.attackTarget))
+            : null,
+        defending = !!target && !(target.position & POS_FACEUP_ATTACK);
+      const wanted = defending ? PYRAMID_DEF_OPTION : PYRAMID_ATK_OPTION,
+        index = options.findIndex((x) => (BigInt(x) & 0xfffffn) === wanted);
       if (index >= 0) return index;
     }
     // cpu-decks forum review Dec 24 (g4, Imori): Fuh-Rin-Ka-Zan offers only its legal modes, as option numbers 0-3.
@@ -3310,6 +3340,31 @@ export function smartContext(e, p, L, prompt = null) {
         removalAffects(c, x, n, { destroy: false, targeting: true }),
     );
   }
+  // Pending input 2026-12-27 item 33: Change of Heart and Brain Control also kill their Reaper. It is destroyed as the
+  // Spell resolves (its own text), so the steal is removal, not an attacker or a Tribute. Only in our Main Phase, and
+  // ranked under a real steal (temporaryControlValue): Reaper on the Nightmare hits directly past any wall, so it ranks
+  // above an ordinary attack steal; Spirit Reaper only beats doing nothing. A/B switch: cpuReviewRules.reaperSteal[seat].
+  function reaperStealValue(c, spellName) {
+    if (
+      e.cpuReviewRules?.reaperSteal?.[p] === false ||
+      e.player !== p ||
+      ![PHASE_MAIN1, PHASE_MAIN2].includes(e.phase) ||
+      !effectsEnabled(1 - p) ||
+      !face(c) ||
+      c.is_disabled ||
+      (c.controller ?? 1 - p) === p ||
+      reservedForRemoval(c) ||
+      !removalAffects({ code: 0, controller: p }, c, spellName, {
+        destroy: false,
+        targeting: true,
+      })
+    )
+      return -1;
+    if (spellName === "Brain Control" && e.lp[p] <= BRAIN_CONTROL_LP_FLOOR)
+      return -1;
+    if (name(c) === "Reaper on the Nightmare") return REAPER_NIGHTMARE_KILL;
+    return name(c) === "Spirit Reaper" ? SPIRIT_REAPER_KILL : -1;
+  }
   // Level used for Tribute counts; with A Legendary Ocean a WATER monster still off the field is planned one Level lower when `future`.
   function effectiveLevel(c, future = false) {
     return Math.max(
@@ -3524,6 +3579,30 @@ export function smartContext(e, p, L, prompt = null) {
       x.owner !== p &&
       !e.summonedHere?.(x)
     );
+  }
+  // Item 34 (pending input 2026-12-27): the borrowed monster Catapult Turtle throws, or null. Its ATK burns them for half,
+  // and it is gone from their side for good. In Main Phase 2, or in Main Phase 1 once it cannot attack any more.
+  // A/B switch: cpuReviewRules.catapultFling[seat].
+  function catapultFling(turtle) {
+    if (
+      e.cpuReviewRules?.catapultFling?.[p] === false ||
+      e.player !== p ||
+      ![PHASE_MAIN1, PHASE_MAIN2].includes(e.phase)
+    )
+      return null;
+    const thrown = own.filter(
+      (x) =>
+        !same(x, turtle) &&
+        borrowedMonster(x) &&
+        atk(x) > 0 &&
+        (e.phase === PHASE_MAIN2 ||
+          x.attack_count > 0 ||
+          openingTurn ||
+          battleLocked),
+    );
+    return thrown.length
+      ? thrown.reduce((best, x) => (atk(x) > atk(best) ? x : best))
+      : null;
   }
   // Heart of Clear Water (user's CPU notes, Dec 21): our own face-up monster under 1300 ATK, not Exiled Force, not borrowed.
   function heartOfClearWaterHolder(x) {
@@ -12470,7 +12549,11 @@ export function smartContext(e, p, L, prompt = null) {
       return -1;
     // Change of Heart / Brain Control: only when some monster of theirs is worth taking (temporaryControlValue).
     if (["Change of Heart", "Brain Control"].includes(cardName))
-      return enemy.some((x) => temporaryControlValue(x, cardName) >= 0) &&
+      return enemy.some(
+        (x) =>
+          temporaryControlValue(x, cardName) >= 0 ||
+          reaperStealValue(x, cardName) >= 0,
+      ) &&
         !(
           cardName === "Change of Heart" &&
           heartHold(
@@ -17422,12 +17505,56 @@ export function smartContext(e, p, L, prompt = null) {
         )
         ? 85
         : -1;
-    // Catapult Turtle Tributes a monster for half its ATK as damage: only as the finishing blow.
+    // Catapult Turtle Tributes a monster for half its ATK as damage: as the finishing blow, or (pending input 2026-12-27
+    // item 34: it refused 69 of 70 offers in the Star Boy forum deck) to throw a monster we only borrowed (Change of Heart,
+    // Snatch Steal) before it goes back, once its attack is done (catapultFling).
     if (cardName === "Catapult Turtle" && c.location === L.MZONE)
       return own.some(
         (x) => !same(x, c) && burnDamage(Math.floor(atk(x) / 2)) >= e.lp[1 - p],
-      )
+      ) || catapultFling(c)
         ? 95
+        : -1;
+    // Item 34 (cpu-decks forum, Mayumi and Miyuki Sakurai): The Agent of Judgment - Saturn burns the LP difference with
+    // The Sanctuary in the Sky face-up, and its turn has no Battle Phase. cpu-combos plays it for lethal; otherwise it is
+    // thrown in Main Phase 2 (battles done) when the burn is worth more than the 2400 ATK body. A/B: cpuReviewRules.saturnBurn.
+    if (
+      cardName === "The Agent of Judgment - Saturn" &&
+      c.location === L.MZONE &&
+      e.cpuReviewRules?.saturnBurn?.[p] !== false
+    ) {
+      const burn = burnDamage(e.lp[p] - e.lp[1 - p]);
+      if (burn >= e.lp[1 - p]) return 100;
+      return e.phase === PHASE_MAIN2 && burn >= SATURN_BURN_WORTH ? 80 : -1;
+    }
+    // Pending input 2026-12-27 item 37 (review-dec21-z): older randomized cards carry "If it is your opponent's turn, you can
+    // Special Summon this card from your hand" as a Quick Effect from the hand, and the CPU passed on it. A free monster at
+    // their End Phase (it stays for our turn), or at once in answer to a direct attack that would finish us.
+    // A/B switch: cpuReviewRules.oppTurnHandSummon[seat].
+    if (
+      c.location === L.HAND &&
+      data(c).type & TYPE_MONSTER &&
+      e.player !== p &&
+      e.cpuReviewRules?.oppTurnHandSummon?.[p] !== false &&
+      OPP_TURN_HAND_SUMMON.test(e.cards.get(c.code)?.desc || "")
+    ) {
+      if (own.length >= MONSTER_ZONES) return -1;
+      const directHit =
+        e.attackCard && !e.attackTarget ? Math.max(0, atk(e.attackCard)) : 0;
+      if (e.phase !== PHASE_END && directHit < e.lp[p]) return -1;
+      ruleFired(e, "oppTurnHandSummon", p);
+      return e.phase === PHASE_END ? 80 : 95;
+    }
+    // Item 34 (cpu-decks forum, Mountain Mage): a Set Backfire was offered 1723 times and never flipped. Face-up it burns 500
+    // each time a face-up FIRE monster of ours is destroyed, so it is flipped in their turn while one of ours is face-up.
+    // A/B switch: cpuReviewRules.backfireFlip[seat].
+    if (
+      cardName === "Backfire" &&
+      !face(c) &&
+      e.cpuReviewRules?.backfireFlip?.[p] !== false
+    )
+      return e.player !== p &&
+        own.some((x) => face(x) && hasAttribute(x, "FIRE"))
+        ? 70
         : -1;
     // Destiny Board, Spirit Message: the Destiny Board line; Spirit Message letters are never activated by hand.
     if (cardName === "Destiny Board") return back.length <= 1 ? 80 : -1;
@@ -22469,6 +22596,26 @@ export function smartContext(e, p, L, prompt = null) {
       enemy.some((x) => biteShoesGain(x) > 0)
     )
       return true;
+    // Pending input 2026-12-27 item 34 (cpu-decks forum, Mountain Mage): a Set Iron Blacksmith Kotetsu was never Flip Summoned
+    // (Set 12 times in 50 duels). Its FLIP adds an Equip Spell from the Deck: flipped in our Main Phase 1 while one is left,
+    // when the 500 ATK body is safe face-up or no face-up monster of theirs hits it for more than a quarter of our LP.
+    // A/B switch: cpuReviewRules.kotetsuFlip[seat].
+    if (
+      cardName === "Iron Blacksmith Kotetsu" &&
+      e.cpuReviewRules?.kotetsuFlip?.[p] !== false &&
+      field &&
+      !face(field) &&
+      field.location === L.MZONE &&
+      effectsEnabled(p) &&
+      e.player === p &&
+      e.phase === PHASE_MAIN1 &&
+      q(p, L.DECK).some((x) => data(x).type & TYPE_EQUIP) &&
+      (faceUpSafe(field) ||
+        Math.max(0, ...enemy.filter(face).map(atk)) -
+          (data(field).attack || 0) <=
+          e.lp[p] / 4)
+    )
+      return true;
     // Same review: a Set Rescue Cat was Flip Summoned 3 times in 47 Main Phases it sat Set (it was Tributed for Manticore of
     // Darkness instead). Flipped in our Main Phase 1 while the Normal Summon is free, two Level 3 or lower Beasts are in the
     // Deck with zones for them, and a Level 5+ monster in hand can take them as Tributes (cpu-combos fodderLine plays it).
@@ -25829,15 +25976,24 @@ export function smartContext(e, p, L, prompt = null) {
         snipeWorth(live)
       );
     }
-    // Catapult Turtle is only activated for lethal (activationValue): Tribute the monster with the most ATK, not ourselves.
+    // Catapult Turtle (activationValue): for lethal, Tribute the monster with the most ATK, not ourselves; otherwise the
+    // borrowed monster it was activated to throw (catapultFling).
     if (
       effectName === "Catapult Turtle" &&
       cand.location === L.MZONE &&
       cand.controller === p
-    )
-      return candidateName === "Catapult Turtle"
-        ? HARD_VETO
-        : atk(own.find((x) => same(x, cand)) || cand);
+    ) {
+      if (candidateName === "Catapult Turtle") return HARD_VETO;
+      const live = own.find((x) => same(x, cand)) || cand,
+        lethal = own.some(
+          (x) =>
+            name(x) !== "Catapult Turtle" &&
+            burnDamage(Math.floor(atk(x) / 2)) >= e.lp[1 - p],
+        );
+      if (lethal) return atk(live);
+      const fling = catapultFling(source || { code: 0 });
+      return fling && same(fling, cand) ? 100000 : HARD_VETO;
+    }
     if (effectName === "Amazoness Spellcaster" && cand.location === L.MZONE) {
       const pick = spellcasterPick();
       return pick && (same(cand, pick.ours) || same(cand, pick.theirs))
@@ -26339,6 +26495,23 @@ export function smartContext(e, p, L, prompt = null) {
         })
       )
         return NEVER_TARGET;
+    }
+    // Item 33: a Reaper of theirs is taken when killing it ranks above the best steal (reaperStealValue).
+    if (["Change of Heart", "Brain Control"].includes(effectName)) {
+      const live = enemy.find((x) => same(x, cand)) || cand;
+      const reaperKill =
+        cand.controller !== p ? reaperStealValue(live, effectName) : -1;
+      if (reaperKill >= 0) {
+        ruleFired(e, "reaperSteal", p);
+        return Math.max(
+          reaperKill,
+          temporaryControlValue(
+            live,
+            effectName,
+            effectName === "Brain Control",
+          ),
+        );
+      }
     }
     if (["Change of Heart", "Brain Control"].includes(effectName))
       return cand.controller !== p
