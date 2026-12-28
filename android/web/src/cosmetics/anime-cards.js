@@ -11,6 +11,7 @@ import {
   frameFile,
   tokenFrame,
 } from "./anime-card-art.js";
+import { releasePicture } from "../cards/released-pictures.js";
 
 // The look is on while <html> has this class (display-options.js sets it from the saved setting).
 const ON_CLASS = "anime-cards";
@@ -26,6 +27,7 @@ const MAX_URLS = 300; // blob URLs held in memory
 const TRIM_EVERY_PUTS = 50; // the cache is trimmed after this many new pictures
 const URGENT_WAIT_MS = 1200; // a card a screen shows waits at most this long for idle time
 const IDLE_FALLBACK_MS = 60; // the wait where requestIdleCallback is missing
+const MAX_TRIES = 3; // a picture that could not be drawn (a file that did not load) is tried this often
 const FONT_SPEC = '20px "YGO Matrix SC"';
 const FNV_OFFSET_BASIS = 0x811c9dc5; // FNV-1a 32-bit start value
 const FNV_PRIME = 0x01000193; // FNV-1a 32-bit prime
@@ -38,7 +40,7 @@ let cardOf = () => null,
   running = false,
   scheduled = false;
 const drawn = new Map(), // id -> {url, card, facts, picture}, see publish() (insertion order = age)
-  failed = new Map(), // id -> the card record that could not be drawn (not retried)
+  failed = new Map(), // id -> {card, tries}: the card record that could not be drawn, and how often
   asked = new Set(), // wanted by a screen, being looked up in the cache
   urgent = new Set(), // wanted by a screen now and not in the cache: to be drawn
   later = new Set(), // the run's deck, drawn in spare time
@@ -108,8 +110,11 @@ export async function animeCardPreview(id) {
   return drawn.get(id)?.url;
 }
 
-const eligible = (id) =>
-  id > 0 && !!cardOf(id) && failed.get(id) !== cardOf(id);
+const eligible = (id) => id > 0 && !!cardOf(id) && failedTries(id) < MAX_TRIES;
+const failedTries = (id) => {
+  const entry = failed.get(id);
+  return entry?.card === cardOf(id) ? entry.tries : 0;
+};
 
 // Is this card's picture ready? Randomized cards reuse the ids of an earlier run or Draft, so an id alone would show the
 // old card's picture (a Field Spell as a monster, a Level 6 with three stars; Discord, 2026-12-27).
@@ -144,7 +149,7 @@ async function step() {
   try {
     await make(id);
   } catch (error) {
-    failed.set(id, cardOf(id));
+    failed.set(id, { card: cardOf(id), tries: failedTries(id) + 1 });
     console.warn("Anime card picture", id, error?.message || error);
   } finally {
     running = false;
@@ -171,6 +176,12 @@ const frameImage = (kind) => {
     );
   return frames.get(kind);
 };
+// A frame that did not load is asked for again with the next card, or every card of its kind would stay undrawn.
+const frameOrRetry = (kind) =>
+  frameImage(kind).catch((error) => {
+    frames.delete(kind);
+    throw error;
+  });
 // FNV-1a over what the picture shows, so a changed card or art gets a new cache entry instead of the old picture.
 function hash(text) {
   let hashValue = FNV_OFFSET_BASIS;
@@ -248,7 +259,7 @@ async function publish(id, card, facts, blob) {
 async function drawBlob(card, source) {
   const [scan, frame] = await Promise.all([
     loadImage(source),
-    frameImage(animeFrameKind(card)),
+    frameOrRetry(animeFrameKind(card)),
     document.fonts?.load(FONT_SPEC).catch(() => {}),
   ]);
   const canvas = drawAnimeCard(document.createElement("canvas"), {
@@ -300,6 +311,6 @@ function forget(keep) {
     if (drawn.size <= MAX_URLS) break;
     if (id === keep || shown.has(url)) continue;
     drawn.delete(id);
-    URL.revokeObjectURL(url);
+    releasePicture(url, () => animeImage(id) || standardOf(id));
   }
 }
