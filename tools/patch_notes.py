@@ -430,13 +430,18 @@ def _measure(edge, page, folder):
 
 @contextmanager
 def browser_measurement(executable):
-    """Keep the explicitly selected Playwright browser open across the full archive."""
-    if os.environ.get("YGO_PATCH_NOTES_PLAYWRIGHT") != "1":
+    """One browser stays open for the whole archive (Playwright): about 3 minutes, where a new Edge per sheet takes 30.
+
+    YGO_PATCH_NOTES_PLAYWRIGHT=0 starts a new Edge per sheet, which also happens without Node.js or Playwright.
+    """
+    bundled_node = ROOT / "runtime/ai/node.exe"
+    node = str(bundled_node) if bundled_node.is_file() else shutil.which("node")
+    choice = os.environ.get("YGO_PATCH_NOTES_PLAYWRIGHT")
+    has_playwright = node and (ROOT / "node_modules/playwright").is_dir()
+    if choice == "0" or (choice != "1" and not has_playwright):
         yield lambda page, folder: _measure(executable, page, folder)
         return
 
-    bundled_node = ROOT / "runtime/ai/node.exe"
-    node = str(bundled_node) if bundled_node.is_file() else shutil.which("node")
     if not node:
         raise RuntimeError("Node.js is required when YGO_PATCH_NOTES_PLAYWRIGHT=1")
     with subprocess.Popen(

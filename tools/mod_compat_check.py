@@ -31,6 +31,8 @@ USER_AGENT = "ygo-rogue-release-check"
 DOWNLOAD_CHUNK = 1 << 20  # 1 MB
 API_TIMEOUT = 60  # seconds
 DOWNLOAD_TIMEOUT = 600  # seconds without data before giving up
+# The check normally takes about 3 minutes. Past this limit it is stopped and the release goes on (user, 2026-12-28).
+TIME_LIMIT_MINUTES = 20
 
 
 def _get(url, timeout):
@@ -97,7 +99,23 @@ def run_spec(zip_path, web_dir):
         "--workers=1",
         "--trace=off",
     ]
-    return subprocess.run(command, cwd=ROOT, env=env).returncode
+    process = subprocess.Popen(command, cwd=ROOT, env=env)
+    try:
+        return process.wait(timeout=TIME_LIMIT_MINUTES * 60)
+    except subprocess.TimeoutExpired:
+        stop_with_children(process)
+        return None
+
+
+def stop_with_children(process):
+    """Stops the test runner together with the browser and web server it started."""
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True
+        )
+    else:
+        process.kill()
+    process.wait()
 
 
 def main():
@@ -116,6 +134,11 @@ def main():
     args = parser.parse_args()
     zip_path = args.zip.resolve() if args.zip else cached_or_latest_zip()
     code = run_spec(zip_path, args.web.resolve())
+    if code is None:
+        print(
+            f"WARNING: the All-in-One mod check was stopped after {TIME_LIMIT_MINUTES} minutes, so the mod is UNTESTED."
+        )
+        return
     if code:
         sys.exit(
             f"The All-in-One mod check failed (exit {code}); see temp/playwright/report."
