@@ -147,6 +147,7 @@ import {
   saveSleeveSort,
 } from "./src/cosmetics/sleeve-sort.js";
 import {
+  isShiny,
   shinyFoil,
   setShinySources,
   shinyPayload,
@@ -7648,6 +7649,8 @@ const collectionSorts = {
   DEF: (a, b) => (b.defense || 0) - (a.defense || 0),
   Level: (a, b) =>
     (b.level || 0) - (a.level || 0) || (b.atk || 0) - (a.atk || 0),
+  // Shiny ones first (user, 2026-12-28).
+  "Shiny Cards": (a, b) => isShiny(b.id) - isShiny(a.id),
 };
 const REGISTRATION_FILTERS = ["All cards", "Registered", "Missing"];
 // The cards that pass the search and the filters, sorted.
