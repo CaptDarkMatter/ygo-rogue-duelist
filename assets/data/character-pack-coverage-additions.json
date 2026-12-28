@@ -457,7 +457,13 @@
       "Mystic Tomato",
       "Giant Germ",
       "Nimble Momonga",
-      "Mausoleum of the Emperor"
+      "Mausoleum of the Emperor",
+      "Labyrinth Tank"
+    ]
+  },
+  "Dartz": {
+    "rare": [
+      "Dark Ruler Ha Des"
     ]
   }
 }

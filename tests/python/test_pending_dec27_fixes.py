@@ -161,3 +161,18 @@ def test_tainted_goddess_button_names_the_relic_in_every_language():
             (root / f"assets/data/i18n/ui/{lang}.json").read_text(encoding="utf-8-sig")
         )
         assert table.get(label), lang
+
+
+def _pull_chance(pack_id, name):
+    """The chance that one pack of pack_id gives the card called name (0 if it cannot)."""
+    from pack_odds import inspect_pack
+
+    cid = g.BY_NAME[name]["id"]
+    row = next((r for r in inspect_pack(pack_id, {}) if r["id"] == cid), None)
+    return 0 if row is None or row.get("locked") else row["chance"]
+
+
+def test_labyrinth_tank_and_dark_ruler_ha_des_join_their_duelists_packs():
+    """Item 65: Labyrinth Tank can be pulled from the Paradox Brothers' pack, Dark Ruler Ha Des from Dartz's."""
+    assert _pull_chance("DRAFT-PARADOX-BROTHERS", "Labyrinth Tank") > 0
+    assert _pull_chance("DRAFT-DARTZ", "Dark Ruler Ha Des") > 0
