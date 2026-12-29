@@ -61,7 +61,7 @@ CREATOR = "UberTrainer3000"
 # Opening Duel opponent -> its tutorial variant (tutorial-18.ydk is variant 17)
 OPENING_VARIANTS = {390: 17, 400: 18}
 # Stall decks tagged on 2026-12-25: identity -> the tier whose deck stalls
-STALL_DEC25 = {333: 2, 357: 1, 337: 3, 351: 3, 356: 1, 369: 3, 394: 1, 404: 3, 405: 3}
+STALL_DEC25 = {333: 2, 357: 1, 337: 3, 351: 3, 356: 2, 369: 3, 394: 1, 404: 3, 405: 3}
 
 
 def _json(path):
