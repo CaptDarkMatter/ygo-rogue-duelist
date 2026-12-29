@@ -579,9 +579,11 @@ NECROVALLEY = 47355498  # Necrovalley Throne's starting card (campaign_expansion
 # (proc_fusion.lua: Mix and MixRep, which Polymerization, Contact Fusions and the old aux.AddFusionProc* calls all use)
 # hands its material tests to these shared helpers at call time, so wrapping them reaches every Fusion Monster already in
 # the Duel. A wrapped test passes any monster when the Fusion Monster is the relic owner's; the number of materials, "can
-# be used as Fusion Material" rules and Summoning conditions are untouched. Wrappers are cached, so the deep material
+# be used as Fusion Material" rules and Summoning conditions are untouched. Fusion.any_material tells Rapid Morph's own
+# material test (relics_dec24b.tribute_fusion) the same. Wrappers are cached, so the deep material
 # searches do not build new functions.
-ANY_FUSION_MATERIAL = """do local wrapped,made=setmetatable({},{__mode='k'}),setmetatable({},{__mode='k'})
+ANY_FUSION_MATERIAL = """Fusion.any_material=true
+do local wrapped,made=setmetatable({},{__mode='k'}),setmetatable({},{__mode='k'})
 local function any(f) if type(f)~='function' or made[f] then return f end local g=wrapped[f]
  if not g then g=function(c,fc,...) if fc and fc:GetOwner()==0 and c:IsMonster() then return true end return f(c,fc,...) end wrapped[f]=g made[g]=true end return g end
 for name,first in pairs({ConditionFilterMix=9,CheckMixGoal=9,SelectMix=12,CheckMixRepGoal=10,SelectMixRep=12}) do local old=Fusion[name]

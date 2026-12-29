@@ -363,6 +363,7 @@ def tribute_fusion() -> str:
     Tribute 1 face-up monster you control that its text names as a material (by name, Type or Attribute); it is Fusion
     Summoned with that monster as its only material. A randomized Fusion Monster, whose materials are often any monster of a
     Type, Attribute or Level, brings its own list (fusion_mats, randomizer.lua; RegalSeraph on Discord, 2026-12-28).
+    With Fusion Gate any monster is a material here too (RegalSeraph, 2026-12-29).
     """
     from approved_relic_effects import each_card
 
@@ -373,7 +374,7 @@ def tribute_fusion() -> str:
     return f"""do local D=(_G and _G.Duel) or Duel {material_table()}
 local function dealt(fc,c) for _,m in ipairs(fc.fusion_mats) do
   if type(m)=="number" and c:IsCode(m) or type(m)=="function" and m(c,fc,SUMMON_TYPE_FUSION,0) then return true end end return false end
-local function mat(fc,c) if fc.fusion_mats then return dealt(fc,c) end
+local function mat(fc,c) if Fusion.any_material then return c:IsMonster() end if fc.fusion_mats then return dealt(fc,c) end
  local m=M[fc:GetOriginalCode()] if not m then return false end
  for _,x in ipairs(m.c) do if c:IsCode(x) then return true end end
  return (m.r~=0 and c:IsRace(m.r)) or (m.a~=0 and c:IsAttribute(m.a)) end
