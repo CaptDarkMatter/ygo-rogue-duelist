@@ -1,6 +1,7 @@
 // CPU rules from the "Watch CPU duel" flags of Dec 26 and 27: a deck builder wrote down, card by card, how the CPU should play eight
 // community decks (D.D. Warrior Lady, Manawyddan, Granmarg, Dinosaur Extinction Event, Bone Tower, Blast Magician, Cats Chasing a
 // Bird, A Peculiar Trio). smart_policy.js asks deckNotes() before its own rules; duel.js uses the two hand filters below.
+// Later flag rounds (last: Dec 29) added their rules here too.
 // Every rule can be switched off per seat for the ON/OFF deck sims: e.cpuReviewRules[rule] = [seat0, seat1].
 
 const PHASE_MAIN1 = 0x04,
@@ -54,6 +55,8 @@ const BATTLE_BOOST_SPELLS = ["Rush Recklessly", "Limiter Removal"];
 const BLAST_REVIVALS = ["Monster Reborn", "Premature Burial", "Soul Charge"];
 
 const BACK_ROW_REMOVAL = ["Mystical Space Typhoon", "Dust Tornado"];
+// Equip Spells that revived the monster they are on: destroyed, they take it with them.
+const REVIVING_EQUIPS = ["Premature Burial"];
 // Added to a monster Penguin Soldier returns when it can still attack this turn: more than a stronger one that is done.
 const STILL_ATTACKS = 20000;
 
@@ -313,6 +316,19 @@ export function deckNotes(board) {
   const mirrorWallWasted = (guard) =>
     on("mirrorWallSaves") && !(guard.position & FACEUP_ATTACK);
 
+  // A monster of theirs we took that hangs on their reviving Equip Spell: our Heavy Storm would destroy it before it attacks
+  // (flag 649e0a98: Change of Heart on Dark Magician for lethal, then Heavy Storm on its Premature Burial).
+  const borrowedOnEquip = () =>
+    theirBack.some(
+      (x) =>
+        face(x) &&
+        REVIVING_EQUIPS.includes(name(x)) &&
+        own.some((mine) => same(x.equipCard || x.equip_card, mine)),
+    );
+  const activatedByName = (cardName) =>
+    [...q(p, L.GRAVE), ...back].some(
+      (x) => x && name(x) === cardName && activatedThisTurn(e, p, x.code),
+    );
   // Score for activating `c`, or undefined when the notes say nothing about it now.
   function activation(c, chain) {
     const cardName = name(c);
@@ -322,6 +338,20 @@ export function deckNotes(board) {
       on("fieldLeavesAnyway") &&
       theirBack.some(leavesAnyway) &&
       theirBack.every(leavesAnyway)
+    )
+      return NO;
+    if (
+      cardName === "Heavy Storm" &&
+      on("stormKeepsBorrowed") &&
+      beforeBattle() &&
+      borrowedOnEquip()
+    )
+      return NO;
+    // Waboku already keeps our monsters and LP safe this turn (flag b0403d0a).
+    if (
+      cardName === "Mirror Wall" &&
+      on("oneBattleTrap") &&
+      activatedByName("Waboku")
     )
       return NO;
     if (cardName === "Giant Trunade" && on("trunadeWaits") && trunadeWaits())
@@ -393,6 +423,14 @@ export function deckNotes(board) {
       cand.location === L.SZONE &&
       leavesAnyway(cand) &&
       on("fieldLeavesAnyway")
+    )
+      return LAST_PICK;
+    // Its cost asks for a Fish of ours, its target prompt for any card: ours only when nothing of theirs is offered (771162df).
+    if (
+      effectName === "Fish Depth Charge" &&
+      cand.controller === p &&
+      on("depthChargeTheirs") &&
+      (prompt?.selects || []).some((x) => x.controller === 1 - p)
     )
       return LAST_PICK;
     // On their turn the monster that can still attack goes back first, not one that already did (Discord, Dec 29).
@@ -551,6 +589,9 @@ export function deckNotes(board) {
 
   return {
     activation,
+    mirrorWallHalves: () =>
+      on("mirrorWallHalves") &&
+      theirBack.some((x) => enabled(x) && name(x) === "Mirror Wall"),
     targetBias,
     discardLoss,
     setAllowed,

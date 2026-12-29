@@ -1885,6 +1885,10 @@ export function smartContext(e, p, L, prompt = null) {
       );
       if (index >= 0) return index;
     }
+    // Yu-Jo Friendship's handshake makes both LP the average of the two (option 0 accepts, option 1 declines): only for the
+    // side that is behind. The CPU shook hands 4000 LP ahead (Discord, Dec 29).
+    if (effectName === "Yu-Jo Friendship" && options.length === 2)
+      return e.lp[p] < e.lp[1 - p] ? 0 : 1;
     // Pending input 2026-12-27 item 34: Pyramid Energy had no chooser and always took +200 ATK. +500 DEF when it answers an
     // attack on our Defense Position monster; ATK otherwise (our attacks, or a battle in Attack Position).
     if (
@@ -23473,7 +23477,9 @@ export function smartContext(e, p, L, prompt = null) {
       !attacker ||
       !target ||
       !face(target) ||
-      resilient(target, attacker)
+      resilient(target, attacker) ||
+      // Halved by their Mirror Wall, the attacker does not destroy it at all (flag e9cfd031).
+      (!trapNegated && notes.mirrorWallHalves())
     )
       return false;
     const back = battleDamage(combatPower(attacker, target) - power(target), p);
