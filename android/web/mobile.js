@@ -6946,6 +6946,10 @@ var routeRelicHover = installRouteRelicHover({
   active: () => !modal.open && !busy,
   piece: (id) =>
     `<h3>${esc(content.artifacts[id]?.[0])}</h3><p>${esc(content.artifacts[id]?.[2])}</p>`,
+  feat: (label) => {
+    const hint = content.secretCoinRules?.find((x) => x.label === label)?.hint;
+    return hint ? `<h3>${esc(label)}</h3><p>${esc(hint)}</p>` : "";
+  },
   detail: (id) =>
     content?.artifacts?.[id]
       ? `<h3>${esc(content.artifacts[id][0])}</h3>${routeRelicDetail(id)}`
