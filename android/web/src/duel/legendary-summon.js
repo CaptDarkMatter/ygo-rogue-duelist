@@ -110,9 +110,11 @@ function animateCutIn({ band, art, label, light }, span) {
     element.animate(frames, {
       duration: span,
       fill: "both",
-      easing: "cubic-bezier(.1,.8,.2,1)",
     });
-  const leave = "cubic-bezier(.7,0,.9,.5)";
+  // Each part of the movement has its own curve. One curve for the whole span squeezed the entrance into the first moment
+  // and stretched the exit over two seconds (user, 2026-12-30).
+  const enter = "cubic-bezier(.1,.8,.2,1)",
+    leave = "cubic-bezier(.7,0,.9,.5)";
   return [
     play(light, [
       { opacity: 0 },
@@ -121,7 +123,7 @@ function animateCutIn({ band, art, label, light }, span) {
       { opacity: 0 },
     ]),
     play(band, [
-      { transform: "rotate(-8deg) translateX(-120%)" },
+      { transform: "rotate(-8deg) translateX(-120%)", easing: enter },
       { transform: "rotate(-8deg) translateX(0)", offset: 0.12 },
       {
         transform: "rotate(-8deg) translateX(3%)",
@@ -132,7 +134,12 @@ function animateCutIn({ band, art, label, light }, span) {
     ]),
     play(art, [
       { opacity: 0, transform: "translateX(55%) scale(1.35)" },
-      { opacity: 0, transform: "translateX(55%) scale(1.35)", offset: 0.06 },
+      {
+        opacity: 0,
+        transform: "translateX(55%) scale(1.35)",
+        offset: 0.06,
+        easing: enter,
+      },
       { opacity: 1, transform: "translateX(0) scale(1.03)", offset: 0.2 },
       {
         opacity: 1,
@@ -144,7 +151,12 @@ function animateCutIn({ band, art, label, light }, span) {
     ]),
     play(label, [
       { opacity: 0, transform: "translateX(-60px) scale(1.6)" },
-      { opacity: 0, transform: "translateX(-60px) scale(1.6)", offset: 0.14 },
+      {
+        opacity: 0,
+        transform: "translateX(-60px) scale(1.6)",
+        offset: 0.14,
+        easing: enter,
+      },
       { opacity: 1, transform: "none", offset: 0.24 },
       {
         opacity: 1,
