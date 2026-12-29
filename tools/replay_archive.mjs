@@ -247,7 +247,9 @@ async function everyBucket(work) {
     while (next < EXPORT_BUCKETS) {
       const bucket = (next++).toString(16).padStart(2, "0");
       try {
-        total += await work(bucket);
+        // Two steps: "total += await" would lose what the other runners added meanwhile.
+        const done = await work(bucket);
+        total += done;
       } catch (error) {
         failed++;
         console.error(`Bucket ${bucket}: ${error.message}`);
