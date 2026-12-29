@@ -1895,8 +1895,10 @@ dialog .actions > button + button,
 .chain-control {
   align-self: center;
   justify-self: center;
-  width: clamp(46px, 6vw, 76px);
-  height: clamp(46px, 6vw, 76px);
+  /* At least 46 px on the screen at every UI Scale, so it does not cover the piles beside it. */
+  --chain-min: calc(46px / var(--ui-scale, 1));
+  width: clamp(var(--chain-min), 6vw, 76px);
+  height: clamp(var(--chain-min), 6vw, 76px);
   border-radius: 50%;
   border: 2px solid transparent;
   background: rgba(16, 44, 66, 0.8666666667);
@@ -1904,6 +1906,12 @@ dialog .actions > button + button,
   touch-action: none;
   z-index: 14;
   padding: 5px;
+}
+
+/* On the board it takes no height of its own: it pushed its row open and squeezed the others (UI Scale over 100% in
+   landscape). */
+.mat > .chain-control {
+  margin-block: -38px;
 }
 
 .chain-control img {
