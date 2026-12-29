@@ -8128,5 +8128,7 @@
  "Your room is saved. Reopen Draft Duels within {0} minutes to continue.": "你的房间已保存。请在 {0} 分钟内重新打开轮抽决斗以继续。",
  "If you leave the match now, your opponent wins it.": "如果现在离开比赛，对手将获胜。",
  "Monsters you control gain 400 ATK for each monster equipped to them. When you Normal Summon a monster that a Union monster in your hand or Deck can be equipped to: Equip 1 of those Union monsters to that monster. Once per Duel, during either player's Standby Phase, if you have a Union monster in your Deck: Add 1 of them to your hand at random.": "自己场上的怪兽的攻击力上升装备在那只怪兽上的怪兽数量×400。自己把可以装备手卡·卡组的同盟怪兽的怪兽通常召唤时，把那1只同盟怪兽给那只怪兽装备。每场决斗1次，双方的准备阶段，自己卡组有同盟怪兽的场合，从中随机把1张加入手卡。",
- "In every Duel, your first Standby Phase banishes the top half of your Deck. When this relic saves you, the rest of your Deck is also banished, except its bottom card.": "每次决斗中，自己第1次准备阶段把卡组上面一半除外。这个遗物救下自己时，剩余的卡组除最下面1张外也全部除外。"
+ "In every Duel, your first Standby Phase banishes the top half of your Deck. When this relic saves you, the rest of your Deck is also banished, except its bottom card.": "每次决斗中，自己第1次准备阶段把卡组上面一半除外。这个遗物救下自己时，剩余的卡组除最下面1张外也全部除外。",
+ "Win a duel without destroying any of your opponent's Spell or Trap Cards.": "不破坏对手的任何魔法·陷阱卡赢得决斗。",
+ "Own the fused relic Sacred Phoenix.": "拥有融合遗物“圣凤凰”。"
 }

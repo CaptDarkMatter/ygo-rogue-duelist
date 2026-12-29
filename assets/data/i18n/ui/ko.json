@@ -8128,5 +8128,7 @@
  "Your room is saved. Reopen Draft Duels within {0} minutes to continue.": "방이 저장되었습니다. 계속하려면 {0}분 안에 드래프트 듀얼을 다시 여세요.",
  "If you leave the match now, your opponent wins it.": "지금 매치에서 나가면 상대가 승리합니다.",
  "Monsters you control gain 400 ATK for each monster equipped to them. When you Normal Summon a monster that a Union monster in your hand or Deck can be equipped to: Equip 1 of those Union monsters to that monster. Once per Duel, during either player's Standby Phase, if you have a Union monster in your Deck: Add 1 of them to your hand at random.": "자신 필드의 몬스터의 공격력은 그 몬스터에 장착된 몬스터의 수 × 400 올린다. 자신의 패 / 덱의 유니온 몬스터를 장착할 수 있는 몬스터를 일반 소환했을 때, 그 유니온 몬스터 1장을 그 몬스터에 장착한다. 듀얼 중에 1번, 서로의 스탠바이 페이즈에, 자신의 덱에 유니온 몬스터가 있을 경우, 그 중에서 무작위로 1장을 패에 넣는다.",
- "In every Duel, your first Standby Phase banishes the top half of your Deck. When this relic saves you, the rest of your Deck is also banished, except its bottom card.": "매 듀얼마다 자신의 첫 스탠바이 페이즈에 덱의 위에서 절반이 제외된다. 이 유물이 자신을 구했을 때, 남은 덱도 맨 아래 카드를 제외하고 제외된다."
+ "In every Duel, your first Standby Phase banishes the top half of your Deck. When this relic saves you, the rest of your Deck is also banished, except its bottom card.": "매 듀얼마다 자신의 첫 스탠바이 페이즈에 덱의 위에서 절반이 제외된다. 이 유물이 자신을 구했을 때, 남은 덱도 맨 아래 카드를 제외하고 제외된다.",
+ "Win a duel without destroying any of your opponent's Spell or Trap Cards.": "상대의 마법 / 함정 카드를 1장도 파괴하지 않고 듀얼에서 승리한다.",
+ "Own the fused relic Sacred Phoenix.": "융합 유물 \"성스러운 불사조\"를 소지한다."
 }
