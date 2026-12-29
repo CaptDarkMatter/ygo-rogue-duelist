@@ -41,6 +41,8 @@ import {
   humanTimingHold,
   trunadeHold,
   heartHold,
+  raigekiHold,
+  dusterOpensAttack,
 } from "./human-rules.js";
 // Shared vintage policy. Adapted decision principles from the supplied Classic2004SmartExecutor
 // and WindBot DefaultExecutor; see data/ai-source for attribution and the original source.
@@ -5769,6 +5771,14 @@ export function smartContext(e, p, L, prompt = null) {
         gain >= 1600
       )
         return 115;
+      // Replays Dec 29: on a single one too when a strong attack follows.
+      if (
+        cardName === "Harpie's Feather Duster" &&
+        targets.some((x) => x.controller !== p) &&
+        gain > 0 &&
+        dusterOpensAttack(e, p, () => planDamage(freeSummon()))
+      )
+        return 115;
       return (gain >= 2300 &&
         (targets.length >= 2 ||
           lockUp ||
@@ -6053,6 +6063,16 @@ export function smartContext(e, p, L, prompt = null) {
         pool.reduce((sum, x) => sum + Math.max(0, x.value), 0) -
         ownLoss +
         (opened >= 1000 ? opened : 0);
+      // Replays Dec 29: monsters our attacks beat anyway do not need Raigeki.
+      const bestAttack = Math.max(0, ...own.filter(face).map(atk));
+      if (
+        cardName === "Raigeki" &&
+        raigekiHold(e, p, targets, {
+          beaten: (x) => face(x) && !battleProof(x) && bestAttack > power(x),
+          winsNow: () => planDamage(freeSummon(), targets) >= e.lp[1 - p],
+        })
+      )
+        return -1;
       // Raigeki (or Dark Hole with nothing of ours to lose) on their only monster in our Main Phase 1, when that opens
       // 1000+ direct damage: players spend it like a Fissure (replay review 2026-11-18: 30 such turns, ~1600 more damage;
       // 83c83eaa240c@5 Raigeki on Summoned Skull, then Master Kyonshee hit for 1750; the CPU Set a monster instead).

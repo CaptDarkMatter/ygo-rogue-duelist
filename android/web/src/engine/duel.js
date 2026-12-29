@@ -23,6 +23,7 @@ import {
   librarySetIndex,
   probeOrderPick,
   relinquishedAttack,
+  bluffSetIndex,
 } from "../ai/human-rules.js";
 import { FieldKnowledge } from "../ai/field-knowledge.js";
 import { MaskedMonsters, maskedChance } from "../duel/masked-monsters.js";
@@ -4968,6 +4969,11 @@ export class MobileDuel extends DuelEngine {
         .sort((a, b) => smart.setScore(b.c) - smart.setScore(a.c));
       const set = !holdHand ? (setCandidates[0]?.index ?? -1) : -1;
       if (set >= 0) return idle(I.SELECT_SPELL_SET, set);
+      const bluff =
+        !holdHand && backrowFree && (this.phase === 0x100 || !m.to_bp)
+          ? bluffSetIndex(this, p, m.spell_sets, L)
+          : -1;
+      if (bluff >= 0) return idle(I.SELECT_SPELL_SET, bluff);
       // Never switch an attacker to Defense when the board already has lethal through the blockers.
       const boardLethal =
         m.to_bp &&
