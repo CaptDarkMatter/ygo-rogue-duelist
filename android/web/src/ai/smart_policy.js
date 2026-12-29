@@ -20165,11 +20165,11 @@ export function smartContext(e, p, L, prompt = null) {
     const cardName = name(c);
     if (wanghuDestroys(c)) return true;
     if (notes.preferSet(c)) return true;
-    if (notes.outclassed(c) && !riryokuSummon(c)) return true;
     // review Dec 25b (flags 893e9d86, e7d32db3): under Barbarian's Rage a Normal Summoned 2200 had to attack a 4350 monster.
     if (forcedLoserFromHand(c)) return true;
     if (riryokuSummon(c)) return false;
     if (cpuDecksDec24FaceUp(c, cardName)) return false;
+    if (notes.outclassed(c)) return true;
     // cpu-decks forum review Dec 24 (g10, Xaddgx's notes). Invader of the Throne and Spear Cretin: "always set, never Normal
     // Summon" (their FLIP effects). The Gadgets: "always Normal Summon face-up, never set" (each searches the next one, and
     // Stronghold the Moving Fortress needs all three face-up).

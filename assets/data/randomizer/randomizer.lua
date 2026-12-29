@@ -6479,9 +6479,9 @@ R.Act.ss_fusion_same_level={cat=CATEGORY_SPECIAL_SUMMON,
 	--the label holds the Tributed monster's Level only once the cost is paid: before that the cost's own check answers
 	--(flag Dec 29, 6c7eb47f: the card could never be activated)
 	check=function(e,tp)
+		if R.Cost.tribute_level_for_fusion.check(e,tp) then return true end
 		local lv=e:GetLabel()
-		if lv<=0 then return R.Cost.tribute_level_for_fusion.check(e,tp) end
-		return Duel.IsExistingMatchingCard(function(fc)
+		return lv>0 and Duel.IsExistingMatchingCard(function(fc)
 			return fc:IsType(TYPE_FUSION) and fc:GetLevel()==lv and fc:IsCanBeSpecialSummoned(e,0,tp,false,false)
 				and Duel.GetLocationCountFromEx(tp,tp,nil,fc)>0
 		end,tp,LOCATION_EXTRA,0,1,nil)
@@ -6489,7 +6489,6 @@ R.Act.ss_fusion_same_level={cat=CATEGORY_SPECIAL_SUMMON,
 	prep=function(e,tp) Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA) end,
 	op=function(e,tp)
 		local lv=e:GetLabel()
-		e:SetLabel(0)
 		if lv<=0 or Duel.GetLocationCount(tp,LOCATION_MZONE)<=0 then return end
 		local g=Duel.SelectMatchingCard(tp,function(fc)
 			return fc:IsType(TYPE_FUSION) and fc:GetLevel()==lv and fc:IsCanBeSpecialSummoned(e,0,tp,false,false)
