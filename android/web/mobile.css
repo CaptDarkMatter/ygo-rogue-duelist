@@ -14345,17 +14345,6 @@ button:is(.duel-confirm, .duel-cancel) {
   box-shadow: 0 0 35px var(--summon-color), 0 0 80px rgba(0, 0, 0, 0.6666666667);
 }
 
-/* Anime style cards (card-styles.js) have their art in a larger window at the top: the same part of it shows. */
-.legendary-summon-art.anime-picture {
-  background-size: 104.8% 196.6%;
-  background-position: center 12.4%;
-}
-
-.legendary-summon-art.rush-picture {
-  background-size: 111% 190.9%;
-  background-position: center 30%;
-}
-
 .relic-ask {
   position: absolute;
   inset: 0;
@@ -20235,6 +20224,12 @@ button.navigation-icon-button > .navigation-icon {
 .cardbtn[data-collector=toggle],
 .shop-product .product-art {
   transition: scale 160ms ease-out;
+}
+
+/* WebKitGTK drops a hovered card for a frame while it makes a layer for it, so each card keeps one (jmiecz, GitHub PR 16).
+   Linux app only (mouse-details.js): a layer per card costs too much memory on cheap Android phones. */
+.linux-app .draft-scroll .cardbtn {
+  will-change: scale;
 }
 
 .mouse-card-hover {
@@ -45561,19 +45556,24 @@ textarea) {
   box-shadow: inset max(1px, 1.3 * var(--u)) max(1px, 1.3 * var(--u)) max(3px, 6 * var(--u)) max(1px, 1.3 * var(--u)) rgba(255, 77, 110, 0.9490196078), inset calc(-1 * max(1px, 1.3 * var(--u))) calc(-1 * max(1px, 1.3 * var(--u))) max(3px, 6 * var(--u)) max(1px, 1.3 * var(--u)) rgba(77, 174, 255, 0.9490196078);
 }
 
+/* RUSH Duel cards (rush-card-art.js): cut around the Attribute's corner and faded out above the Level and ATK/DEF. */
 .rush-cards .shiny-foil > b::before {
   top: 9.6%;
   left: 4.7%;
   width: 90.4%;
   height: 62.1%;
+  clip-path: polygon(0 0, 83% 0, 90% 7%, 100% 7%, 100% 100%, 0 100%);
+  -webkit-mask-image: linear-gradient(#000 60%, transparent 80%);
+  mask-image: linear-gradient(#000 60%, transparent 80%);
 }
 
 .shiny-foil > b::after {
   top: -25%;
   bottom: -25%;
   left: 0;
-  width: 55%;
-  background: linear-gradient(105deg, transparent 28%, rgba(124, 196, 255, 0.3019607843) 39%, rgba(185, 226, 255, 0.7215686275) 46%, rgba(244, 250, 255, 0.7529411765) 50%, rgba(212, 191, 255, 0.7215686275) 54%, rgba(184, 150, 255, 0.3019607843) 61%, transparent 72%);
+  /* Wide enough for the slanted band: a narrower box cut it off in a straight line on large cards. */
+  width: 90%;
+  background: linear-gradient(105deg, transparent 33%, rgba(124, 196, 255, 0.3019607843) 41.5%, rgba(185, 226, 255, 0.7215686275) 47%, rgba(244, 250, 255, 0.7529411765) 50%, rgba(212, 191, 255, 0.7215686275) 53%, rgba(184, 150, 255, 0.3019607843) 58.5%, transparent 67%);
   transform: translateX(-120%);
   animation: shiny-sweep 4.5s ease-in-out infinite;
 }
@@ -45583,7 +45583,7 @@ textarea) {
     transform: translateX(-120%);
   }
   85%, 100% {
-    transform: translateX(220%);
+    transform: translateX(125%);
   }
 }
 .zone.defense .shiny-foil {

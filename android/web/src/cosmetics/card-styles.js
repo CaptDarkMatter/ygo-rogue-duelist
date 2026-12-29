@@ -4,7 +4,7 @@
 // so a device draws each card once. Until a picture is ready the standard one shows and is swapped on screen when it
 // lands. "Standard cards" (the default) does nothing here.
 // Cost: one card at a time in idle time, like localized-cards.js; a phone takes ~20-40 ms per card.
-// Imported by mobile.js: setupCardStyles, styledImage, pictureStyle, warmStyledCards, refreshStyledCards,
+// Imported by mobile.js: setupCardStyles, styledImage, warmStyledCards, refreshStyledCards,
 // cardStylePreview.
 import {
   animeFrameKind,
@@ -105,10 +105,6 @@ export function styledImage(id) {
   if (eligible(id) && !urgent.has(id) && !asked.has(id)) request(id);
   return undefined;
 }
-
-// The style of a picture this module drew, by its URL ("" for any other): legendary-summon.js crops each differently.
-export const pictureStyle = (url) =>
-  [...drawn.values()].find((entry) => entry.url === url)?.style || "";
 
 // A picture from an earlier session shows as soon as it is read, without waiting for idle time; only a missing one joins
 // the drawing queue (Discord, 2026-12-27: the standard card flashed first on every screen).
@@ -315,7 +311,7 @@ async function publish(id, card, facts, style, blob) {
   const url = URL.createObjectURL(blob),
     picture = await loadImage(url);
   drawn.delete(id); // a reused id's old picture: the new one counts as the newest
-  drawn.set(id, { url, card, facts, style, look: lookOf(style), picture });
+  drawn.set(id, { url, card, facts, look: lookOf(style), picture });
   forget(id);
   swapOnScreen(id, url);
 }

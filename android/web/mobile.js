@@ -157,7 +157,6 @@ import {
 } from "./src/cosmetics/shiny-cards.js";
 import {
   cardStylePreview,
-  pictureStyle,
   refreshStyledCards,
   setupCardStyles,
   styledImage,
@@ -13054,8 +13053,7 @@ function legendaryCutIn(code, field, owner, reduced) {
   if (!effectOn("cutins")) return Promise.resolve(false);
   return playLegendarySummon(code, {
     field,
-    image,
-    styleOf: pictureStyle,
+    image: standardImage, // only the art shows, the same in every Card Style
     sound: duelSound,
     voice: juice.summonVoice,
     music: (name) => summonTrack(name, code),

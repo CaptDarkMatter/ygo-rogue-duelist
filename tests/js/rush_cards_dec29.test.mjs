@@ -37,7 +37,7 @@ describe("RUSH frames and text", () => {
 });
 
 describe("switching the Card Style", () => {
-  let chosen, styles, images;
+  let chosen, styles, images, asked;
   const dark = {
     ...cardOf(0x11, { name: "Dark Magician", desc: "Wizard" }),
     race: "Spellcaster",
@@ -46,6 +46,7 @@ describe("switching the Card Style", () => {
     vi.resetModules();
     chosen = "rush-cards";
     images = [];
+    asked = [];
     let urls = 0;
     vi.stubGlobal("document", {
       documentElement: { classList: { contains: (name) => name === chosen } },
@@ -62,7 +63,12 @@ describe("switching the Card Style", () => {
     vi.spyOn(URL, "createObjectURL").mockImplementation(() => `blob:${++urls}`);
     vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
     vi.stubGlobal("caches", {
-      open: async () => ({ match: async () => ({ blob: async () => ({}) }) }),
+      open: async () => ({
+        match: async (key) => {
+          asked.push(key);
+          return { blob: async () => ({}) };
+        },
+      }),
     });
     styles = await import("../../android/web/src/cosmetics/card-styles.js");
     const source = (id) => `assets/cards/${id}.jpg`;
@@ -78,7 +84,8 @@ describe("switching the Card Style", () => {
     styles.styledImage(7);
     await settle();
     const rush = styles.styledImage(7);
-    expect(styles.pictureStyle(rush)).toBe("rush");
+    expect(rush).toMatch(/^blob:/);
+    expect(asked.at(-1)).toMatch(/^rush-card\/7-/);
     const shown = {
       src: rush,
       getAttribute: () => shown.src,
@@ -89,7 +96,8 @@ describe("switching the Card Style", () => {
     styles.refreshStyledCards();
     expect(shown.src).toBe("assets/cards/7.jpg");
     await settle();
-    expect(styles.pictureStyle(shown.src)).toBe("anime");
+    expect(shown.src).toMatch(/^blob:/);
+    expect(asked.at(-1)).toMatch(/^anime-card\/7-/);
     chosen = "";
     styles.refreshStyledCards();
     expect(shown.src).toBe("assets/cards/7.jpg");
