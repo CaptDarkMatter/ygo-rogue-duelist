@@ -1017,8 +1017,10 @@ def install(g) -> None:
         elif draw_routes:
             for opponent in run["routes"]:
                 blocked = list(run.get("persistent_curses", []))
+                excluded = boss_curse_block(run, opponent) | set(avoid_curses)
                 if distinct_opening:
                     blocked.extend(key for option in choices for key in option)
+                    excluded |= challenge_levels.opening_curse_block(run)
                 choices.append(
                     draw_curses(
                         rng,
@@ -1026,7 +1028,7 @@ def install(g) -> None:
                         run.get("challenge_level", 0),
                         blocked,
                         distinct=distinct_opening,
-                        excluded=boss_curse_block(run, opponent) | set(avoid_curses),
+                        excluded=excluded,
                     )
                 )
         run["route_curses"] = {str(i): list(c) for i, c in zip(run["routes"], choices)}

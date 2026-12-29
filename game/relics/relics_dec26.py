@@ -100,7 +100,7 @@ CURSED_PARTS = {
     ),
     "cursed_lichs_mastery": (
         "Once per Duel, if your LP would become 0, they become 1 instead.",
-        "When it saves you, your Deck is banished except its bottom card. Also, in every Duel, your first Standby Phase banishes the top half of your Deck.",
+        "In every Duel, your first Standby Phase banishes the top half of your Deck. When this relic saves you, the rest of your Deck is also banished, except its bottom card.",
     ),
     "cursed_millennium_puzzlebox": (
         "Add 1 copy of every card in your character's pack to your card pool.",

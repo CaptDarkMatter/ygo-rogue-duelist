@@ -108,7 +108,7 @@ FUSED = [
     (
         "union_buster",
         "Union Buster",
-        "Monsters you control gain 400 ATK for each monster equipped to them. When you Normal Summon a monster whose name is listed on a Union monster in your hand or Deck: Equip 1 of those Union monsters to that monster.",
+        "Monsters you control gain 400 ATK for each monster equipped to them. When you Normal Summon a monster that a Union monster in your hand or Deck can be equipped to: Equip 1 of those Union monsters to that monster. Once per Duel, during either player's Standby Phase, if you have a Union monster in your Deck: Add 1 of them to your hand at random.",
         "XYZ-Dragon Cannon",
         ("union_dock", "union_hangar", "unionize"),
     ),
@@ -793,10 +793,13 @@ e:SetValue(function(e,c) return harpie(c) end) Duel.RegisterEffect(e,0) end"""
             + _harpie_call_and_dragon()
         )
     if key == "union_buster":
-        # Equipped monsters count by printed type. The equip follows the Union's own rules: its listed names
-        # (Card.ListsCode), one Union per monster (aux.CheckUnionEquip), then union status so it can unequip later.
+        # Equipped monsters count by printed type. The equip follows the Union's own rules: what it can be equipped to
+        # (Card.CheckUnionTarget: a listed name, or any Machine for Heavy Mech Support Platform; Discord, Dec 29), one Union
+        # per monster (aux.CheckUnionEquip), then union status so it can unequip later. It keeps Union Hangar's effect.
         # Equipped face-up: a card from the Deck is face-down, and Duel.Equip(...,false) would keep it so, with no equip effects.
-        union = "function(c,tc) return c:IsType(TYPE_UNION) and c:ListsCode(tc:GetCode()) and not c:IsForbidden() and aux.CheckUnionEquip(c,tc) end"
+        union = "function(c,tc) return c:IsType(TYPE_UNION) and c:CheckUnionTarget(tc) and not c:IsForbidden() and aux.CheckUnionEquip(c,tc) end"
+        from approved_relic_effects import standby_hand
+
         return (
             stat(
                 "EFFECT_UPDATE_ATTACK",
@@ -809,7 +812,9 @@ e:SetOperation(function(e,tp,eg) local tc=eg:GetFirst() if not tc:IsLocation(LOC
  --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_EQUIP) local uc=Duel.SelectMatchingCard(0,{union},0,LOCATION_HAND|LOCATION_DECK,0,1,1,nil,tc):GetFirst()
  if not uc then return end local fromDeck=uc:IsLocation(LOCATION_DECK)
  if Duel.Equip(0,uc,tc,true) then aux.SetUnionState(uc) end if fromDeck then Duel.ShuffleDeck(0) end end)
-Duel.RegisterEffect(e,0) end"""
+Duel.RegisterEffect(e,0) end
+"""
+            + standby_hand("c:IsMonster() and c:IsType(TYPE_UNION)")
         )
     if key == "zaloog_hideout":
         return (

@@ -8130,5 +8130,7 @@
  "The padlock keeps a relic here after rerolls and in the next shop. The cross banishes it: you pay coins and it is never offered again this run.": "南京錠を押すと、リロール後も次のショップでもレリックが残ります。✕を押すとコインを払って除外し、このランでは二度と出なくなります。",
  "Your match is saved. Reopen Draft Duels within {0} minutes to continue.": "対戦は保存されています。{0}分以内にドラフトデュエルを開き直すと続けられます。",
  "Your room is saved. Reopen Draft Duels within {0} minutes to continue.": "ルームは保存されています。{0}分以内にドラフトデュエルを開き直すと続行できます。",
- "If you leave the match now, your opponent wins it.": "今対戦から退出すると、相手の勝利になります。"
+ "If you leave the match now, your opponent wins it.": "今対戦から退出すると、相手の勝利になります。",
+ "Monsters you control gain 400 ATK for each monster equipped to them. When you Normal Summon a monster that a Union monster in your hand or Deck can be equipped to: Equip 1 of those Union monsters to that monster. Once per Duel, during either player's Standby Phase, if you have a Union monster in your Deck: Add 1 of them to your hand at random.": "自分フィールドのモンスターの攻撃力は、そのモンスターに装備されたモンスターの数×４００アップする。自分の手札・デッキのユニオンモンスターを装備できるモンスターを通常召喚した時、そのユニオンモンスター１体をそのモンスターに装備する。デュエル中に１度、お互いのスタンバイフェイズに、自分のデッキにユニオンモンスターがある場合、その中からランダムに１枚を手札に加える。",
+ "In every Duel, your first Standby Phase banishes the top half of your Deck. When this relic saves you, the rest of your Deck is also banished, except its bottom card.": "毎回のデュエルで、自分の最初のスタンバイフェイズにデッキの上から半分が除外される。このレリックが自分を救った時、残りのデッキも一番下のカード以外除外される。"
 }
