@@ -3132,6 +3132,15 @@ export function smartContext(e, p, L, prompt = null) {
       activeLocks.some((x) => name(x) === "Non-Spellcasting Area")
     )
       return false;
+    // Flags 4677e7cc and 87632689 (Dec 29): Dark Core and Fissure were spent on a Celtic Guardian under Dust Barrier.
+    if (
+      sourceType & TYPE_SPELL &&
+      target.location === L.MZONE &&
+      face(target) &&
+      data(target).type & TYPE_NORMAL &&
+      notes.dustBarrierGuards()
+    )
+      return false;
     if (
       targeting &&
       opponentSource &&
@@ -6994,6 +7003,7 @@ export function smartContext(e, p, L, prompt = null) {
       face(x) &&
       race(x) !== "Machine" &&
       !attackBlocked(x, 1 - p) &&
+      !notes.potionWasted(x) &&
       !equipBreaker(x) &&
       !e.spiritReturns?.(x) &&
       !reservedForRemoval(x) &&
@@ -16347,6 +16357,7 @@ export function smartContext(e, p, L, prompt = null) {
         combatPower(hitter, guard) > power(guard) &&
         Math.ceil(combatPower(hitter, guard) / 2) < power(guard)
       );
+      if (guard && !turns && notes.mirrorWallWasted(guard)) return -1;
       // cpu-decks forum review Dec 25 (w6, Neku): with no monster of ours, "danger" counts every monster of theirs, even those
       // our Gravity Bind stops; Mirror Wall went up on a lone 800 ATK Rock Ogre Grotto #1 and was then paid 2000 LP for it
       // (trace0 game 10, turns 14-15). It now waits for attacks this turn worth halving, unless our Spell & Trap Zones are
@@ -18972,6 +18983,12 @@ export function smartContext(e, p, L, prompt = null) {
         face(x) && !x.is_disabled && data(x).type & TYPE_FIELD && !same(x, c),
     );
     if (!replaced.length) return false;
+    // Flag 4d6cbc48 (Dec 29): Umi replaced the Umiiruka played just before it, with no monster to boost. Our own Field Spell
+    // stays unless the new one is worth more now; A Legendary Ocean also lowers Levels, so it may always replace.
+    const oursGoes =
+      notes.keepsOwnField() &&
+      replaced.some((x) => x.controller === p) &&
+      name(c) !== "A Legendary Ocean";
     const side = (list, fields) =>
         list
           .filter(face)
@@ -18986,7 +19003,8 @@ export function smartContext(e, p, L, prompt = null) {
             0,
           ),
       swing = (fields) => side(own, fields) - side(enemy, fields);
-    return swing([{ ...c, controller: p }]) < swing(replaced);
+    const gain = swing([{ ...c, controller: p }]) - swing(replaced);
+    return oursGoes ? gain <= 0 : gain < 0;
   }
   // fields: the Field Spells to count (default: the face-up ones); a list of one prices a single Field Spell (flag Dec 11).
   // Field Spell boosts as the card scripts apply them: +200/-200 per Type, +500 ATK / -400 DEF per Attribute, plus a few special cases. Relic amplification and the Almighty relic are applied at the end.
@@ -20147,6 +20165,7 @@ export function smartContext(e, p, L, prompt = null) {
     const cardName = name(c);
     if (wanghuDestroys(c)) return true;
     if (notes.preferSet(c)) return true;
+    if (notes.outclassed(c) && !riryokuSummon(c)) return true;
     // review Dec 25b (flags 893e9d86, e7d32db3): under Barbarian's Rage a Normal Summoned 2200 had to attack a 4350 monster.
     if (forcedLoserFromHand(c)) return true;
     if (riryokuSummon(c)) return false;
@@ -22536,7 +22555,9 @@ export function smartContext(e, p, L, prompt = null) {
   // face-up Ameba.
   function flipStealPrey(source, x, needed) {
     return (
-      (!needed || (face(x) && isRace(x, needed))) &&
+      // Flag a9ef6b7c (Dec 29): Brain Jacker was flipped for a Set monster, which it cannot be equipped to.
+      face(x) &&
+      (!needed || isRace(x, needed)) &&
       !amebaBurns(x, p) &&
       targetValue(x) >= FLIP_STEAL_MIN_VALUE &&
       removalAffects(source, x, name(source), {
@@ -25024,7 +25045,22 @@ export function smartContext(e, p, L, prompt = null) {
       score += 10;
     // hidden info Dec 1 (Discord, Miles Parker): a Set monster's real DEF is not public. A piercing attacker read it here and
     // always picked the Set monster with the lowest DEF; it now uses the same guess as every other battle check.
-    if (pierce(attacker) && target && !(target.position & POS_FACEUP_ATTACK))
+    // Flag 6f302d4f (Dec 29): that guess made a blind attack worth more than the visible monsters the attacker beats.
+    const blind =
+      target &&
+      !face(target) &&
+      !known &&
+      notes.visibleBeforeSet() &&
+      enemy.some(
+        (x) =>
+          face(x) && x.position & POS_FACEUP_ATTACK && atk(x) < atk(attacker),
+      );
+    if (
+      pierce(attacker) &&
+      target &&
+      !(target.position & POS_FACEUP_ATTACK) &&
+      !blind
+    )
       score += Math.max(
         0,
         atk(attacker) -

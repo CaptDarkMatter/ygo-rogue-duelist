@@ -6,9 +6,14 @@
 const PHASE_MAIN1 = 0x04,
   PHASE_BATTLE_STEP = 0x10,
   PHASE_BATTLE_START = 0x08,
+  PHASE_MAIN2 = 0x100,
   PHASE_END = 0x200;
 const TYPE_MONSTER = 0x1,
   TYPE_RITUAL = 0x80;
+const TYPE_SPELL = 0x2,
+  TYPE_NORMAL = 0x10,
+  TYPE_EQUIP = 0x40000,
+  TYPE_FIELD = 0x80000;
 const FACEUP_ATTACK = 0x1;
 // Scores on the scale of activationValue: below 0 means "do not", 60 to 150 "do it now".
 const NO = -1;
@@ -47,6 +52,10 @@ const MONARCH_ATTACK = 2400;
 // Spells whose boost only helps in a battle: Set before the Battle Phase they cannot be used in it.
 const BATTLE_BOOST_SPELLS = ["Rush Recklessly", "Limiter Removal"];
 const BLAST_REVIVALS = ["Monster Reborn", "Premature Burial", "Soul Charge"];
+
+const BACK_ROW_REMOVAL = ["Mystical Space Typhoon", "Dust Tornado"];
+// Added to a monster Penguin Soldier returns when it can still attack this turn: more than a stronger one that is done.
+const STILL_ATTACKS = 20000;
 
 // Is this rule on for the player in seat `p`?
 export function deckNoteOn(e, p, rule) {
@@ -261,9 +270,60 @@ export function deckNotes(board) {
   const blastOut = () =>
     own.some((x) => enabled(x) && name(x) === "Blast Magician");
 
+  // Our own Field Spell is on the chain: when it resolves, their face-up Field Spell leaves anyway (flag 8e79bcdf).
+  const ourFieldResolves = () =>
+    (e.activeChain || []).some(
+      (link) =>
+        link.player === p &&
+        (data(link).type & (TYPE_SPELL | TYPE_FIELD)) ===
+          (TYPE_SPELL | TYPE_FIELD),
+    );
+  const leavesAnyway = (x) =>
+    x.controller !== p &&
+    face(x) &&
+    !!(data(x).type & TYPE_FIELD) &&
+    ourFieldResolves();
+
+  // Dust Barrier on their side: every face-up Normal Monster is unaffected by our Spells.
+  const dustBarrierGuards = () =>
+    on("dustBarrier") &&
+    theirBack.some((x) => enabled(x) && name(x) === "Dust Barrier");
+
+  // A Normal Monster that beats nothing on their all face-up field, while each of theirs beats it, is Set: in Attack Position
+  // it would only cost us battle damage (flag 5dd2ba80: Witty Phantom facing Suijin).
+  const outclassed = (c) =>
+    on("outclassedSet") &&
+    c.location === L.HAND &&
+    !!(data(c).type & TYPE_NORMAL) &&
+    enemy.length > 0 &&
+    enemy.every(
+      (x) =>
+        face(x) &&
+        !!(x.position & FACEUP_ATTACK) &&
+        atk(x) > (data(c).attack ?? 0),
+    ) &&
+    !hand.some((x) => data(x).type & TYPE_EQUIP);
+
+  // Paralyzing Potion only stops attacks: on a monster in Defense Position it does nothing yet (flag b344c8c7).
+  const potionWasted = (x) =>
+    on("potionOnAttackers") && !(x.position & FACEUP_ATTACK);
+
+  // Mirror Wall halves the attacker's ATK. A Defense Position monster that is destroyed all the same costs us no LP, so the
+  // Trap and its 2000 LP upkeep would buy nothing (flag 15b4dabe).
+  const mirrorWallWasted = (guard) =>
+    on("mirrorWallSaves") && !(guard.position & FACEUP_ATTACK);
+
   // Score for activating `c`, or undefined when the notes say nothing about it now.
   function activation(c, chain) {
     const cardName = name(c);
+    if (
+      chain &&
+      BACK_ROW_REMOVAL.includes(cardName) &&
+      on("fieldLeavesAnyway") &&
+      theirBack.some(leavesAnyway) &&
+      theirBack.every(leavesAnyway)
+    )
+      return NO;
     if (cardName === "Giant Trunade" && on("trunadeWaits") && trunadeWaits())
       return NO;
     if (
@@ -328,6 +388,26 @@ export function deckNotes(board) {
         effectName === "Caius the Shadow Monarch")
     )
       return LAST_PICK;
+    if (
+      BACK_ROW_REMOVAL.includes(effectName) &&
+      cand.location === L.SZONE &&
+      leavesAnyway(cand) &&
+      on("fieldLeavesAnyway")
+    )
+      return LAST_PICK;
+    // On their turn the monster that can still attack goes back first, not one that already did (Discord, Dec 29).
+    if (
+      effectName === "Penguin Soldier" &&
+      e.player !== p &&
+      e.phase >= PHASE_BATTLE_START &&
+      e.phase < PHASE_MAIN2 &&
+      cand.location === L.MZONE &&
+      cand.controller !== p &&
+      cand.position & FACEUP_ATTACK &&
+      !(cand.attack_count > 0) &&
+      on("penguinStopsAttackers")
+    )
+      return STILL_ATTACKS;
     if (
       BLAST_REVIVALS.includes(effectName) &&
       cand.location === L.GRAVE &&
@@ -479,5 +559,11 @@ export function deckNotes(board) {
     reaperSet,
     dropMessenger,
     wastedRemoval,
+    dustBarrierGuards,
+    keepsOwnField: () => on("ownFieldStays"),
+    visibleBeforeSet: () => on("visibleBeforeSet"),
+    outclassed,
+    potionWasted,
+    mirrorWallWasted,
   };
 }
