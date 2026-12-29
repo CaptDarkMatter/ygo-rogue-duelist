@@ -61,6 +61,7 @@ const TYPE_FLIP = 0x200000;
 const TYPE_EQUIP_SPELL = 0x40002; // TYPE_SPELL | TYPE_EQUIP
 const TYPE_RITUAL_MONSTER = 0x81; // TYPE_MONSTER | TYPE_RITUAL
 const TYPE_RITUAL_SPELL = 0x82; // TYPE_SPELL | TYPE_RITUAL
+const RITUAL_BIT = 0x80; // TYPE_RITUAL alone: a Ritual Monster or a Ritual Spell
 // EDOPro move reasons (REASON_* in constant.lua) and the face-up position bits (POS_FACEUP_ATTACK | POS_FACEUP_DEFENSE).
 const REASON_DESTROY = 0x1;
 const REASON_BATTLE = 0x20;
@@ -194,6 +195,12 @@ export class MobileDuel extends DuelEngine {
     this.fieldKnowledge = new FieldKnowledge();
     this.rebornMonsters = new Map();
     this.resolvingChain = 0;
+  }
+  // True while a Ritual Spell resolves and Summons Ritual Monster `code` (mobile.js shows the Ritual Summon effect).
+  isRitualSummon(code) {
+    const isRitual = (id) =>
+      !!(Number(this.data?.[Number(id)]?.type) & RITUAL_BIT);
+    return isRitual(this.resolvingChain) && isRitual(code);
   }
   // Remembers a monster that was picked or moved as a Fusion material (fusionMaterialCandidates), to show what went in.
   trackFusionMaterial(card, { selected = false, moved = false } = {}) {
@@ -2329,6 +2336,7 @@ export class MobileDuel extends DuelEngine {
               : m.type === M.SPSUMMONING
                 ? "special"
                 : "flip",
+          ritual: m.type === M.SPSUMMONING && this.isRitualSummon(m.code),
           card: {
             controller: m.controller,
             location: m.location,

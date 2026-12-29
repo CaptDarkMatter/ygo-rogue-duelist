@@ -616,6 +616,16 @@ import {
 } from "./src/campaign/reveal-question.js";
 
 import { playLegendarySummon } from "./src/duel/legendary-summon.js";
+import { warmCutOuts } from "./src/duel/cut-in-art.js";
+import { ritualSummon } from "./src/duel/ritual-summon.js";
+import { enterChainCard, showsAsCard } from "./src/duel/chain-card.js";
+import { attackSlash } from "./src/duel/battle-slash.js";
+import { drawFlip } from "./src/duel/draw-flip.js";
+import { showTurnBand } from "./src/duel/turn-band.js";
+import { flyAcross, flyPurchases, tappedCard } from "./src/deck/card-flight.js";
+import { mountCardLoading } from "./src/cards/card-loading.js";
+import { mountNextDuelShine } from "./src/shop/next-duel-shine.js";
+import { warmScreenWipe, wipeScreen } from "./src/ui/screen-wipe.js";
 
 import { DeviceSync } from "./src/platform/device-sync.js";
 import { linkDevicesMarkup } from "./src/platform/device-sync-ui.js";
@@ -1406,6 +1416,34 @@ const deckButtonLabel = (run) =>
     : fixedDeck(run, character())
       ? "View deck"
       : "Edit deck";
+// What Faulty Printer and Corrupted Ink changed on the cards just bought; "" when nothing.
+function purchaseNotices() {
+  const misprints = (state.run.last_misprints || [])
+      .map(misprintNoticeLine)
+      .join(""),
+    ink = inkNoticeMarkup(state.run, (id) => card(id)?.name || "", esc);
+  return `${ink}${misprints ? `<div class="misprints"><b>Faulty Printer misprints:</b>${misprints}</div>` : ""}`;
+}
+// Bought cards open no window (user, 2026-12-29); only a relic that changed them is still announced.
+function showPurchaseNotices() {
+  const notices = purchaseNotices();
+  if (notices) dialog("Added to collection", notices);
+}
+// The bought cards, packs and decks at these places of the shop fly to its Edit deck button (card-flight.js). An open
+// window would hide them, so they wait until it closes.
+function flyBoughtCards(places) {
+  if (modal.open) {
+    modal.addEventListener("close", () => flyBoughtCards(places), {
+      once: true,
+    });
+    return;
+  }
+  if (screen !== "shop") return;
+  const pictures = places
+    .map((place) => app.querySelector(`[data-shop-item="${place}"] img`))
+    .filter(Boolean);
+  flyPurchases(pictures, app.querySelector('[data-do="draft"]'));
+}
 // The shadow relic screen only shows the decklist; it never opens the deck editor (user, Dec 15).
 const deckListIconButton = (r) =>
   deckButtonLabel(r)
@@ -6635,12 +6673,17 @@ document.addEventListener(
 // resolved against the deck when it runs, so a quick second − never puts a copy back. Taps made while one is saving go
 // to the backend together as one toggle list, and the grid is redrawn once, when no tap is waiting; a lone tap is as fast as before.
 let deckTaps = [],
+  // Where the tapped cards were (card-flight.js), until the redraw that moves them.
+  deckTapCards = [],
   deckTapsRun = null;
 // Adds a deck-editor tap to the batch queue and starts runDeckTaps() if it is idle.
 function queueDeckTap(el) {
   deckTaps.push(steadyTap(state.run, tapIntent(el)));
+  const tapped = tappedCard(el, state.run?.pool[+el.dataset.pick]);
+  if (tapped) deckTapCards.push(tapped);
   return (deckTapsRun ??= runDeckTaps().finally(() => {
     deckTapsRun = null;
+    deckTapCards = [];
   }));
 }
 // Sends queued deck taps to the backend in batches so quick tapping stays smooth.
@@ -6665,6 +6708,8 @@ async function runDeckTaps() {
       );
     // A failed toggle can still have changed the deck (the save to the device failed after the backend step), so the grid
     // is redrawn from the deck as it is now; it used to stay as drawn and every later tap looked dead (Dartz report, Nov 24).
+    const moved = new Set(toggles.map((index) => run.pool[index]));
+    deckTapCards = deckTapCards.filter((tapped) => moved.has(tapped.code));
     if (toggles.length)
       try {
         await command("toggle", toggles.length > 1 ? toggles : toggles[0]);
@@ -6677,6 +6722,11 @@ async function runDeckTaps() {
     if (changed && !deckTaps.length) {
       changed = false;
       updateDraft();
+      flyAcross(
+        deckTapCards.splice(0),
+        app.querySelector(".deck-split"),
+        state.run.pool,
+      );
       playUISound("deck-select");
     }
   }
@@ -9439,6 +9489,9 @@ function angryGrandpa(run) {
   const solomon = content.characters.find((x) => x.name === "Solomon Muto");
   return solomon ? { ...solomon, name: "Angry Grandpa" } : null;
 }
+// The opponent as shown: the shopkeeper's secret duel hides the real one behind Solomon.
+const duelOpponent = (run) =>
+  angryGrandpa(run) || content.characters[run.opponent];
 // Name of the Endless Mode loop challenger: Obelisk the Tormentor (opponent 75) from loop 2 on, else the 2004 World
 // Champion (endless.challenge picks the same opponent).
 function finalChallengeName(run) {
@@ -10520,6 +10573,11 @@ async function startDuel(resume = false, opponent = null) {
         ].slice(0, 80),
       );
     }
+    warmCutOuts([
+      ...(state.run.mobile_duel?.enemy || []),
+      ...(state.run.mobile_duel?.enemyExtra || []),
+      ...(state.run.selected || []).map((index) => state.run.pool[index]),
+    ]);
 
     if (!engine)
       engine = await new MobileDuel([
@@ -12184,7 +12242,7 @@ function renderDuel() {
       : "";
   const [own, opponent] = board.tag
     ? activeTagCharacters(content, tagUI.view, board.tag)
-    : [character(), angryGrandpa(run) || content.characters[run.opponent]];
+    : [character(), duelOpponent(run)];
   const rows = [];
   // The backdrop belongs to the first opponent shown, and stays for the whole duel even as Tag seats alternate.
   if (
@@ -12979,6 +13037,7 @@ function legendaryCutIn(code, field, owner, reduced) {
       screen === "duel" &&
       !(document.hidden && !tagUI && state.settings.pauseWhenHidden === false),
     reduced,
+    lite: motionPreferences().lite,
   });
 }
 // Waits for the turn and phase banners (they fade on their own clock, about a second) so the card is not hidden behind
@@ -13169,6 +13228,8 @@ async function playDuelCue(
     (await legendaryCutIn(cue.code, field, owner, reduced))
   ) {
     legendaryShown.add(cue.code);
+    if (cue.ritual && !reduced && !motion.lite)
+      trackMotion(owner, ritualSummon(cueZone(cue.card)));
     return true;
   }
   // Secret (time-wizard-growth.js): the shopkeeper's giggle, on the device of the player it happened to.
@@ -13362,10 +13423,18 @@ function retireChainPanel() {
     .finally(() => panel.el.remove());
 }
 
+// A Spell or Trap shows only its card (chain-card.js); its caption returns for a real chain and for a negation.
+function setChainPanelLook(el, cue, asCard) {
+  el.classList.toggle("card-only", asCard);
+  el.classList.toggle("captioned", cue.link > 1 || cue.stage === "negated");
+}
+
 // Chain link: a numbered marker on the activating card until the link resolves.
 async function playChainCue(cue, { field, owner, motion }) {
   const reduced = motion.reduced,
-    color = activationColor(engine.data?.[Number(cue.code)]?.type),
+    type = engine.data?.[Number(cue.code)]?.type,
+    color = activationColor(type),
+    asCard = showsAsCard(type) && !reduced && !motion.lite,
     anchor = cueAnchor(cue.card, { hand: false });
   duelSfx.cue(cue);
   // Link numbers only matter once something chains: link 1 stays unnumbered until link 2.
@@ -13407,6 +13476,9 @@ async function playChainCue(cue, { field, owner, motion }) {
     panel.el.querySelector("strong").textContent = cue.text;
     panel.el.querySelector("small").textContent = stage;
     panel.el.style.setProperty("--fx-color", color);
+    setChainPanelLook(panel.el, cue, asCard);
+    if (asCard && cue.stage === "activate")
+      trackMotion(owner, enterChainCard(panel.el, anchor, type));
   } else {
     retireChainPanel();
     const el = document.createElement("div");
@@ -13414,8 +13486,11 @@ async function playChainCue(cue, { field, owner, motion }) {
     el.setAttribute("role", "status");
     el.style.setProperty("--fx-color", color);
     el.innerHTML = `<img src="${image(cue.code)}" alt=""><div><b>⛓ Chain ${cue.link}</b><strong>${esc(cue.text)}</strong><small>${stage}</small></div>`;
+    setChainPanelLook(el, cue, asCard);
     field.append(el);
-    if (!reduced)
+    if (asCard && cue.stage === "activate")
+      trackMotion(owner, enterChainCard(el, anchor, type));
+    else if (!reduced)
       el.animate(
         [
           { opacity: 0, transform: "scale(.94)" },
@@ -13529,6 +13604,15 @@ function playLifeCue(cue, { field, owner, motion, lethal = false }) {
   );
 }
 
+// The portrait file of the duelist whose turn starts. A Free Duels Tag Duel shows none: its board has one face per side.
+function turnSprite(player) {
+  if (snapshot.freeTag) return null;
+  const duelists = snapshot.tag
+    ? activeTagCharacters(content, tagUI.view, snapshot.tag)
+    : [character(), duelOpponent(state.run)];
+  return duelists[player]?.sprite || null;
+}
+
 // Board cues: turns, phases, summons, sets, attacks, draws and moves. `share` shortens the group summons (summon-pace.js).
 async function playBoardCue(
   cue,
@@ -13544,6 +13628,7 @@ async function playBoardCue(
     beam,
     moving,
     caption,
+    drawn,
     attackNodes = [];
   duelSfx.cue(cue, removal);
   if (lesson && cue.kind === "turn") lesson.turnPlayer = cue.player;
@@ -13572,7 +13657,19 @@ async function playBoardCue(
     if (lesson) await lessonPhase(cue);
   }
   // Banners fade on their own clock. Rapid CPU phase steps only light the phase strip.
-  if (label && (cue.kind !== "phase" || playerAction || cue.cpuBattleEntry)) {
+  if (cue.kind === "turn" && !reduced && !motion.lite)
+    trackMotion(
+      owner,
+      showTurnBand(field, {
+        label,
+        player: cue.player,
+        sprite: turnSprite(cue.player),
+      }),
+    );
+  else if (
+    label &&
+    (cue.kind !== "phase" || playerAction || cue.cpuBattleEntry)
+  ) {
     const el = document.createElement("div");
     el.className = "duel-cue" + (cue.kind === "turn" ? " turn-cue" : "");
     el.textContent = label;
@@ -13601,7 +13698,9 @@ async function playBoardCue(
           : /position/.test(cue.text || "")
             ? "position"
             : "set";
-    if (zone)
+    if (zone && cue.ritual && !reduced && !motion.lite)
+      trackMotion(owner, ritualSummon(zone));
+    else if (zone)
       trackMotion(
         owner,
         summonImpact(zone, {
@@ -13662,7 +13761,22 @@ async function playBoardCue(
         hold = removal === "destroy" ? 0.32 : 0.22;
       }
     }
-    if (source && target && !landed?.same) {
+    // Your own draws turn over in the air. Only a duel run on this device tells which cards they are (cue.codes).
+    if (
+      cue.kind === "draw" &&
+      cue.to?.controller === 0 &&
+      cue.codes?.[0] &&
+      source &&
+      target &&
+      !reduced &&
+      !motion.lite
+    ) {
+      drawn = drawFlip(source, target, {
+        faces: cue.codes.filter(Boolean).map((code) => image(code)),
+        back: backFor(0),
+      });
+      cueAnimations.push(...drawn.animations);
+    } else if (source && target && !landed?.same) {
       // A card that lands face-down flies face-down; one landing in Defense Position flies sideways.
       const faceDown =
           [L.MZONE, L.SZONE].includes(cue.to?.location) &&
@@ -13715,45 +13829,58 @@ async function playBoardCue(
         dx = b.x + b.width / 2 - x,
         dy = b.y + b.height / 2 - y,
         strike = Math.min(650, pace);
-      // The streak now spans the attack window instead of being cut at its brightest.
-      beam = document.createElement("div");
-      beam.className = "attack-beam";
-      Object.assign(beam.style, {
-        left: x + "px",
-        top: y + "px",
-        width: Math.hypot(dx, dy) + "px",
-        transform: `rotate(${Math.atan2(dy, dx)}rad)`,
-        animationDuration: strike + "ms",
-      });
-      document.body.append(beam);
-      cueAnimations.push(
-        source.animate(
-          compatibilityEnabled()
-            ? [
-                { boxShadow: "0 0 0 transparent" },
-                { boxShadow: "0 0 26px #ffd06b" },
-                { boxShadow: "0 0 0 transparent" },
-              ]
-            : [
-                { filter: "brightness(1)" },
-                { filter: "brightness(2.5)" },
-                { filter: "brightness(1)" },
-              ],
-          strike,
-        ),
-        target.animate(
-          [
-            { boxShadow: "0 0 0 transparent" },
-            { boxShadow: "0 0 35px #ff593b" },
-            { boxShadow: "0 0 0 transparent" },
-          ],
-          Math.min(750, pace),
-        ),
-      );
-      trackMotion(
-        owner,
-        attackStrike(source, target, { duration: strike, ...motion }),
-      );
+      if (!reduced && !motion.lite) {
+        trackMotion(
+          owner,
+          attackSlash(target, field, {
+            color: attributeColor(
+              engine.data?.[Number(source.dataset.code)]?.attribute,
+            ),
+            direct: cue.target?.location !== L.MZONE,
+            strikeMs: strike,
+          }),
+        );
+      } else {
+        // The streak now spans the attack window instead of being cut at its brightest.
+        beam = document.createElement("div");
+        beam.className = "attack-beam";
+        Object.assign(beam.style, {
+          left: x + "px",
+          top: y + "px",
+          width: Math.hypot(dx, dy) + "px",
+          transform: `rotate(${Math.atan2(dy, dx)}rad)`,
+          animationDuration: strike + "ms",
+        });
+        document.body.append(beam);
+        cueAnimations.push(
+          source.animate(
+            compatibilityEnabled()
+              ? [
+                  { boxShadow: "0 0 0 transparent" },
+                  { boxShadow: "0 0 26px #ffd06b" },
+                  { boxShadow: "0 0 0 transparent" },
+                ]
+              : [
+                  { filter: "brightness(1)" },
+                  { filter: "brightness(2.5)" },
+                  { filter: "brightness(1)" },
+                ],
+            strike,
+          ),
+          target.animate(
+            [
+              { boxShadow: "0 0 0 transparent" },
+              { boxShadow: "0 0 35px #ff593b" },
+              { boxShadow: "0 0 0 transparent" },
+            ],
+            Math.min(750, pace),
+          ),
+        );
+        trackMotion(
+          owner,
+          attackStrike(source, target, { duration: strike, ...motion }),
+        );
+      }
     }
   }
   // Let the compositor finish before removing flights or advancing to the next action.
@@ -13767,6 +13894,7 @@ async function playBoardCue(
     for (const [node, cls] of attackNodes) node.classList.remove(cls);
     beam?.remove();
     moving?.remove();
+    drawn?.remove();
     caption?.remove();
   };
   if (engine !== owner || screen !== "duel") {
@@ -16124,6 +16252,27 @@ document.addEventListener(
   true,
 );
 
+// Actions that lead to another main screen, shown with the hexagon wipe (screen-wipe.js, user 2026-12-29). The duel and
+// the online rooms keep their own entrances, and actions that open a window have none.
+const WIPED_ACTIONS = new Set([
+  "characters",
+  "cosmetics",
+  "draft",
+  "main-menu",
+  "online",
+  "routes",
+  "sandbox",
+  "settings",
+  "settings-back",
+  "shop",
+  "title",
+]);
+// Runs `change` (the action `name`), behind the wipe when it leads to another main screen.
+const changeScreen = (name, change) =>
+  WIPED_ACTIONS.has(name) && screen !== "duel" && screen !== "tag"
+    ? wipeScreen({ app, dialog: modal, change })
+    : change();
+
 // The main click router: finds the button, data-do element or inspect target under the click and passes its data-do value to action().
 document.addEventListener("click", async (e) => {
   if (e.detail > 0 && e.target.closest('[data-do="toggle-chain"]')) return;
@@ -16185,7 +16334,9 @@ document.addEventListener("click", async (e) => {
       } else {
         if (menu[index][4] === "settings") playUISound("inspect-open");
         else menuSelectionSound();
-        await titleMotion.open(el, () => action(menu[index][4], el, true));
+        await titleMotion.open(el, () =>
+          changeScreen(menu[index][4], () => action(menu[index][4], el, true)),
+        );
       }
       return;
     }
@@ -16319,7 +16470,8 @@ document.addEventListener("click", async (e) => {
       return;
     }
 
-    if (el.dataset.do) await action(el.dataset.do, el);
+    if (el.dataset.do)
+      await changeScreen(el.dataset.do, () => action(el.dataset.do, el));
   } catch (err) {
     toast(err.message);
     console.error(err);
@@ -18345,10 +18497,6 @@ async function action(a, el = { dataset: {} }, silent = false) {
       );
       await showRelicFusions();
       await offerGoldenCards();
-      const pulls = results.flatMap((x) => x.cards);
-      const mis = (state.run.last_misprints || [])
-        .map(misprintNoticeLine)
-        .join("");
       const packResults = results.filter((x) => x.kind === "pack");
       if (packResults.length)
         await new Promise((resolve) => {
@@ -18359,12 +18507,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
             resolve();
           }
         });
-      const ink = inkNoticeMarkup(state.run, (id) => card(id)?.name || "", esc);
-      if (pulls.length || mis)
-        dialog(
-          "Your purchases",
-          `${ink}${mis ? `<div class="misprints"><b>Faulty Printer misprints:</b>${mis}</div>` : ""}<div class="cardgrid">${pulls.map((id) => cardButton(id, `data-inspect="${id}"`)).join("")}</div>`,
-        );
+      showPurchaseNotices();
+      flyBoughtCards(bought.filter((_, at) => items[at].kind !== "artifact"));
       await notices();
       paidSafely(() => keeperTalk.say(keeperTalk.purchaseLine(items)));
       offerGoldenCards();
@@ -18391,15 +18535,13 @@ async function action(a, el = { dataset: {} }, silent = false) {
       app.querySelector(".shop-balance"),
       [x.price],
     );
-    const mis1 = (state.run.last_misprints || [])
-      .map(misprintNoticeLine)
-      .join("");
-    const ink1 = inkNoticeMarkup(state.run, (id) => card(id)?.name || "", esc);
-    if (pulled?.length || mis1)
+    if (x.kind === "pack" && pulled?.length)
       dialog(
-        x.kind === "pack" ? "Your pack pulls" : "Added to collection",
-        `${ink1}${mis1 ? `<div class="misprints"><b>Faulty Printer misprints:</b>${mis1}</div>` : ""}<div class="cardgrid">${pulled.map((id) => cardButton(id, `data-inspect="${id}"`)).join("")}</div>`,
+        "Your pack pulls",
+        `${purchaseNotices()}<div class="cardgrid">${pulled.map((id) => cardButton(id, `data-inspect="${id}"`)).join("")}</div>`,
       );
+    else showPurchaseNotices();
+    if (x.kind !== "artifact") flyBoughtCards([index]);
     await notices();
     keeperTalk.say(keeperTalk.purchaseLine([{ ...x, ultra }]));
     return;
@@ -20243,6 +20385,9 @@ let tagUI = null,
   tagDuelQueue = Promise.resolve(),
   tagFinalePlayed = false;
 // A screen entrance plays when this key changes; online screens count their phase, tab and view.
+mountCardLoading(app);
+mountNextDuelShine(app);
+warmScreenWipe();
 mountMenuFeel(app, (root) =>
   screen === "tag"
     ? [
