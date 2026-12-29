@@ -334,11 +334,12 @@ export function applyDisplayOptions({
   cardStyle = "standard",
 } = {}) {
   globalThis.frameCap?.set(fpsCap);
-  // Cosmetics › Card Style: anime-cards.js draws the anime pictures while <html> has this class.
-  document.documentElement.classList.toggle(
-    "anime-cards",
-    cardStyle === "anime",
-  );
+  // Cosmetics › Card Style: card-styles.js draws a style's pictures while <html> has its class.
+  for (const style of ["anime", "rush"])
+    document.documentElement.classList.toggle(
+      `${style}-cards`,
+      cardStyle === style,
+    );
   // Notch Space off (Discord 2026-11-29, Hambone): mobile.css reads the safe-area insets through --safe-*, which this zeroes.
   document.documentElement.classList.toggle(
     "no-notch-space",

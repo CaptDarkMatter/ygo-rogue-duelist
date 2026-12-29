@@ -212,8 +212,8 @@ export async function playLegendarySummon(
     lite = false,
     // A mod's summons.json look (mod-cosmetics-ui.js modSummonTheme) for a monster the game has none for.
     extra = () => null,
-    // True for an anime style picture (anime-cards.js): its art sits elsewhere on the card, so the crop differs.
-    isAnime = () => false,
+    // "anime" or "rush" for a picture in that Card Style (card-styles.js): its art sits elsewhere, so the crop differs.
+    styleOf = () => "",
   },
 ) {
   const theme = legendarySummons[code] || extra(code);
@@ -237,7 +237,8 @@ export async function playLegendarySummon(
   } else {
     art.className = "legendary-summon-art";
     const picture = image(code);
-    art.classList.toggle("anime-picture", isAnime(picture));
+    const style = styleOf(picture);
+    if (style) art.classList.add(`${style}-picture`);
     art.style.backgroundImage = `url("${picture}")`;
     el.append(light, art, label);
   }

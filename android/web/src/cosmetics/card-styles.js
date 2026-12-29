@@ -1,25 +1,65 @@
-// Anime style cards (Cosmetics › Card Style, user 2026-12-25). While the setting is on, every card picture the game
-// shows through mobile.js's image(id) (duels, hand, deck editor, packs, shop) becomes its anime-style picture, drawn
-// once by anime-card-art.js and kept in Cache Storage, so a device draws each card once. Until a picture is ready the
-// standard one shows and is swapped on screen when it lands. "Standard cards" (the default) does nothing here.
+// Card styles (Cosmetics › Card Style): anime style cards (user, 2026-12-25) and RUSH Duel cards (user, 2026-12-29).
+// While one is chosen, every card picture the game shows through mobile.js's image(id) (duels, hand, deck editor, packs,
+// shop) becomes its picture in that style, drawn once by anime-card-art.js or rush-card-art.js and kept in Cache Storage,
+// so a device draws each card once. Until a picture is ready the standard one shows and is swapped on screen when it
+// lands. "Standard cards" (the default) does nothing here.
 // Cost: one card at a time in idle time, like localized-cards.js; a phone takes ~20-40 ms per card.
-// Imported by mobile.js: setupAnimeCards, animeImage, isAnimePicture, warmAnimeCards, refreshAnimeCards,
-// animeCardPreview.
+// Imported by mobile.js: setupCardStyles, styledImage, pictureStyle, warmStyledCards, refreshStyledCards,
+// cardStylePreview.
 import {
   animeFrameKind,
   drawAnimeCard,
   frameFile,
   tokenFrame,
 } from "./anime-card-art.js";
+import {
+  drawRushCard,
+  RUSH_NUMBER_FONT,
+  rushFrameKind,
+} from "./rush-card-art.js";
+import { printedText } from "../cards/localized-cards.js";
+import { cardFacesReady } from "../cards/randomized-card-art.js";
+import { currentLanguage } from "../core/i18n.js";
 import { releasePicture } from "../cards/released-pictures.js";
 
-// The look is on while <html> has this class (display-options.js sets it from the saved setting).
-const ON_CLASS = "anime-cards";
-// The two Card Style previews in Cosmetics (mobile.js cardStyleSetting) keep their own pictures.
+// Each style: its folder of frames, how a card picks its frame, and its drawing.
+// render: raise when the drawing changes, so cached pictures are drawn again (anime 8: MOMMOS's stars and Attributes).
+// printed: what the picture shows beside the art and the card's numbers, or null when the style cannot draw the card.
+const STYLES = {
+  anime: {
+    render: 8,
+    folder: "anime-card-frames",
+    frameKind: animeFrameKind,
+    frameFile,
+    frameFrom: (image, kind) => (kind === "token" ? tokenFrame(image) : image),
+    printed: () => ({}),
+    fonts: () => loadFont('20px "YGO Matrix SC"'),
+    draw: drawAnimeCard,
+  },
+  rush: {
+    render: 1,
+    folder: "rush-card-frames",
+    frameKind: rushFrameKind,
+    frameFile: (kind) => kind,
+    frameFrom: (image) => image,
+    printed: printedText,
+    fonts: () =>
+      Promise.all([
+        loadFont(`20px "${RUSH_NUMBER_FONT}"`),
+        cardFacesReady(currentLanguage()),
+      ]),
+    draw: drawRushCard,
+  },
+};
+const loadFont = (spec) => document.fonts?.load(spec).catch(() => {});
+// The chosen style, or undefined for standard cards: <html> has the class "anime-cards" or "rush-cards" while it is on
+// (display-options.js sets it from the saved setting).
+const chosenStyle = () =>
+  Object.keys(STYLES).find((style) =>
+    document.documentElement.classList.contains(`${style}-cards`),
+  );
+// The Card Style previews in Cosmetics (mobile.js cardStyleSetting) keep their own pictures.
 const PREVIEW_ATTRIBUTE = "data-card-style-preview";
-const isOn = () => document.documentElement.classList.contains(ON_CLASS);
-// Raise when the drawing changes, so cached pictures are drawn again (8: MOMMOS's stars and Attributes).
-const RENDER = 8;
 const QUALITY = 0.85; // JPEG quality of the drawn pictures
 const CACHE_NAME = "ygo-anime-cards";
 const MAX_CACHED = 900; // pictures kept (~25 MB at most)
@@ -28,7 +68,6 @@ const TRIM_EVERY_PUTS = 50; // the cache is trimmed after this many new pictures
 const URGENT_WAIT_MS = 1200; // a card a screen shows waits at most this long for idle time
 const IDLE_FALLBACK_MS = 60; // the wait where requestIdleCallback is missing
 const MAX_TRIES = 3; // a picture that could not be drawn (a file that did not load) is tried this often
-const FONT_SPEC = '20px "YGO Matrix SC"';
 const FNV_OFFSET_BASIS = 0x811c9dc5; // FNV-1a 32-bit start value
 const FNV_PRIME = 0x01000193; // FNV-1a 32-bit prime
 
@@ -39,33 +78,37 @@ let cardOf = () => null,
   puts = 0,
   running = false,
   scheduled = false;
-const drawn = new Map(), // id -> {url, card, facts, picture}, see publish() (insertion order = age)
+const drawn = new Map(), // id -> {url, card, facts, look, picture}, see publish() (insertion order = age)
+  previews = new Map(), // look -> blob URL of the Cosmetics preview
   failed = new Map(), // id -> {card, tries}: the card record that could not be drawn, and how often
   asked = new Set(), // wanted by a screen, being looked up in the cache
   urgent = new Set(), // wanted by a screen now and not in the cache: to be drawn
   later = new Set(), // the run's deck, drawn in spare time
-  frames = new Map(); // frame kind, or MARKERS -> Promise of its loaded image
-const MARKERS = "markers"; // the strip of Attributes and the Level star, loaded like a frame
+  frames = new Map(); // "style/kind", or "style/markers" -> Promise of its loaded image
+const MARKERS = "markers"; // a style's sheet of Attributes and Levels, loaded like a frame
+// A picture belongs to a style; RUSH cards also print text in the player's language.
+const lookOf = (style) =>
+  style === "rush" ? `${style}-${currentLanguage()}` : style;
 
 // mobile.js passes {card, source, standard}: the card record by id, the picture to take the art from (the scan, or a
 // mod's) and the picture shown without this look (the translated one in another language).
-export function setupAnimeCards({ card, source, standard }) {
+export function setupCardStyles({ card, source, standard }) {
   cardOf = card;
   sourceOf = source;
   standardOf = standard;
 }
 
-// The card's anime picture, or undefined (the caller shows the standard one); schedules it when it is missing.
-export function animeImage(id) {
-  if (!isOn()) return undefined;
+// The card's picture in the chosen style, or undefined (the caller shows the standard one); schedules a missing one.
+export function styledImage(id) {
+  if (!chosenStyle()) return undefined;
   if (isDrawn(id)) return drawn.get(id).url;
   if (eligible(id) && !urgent.has(id) && !asked.has(id)) request(id);
   return undefined;
 }
 
-// True for the URL of a picture this module drew (legendary-summon.js crops those differently).
-export const isAnimePicture = (url) =>
-  [...drawn.values()].some((entry) => entry.url === url);
+// The style of a picture this module drew, by its URL ("" for any other): legendary-summon.js crops each differently.
+export const pictureStyle = (url) =>
+  [...drawn.values()].find((entry) => entry.url === url)?.style || "";
 
 // A picture from an earlier session shows as soon as it is read, without waiting for idle time; only a missing one joins
 // the drawing queue (Discord, 2026-12-27: the standard card flashed first on every screen).
@@ -74,14 +117,14 @@ async function request(id) {
   asked.add(id);
   const found = await showCached(id).catch(() => false);
   asked.delete(id);
-  if (found || !isOn()) return;
+  if (found || !chosenStyle()) return;
   urgent.add(id);
   schedule();
 }
 
 // The run's cards, drawn in spare time so the deck editor and the duel find them ready.
-export function warmAnimeCards(ids) {
-  if (!isOn() || !ids) return;
+export function warmStyledCards(ids) {
+  if (!chosenStyle() || !ids) return;
   for (const raw of ids) {
     const id = Number(raw);
     if (eligible(id) && !isDrawn(id) && !urgent.has(id)) later.add(id);
@@ -89,26 +132,31 @@ export function warmAnimeCards(ids) {
   if (later.size) schedule();
 }
 
-// After the setting changes: pictures already on screen switch to the chosen style (drawn ones only; the rest change
-// as screens redraw).
-export function refreshAnimeCards() {
-  if (isOn()) {
-    for (const [id, { url }] of drawn) swapOnScreen(id, url);
-    return;
-  }
+// After the setting changes: pictures of the style before go back to the standard ones, and the new style's are drawn
+// as screens ask for them.
+export function refreshStyledCards() {
   const idOf = new Map();
   for (const [id, { url }] of drawn) idOf.set(url, id);
+  drawn.clear();
+  failed.clear();
+  urgent.clear();
+  later.clear();
   for (const img of document.images) {
     const id = idOf.get(img.getAttribute("src"));
-    if (id !== undefined && !img.hasAttribute(PREVIEW_ATTRIBUTE))
-      img.src = standardOf(id);
+    if (id !== undefined) img.src = styledImage(id) || standardOf(id);
   }
+  for (const [url, id] of idOf)
+    releasePicture(url, () => styledImage(id) || standardOf(id));
 }
 
-// A card's anime picture for the Cosmetics preview, drawn now whether or not the setting is on.
-export async function animeCardPreview(id) {
-  await make(id);
-  return drawn.get(id)?.url;
+// A card's picture in a style for the Cosmetics preview, drawn now whichever style is chosen.
+export async function cardStylePreview(id, style) {
+  const look = lookOf(style);
+  if (!previews.has(look)) {
+    const { blob } = await pictureOf(id, cardOf(id), style);
+    previews.set(look, URL.createObjectURL(blob));
+  }
+  return previews.get(look);
 }
 
 const eligible = (id) => id > 0 && !!cardOf(id) && failedTries(id) < MAX_TRIES;
@@ -120,11 +168,12 @@ const failedTries = (id) => {
 // Is this card's picture ready? Randomized cards reuse the ids of an earlier run or Draft, so an id alone would show the
 // old card's picture (a Field Spell as a monster, a Level 6 with three stars; Discord, 2026-12-27).
 function isDrawn(id) {
-  const entry = drawn.get(id);
-  if (!entry) return false;
+  const entry = drawn.get(id),
+    style = chosenStyle();
+  if (!entry || entry.look !== lookOf(style)) return false;
   const card = cardOf(id);
   if (entry.card === card) return true;
-  if (!card || entry.facts !== signature(id, card)) return false;
+  if (!card || entry.facts !== signature(id, card, style)) return false;
   entry.card = card; // the same card in a new record: the next check is the quick one
   return true;
 }
@@ -144,14 +193,14 @@ async function step() {
   scheduled = false;
   const from = urgent.size ? urgent : later,
     id = from.values().next().value;
-  if (id === undefined || !isOn()) return;
+  if (id === undefined || !chosenStyle()) return;
   from.delete(id);
   running = true;
   try {
     await make(id);
   } catch (error) {
     failed.set(id, { card: cardOf(id), tries: failedTries(id) + 1 });
-    console.warn("Anime card picture", id, error?.message || error);
+    console.warn("Styled card picture", id, error?.message || error);
   } finally {
     running = false;
     if (urgent.size || later.size) schedule();
@@ -167,20 +216,22 @@ const loadImage = (src) =>
     image.onerror = () => reject(Error("Could not load " + src));
     image.src = src;
   });
-const frameImage = (kind) => {
-  if (!frames.has(kind))
+const frameImage = (style, kind) => {
+  const key = `${style}/${kind}`,
+    { folder, frameFile, frameFrom } = STYLES[style];
+  if (!frames.has(key))
     frames.set(
-      kind,
-      loadImage(`assets/anime-card-frames/${frameFile(kind)}.webp`).then(
-        (image) => (kind === "token" ? tokenFrame(image) : image),
+      key,
+      loadImage(`assets/${folder}/${frameFile(kind)}.webp`).then((image) =>
+        frameFrom(image, kind),
       ),
     );
-  return frames.get(kind);
+  return frames.get(key);
 };
 // A frame that did not load is asked for again with the next card, or every card of its kind would stay undrawn.
-const frameOrRetry = (kind) =>
-  frameImage(kind).catch((error) => {
-    frames.delete(kind);
+const frameOrRetry = (style, kind) =>
+  frameImage(style, kind).catch((error) => {
+    frames.delete(`${style}/${kind}`);
     throw error;
   });
 // FNV-1a over what the picture shows, so a changed card or art gets a new cache entry instead of the old picture.
@@ -198,11 +249,12 @@ const artSource = (id, card) =>
   card.randomized
     ? `assets/cards/${card.randomized.art_from}.jpg`
     : sourceOf(id);
-// What the picture depends on: its art and the card's printed facts.
-function signature(id, card) {
-  const data = card.data || {};
+// What the picture depends on: its art and the card's printed facts, the text too where the style prints it.
+function signature(id, card, style) {
+  const data = card.data || {},
+    text = STYLES[style].printed(card) || {};
   return [
-    RENDER,
+    STYLES[style].render,
     artSource(id, card),
     card.randomized ? "random" : "",
     data.type,
@@ -210,9 +262,10 @@ function signature(id, card) {
     data.attribute,
     data.attack ?? card.atk,
     data.defense ?? card.defense,
+    ...Object.values(text),
   ].join("|");
 }
-const cacheKey = (id, facts) => `anime-card/${id}-${hash(facts)}.jpg`;
+const cacheKey = (id, facts, style) => `${style}-card/${id}-${hash(facts)}.jpg`;
 // Cache Storage, opened once; null where the browser has none.
 const openCache = () =>
   (cache ??= globalThis.caches
@@ -224,51 +277,66 @@ const storeFor = async (source) =>
 
 // Shows the card's picture from Cache Storage; false when it is not there.
 async function showCached(id) {
-  const card = cardOf(id);
-  if (!card) return false;
-  const facts = signature(id, card),
+  const card = cardOf(id),
+    style = chosenStyle();
+  if (!card || !style) return false;
+  const facts = signature(id, card, style),
     store = await storeFor(artSource(id, card)),
-    response = await store?.match(cacheKey(id, facts));
+    response = await store?.match(cacheKey(id, facts, style));
   if (!response) return false;
-  await publish(id, card, facts, await response.blob());
+  await publish(id, card, facts, style, await response.blob());
   return true;
 }
 // Produces one card's picture: from Cache Storage when present, else drawn and saved, then swapped on screen.
 async function make(id) {
-  if (isDrawn(id) || (await showCached(id).catch(() => false))) return;
-  const card = cardOf(id);
-  if (!card) throw Error("no card");
-  const facts = signature(id, card),
+  const card = cardOf(id),
+    style = chosenStyle();
+  if (!card || !style) throw Error("no card or style");
+  if (isDrawn(id)) return;
+  const { facts, blob } = await pictureOf(id, card, style);
+  await publish(id, card, facts, style, blob);
+}
+// A card's picture in a style, from Cache Storage or drawn and saved there: {facts, blob}.
+async function pictureOf(id, card, style) {
+  const facts = signature(id, card, style),
     source = artSource(id, card),
-    blob = await drawBlob(card, source),
-    store = await storeFor(source);
-  if (store) await save(store, cacheKey(id, facts), blob);
-  await publish(id, card, facts, blob);
+    key = cacheKey(id, facts, style),
+    store = await storeFor(source),
+    saved = await store?.match(key).catch(() => null);
+  if (saved) return { facts, blob: await saved.blob() };
+  const blob = await drawBlob(card, source, style);
+  if (store) await save(store, key, blob);
+  return { facts, blob };
 }
 // Makes a picture the card's own and shows it. `picture` stays referenced: the browser then has the image at hand, and a
 // screen that shows it has no empty frame first.
-async function publish(id, card, facts, blob) {
-  if (isDrawn(id)) return;
+async function publish(id, card, facts, style, blob) {
+  if (isDrawn(id) || style !== chosenStyle()) return;
   const url = URL.createObjectURL(blob),
     picture = await loadImage(url);
   drawn.delete(id); // a reused id's old picture: the new one counts as the newest
-  drawn.set(id, { url, card, facts, picture });
+  drawn.set(id, { url, card, facts, style, look: lookOf(style), picture });
   forget(id);
-  if (isOn()) swapOnScreen(id, url);
+  swapOnScreen(id, url);
 }
 // Draws the picture and encodes it as a JPEG blob.
-async function drawBlob(card, source) {
+async function drawBlob(card, source, style) {
+  const { frameKind, printed, fonts, draw } = STYLES[style],
+    text = printed(card);
+  if (!text) throw Error("nothing to print");
   const [scan, frame, markers] = await Promise.all([
     loadImage(source),
-    frameOrRetry(animeFrameKind(card)),
-    frameOrRetry(MARKERS),
-    document.fonts?.load(FONT_SPEC).catch(() => {}),
+    frameOrRetry(style, frameKind(card)),
+    frameOrRetry(style, MARKERS),
+    fonts(),
   ]);
-  const canvas = drawAnimeCard(document.createElement("canvas"), {
+  const canvas = draw(document.createElement("canvas"), {
     card,
     scan,
     frame,
     markers,
+    text,
+    lang: currentLanguage(),
   });
   const blob = await new Promise((resolve, reject) =>
     canvas.toBlob(
@@ -314,6 +382,6 @@ function forget(keep) {
     if (drawn.size <= MAX_URLS) break;
     if (id === keep || shown.has(url)) continue;
     drawn.delete(id);
-    releasePicture(url, () => animeImage(id) || standardOf(id));
+    releasePicture(url, () => styledImage(id) || standardOf(id));
   }
 }

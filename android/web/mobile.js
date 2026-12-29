@@ -156,13 +156,13 @@ import {
   showShinyPopup,
 } from "./src/cosmetics/shiny-cards.js";
 import {
-  animeCardPreview,
-  animeImage,
-  isAnimePicture,
-  refreshAnimeCards,
-  setupAnimeCards,
-  warmAnimeCards,
-} from "./src/cosmetics/anime-cards.js";
+  cardStylePreview,
+  pictureStyle,
+  refreshStyledCards,
+  setupCardStyles,
+  styledImage,
+  warmStyledCards,
+} from "./src/cosmetics/card-styles.js";
 import {
   activeEffectsMarkup,
   changesStats,
@@ -1357,13 +1357,13 @@ const card = (id) => replayRandom?.randomCard(id) || cardsById.get(Number(id));
 const cardSource = (id) =>
   cardImages.get(Number(id)) || `assets/cards/${id}.jpg`;
 const standardImage = (id) => localizedImage(Number(id)) || cardSource(id);
-// Anime style cards (Cosmetics, 2026-12-25) come before the standard picture once anime-cards.js has drawn them.
+// Anime style and RUSH Duel cards (Cosmetics) come before the standard picture once card-styles.js has drawn them.
 const image = (id) =>
   replayRandom?.randomPicture(id) ||
-  animeImage(Number(id)) ||
+  styledImage(Number(id)) ||
   standardImage(id);
 setupLocalizedCards({ card });
-setupAnimeCards({ card, source: cardSource, standard: standardImage });
+setupCardStyles({ card, source: cardSource, standard: standardImage });
 // Pixel Art look (2026-11-19): face-up duel cards in hand and on the field are drawn as their art inside a frame in the
 // card's colour (mobile.css, data-frame); randomized cards add 'random' for a rainbow edge. Other looks ignore it.
 const cardFrame = (id) => {
@@ -1993,7 +1993,7 @@ async function executeCommand(payload) {
   if (await syncRandomCards(state?.randomCards, fetchRandomCards))
     drawInBackground(state?.run?.pool || []);
   warmLocalizedCards(state?.run?.pool);
-  warmAnimeCards(state?.run?.pool);
+  warmStyledCards(state?.run?.pool);
   announceSleeves(sleevesBefore, statsRequest.action);
   if (!lesson && !sandbox)
     noteModCommand(
@@ -5813,7 +5813,7 @@ let skipHatOnce = false;
 function presentPacks(packs, done = () => {}, owned = null) {
   const ids = packs.flatMap((pack) => pack.cards || []),
     random = packs.some((pack) => pack.id === RANDOM_PACK.id);
-  warmAnimeCards(ids);
+  warmStyledCards(ids);
   if (random && skipHatOnce) {
     skipHatOnce = false;
     return drawRandomCards(ids).then(() => showPacks(packs, done, owned));
@@ -8474,7 +8474,6 @@ async function chooseEffectPreset(id) {
   markSettings();
   await command("settings", state.settings);
 }
-// The "Duel Look" picker row (previews from display-options.js).
 // One choice of the "Duel Look" picker; a paused look (display-options.js) is greyed out and cannot be chosen.
 function duelLookChoice([id, name]) {
   const saved = state.settings.duelTheme || "",
@@ -8482,31 +8481,38 @@ function duelLookChoice([id, name]) {
     paused = isPausedLook(id);
   return `<label class="duel-look${paused ? " paused" : ""}"><input type="radio" name="duel-theme" value="${id}" ${id === chosen ? "checked" : ""} ${paused ? "disabled" : ""}><img src="${duelLookPreview(id)}" alt="" loading="lazy"><span>${esc(name)}${paused ? "<small>Temporarily unavailable</small>" : ""}</span></label>`;
 }
+// The "Duel Look" picker row (previews from display-options.js).
 const duelThemeSetting = () =>
   `<div class="set-row set-looks"><span class="set-text"><b>Duel Look</b></span><div class="duel-looks" role="radiogroup" aria-label="Duel Look">${DUEL_THEMES.map(duelLookChoice).join("")}</div></div>`;
-// Card Style (user, 2026-12-25): Standard cards or Anime style cards (anime-cards.js, frames by MOMMOS on Discord).
-// Each choice shows the preview card in its own style; the anime one is drawn when Cosmetics opens.
+// Card Style: Standard cards, Anime style cards (user, 2026-12-25; frames by MOMMOS on Discord) or RUSH Duel cards (user,
+// 2026-12-29; template by 9558able on DeviantArt), drawn by card-styles.js. Each choice shows the preview card in its own
+// style; those two are drawn when Cosmetics opens.
 const CARD_STYLE_PREVIEW = 46986414; // Dark Magician
 const CARD_STYLES = [
   ["standard", "Standard cards"],
   ["anime", "Anime style cards"],
+  ["rush", "RUSH Duel cards"],
 ];
 const cardStyleSetting = () =>
-  `<div class="set-row set-looks set-card-style"><span class="set-text"><b>Card Style</b><small class="card-style-credit">Anime frames by MOMMOS</small></span><div class="duel-looks card-styles" role="radiogroup" aria-label="Card Style">${CARD_STYLES.map(([id, name]) => `<label class="duel-look card-style"><input type="radio" name="card-style" value="${id}" ${id === (state.settings.cardStyle === "anime" ? "anime" : "standard") ? "checked" : ""}><img src="${standardImage(CARD_STYLE_PREVIEW)}" alt="" data-card-style-preview="${id}"><span>${esc(name)}</span></label>`).join("")}</div></div>`;
-// Puts the drawn anime preview into the Card Style row.
-async function fillCardStylePreview() {
-  const url = await animeCardPreview(CARD_STYLE_PREVIEW).catch(() => null);
-  const preview =
-    url && document.querySelector('[data-card-style-preview="anime"]');
-  if (preview) preview.src = url;
+  `<div class="set-row set-looks set-card-style"><span class="set-text"><b>Card Style</b><small class="card-style-credit">Anime frames by MOMMOS</small><small class="card-style-credit">RUSH Duel template by 9558able</small></span><div class="duel-looks card-styles" role="radiogroup" aria-label="Card Style">${CARD_STYLES.map(([id, name]) => `<label class="duel-look card-style"><input type="radio" name="card-style" value="${id}" ${id === (state.settings.cardStyle || "standard") ? "checked" : ""}><img src="${standardImage(CARD_STYLE_PREVIEW)}" alt="" data-card-style-preview="${id}"><span>${esc(name)}</span></label>`).join("")}</div></div>`;
+// Puts the drawn previews into the Card Style row.
+async function fillCardStylePreviews() {
+  for (const style of ["anime", "rush"]) {
+    const url = await cardStylePreview(CARD_STYLE_PREVIEW, style).catch(
+      () => null,
+    );
+    const preview =
+      url && document.querySelector(`[data-card-style-preview="${style}"]`);
+    if (preview) preview.src = url;
+  }
 }
 // Card Style radio buttons save the setting; the screens drawn next use the chosen pictures.
 document.addEventListener("change", async (e) => {
   if (e.target.name !== "card-style") return;
   state.settings.cardStyle = e.target.value;
   applyDisplayOptions(state.settings);
-  refreshAnimeCards();
-  warmAnimeCards(state?.run?.pool);
+  refreshStyledCards();
+  warmStyledCards(state?.run?.pool);
   await command("settings", state.settings);
 });
 // Card sleeves (2026-11-12, sleeves.js): duelist sleeves (Challenge Level 6 wins) and card-art sleeves (their own
@@ -9328,7 +9334,7 @@ function renderCosmetics() {
     "",
     "cosmetics-page",
   );
-  void fillCardStylePreview();
+  void fillCardStylePreviews();
 }
 // Windows app, launcher build 12 (itch.io, AiSho, Dec 19: the game's files filled C:): the large game data (game files,
 // downloaded updates, browser data) can move to another folder or drive. The launcher shows the folder picker and its own
@@ -13049,7 +13055,7 @@ function legendaryCutIn(code, field, owner, reduced) {
   return playLegendarySummon(code, {
     field,
     image,
-    isAnime: isAnimePicture,
+    styleOf: pictureStyle,
     sound: duelSound,
     voice: juice.summonVoice,
     music: (name) => summonTrack(name, code),

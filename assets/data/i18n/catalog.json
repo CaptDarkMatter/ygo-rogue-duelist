@@ -46396,5 +46396,17 @@
   "en": "Own the fused relic Sacred Phoenix.",
   "kind": "exact",
   "ctx": "Deds' card sleeve unlock condition (Cosmetics, Achievements), 2026-12-29"
+ },
+ {
+  "group": "ui",
+  "en": "RUSH Duel cards",
+  "kind": "exact",
+  "ctx": "Cosmetics, Card Style, 2026-12-29"
+ },
+ {
+  "group": "ui",
+  "en": "RUSH Duel template by 9558able",
+  "kind": "exact",
+  "ctx": "Cosmetics, Card Style, 2026-12-29"
  }
 ]

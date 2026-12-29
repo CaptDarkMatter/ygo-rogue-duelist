@@ -14345,10 +14345,15 @@ button:is(.duel-confirm, .duel-cancel) {
   box-shadow: 0 0 35px var(--summon-color), 0 0 80px rgba(0, 0, 0, 0.6666666667);
 }
 
-/* Anime style cards (anime-cards.js) have their art in a larger window at the top: the same part of it shows. */
+/* Anime style cards (card-styles.js) have their art in a larger window at the top: the same part of it shows. */
 .legendary-summon-art.anime-picture {
   background-size: 104.8% 196.6%;
   background-position: center 12.4%;
+}
+
+.legendary-summon-art.rush-picture {
+  background-size: 111% 190.9%;
+  background-position: center 30%;
 }
 
 .relic-ask {
@@ -26890,6 +26895,13 @@ textarea,
   font-style: italic;
   font-display: swap;
 }
+/* ATK/DEF of the RUSH Duel cards (Cosmetics › Card Style): 9558able's "Yugioh Rush Duel Numbers", from their template. */
+@font-face {
+  font-family: "YGO Rush Numbers";
+  src: url(assets/fonts/YGO-Rush-Numbers.ttf) format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
 @font-face {
   font-family: "YGO JA Name";
   src: url(assets/fonts/YGO-DFLeisho-Name.woff2) format("woff2");
@@ -27689,9 +27701,9 @@ body.reward-text-stage-on .floating-chain-control {
   overflow: visible;
 }
 
-/* Card Style (2026-12-25, anime-cards.js): Standard and Anime as two upright cards, the preview card in each style. */
+/* Card Style (2026-12-25, card-styles.js): one upright card per style, the preview card in each. */
 .cosmetics .card-styles {
-  grid-template-columns: repeat(2, minmax(0, 130px));
+  grid-template-columns: repeat(3, minmax(0, 130px));
 }
 
 .set-card-style .card-style-credit {
@@ -32794,10 +32806,14 @@ textarea) {
     filter: none;
     padding: calc(var(--th) * 0.0274) calc(var(--th) * 0.0274) calc(var(--th) * 0.3031);
   }
-  /* Anime style cards (anime-cards.js) put the art in a nearly square window at the top: x 2.3-97.7%, y 1.5-67.3%,
+  /* Anime style cards (card-styles.js) put the art in a nearly square window at the top: x 2.3-97.7%, y 1.5-67.3%,
     trimmed at the sides to the same .94 aspect. */
   :root.anime-cards[data-duel-theme=pixel-art] .duel :is(.zone, .hand > button)[data-frame] > img {
     object-view-box: inset(1.5% 4.9% 32.7% 4.9%);
+  }
+  /* RUSH Duel cards: the art without the bar and Level badge, x 7.5-92.5%, y 9.7-71%. */
+  :root.rush-cards[data-duel-theme=pixel-art] .duel :is(.zone, .hand > button)[data-frame] > img {
+    object-view-box: inset(9.7% 7.8% 29% 7.8%);
   }
   /* Randomized cards keep a rainbow edge: four solid colours round the frame (their ? marker sits in the art box). */
   :root[data-duel-theme=pixel-art] .duel [data-frame~=random] > img {
@@ -45536,12 +45552,20 @@ textarea) {
 }
 
 /* Anime style cards: their picture reaches the card's edges, so the glow sits around that window (anime-card-art.js). */
-.anime-cards .shiny-foil > b::before {
+.anime-cards .shiny-foil > b::before,
+.rush-cards .shiny-foil > b::before {
   top: 1.5%;
   left: 2.3%;
   width: 95.4%;
   height: 65.8%;
   box-shadow: inset max(1px, 1.3 * var(--u)) max(1px, 1.3 * var(--u)) max(3px, 6 * var(--u)) max(1px, 1.3 * var(--u)) rgba(255, 77, 110, 0.9490196078), inset calc(-1 * max(1px, 1.3 * var(--u))) calc(-1 * max(1px, 1.3 * var(--u))) max(3px, 6 * var(--u)) max(1px, 1.3 * var(--u)) rgba(77, 174, 255, 0.9490196078);
+}
+
+.rush-cards .shiny-foil > b::before {
+  top: 9.6%;
+  left: 4.7%;
+  width: 90.4%;
+  height: 62.1%;
 }
 
 .shiny-foil > b::after {
