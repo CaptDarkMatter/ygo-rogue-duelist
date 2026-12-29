@@ -13,6 +13,8 @@ import {
   indexPage,
   readArchived,
   replayServer,
+  trimArchive,
+  uploadArchive,
 } from "../../tools/replay_archive.mjs";
 import worker, { KEEP_DAYS, ReplayBucket, frame } from "./worker.mjs";
 
@@ -141,6 +143,47 @@ test("an answer without a cursor never ends a copy", () => {
   assert.equal(last({ end: true, count: 0, cursor: null }).cursor, null);
   assert.throws(() => last({ end: true, count: 0, failed: [] }), /up to date/);
 });
+
+// The GitHub CLI's answers: a repository, and releases that keep a hash of each uploaded file.
+function fakeGitHub({ isPrivate = true, damaged = false } = {}) {
+  let digest = "";
+  return async (command, action, ...rest) => {
+    if (command === "release" && action === "upload")
+      digest = createHash("sha256")
+        .update(damaged ? "broken" : await readFile(rest[1]))
+        .digest("hex");
+    if (command !== "api") return "";
+    return action.includes("/releases/")
+      ? `sha256:${digest}\n`
+      : `${isPrivate}\n`;
+  };
+}
+test("copies go to a private GitHub repository, are checked, and may then leave this PC", () =>
+  withFolder(async (folder) => {
+    const { rows, server } = setUp(),
+      packed = path.join(folder, BUCKET, "00001.zst");
+    addReplay(rows, 40);
+    await copyBucket(server, folder, BUCKET);
+    await assert.rejects(
+      uploadArchive(folder, fakeGitHub({ isPrivate: false })),
+      /not private/,
+    );
+    await assert.rejects(
+      uploadArchive(folder, fakeGitHub({ damaged: true })),
+      /did not arrive whole/,
+    );
+    assert.equal(
+      await trimArchive(folder),
+      0,
+      "a failed upload keeps the copy",
+    );
+    assert.equal(await uploadArchive(folder, fakeGitHub()), 1);
+    assert.equal(await uploadArchive(folder, fakeGitHub()), 0);
+    assert.equal(await trimArchive(folder), 1);
+    await assert.rejects(readFile(packed), { code: "ENOENT" });
+    const confirmed = { confirmed: true };
+    assert.equal(await deleteBucket(server, folder, BUCKET, confirmed), 1);
+  }));
 
 test("the delete route needs the maintainer's token and ids of its bucket, and refuses young replays", async () => {
   const { rows, call } = setUp(),

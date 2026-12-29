@@ -8,4 +8,4 @@ Content-hash IDs stay unchanged, and per-bucket serialization prevents concurren
 
 ## Old replays
 
-Replays older than 30 days are deleted only by hand, after `tools/replay_archive.mjs` has copied them to a folder on the maintainer's PC: run `copy <folder>`, then `delete <folder>` to count them and `delete <folder> --yes` to delete them. Flagged replays and replays the tool has not copied always stay. The Worker itself refuses to delete anything younger than `KEEP_DAYS`.
+Replays older than 30 days are deleted only by hand, after `tools/replay_archive.mjs` has copied them to a folder on the maintainer's PC: run `copy <folder>`, `upload <folder>` (to a private GitHub repository, as releases) and, to free the PC, `trim <folder>`; then `delete <folder>` to count them and `delete <folder> --yes` to delete them. Flagged replays and replays the tool has not copied always stay. The Worker itself refuses to delete anything younger than `KEEP_DAYS`.

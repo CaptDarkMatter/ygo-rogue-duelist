@@ -3,16 +3,28 @@
 // Flagged replays are copied too, but stay on the Worker.
 //
 //   node tools/replay_archive.mjs copy <folder>            copies what is new since the last copy (resumes if stopped)
+//   node tools/replay_archive.mjs upload <folder>          uploads the copies to the private GitHub repository ARCHIVE_REPO
+//   node tools/replay_archive.mjs trim <folder>            removes uploaded copies from this PC (their lists stay)
 //   node tools/replay_archive.mjs delete <folder>          only counts the replays a deletion would remove
-//   node tools/replay_archive.mjs delete <folder> --yes    deletes them from the Worker; the copies in <folder> stay
+//   node tools/replay_archive.mjs delete <folder> --yes    deletes them from the Worker; the copies stay
 //
 // The maintainer's token is read from multiplayer/replays/.admin-token (not in git).
 // <folder>/<bucket>/<number>.zst holds the unpacked texts of about 1,000 replays, compressed together: replays share most of
 // their duel script, so this takes about a tenth of the space they take one by one. <number>.json lists them in order
 // ({sha256, replays:[{id, received, flagged, bytes}]}, bytes = the text's length); readArchived gives them back.
+// uploaded in a list names the GitHub release that holds the file, inside its replays-<first digit of the bucket>.tar.
 // state.json says how far the bucket's copy and deletion got.
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import {
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -47,6 +59,10 @@ const COMPRESSION = {
 };
 const compress = promisify(zstdCompress);
 const decompress = promisify(zstdDecompress);
+const run = promisify(execFile);
+// Private: replays carry the players' names.
+const ARCHIVE_REPO = "Thronior/ygo-rogue-replay-archive";
+const HEX_DIGITS = [..."0123456789abcdef"];
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const readJSON = async (file, fallback) => {
@@ -201,6 +217,83 @@ export async function readArchived(file) {
   });
 }
 
+const listNames = async (folder) =>
+  (await readdir(folder)).filter((name) => /^\d+\.json$/.test(name));
+// Every list in the archive as {name: "<bucket>/<number>", list}.
+async function* archiveLists(root) {
+  for (const bucket of await readdir(root)) {
+    if (!/^[a-f0-9]{2}$/.test(bucket)) continue;
+    for (const name of await listNames(path.join(root, bucket)))
+      yield {
+        name: `${bucket}/${name.replace(".json", "")}`,
+        list: await readJSON(path.join(root, bucket, name)),
+      };
+  }
+}
+async function fileSha256(file) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(file)) hash.update(chunk);
+  return hash.digest("hex");
+}
+
+// Uploads the files not uploaded yet as one release of ARCHIVE_REPO, a tar per first hex digit of the bucket, and marks a
+// file as uploaded once GitHub reports the tar's own SHA-256. gh(...args) runs the GitHub CLI. Returns the files uploaded.
+export async function uploadArchive(root, gh, now = Date.now) {
+  const repo = ["--repo", ARCHIVE_REPO],
+    visibility = await gh("api", `repos/${ARCHIVE_REPO}`, "--jq", ".private");
+  if (visibility.trim() !== "true")
+    throw Error(`${ARCHIVE_REPO} is not private: nothing was uploaded.`);
+  const groups = new Map(HEX_DIGITS.map((digit) => [digit, []]));
+  for await (const entry of archiveLists(root))
+    if (!entry.list.uploaded) groups.get(entry.name[0]).push(entry);
+  const waiting = [...groups].filter(([, entries]) => entries.length);
+  if (!waiting.length) return 0;
+  const tag = `copy-${new Date(now()).toISOString().slice(0, 19).replaceAll(":", "")}`,
+    folder = path.join(root, "upload");
+  await mkdir(folder, { recursive: true });
+  await gh("release", "create", tag, ...repo, "--title", tag, "--notes", "");
+  let uploaded = 0;
+  for (const [digit, entries] of waiting) {
+    const tarName = `replays-${digit}.tar`,
+      tar = path.join(folder, tarName),
+      names = entries.flatMap(({ name }) => [`${name}.json`, `${name}.zst`]);
+    await writeFile(path.join(folder, "names.txt"), names.join("\n"));
+    await run("tar", ["-cf", `upload/${tarName}`, "-T", "upload/names.txt"], {
+      cwd: root,
+    });
+    await gh("release", "upload", tag, tar, ...repo, "--clobber");
+    const digest = await gh(
+      "api",
+      `repos/${ARCHIVE_REPO}/releases/tags/${tag}`,
+      "--jq",
+      `.assets[] | select(.name == "${tarName}") | .digest`,
+    );
+    if (digest.trim() !== `sha256:${await fileSha256(tar)}`)
+      throw Error(`${tarName} did not arrive whole. Run upload again.`);
+    for (const { name, list } of entries)
+      await writeWhole(
+        path.join(root, `${name}.json`),
+        JSON.stringify({ ...list, uploaded: tag }),
+      );
+    await rm(tar);
+    uploaded += entries.length;
+    console.log(`${tarName}: ${entries.length} files uploaded and checked`);
+  }
+  await rm(folder, { recursive: true });
+  return uploaded;
+}
+
+// Removes the uploaded files from this PC; their lists stay, because deleteBucket needs them. Returns how many went.
+export async function trimArchive(root) {
+  let removed = 0;
+  for await (const { name, list } of archiveLists(root)) {
+    if (!list.uploaded) continue;
+    await rm(path.join(root, `${name}.zst`), { force: true });
+    removed++;
+  }
+  return removed;
+}
+
 // Deletes one bucket's copied replays older than KEEP_DAYS from the Worker (confirmed), or only counts them. Each copy is
 // checked against its list first, so a damaged file deletes nothing.
 export async function deleteBucket(
@@ -212,7 +305,7 @@ export async function deleteBucket(
   const folder = path.join(root, bucket),
     state = await readState(folder),
     before = now() - KEEP_DAYS * DAY_MS,
-    lists = (await readdir(folder)).filter((name) => /^\d+\.json$/.test(name)),
+    lists = await listNames(folder),
     ids = new Set();
   for (const name of lists) {
     const list = await readJSON(path.join(folder, name)),
@@ -221,8 +314,9 @@ export async function deleteBucket(
           !flagged && received >= state.deletedBefore && received < before,
       );
     if (!old.length) continue;
+    // An uploaded file was checked on GitHub, and may be gone from this PC (trimArchive).
     const file = path.join(folder, name.replace(".json", ".zst"));
-    if (sha256(await readFile(file)) !== list.sha256)
+    if (!list.uploaded && sha256(await readFile(file)) !== list.sha256)
       throw Error(`${file} is damaged; nothing was deleted from its bucket.`);
     for (const { id } of old) ids.add(id);
   }
@@ -266,8 +360,19 @@ async function everyBucket(work) {
 }
 
 async function main([action, folder, flag]) {
-  if (!["copy", "delete"].includes(action) || !folder)
-    throw Error("Use: replay_archive.mjs copy|delete <folder> [--yes]");
+  if (!["copy", "upload", "trim", "delete"].includes(action) || !folder)
+    throw Error(
+      "Use: replay_archive.mjs copy|upload|trim|delete <folder> [--yes]",
+    );
+  if (action === "upload") {
+    const gh = async (...args) => (await run("gh", args)).stdout;
+    console.log(`Uploaded ${await uploadArchive(folder, gh)} files.`);
+    return;
+  }
+  if (action === "trim") {
+    console.log(`Removed ${await trimArchive(folder)} uploaded files.`);
+    return;
+  }
   const config = await readJSON(
       path.join(ROOT, "android/web/public/multiplayer-config.json"),
     ),
