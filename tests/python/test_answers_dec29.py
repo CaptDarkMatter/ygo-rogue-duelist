@@ -2,8 +2,11 @@
 shop sold it for 0 coins), and the opening duel's burn cards deal 200 damage at most."""
 
 import json
+import random
 
 import approved_relics as ar
+import campaign
+import content
 import cursed_relics
 import game_path
 
@@ -22,4 +25,8 @@ def test_opening_decks_have_no_hinotama():
     changed = [d for d in decks if all(c in d["main"] for c in REPLACEMENTS)]
     assert len(changed) == 12
     assert all(len(d["main"]) == 40 for d in changed)
-    assert not any(HINOTAMA in d["main"] for d in decks)
+    # What the opponents really play comes from data/decks/tutorial-*.ydk.
+    for character, variant in content.TUTORIAL_OPPONENTS.items():
+        deck = campaign.opponent_deck(0, random.Random(0), character, variant)
+        assert HINOTAMA not in deck, character
+        assert all(card in deck for card in REPLACEMENTS), character
