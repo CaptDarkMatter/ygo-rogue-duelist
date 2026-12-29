@@ -10774,12 +10774,30 @@ function removeActions() {
 // Do not consume it: phase buttons and other controls still work on that tap.
 // A press anywhere outside the action popup closes it.
 
+// A tap on the prompt's check or cross behind the "Choose an effect" window only closes that window: the cross passed the
+// whole chance to respond (Discord, Dec 29).
+let answerBlocked = false;
 document.addEventListener(
   "pointerdown",
   (e) => {
     const pop = document.querySelector(".action-pop");
-
-    if (pop && !e.composedPath().includes(pop)) removeActions();
+    answerBlocked = false;
+    if (!pop || e.composedPath().includes(pop)) return;
+    answerBlocked =
+      pop.classList.contains("effect-chooser") &&
+      !!e.target.closest?.(".duel-confirm,.duel-cancel");
+    removeActions();
+  },
+  true,
+);
+document.addEventListener(
+  "click",
+  (e) => {
+    if (!answerBlocked || !e.target.closest?.(".duel-confirm,.duel-cancel"))
+      return;
+    answerBlocked = false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
   },
   true,
 );
@@ -11129,12 +11147,13 @@ function procedureOptions(pending) {
     !pending ||
     pending.type !== M.SELECT_OPTION ||
     pending.player !== 0 ||
-    procedure.turn !== engine?.turn ||
-    pending.options?.length !== procedure.count
+    procedure.turn !== engine?.turn
   )
     return null;
-  if (!procedure.prompt) procedure.prompt = pending;
-  if (procedure.prompt !== pending) return null;
+  // In Tag Duel every redraw brings a new prompt object, so the prompt is known by its key. The menu can list the card
+  // more often than there are ways (one the core drops on asking), so the numbers are not compared (flag Dec 29, 1b982224).
+  procedure.prompt ??= promptKey();
+  if (procedure.prompt !== promptKey()) return null;
   return (procedure.info ||= procedureChoices(
     pending.options,
     chooserContext(procedure.code),
@@ -14096,7 +14115,7 @@ function stageChoice(response, label, code = 0, source = null) {
     if (count > 1)
       summonProcedure = {
         code: summon.code,
-        count,
+        asked: promptKey(),
         turn: engine.turn,
         prompt: null,
         info: null,
@@ -15005,6 +15024,9 @@ const refusedYujo = (m, r) =>
 async function respond(response) {
   if (inspectionPaused()) return;
   if (partnerHolds() && !partnerAnswer) return;
+  // The question of how to Summon comes right after the Summon was picked; any other answer means it was not asked.
+  if (summonProcedure && summonProcedure.asked !== promptKey())
+    summonProcedure = null;
   clearTimeout(manualChainTimer);
   manualChainTimer = 0;
   manualChainPrompt = null;

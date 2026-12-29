@@ -100,6 +100,8 @@ const RELIC_HINT = 1800000000;
 const RELIC_ASK_HINT = 1850000000;
 const RELIC_HINT_END = 1870000000;
 const RELIC_HINT_BAND = 10000000;
+// HINT hint_type of Lua's HINT_CARD: the card that is applying an effect now, outside a chain.
+const HINT_SHOWS_CARD = 10;
 // smart.attackScore at or below this: never make that attack.
 const ATTACK_VETO = -99999;
 // What the ATK of a Defense Position target counts less than an Attack Position one's: beating it deals no damage.
@@ -362,8 +364,12 @@ export class MobileDuel extends DuelEngine {
         M.SELECT_IDLECMD,
         M.SELECT_BATTLECMD,
       ].includes(m.type)
-    )
+    ) {
       this.forcedSource = 0;
+      this.shownCard = 0;
+    }
+    if (m.type === M.HINT && m.hint_type === HINT_SHOWS_CARD)
+      this.shownCard = Number(m.hint) || 0;
     // Magical Scientist's Fusions go back to the Extra Deck at the End Phase, so they are free to give away with
     // Creature Swap or to Tribute: tracked the same way as Monster Reborn's monsters (World Championship deck, 2026-11-22).
     // Rescue Cat's two Beasts are destroyed at the End Phase: the same (Animal March review, 2026-11-29: Beast Fangs went
@@ -466,6 +472,7 @@ export class MobileDuel extends DuelEngine {
     this.resolvingChain = 0;
     this.tokenSources = null;
     this.forcedSource = 0;
+    this.shownCard = 0;
     this.fieldKnowledge = new FieldKnowledge();
     this.exodiaPlan = [false, false];
     this.fieldToGraveTurn = [0, 0];
@@ -2977,7 +2984,9 @@ export class MobileDuel extends DuelEngine {
     const attacker =
       !this.resolvingChain && this.inDamageStep && monster(this.attackCard);
     if (attacker) return battleCause(attacker, monster(this.attackTarget));
-    const code = this.resolvingChain || this.effect?.code;
+    // A card that applies its effect right after another one's (Proton Blast after a coin toss) shows itself first: the
+    // line named the coin card, so Proton Blast looked like it did nothing (flag Dec 29, e878d8c7).
+    const code = this.shownCard || this.resolvingChain || this.effect?.code;
     return code ? this.name(code) : "";
   }
   query(player, location) {

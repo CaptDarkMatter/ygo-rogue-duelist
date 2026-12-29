@@ -813,14 +813,18 @@ Duel.RegisterEffect(e,0) end"""
     elif key == "ring_of_defense":
         # Reports each loss to the client (hint group 20, duel.js 'self_lp_loss'); the LP come back after the Duel
         # (approved_relics.self_lp_lost). Only card effects count: relic and curse damage comes from handler-less global effects.
-        # A global effect's handler is a placeholder with no card code.
+        # A global effect's handler is a placeholder with no card code. A card that sets the LP (Jirai Gumo halves them, Soul
+        # Charge) raises no event, so Duel.SetLP reports those itself while the player's card resolves (Discord, Dec 29).
         out.append(
             """do local function report(e,tp,eg,ep,ev) if ev>0 then Duel.Hint(HINT_MESSAGE,0,2000000000+math.min(ev,99999999)) end end
 local function card(re) local h=re and re:GetHandler() return h~=nil and h:GetOriginalCode()>0 end
 local d=Effect.GlobalEffect() d:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) d:SetCode(EVENT_DAMAGE)
 d:SetCondition(function(e,tp,eg,ep,ev,re,r,rp) return ep==0 and rp==0 and (r&REASON_EFFECT)~=0 and card(re) end) d:SetOperation(report) Duel.RegisterEffect(d,0)
 local c=Effect.GlobalEffect() c:SetType(EFFECT_TYPE_FIELD|EFFECT_TYPE_CONTINUOUS) c:SetCode(EVENT_PAY_LPCOST)
-c:SetCondition(function(e,tp,eg,ep,ev,re) return ep==0 and card(re) end) c:SetOperation(report) Duel.RegisterEffect(c,0) end"""
+c:SetCondition(function(e,tp,eg,ep,ev,re) return ep==0 and card(re) end) c:SetOperation(report) Duel.RegisterEffect(c,0)
+local set=Duel.SetLP Duel.SetLP=function(p,...) local before=Duel.GetLP(0) local result=set(p,...) local lost=before-Duel.GetLP(0)
+ if lost>0 and Duel.GetCurrentChain()>0 then local re,rp=Duel.GetChainInfo(0,CHAININFO_TRIGGERING_EFFECT,CHAININFO_TRIGGERING_PLAYER)
+  if rp==0 and card(re) then report(nil,0,nil,0,lost) end end return result end end"""
         )
     # 2026-11-15 Discord relics, with the same player-argument rules as the 2026-11-14 ones above. "You can" summons from the
     # hand, Deck or Extra Deck are summon procedures (the card shows "Special Summon", like Guardian's Call); triggered ones ask.
