@@ -7,13 +7,21 @@
 //   node tools/replay_archive.mjs delete <folder> --yes    deletes them from the Worker; the copies in <folder> stay
 //
 // The maintainer's token is read from multiplayer/replays/.admin-token (not in git).
-// <folder>/<bucket>/<number>.frames holds the Worker's export frames as they came, <number>.json lists its replays
-// ({sha256, replays:[{id, received, flagged}]}), and state.json says how far the bucket's copy and deletion got.
+// <folder>/<bucket>/<number>.zst holds the unpacked texts of about 1,000 replays, compressed together: replays share most of
+// their duel script, so this takes about a tenth of the space they take one by one. <number>.json lists them in order
+// ({sha256, replays:[{id, received, flagged, bytes}]}, bytes = the text's length); readArchived gives them back.
+// state.json says how far the bucket's copy and deletion got.
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { gunzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import {
+  constants as zlib,
+  gunzipSync,
+  zstdCompress,
+  zstdDecompress,
+} from "node:zlib";
 import {
   EXPORT_BUCKETS,
   KEEP_DAYS,
@@ -29,6 +37,16 @@ const RETRY_WAIT_MS = 2000;
 // twice do no harm.
 const CLOCK_MARGIN_MS = 600000;
 const FRAME_LENGTH_BYTES = 4;
+// The window (2^27 bytes) covers a whole file, so every replay can refer to all the ones before it.
+const COMPRESSION = {
+  params: {
+    [zlib.ZSTD_c_compressionLevel]: 9,
+    [zlib.ZSTD_c_windowLog]: 27,
+    [zlib.ZSTD_c_enableLongDistanceMatching]: 1,
+  },
+};
+const compress = promisify(zstdCompress);
+const decompress = promisify(zstdDecompress);
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const readJSON = async (file, fallback) => {
@@ -60,20 +78,27 @@ export function readFrames(page) {
   return frames;
 }
 // Replays flagged before the Worker marked them carry the player's report only inside the file.
-const isFlagged = ({ header, body }) =>
-  !!header.flagged ||
-  !!JSON.parse(gunzipSync(body).toString("utf8")).behaviourReport;
-// Checks a page (a replay's id is the hash of its bytes) and returns its list of replays and the next page's cursor.
+const isFlagged = (header, text) =>
+  !!header.flagged || !!JSON.parse(text.toString("utf8")).behaviourReport;
+// Checks a page (a replay's id is the hash of its bytes) and returns its list of replays, their unpacked
+// texts joined together, and the next page's cursor.
 export function indexPage(page) {
   const frames = readFrames(page),
     { count, cursor } = frames.pop().header;
   if (count !== frames.length) throw Error("The page misses replays.");
-  const replays = frames.map((entry) => {
-    const { id, received } = entry.header;
-    if (sha256(entry.body) !== id) throw Error(`Replay ${id} is damaged.`);
-    return { id, received, flagged: isFlagged(entry) };
+  // Just after a deploy an old Worker version may still answer; it ignores the bucket and sends no cursor, which must not
+  // pass for "the bucket is done" (that is null).
+  if (cursor === undefined) throw Error("The Worker is not up to date yet.");
+  const texts = [];
+  const replays = frames.map(({ header, body }) => {
+    const { id, received } = header;
+    if (sha256(body) !== id) throw Error(`Replay ${id} is damaged.`);
+    const text = gunzipSync(body);
+    texts.push(text);
+    const flagged = isFlagged(header, text);
+    return { id, received, flagged, bytes: text.length };
   });
-  return { cursor, replays };
+  return { cursor, replays, texts: Buffer.concat(texts) };
 }
 
 // The Worker's maintainer routes. fetchImpl can be replaced for tests.
@@ -103,10 +128,8 @@ export function replayServer({ url, token, fetchImpl = fetch }) {
       ask(
         `/v1/replays/export?bucket=${bucket}&after=${after}&cursor=${cursor || ""}`,
         {},
-        async (response) => {
-          const page = Buffer.from(await response.arrayBuffer());
-          return { page, ...indexPage(page) };
-        },
+        async (response) =>
+          indexPage(Buffer.from(await response.arrayBuffer())),
       ),
     remove: (bucket, ids) =>
       ask(
@@ -138,17 +161,19 @@ export async function copyBucket(server, root, bucket, now = Date.now) {
   state.run ??= { started: now(), cursor: null };
   let copied = 0;
   do {
-    const { page, cursor, replays } = await server.page(
+    const { cursor, replays, texts } = await server.page(
       bucket,
       state.after,
       state.run.cursor,
     );
     if (replays.length) {
       const file = path.join(folder, String(++state.files).padStart(5, "0"));
-      await writeWhole(`${file}.frames`, page);
+      await writeWhole(`${file}.zst`, await compress(texts, COMPRESSION));
       // Only what can be read back from the disk counts as copied.
-      const hash = sha256(await readFile(`${file}.frames`));
-      if (hash !== sha256(page)) throw Error(`${file} was not written whole.`);
+      const packed = await readFile(`${file}.zst`),
+        hash = sha256(packed);
+      if (!texts.equals(await decompress(packed)))
+        throw Error(`${file} was not written whole.`);
       await writeWhole(
         `${file}.json`,
         JSON.stringify({ sha256: hash, replays }),
@@ -162,6 +187,18 @@ export async function copyBucket(server, root, bucket, now = Date.now) {
   state.run = null;
   await writeState(folder, state);
   return copied;
+}
+
+// The replays of one archive file (its path without the extension): [{id, received, flagged, text}].
+export async function readArchived(file) {
+  const { replays } = await readJSON(`${file}.json`),
+    texts = await decompress(await readFile(`${file}.zst`));
+  let at = 0;
+  return replays.map(({ bytes, ...replay }) => {
+    const text = texts.toString("utf8", at, at + bytes);
+    at += bytes;
+    return { ...replay, text };
+  });
 }
 
 // Deletes one bucket's copied replays older than KEEP_DAYS from the Worker (confirmed), or only counts them. Each copy is
@@ -184,7 +221,7 @@ export async function deleteBucket(
           !flagged && received >= state.deletedBefore && received < before,
       );
     if (!old.length) continue;
-    const file = path.join(folder, name.replace(".json", ".frames"));
+    const file = path.join(folder, name.replace(".json", ".zst"));
     if (sha256(await readFile(file)) !== list.sha256)
       throw Error(`${file} is damaged; nothing was deleted from its bucket.`);
     for (const { id } of old) ids.add(id);

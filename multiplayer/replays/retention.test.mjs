@@ -6,13 +6,15 @@ import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import {
   copyBucket,
   deleteBucket,
+  indexPage,
+  readArchived,
   replayServer,
 } from "../../tools/replay_archive.mjs";
-import worker, { KEEP_DAYS, ReplayBucket } from "./worker.mjs";
+import worker, { KEEP_DAYS, ReplayBucket, frame } from "./worker.mjs";
 
 const DAY = 86400000,
   TOKEN = "test-token",
@@ -92,6 +94,11 @@ test("copies every replay in pages, then deletes only the old unflagged ones", (
       await readFile(path.join(folder, BUCKET, "state.json"), "utf8"),
     );
     assert.equal(state.files, 2, "more than one page");
+    const [first] = await readArchived(path.join(folder, BUCKET, "00001"));
+    assert.equal(
+      first.text,
+      gunzipSync(Buffer.from(rows.get(first.id).bytes)).toString("utf8"),
+    );
     assert.equal(await deleteBucket(server, folder, BUCKET), 1100);
     assert.equal(rows.size, 1103, "without --yes nothing is deleted");
     const confirmed = { confirmed: true };
@@ -121,13 +128,19 @@ test("a damaged copy deletes nothing", () =>
     const { rows, server } = setUp();
     addReplay(rows, 40);
     await copyBucket(server, folder, BUCKET);
-    await writeFile(path.join(folder, BUCKET, "00001.frames"), "broken");
+    await writeFile(path.join(folder, BUCKET, "00001.zst"), "broken");
     await assert.rejects(
       deleteBucket(server, folder, BUCKET, { confirmed: true }),
       /damaged/,
     );
     assert.equal(rows.size, 1);
   }));
+
+test("an answer without a cursor never ends a copy", () => {
+  const last = (header) => indexPage(Buffer.from(frame(header)));
+  assert.equal(last({ end: true, count: 0, cursor: null }).cursor, null);
+  assert.throws(() => last({ end: true, count: 0, failed: [] }), /up to date/);
+});
 
 test("the delete route needs the maintainer's token and ids of its bucket, and refuses young replays", async () => {
   const { rows, call } = setUp(),
