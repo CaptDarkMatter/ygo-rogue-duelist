@@ -269,6 +269,7 @@ export function starterDeckFields({ gameStarterDecks, changed }) {
         level:
           result.unknown.length ||
           result.missing.length ||
+          result.refused.length ||
           result.got.failed.length ||
           short
             ? "warning"

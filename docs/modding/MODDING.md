@@ -192,7 +192,8 @@ renamable folders); the game ignores it.
   (YGOPRODeck's, through the Maker site; EDOPro's smaller one when YGOPRODeck has none) and, for the very few cards
   the game has no script for, the script from Project Ignis's CardScripts. A card whose effect makes tokens brings
   those tokens too, as Token cards with their official IDs (the game's own tokens are already in every duel). So do
-  the deck, pack and card-list imports.
+  the deck, pack and card-list imports. Synchro and Xyz Monsters are in its list; Pendulum and Link Monsters are not
+  (the duel field has no Pendulum Zones or Link Arrows yet), and the window says so when you look for one.
 - **Packs from `.ydk` files:** the Packs page's **Make packs from .ydk files** button makes a pack of each `.ydk`
   (or puts its cards in one of the mod's or the game's packs). Cards the game or the mod has are used as they are;
   cards only EDOPro has are added to the mod as **Add cards** adds them. A `.ydk` has no rarities: by default its Main

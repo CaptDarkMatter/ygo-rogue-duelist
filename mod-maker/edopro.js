@@ -192,6 +192,52 @@ export async function edoproCards() {
       });
   return edoproList;
 }
+// Pendulum and Link Monsters stay out of the Maker; this is the reason its messages give.
+const UNSUPPORTED_REASON =
+  "the duel field has no Pendulum Zones or Link Arrows yet";
+let unsupportedList = null;
+// EDOPro's Pendulum and Link Monsters as [{id, name, kind}] (data/edopro-unsupported.json), only to say why a search or
+// a pasted list finds none of them. Without the file the messages just say "not found".
+async function unsupportedCards() {
+  unsupportedList ??= fetch("data/edopro-unsupported.json")
+    .then((response) => (response.ok ? response.json() : {}))
+    .then((kinds) =>
+      Object.entries(kinds).flatMap(([kind, rows]) =>
+        rows.map(([id, name]) => ({ id, name, kind })),
+      ),
+    )
+    .catch(() => {
+      unsupportedList = null;
+      return [];
+    });
+  return unsupportedList;
+}
+// Splits what a list could not find (names or IDs): `refused` are Pendulum and Link Monsters, `missing` the rest.
+async function splitMissing(entries) {
+  if (!entries.length) return { refused: [], missing: [] };
+  const byKey = new Map();
+  for (const card of await unsupportedCards()) {
+    byKey.set(String(card.id), card);
+    byKey.set(card.name.toLowerCase(), card);
+  }
+  const refused = new Set(),
+    missing = [];
+  for (const entry of entries) {
+    const card = byKey.get(String(entry).trim().toLowerCase());
+    if (card) refused.add(card);
+    else missing.push(entry);
+  }
+  return { refused: [...refused], missing };
+}
+// "Decode Talker (Link) cannot be added: ..." for the cards splitMissing refused; "" when there are none.
+function refusedText(refused) {
+  if (!refused.length) return "";
+  // Alternate arts share their card's name.
+  const names = [
+    ...new Set(refused.map((card) => `${card.name} (${card.kind})`)),
+  ];
+  return `${names.slice(0, SHOWN_MISSING).join(", ")}${names.length > SHOWN_MISSING ? "…" : ""} cannot be added: ${UNSUPPORTED_REASON}.`;
+}
 // Readable type name from EDOPro's type bits (checks run in this order, so Toon beats Flip and Spirit beats Effect).
 function typeName(bits) {
   if (bits & 0x4000) return "Token";
@@ -565,6 +611,7 @@ export async function openAddCards(rerender, changed) {
     toast(error.message, { level: "error" });
     return;
   }
+  const unsupported = await unsupportedCards();
   const text = el("textarea", {
     rows: 9,
     placeholder:
@@ -590,6 +637,10 @@ export async function openAddCards(rerender, changed) {
           (row.name.toLowerCase().includes(query) || String(row.id) === query),
       )
       .slice(0, MAX_SEARCH_HITS);
+    const refused = unsupported.filter(
+      (card) =>
+        card.name.toLowerCase().includes(query) || String(card.id) === query,
+    );
     hits.append(
       ...list.map((row) =>
         el(
@@ -609,9 +660,12 @@ export async function openAddCards(rerender, changed) {
           }),
         ),
       ),
-      list.length
+      list.length || refused.length
         ? ""
         : el("small", { class: "muted", text: "Nothing found." }),
+      refused.length
+        ? el("p", { class: "hint", text: refusedText(refused) })
+        : "",
     );
   };
   const ydk = el("input", {
@@ -761,12 +815,18 @@ export async function openAddCards(rerender, changed) {
     ],
   });
   if (!go) return;
-  const { found, missing } = await resolve(text.value);
+  const { found, missing: unmatched } = await resolve(text.value),
+    { refused, missing } = await splitMissing(unmatched);
   if (!found.size) {
     toast(
-      missing.length
-        ? `No cards found: ${missing.slice(0, SHOWN_MISSING).join(", ")}.`
-        : "No cards listed.",
+      [
+        refusedText(refused),
+        missing.length
+          ? `No cards found: ${missing.slice(0, SHOWN_MISSING).join(", ")}.`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" ") || "No cards listed.",
       { level: "error" },
     );
     return;
@@ -837,6 +897,7 @@ export async function openAddCards(rerender, changed) {
         ? `${inGame} already in the game or this mod${packs.length ? `, put in the pack${packs.length === 1 ? "" : "s"}` : ""}.`
         : "",
       filed ? `${filed} in the folder "${folder}".` : "",
+      refusedText(refused),
       missing.length
         ? `Not found: ${missing.slice(0, SHOWN_MISSING).join(", ")}${missing.length > SHOWN_MISSING ? "…" : ""}.`
         : "",
@@ -844,8 +905,8 @@ export async function openAddCards(rerender, changed) {
       .filter(Boolean)
       .join(" "),
     {
-      level: missing.length || got.failed.length ? "warning" : "ok",
-      seconds: missing.length || got.failed.length ? 10 : 6,
+      level: unmatched.length || got.failed.length ? "warning" : "ok",
+      seconds: unmatched.length || got.failed.length ? 10 : 6,
     },
   );
   if (got.failed.length) console.warn("EDOPro fetch failures", got.failed);
@@ -877,7 +938,7 @@ export function pickFiles(accept = ".ydk,.txt,text/plain") {
 }
 // Reads picked .ydk / deck list files (deck-builder.js, pages/starter-decks.js). EDOPro cards they use that the mod
 // lacks are added with their pictures and scripts; cards nobody has are left out. Returns {decks, added, got, unknown,
-// missing}.
+// missing, refused} (refused: Pendulum and Link Monsters, splitMissing).
 export async function readDeckFiles(files) {
   let edoMap = new Map();
   try {
@@ -958,18 +1019,23 @@ export async function readDeckFiles(files) {
     await storeAllCardImages();
   }
   saveSoon();
+  const unknownIds = await splitMissing([...unknown]),
+    unknownNames = await splitMissing([
+      ...new Set(decks.flatMap((parsed) => parsed.missing)),
+    ]);
   return {
     decks,
     added,
     tokens,
     got,
-    unknown: [...unknown],
-    missing: [...new Set(decks.flatMap((parsed) => parsed.missing))],
+    unknown: unknownIds.missing,
+    missing: unknownNames.missing,
+    refused: [...new Set([...unknownIds.refused, ...unknownNames.refused])],
   };
 }
 // One toast line summing up readDeckFiles' result (`what` names the decks: 'deck', 'starter deck').
 export function deckImportText(
-  { decks, added, tokens = [], got, unknown, missing },
+  { decks, added, tokens = [], got, unknown, missing, refused = [] },
   what = "deck",
 ) {
   return [
@@ -981,6 +1047,7 @@ export function deckImportText(
     got.failed.length
       ? `${got.failed.length} could not be fetched (the Maker drew those cards).`
       : "",
+    refusedText(refused),
     unknown.length
       ? `Left out, not in the game or EDOPro: ${unknown.slice(0, SHOWN_MISSING).join(", ")}${unknown.length > SHOWN_MISSING ? "…" : ""}.`
       : "",
@@ -1215,6 +1282,9 @@ export async function openYdkPacks(rerender, changed) {
             text: "Not in the game, this mod or EDOPro's card list.",
           }),
         )
+      : "",
+    r.refused.length
+      ? el("p", { class: "hint", text: refusedText(r.refused) })
       : "",
     few.length
       ? el("p", {
@@ -1682,7 +1752,7 @@ export async function exportEdopro() {
 // plain list, or YGOPRODeck-style {"data": [...]}, with type as words or EDOPro's numbers), their pictures (<id>.jpg or
 // .png: whole card pictures) and scripts (c<id>.lua), as loose files or inside ZIPs, all picked at once.
 const KEEP = (name) => /\.(json|jpe?g|png|lua)$/i.test(name);
-// Card kinds the game has no rules for: they are refused on custom card import. Synchro and Xyz Monsters load in the
+// Card kinds the game has no field for: they are refused on custom card import. Synchro and Xyz Monsters load in the
 // game since Dec 21 (mod-merge.js MONSTER_TYPES) and are imported (Pending input item 69, Dec 27).
 const NOT_HERE = /Link|Pendulum|Skill/;
 // Maps a type name from an imported file to one of CARD_TYPES, or null if unsupported.
@@ -1720,7 +1790,7 @@ function customCard(entry) {
   if (!entry.name) return "no name";
   if (typeof entry.type === "number") {
     if (entry.type & (TYPE_PENDULUM | TYPE_LINK))
-      return `${entry.name}: Pendulum and Link cards are not in this game`;
+      return `${entry.name}: Pendulum and Link Monsters cannot be added (${UNSUPPORTED_REASON})`;
     return edoproCard({
       id,
       name: entry.name,
@@ -1736,6 +1806,8 @@ function customCard(entry) {
     });
   }
   const type = cardType(entry.type);
+  if (!type && /Link|Pendulum/.test(entry.type))
+    return `${entry.name}: Pendulum and Link Monsters cannot be added (${UNSUPPORTED_REASON})`;
   if (!type)
     return `${entry.name}: its card type "${entry.type}" is not in this game`;
   const monster = !/Spell|Trap/.test(type);
