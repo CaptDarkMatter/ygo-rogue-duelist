@@ -1791,9 +1791,9 @@ const SAVE_FAILED =
 // and the next save tries again (lastPersistedData only moves on a successful write). A rules error from Python is
 // thrown before persist and still reaches the caller.
 const DUEL_SAVE_ACTIONS = new Set(["response", "duel-checkpoint", "finish"]);
-// Cloud save checkpoints (user, 2026-12-25, to cut the Cloudflare bill): these commands upload the save at once (a duel
-// ends, the player leaves the shop for the next duel, a run starts). Other changes wait for the next checkpoint, the page
-// being hidden or closed, or device-backup.js BACKSTOP_GAP.
+// Cloud save checkpoints: after these commands (a duel ends, the player leaves the shop for the next duel, a run starts)
+// the save uploads if the last upload is at least device-backup.js BACKSTOP_GAP ago (user, 2026-12-29, to cut the
+// Cloudflare bill). Hiding or closing the page uploads without that wait.
 const CLOUD_CHECKPOINT_ACTIONS = new Set([
   "finish",
   "begin",
@@ -1980,7 +1980,7 @@ async function executeCommand(payload) {
       await persist(cloudCheckpoint).catch(duelSaveFailed);
     else await persist(cloudCheckpoint);
   }
-  if (cloudCheckpoint) void deviceBackup.saveNow();
+  if (cloudCheckpoint) void deviceBackup.checkpoint();
   if (
     ["new", "secret-champion", "secret-relicless"].includes(statsRequest.action)
   )
@@ -20530,7 +20530,7 @@ async function openTag() {
       if (duelEnded)
         void command("tag-profile", view.profile)
           .then(() => persist(true))
-          .then(() => deviceBackup.saveNow())
+          .then(() => deviceBackup.checkpoint())
           .catch((error) => console.warn("Post-duel backup:", error.message));
       observeTagStats(view);
       state = { ...state, run: view.run, profile: view.profile };
@@ -20616,7 +20616,7 @@ async function openTag() {
       screen = "title";
       if (!desktopToken)
         void persist(true)
-          .then(() => deviceBackup.saveNow())
+          .then(() => deviceBackup.checkpoint())
           .catch((error) => console.warn("Tag exit backup:", error.message));
       if (desktopToken) {
         window.suspendAudio();
@@ -21149,7 +21149,7 @@ function duelBetsCloud() {
     return;
   }
   void persist(true)
-    .then(() => deviceBackup.saveNow())
+    .then(() => deviceBackup.checkpoint())
     .catch(() => {});
   void sbLinkSync({ adopt: null });
 }
@@ -21260,7 +21260,7 @@ async function openDuelBets(extra = {}) {
           clearTimeout(duelBetsFrenzyStop);
           duelBetsFrenzy = false;
           void persist(true)
-            .then(() => deviceBackup.saveNow())
+            .then(() => deviceBackup.checkpoint())
             .catch(() => {});
           void sbLinkSync({ adopt: null });
           go("title");
@@ -24419,8 +24419,7 @@ document.addEventListener("change", (e) => {
     setPreloadVisualPreference(e.target.checked);
 });
 
-// Cloud save uploads after every duel (user, 2026-11-29: server usage is no longer a worry): a finished duel uploads at once,
-// even while its end screen is still up; only a duel in progress waits.
+// A finished duel may upload even while its end screen is still up; only a duel in progress waits.
 deviceBackup.setSlot(cloudSlot);
 deviceBackup.setUploadGuard(
   () =>

@@ -4,7 +4,7 @@
 //   tools/export_mod_maker_data.py from runtime/expansions/cards.cdb). An EDOPro card keeps its official ID.
 //   User, 2026-12-09: "make it possible to just paste a list of card IDs or a .ydk file that features cards that are
 //   already in edopro's libraries and it autofetches the images and card effect LUAs". The picture is YGOPRODeck's full-size
-//   one through the Maker site's relay (_worker.js), else EDOPro's small one (Project Ignis's picture server), scaled to
+//   one from the Maker site's copies (card-pic/), else EDOPro's small one (Project Ignis's picture server), scaled to
 //   the game's 288 x 420. The game already ships EDOPro's official script for almost every card (the list says which), so the
 //   Maker fetches a script from Project Ignis's CardScripts only for the few it lacks: a card script in a mod makes
 //   players trust the mod, which a script the game already has should not. If a fetch fails the Maker draws the card.
@@ -348,15 +348,15 @@ const MAX_SEARCH_HITS = 30;
 const SHOWN_MISSING = 5;
 const SCRIPT = (dir, id) =>
   `https://raw.githubusercontent.com/ProjectIgnis/CardScripts/master/${dir}/c${id}.lua`;
-// Full-size pictures (421x614) come from YGOPRODeck through the Maker site's own relay (mod-maker/_worker.js; YGOPRODeck's
-// server sends no CORS header). EDOPro's pictures are only 177x254 and looked blurry scaled up to the game's 288x420
-// (user, Dec 13), so they are the fallback: a card YGOPRODeck lacks, or no connection to the relay. A copy of the Maker
-// run from elsewhere (a local folder) asks the hosted relay.
-const RELAY = "https://mod-maker.ygo-rogue.pages.dev/card-pic/";
-const relayPicture = (id) =>
+// Pictures come from the Maker site's own copies of YGOPRODeck's (card-pic/, tools/mod_card_pictures.py: already at the
+// game's card size; YGOPRODeck's server sends no CORS header). EDOPro's pictures are only 177x254 and looked blurry scaled up to the game's 288x420
+// (user, Dec 13), so they are the fallback: a card the site lacks, or no connection to it. A copy of the Maker
+// run from elsewhere (a local folder) asks the hosted site.
+const HOSTED_PICTURES = "https://mod-maker.ygo-rogue.pages.dev/card-pic/";
+const sitePicture = (id) =>
   (/(^|\.)mod-maker\.ygo-rogue\.pages\.dev$/.test(location.hostname)
     ? "/card-pic/"
-    : RELAY) + `${id}.jpg`;
+    : HOSTED_PICTURES) + `${id}.jpg`;
 // The picture as an image the canvas can draw, or null.
 async function loadPicture(url) {
   const r = await fetch(url).catch(() => null);
@@ -369,7 +369,7 @@ async function loadPicture(url) {
 // still cannot be had (returns false: nothing changed).
 // as: the mod card it is for (a real card imported under an ID of the mod's own).
 async function fetchPicture(id, as = id) {
-  let bitmap = await loadPicture(relayPicture(id)),
+  let bitmap = await loadPicture(sitePicture(id)),
     fetched = "full";
   if (!bitmap) {
     if (project.assets[`cards/art/${as}.jpg`]?.fetched === true) return false;
@@ -401,7 +401,7 @@ export const fetchCardPicture = (id) => fetchPicture(id);
 export const smallPicture = (id) =>
   project.assets[`cards/art/${id}.jpg`]?.fetched === true;
 // Pictures of a card for a canvas (sent with CORS): the full-size one first, then EDOPro's.
-export const pictureURLs = (id) => [relayPicture(id), PICS(id)];
+export const pictureURLs = (id) => [sitePicture(id), PICS(id)];
 // EDOPro's picture of a card (sent with CORS, so a canvas can draw it: the preview of a changed game card).
 export const edoproPictureURL = (id) => PICS(id);
 // A real card's ID: below the mods' own range (191,000,000 and up).
