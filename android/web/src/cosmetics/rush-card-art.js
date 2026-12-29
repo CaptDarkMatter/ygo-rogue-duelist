@@ -147,12 +147,12 @@ export function drawRushCard(
 
 // The scan's square art box, stretched over the frame's window.
 function drawArt(ctx, scan) {
-  const side = scan.naturalWidth * SCAN_ART_SIDE,
+  const side = scan.width * SCAN_ART_SIDE,
     [left, top, right, bottom] = WINDOW;
   ctx.drawImage(
     scan,
-    scan.naturalWidth * SCAN_ART_LEFT,
-    scan.naturalHeight * SCAN_ART_TOP,
+    scan.width * SCAN_ART_LEFT,
+    scan.height * SCAN_ART_TOP,
     side,
     side,
     left,

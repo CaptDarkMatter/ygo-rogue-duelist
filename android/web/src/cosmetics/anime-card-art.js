@@ -163,15 +163,15 @@ function drawRandomLook(ctx) {
 
 // The scan's square art box, stretched over the frame's window.
 function drawArt(ctx, scan) {
-  const side = scan.naturalWidth * SCAN_ART_SIDE,
+  const side = scan.width * SCAN_ART_SIDE,
     x = WINDOW[0] * ANIME_WIDTH - ART_BLEED,
     y = WINDOW[1] * ANIME_HEIGHT - ART_BLEED,
     w = (WINDOW[2] - WINDOW[0]) * ANIME_WIDTH + 2 * ART_BLEED,
     h = (WINDOW[3] - WINDOW[1]) * ANIME_HEIGHT + 2 * ART_BLEED;
   ctx.drawImage(
     scan,
-    scan.naturalWidth * SCAN_ART_LEFT,
-    scan.naturalHeight * SCAN_ART_TOP,
+    scan.width * SCAN_ART_LEFT,
+    scan.height * SCAN_ART_TOP,
     side,
     side,
     x,

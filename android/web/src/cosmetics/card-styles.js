@@ -60,7 +60,9 @@ const chosenStyle = () =>
   );
 // The Card Style previews in Cosmetics (mobile.js cardStyleSetting) keep their own pictures.
 const PREVIEW_ATTRIBUTE = "data-card-style-preview";
+const PICTURE_TYPE = "image/jpeg";
 const QUALITY = 0.85; // JPEG quality of the drawn pictures
+const ENCODE_TIMEOUT_MS = 8000; // a worker that has not answered by then is given up
 const CACHE_NAME = "ygo-anime-cards";
 const MAX_CACHED = 900; // pictures kept (~25 MB at most)
 const MAX_URLS = 300; // blob URLs held in memory
@@ -77,12 +79,15 @@ let cardOf = () => null,
   cache = null,
   puts = 0,
   running = false,
-  scheduled = false;
+  scheduled = false,
+  encoder, // the worker that compresses pictures: undefined before the first one, null where it does not work
+  encodeId = 0;
 const drawn = new Map(), // id -> {url, card, facts, look, picture}, see publish() (insertion order = age)
   previews = new Map(), // look -> blob URL of the Cosmetics preview
   failed = new Map(), // id -> {card, tries}: the card record that could not be drawn, and how often
   asked = new Set(), // wanted by a screen, being looked up in the cache
   urgent = new Set(), // wanted by a screen now and not in the cache: to be drawn
+  encoding = new Map(), // picture number -> what to do with its blob, while the worker has it
   later = new Set(), // the run's deck, drawn in spare time
   frames = new Map(); // "style/kind", or "style/markers" -> Promise of its loaded image
 const MARKERS = "markers"; // a style's sheet of Attributes and Levels, loaded like a frame
@@ -321,7 +326,7 @@ async function drawBlob(card, source, style) {
     text = printed(card);
   if (!text) throw Error("nothing to print");
   const [scan, frame, markers] = await Promise.all([
-    loadImage(source),
+    loadScan(source),
     frameOrRetry(style, frameKind(card)),
     frameOrRetry(style, MARKERS),
     fonts(),
@@ -334,20 +339,76 @@ async function drawBlob(card, source, style) {
     text,
     lang: currentLanguage(),
   });
-  const blob = await new Promise((resolve, reject) =>
+  const blob = await encodePicture(canvas);
+  scan.close?.();
+  canvas.width = canvas.height = 0;
+  return blob;
+}
+
+// The scan as an ImageBitmap, which the browser decodes in the background; as an image where that is not possible.
+async function loadScan(source) {
+  try {
+    return await createImageBitmap(await (await fetch(source)).blob());
+  } catch {
+    return loadImage(source);
+  }
+}
+
+// The canvas as a JPEG blob, compressed in a worker; on this thread where the browser cannot.
+async function encodePicture(canvas) {
+  const blob = await encodeInWorker(canvas).catch(() => null);
+  if (blob) return blob;
+  encoder?.terminate();
+  encoder = null;
+  return new Promise((resolve, reject) =>
     canvas.toBlob(
       (encoded) => (encoded ? resolve(encoded) : reject(Error("encode"))),
-      "image/jpeg",
+      PICTURE_TYPE,
       QUALITY,
     ),
   );
-  canvas.width = canvas.height = 0;
-  return blob;
+}
+async function encodeInWorker(canvas) {
+  if (encoder === undefined) encoder = startEncoder();
+  if (!encoder) return null;
+  const bitmap = await createImageBitmap(canvas),
+    id = ++encodeId;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => finish(id, null), ENCODE_TIMEOUT_MS);
+    encoding.set(id, (blob) => {
+      clearTimeout(timer);
+      resolve(blob);
+    });
+    encoder.postMessage({ id, bitmap, type: PICTURE_TYPE, quality: QUALITY }, [
+      bitmap,
+    ]);
+  });
+}
+// Hands a picture (null: it failed) to the card that waits for it.
+function finish(id, blob) {
+  encoding.get(id)?.(blob || null);
+  encoding.delete(id);
+}
+function startEncoder() {
+  if (!globalThis.Worker || !globalThis.OffscreenCanvas) return null;
+  try {
+    const worker = new Worker(
+      new URL("./picture-encoder-worker.js", import.meta.url),
+      { type: "module" },
+    );
+    worker.onmessage = ({ data }) => finish(data.id, data.blob);
+    worker.onerror = () => {
+      for (const id of [...encoding.keys()]) finish(id, null);
+    };
+    return worker;
+  } catch {
+    return null;
+  }
 }
 // Stores a picture, trimming the oldest every TRIM_EVERY_PUTS new ones.
 async function save(store, key, blob) {
   await store
-    .put(key, new Response(blob, { headers: { "Content-Type": "image/jpeg" } }))
+    .put(key, new Response(blob, { headers: { "Content-Type": PICTURE_TYPE } }))
     .catch(() => {});
   if (++puts % TRIM_EVERY_PUTS) return;
   const keys = await store.keys().catch(() => []);
