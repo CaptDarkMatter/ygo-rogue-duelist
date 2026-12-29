@@ -1048,13 +1048,10 @@ EXAMPLES = [
 
 
 # Cards the Maker offers from EDOPro (user, 2026-12-09: "adding cards that aren't in the game yet but are in the EDOPro
-# database"). Synchro and Xyz Monsters are among them: the game loads them since Dec 21 and the Maker imports them since
-# Dec 27 (item 69). Pendulum and Link Monsters are not: the duel field has no Pendulum Zones or Link Arrows.
-_PENDULUM = 0x1000000
-_LINK = 0x4000000
+# database"): Synchro, Xyz, Pendulum and Link Monsters too (user, Dec 27 and 29); no Token, Skill or Rush cards.
 _TOKEN = 0x4000
 _SKILL = 0x8000000
-_NOT_PLAYABLE = _PENDULUM | _LINK | _TOKEN | _SKILL
+_NOT_PLAYABLE = _TOKEN | _SKILL
 
 
 def edopro_database():
@@ -1074,23 +1071,6 @@ def edopro_database():
             texts.update((row[0], row) for row in db.execute("select * from texts"))
             db.close()
     return datas, texts
-
-
-def edopro_unsupported():
-    """data/edopro-unsupported.json: {"Pendulum": [[id, name], ...], "Link": [...]}, the EDOPro cards the Maker leaves
-    out because the game has no field for them. "Add cards" names the reason instead of "not found".
-    """
-    datas, texts = edopro_database()
-    kinds = {"Pendulum": [], "Link": []}
-    for cid, row in sorted(datas.items()):
-        ot, card_type = row[1], row[4]
-        if cid not in texts or ot & OT_RUSH or card_type & (_TOKEN | _SKILL):
-            continue
-        if card_type & _PENDULUM:
-            kinds["Pendulum"].append([cid, texts[cid][1]])
-        elif card_type & _LINK:
-            kinds["Link"].append([cid, texts[cid][1]])
-    return kinds
 
 
 def edopro_cards():
@@ -1426,10 +1406,6 @@ def main(target):
     )
     Path(target).with_name("edopro-cards.json").write_text(
         json.dumps(edopro_cards(), ensure_ascii=False, separators=(",", ":")),
-        encoding="utf8",
-    )
-    Path(target).with_name("edopro-unsupported.json").write_text(
-        json.dumps(edopro_unsupported(), ensure_ascii=False, separators=(",", ":")),
         encoding="utf8",
     )
     # The game's helper for cards made from blocks (Randomizer.BuildReal): the Maker's EDOPro export ships it beside the
