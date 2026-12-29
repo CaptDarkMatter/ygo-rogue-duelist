@@ -121,6 +121,7 @@ import {
   DECK_COLUMNS_MIN,
   DECK_COLUMNS_MAX,
   DUEL_THEMES,
+  isPausedLook,
   duelLookPreview,
 } from "./src/ui/display-options.js";
 import { pageRect, pageWidth, pageHeight, unzoom } from "./src/ui/ui-zoom.js";
@@ -8419,8 +8420,15 @@ async function chooseEffectPreset(id) {
   await command("settings", state.settings);
 }
 // The "Duel Look" picker row (previews from display-options.js).
+// One choice of the "Duel Look" picker; a paused look (display-options.js) is greyed out and cannot be chosen.
+function duelLookChoice([id, name]) {
+  const saved = state.settings.duelTheme || "",
+    chosen = isPausedLook(saved) ? "" : saved,
+    paused = isPausedLook(id);
+  return `<label class="duel-look${paused ? " paused" : ""}"><input type="radio" name="duel-theme" value="${id}" ${id === chosen ? "checked" : ""} ${paused ? "disabled" : ""}><img src="${duelLookPreview(id)}" alt="" loading="lazy"><span>${esc(name)}${paused ? "<small>Temporarily unavailable</small>" : ""}</span></label>`;
+}
 const duelThemeSetting = () =>
-  `<div class="set-row set-looks"><span class="set-text"><b>Duel Look</b></span><div class="duel-looks" role="radiogroup" aria-label="Duel Look">${DUEL_THEMES.map(([id, name]) => `<label class="duel-look"><input type="radio" name="duel-theme" value="${id}" ${id === (state.settings.duelTheme || "") ? "checked" : ""}><img src="${duelLookPreview(id)}" alt="" loading="lazy"><span>${esc(name)}</span></label>`).join("")}</div></div>`;
+  `<div class="set-row set-looks"><span class="set-text"><b>Duel Look</b></span><div class="duel-looks" role="radiogroup" aria-label="Duel Look">${DUEL_THEMES.map(duelLookChoice).join("")}</div></div>`;
 // Card Style (user, 2026-12-25): Standard cards or Anime style cards (anime-cards.js, frames by MOMMOS on Discord).
 // Each choice shows the preview card in its own style; the anime one is drawn when Cosmetics opens.
 const CARD_STYLE_PREVIEW = 46986414; // Dark Magician

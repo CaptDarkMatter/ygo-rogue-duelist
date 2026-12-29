@@ -1,4 +1,5 @@
 import { ALLOWANCES } from "../../android/web/src/collector/collector-rules.js";
+import { hasSlur } from "../../android/web/src/multiplayer/chat-filter.js";
 // Per-room WebSocket hubs. One socket per player replaces signalling polls and Draft/Collector polls: a connect is
 // one Worker request, idle sockets hibernate, and the runtime answers "ping" without waking the object.
 // JSON answer for the internal requests the registry makes (not for players).
@@ -192,7 +193,8 @@ function parseChat(raw) {
     ? frame
     : null;
 }
-// The only fields a chat frame may give: a valid id, a whole-number seq and text that is not empty once cleaned.
+// The only fields a chat frame may give: a valid id, a whole-number seq and text that is not empty once cleaned and
+// holds no slur.
 function chatLine(frame) {
   const id = frame?.id,
     seq = frame?.seq;
@@ -206,7 +208,7 @@ function chatLine(frame) {
   )
     return null;
   const text = cleanChat(frame.text);
-  return text ? { id, seq, text } : null;
+  return text && !hasSlur(text) ? { id, seq, text } : null;
 }
 
 // Tag rooms: forwards frames between seats, including WebRTC signalling. Traffic is never stored: the sender keeps

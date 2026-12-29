@@ -394,7 +394,7 @@ FUSED = [
     (
         "machine_kings_coating",
         "Machine King's Coating",
-        'Once per Duel, during either player\'s Standby Phase, if you have "Metalmorph" in your Deck: Add it to your hand. Machine monsters you control gain 600 ATK. Once per turn, during your End Phase: You can target 1 face-up Machine monster you control; Special Summon 1 "Clone Token" with the same original ATK/DEF as that monster. Each time a Machine monster you control destroys an opponent\'s monster by battle: Special Summon 1 monster that mentions "Metalmorph" from your hand or Deck, ignoring its Summoning conditions.',
+        'Once per Duel, during either player\'s Standby Phase, if you have "Metalmorph" in your Deck: Add it to your hand. Machine monsters you control gain 600 ATK. Once per turn, during your End Phase: Target 1 face-up Machine monster you control; Special Summon 1 "Clone Token" with the same original ATK/DEF as that monster. Each time a Machine monster you control destroys an opponent\'s monster by battle: Special Summon 1 monster that mentions "Metalmorph" from your hand or Deck, ignoring its Summoning conditions.',
         "Perfect Machine King",
         ("gear", "machine_duplication", "metal_coating"),
     ),
@@ -1513,14 +1513,14 @@ e:SetOperation(function(e) done=true e:Reset() --[[relic-hint]] Duel.Draw(0,6,RE
  if k>0 then --[[relic-ask]] Duel.DiscardHand(0,aux.TRUE,k,k,REASON_EFFECT|REASON_DISCARD,nil) end end)
 Duel.RegisterEffect(e,0) end"""
     if key == "machine_kings_coating":
-        # Machine Duplication's End Phase token at full size: its original ATK/DEF are the target's, so the Machine bonus (and
+        # Machine Duplication's End Phase token (mandatory too: user, 2026-12-29) at full size: its original ATK/DEF are the target's, so the Machine bonus (and
         # any other relic) lands on both alike and they show the same ATK, without a token copying a copy's bonus again.
         machine = "function(c) return c:IsFaceup() and c:IsRace(RACE_MACHINE) end"
         metal = ",".join(map(str, _metalmorph_monsters()))
         summonable = f"function(c,e) return c:IsMonster() and c:IsCode({metal}) and c:IsCanBeSpecialSummoned(e,0,0,true,false) end"
         clone = phase(
             "END",
-            f"""local p=Duel.GetTurnPlayer() local g=Duel.GetMatchingGroup({machine},0,LOCATION_MZONE,0,nil) --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_TARGET) local c=g:Select(0,0,1,nil):GetFirst() if not c then return end
+            f"""local p=Duel.GetTurnPlayer() local g=Duel.GetMatchingGroup({machine},0,LOCATION_MZONE,0,nil) --[[relic-ask]] Duel.Hint(HINT_SELECTMSG,0,HINTMSG_TARGET) local c=g:Select(0,1,1,nil):GetFirst() if not c then return end
 local t=Duel.CreateToken(0,{CLONE_TOKEN}) local reset=RESET_EVENT|(RESETS_STANDARD&~RESET_TOFIELD)
 local function give(code,value) local x=Effect.CreateEffect(t) x:SetType(EFFECT_TYPE_SINGLE) x:SetProperty(EFFECT_FLAG_CANNOT_DISABLE) x:SetCode(code) x:SetValue(value) x:SetReset(reset) t:RegisterEffect(x,true) end
 give(EFFECT_SET_BASE_ATTACK,math.max(0,c:GetBaseAttack())) give(EFFECT_SET_BASE_DEFENSE,math.max(0,c:GetBaseDefense())) give(EFFECT_CHANGE_RACE,RACE_MACHINE) give(EFFECT_CHANGE_ATTRIBUTE,c:GetAttribute()) if c:GetLevel()>0 then give(EFFECT_CHANGE_LEVEL,c:GetLevel()) end

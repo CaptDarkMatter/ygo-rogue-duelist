@@ -183,9 +183,10 @@ function findViewportRules(rules, out, skip) {
   }
   return out;
 }
-// Rewrites every collected rule from its original value with the current Text Size and viewport fix.
-function restyle() {
-  for (const [style, property, value, priority] of textRules || []) {
+// Rewrites every collected rule (or just the given ones) from its original value with the current Text Size and
+// viewport fix.
+function restyle(text = textRules, viewport = viewportRules) {
+  for (const [style, property, value, priority] of text || []) {
     const fitted = fitViewport(value);
     style.setProperty(
       property,
@@ -193,8 +194,17 @@ function restyle() {
       priority,
     );
   }
-  for (const [style, property, value, priority] of viewportRules || [])
+  for (const [style, property, value, priority] of viewport || [])
     style.setProperty(property, fitViewport(value), priority);
+}
+// style -> the properties already in the given text rules, which findViewportRules leaves out.
+function textProperties(rules) {
+  const properties = new WeakMap();
+  for (const [style, property] of rules) {
+    if (!properties.has(style)) properties.set(style, new Set());
+    properties.get(style).add(property);
+  }
+  return properties;
 }
 // Collects and rewrites viewport-unit declarations the first time the UI is zoomed.
 function fixViewport(on) {
@@ -202,11 +212,7 @@ function fixViewport(on) {
   viewportFixed = on;
   if (on && !viewportRules) {
     textRules ??= collectText();
-    const skip = new WeakMap();
-    for (const [style, property] of textRules) {
-      if (!skip.has(style)) skip.set(style, new Set());
-      skip.get(style).add(property);
-    }
+    const skip = textProperties(textRules);
     viewportRules = [];
     for (const sheet of document.styleSheets) {
       try {
@@ -216,6 +222,24 @@ function fixViewport(on) {
   }
   restyle();
 }
+// A stylesheet that loads after those walks gets the same treatment: Shadow Betting's, added when it first opens, filled
+// only 80% of the screen at a UI Scale of 80% (IggyTheHunter on Discord, 2026-12-29).
+document.addEventListener(
+  "load",
+  ({ target }) => {
+    if (!target.sheet || !textRules) return;
+    try {
+      const text = findTextRules(target.sheet.cssRules, []);
+      const viewport = viewportRules
+        ? findViewportRules(target.sheet.cssRules, [], textProperties(text))
+        : [];
+      textRules.push(...text);
+      viewportRules?.push(...viewport);
+      restyle(text, viewport);
+    } catch {}
+  },
+  true, // a load event does not bubble
+);
 // Does zoom stretch a 100vh box in this browser? Measured once, with the page unzoomed.
 function zoomStretchesViewport() {
   if (zoomsViewport !== null) return zoomsViewport;
@@ -273,6 +297,11 @@ export const DUEL_THEMES = [
   ["pixel-art", "Pixel Art"],
   ["paper", "Paper & Ink"],
 ];
+// Looks that are switched off for now: greyed out in Cosmetics, and a player who has one sees the default look until it
+// is back (Pixel Art: user, 2026-12-29).
+const PAUSED_LOOKS = new Set(["pixel-art"]);
+export const isPausedLook = (id) =>
+  PAUSED_LOOKS.has(MOD_LOOKS.get(id)?.base ?? id);
 // Duel Looks from mods (looks.json, mod-cosmetics-ui.js): "mod:<mod>:<look>" ids after the game's. Each starts from one of
 // the game's Looks (base) and sets its own colours and pictures when chosen (apply) and takes them off again (remove).
 const MOD_LOOKS = new Map();
@@ -322,6 +351,7 @@ export function applyDisplayOptions({
   html.style.setProperty("--text-scale", textSize / 100);
   scaleText(textSize !== 100);
   applyUiScale(uiScale);
+  if (isPausedLook(duelTheme)) duelTheme = "";
   const modLook = MOD_LOOKS.get(duelTheme) || null;
   if (modLook !== modLookOn) {
     modLookOn?.remove();

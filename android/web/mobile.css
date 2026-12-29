@@ -27437,6 +27437,16 @@ body.reward-text-stage-on .floating-chain-control {
   color: #cfe0e6;
 }
 
+.duel-look.paused {
+  cursor: default;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.duel-look.paused small {
+  display: block;
+}
+
 .duel-look:has(input:checked) {
   border-color: var(--ui-accent);
 }

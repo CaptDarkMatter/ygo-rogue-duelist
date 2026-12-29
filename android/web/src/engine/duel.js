@@ -912,6 +912,20 @@ export class MobileDuel extends DuelEngine {
       }
     }
   }
+  // The Deck cards a player looked at (Maharaghi, flag 489ee6d7; user, 2026-12-29): the card left the screen too fast to
+  // read. The line is that player's own secret: tag-duel.js hides the names from everyone else, and the CPU gets none.
+  logDeckLook(m) {
+    if (m.type !== M.CONFIRM_CARDS || (m.player === 1 && !this.pvp)) return;
+    const codes = (m.cards || [])
+      .filter((card) => card.location === L.DECK && card.code)
+      .map((card) => card.code);
+    if (codes.length)
+      this.addLog(
+        (m.player === 1 ? "Opponent · " : "You · ") +
+          "Looked at " +
+          codes.map((code) => this.name(code)).join(", "),
+      );
+  }
   // Pending input 2026-12-27, item 56: a token remembers the card whose effect made it ({code, player}), so a token made
   // by one of the player's shiny cards is drawn shiny too (mobile.js fieldShinyFoil). Keys are "controller:sequence" of
   // the Monster Zone; leaving the zone forgets it.
@@ -1598,6 +1612,7 @@ export class MobileDuel extends DuelEngine {
     this.ordealMemory(m);
     this.handMemory(m);
     this.logOpenHand(m);
+    this.logDeckLook(m);
     this.logBattle(m);
     this.trackTokenSource(m);
     if (
