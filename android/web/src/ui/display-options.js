@@ -2,7 +2,7 @@
 // card style, FPS cap and notch space. Imported by mobile.js (applyDisplayOptions on every settings change) and mod-cosmetics-ui.js
 // (registers mod Looks); index.html loads it early because it replaces window.matchMedia on import.
 import { setPixelArt } from "../cosmetics/pixel-art.js";
-import { screenSizeClasses } from "./screen-size.js";
+import { duelScaleLimit, screenSizeClasses } from "./screen-size.js";
 // Settings → Display. Must load before any module that asks about reduced motion.
 // Reduce Motion stands in for the device setting, so the existing motion checks in code and CSS need no second path.
 // Only the game's own Reduce Motion setting counts (user, 2026-11-21): many players had a Windows or phone animation
@@ -156,8 +156,11 @@ const VIEWPORT = /(-?\d*\.?\d+)(dvh|svh|lvh|vh|dvw|svw|lvw|vw|vmin|vmax)\b/g,
 let viewportFixed = false,
   viewportRules = null,
   zoomsViewport = null,
-  uiAuto = false,
-  appliedScale = 1;
+  uiSetting = 0, // the saved UI Scale, 0 for Auto
+  appliedScale = 1,
+  duelOnScreen = false,
+  fullWidth = 0,
+  fullHeight = 0; // the tallest window seen at this width
 // Divides vh/vw units by --ui-scale once the page is zoomed (see the UI Scale note above).
 const fitViewport = (value) =>
   viewportFixed
@@ -263,15 +266,29 @@ function markScreenSize() {
   for (const [name, on] of Object.entries(sizes))
     document.documentElement.classList.toggle(name, on);
 }
+// The scale limit of the duel on screen. A phone's keyboard shortens the window, so its full height counts: typing in the
+// chat must not resize the duel.
+function currentScaleLimit() {
+  if (innerWidth !== fullWidth || innerHeight > fullHeight)
+    [fullWidth, fullHeight] = [innerWidth, innerHeight];
+  return duelOnScreen ? duelScaleLimit(fullWidth, fullHeight) : Infinity;
+}
+// Called when a duel comes on or leaves the screen (vector-backgrounds.js).
+export function setDuelOnScreen(on) {
+  if (on === duelOnScreen) return;
+  duelOnScreen = on;
+  applyUiScale(uiSetting);
+}
 // Sets --ui-scale and the CSS zoom. 0 means Auto, which also follows window resizes.
 function applyUiScale(setting) {
-  const value = uiScaleValue(setting);
-  uiAuto = !value;
-  const scale = (value || autoUiScale()) / 100,
+  uiSetting = uiScaleValue(setting);
+  const wanted = (uiSetting || autoUiScale()) / 100,
+    scale = Math.min(wanted, currentScaleLimit()),
     html = document.documentElement;
   html.style.setProperty("--ui-scale", scale);
   html.style.zoom = scale === 1 ? "" : String(scale);
-  fixViewport(scale !== 1 && zoomStretchesViewport());
+  // By the wanted scale: a duel limited to 100% does not rewrite every rule and back.
+  fixViewport(wanted !== 1 && zoomStretchesViewport());
   // mobile.js sizes the page and windows from the window in zoomed pixels (sizeModalViewport).
   if (scale !== appliedScale) {
     appliedScale = scale;
@@ -279,10 +296,7 @@ function applyUiScale(setting) {
   }
   markScreenSize();
 }
-addEventListener("resize", () => {
-  if (uiAuto) applyUiScale(0);
-  else markScreenSize();
-});
+addEventListener("resize", () => applyUiScale(uiSetting));
 // Deck grid column range; below the minimum the automatic grid is used.
 export const DECK_COLUMNS_MIN = 3,
   DECK_COLUMNS_MAX = 20;
