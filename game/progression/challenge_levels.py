@@ -11,6 +11,9 @@ from game_types import Profile, Run
 # Player-facing text of each level, indexed by level number.
 AMPLIFIED_LEVEL = 2  # Amplified Boss Curses: curses count twice from this level
 PERSISTENT_LEVEL = 6  # the first duel's curse stays for the whole run
+# Too harsh for every duel of a run (Discord and user, 2026-12-29): Thin Ranks (3 fewer cards in the opening hand),
+# Shadow Toll (500 damage each turn) and Withering Soul (2000 fewer LP). Bosses still bring them.
+OPENING_CURSE_BLOCK = ("short_handed", "tax", "drain")
 SLEEVE_LEVEL = 6  # clearing this level gives the duelist's card sleeve
 # Withering Soul: LP lost per copy (times the curse scale), and the LP it never takes you below (lower when amplified).
 DRAIN_LP = 1000
@@ -109,10 +112,11 @@ def curse_scale(run: Run):
 
 
 def opening_curse_block(run: Run):
-    """Curses the first duel's choice never offers from LVL 6 up, where the pick lasts for the whole run: starting every
-    Duel with 3 fewer cards (agreed on Discord, 2026-12-29)."""
+    """Curses the first duel's choice never offers from LVL 6 up, where the pick lasts for the whole run."""
     return (
-        {"short_handed"} if run.get("challenge_level", 0) >= PERSISTENT_LEVEL else set()
+        set(OPENING_CURSE_BLOCK)
+        if run.get("challenge_level", 0) >= PERSISTENT_LEVEL
+        else set()
     )
 
 
