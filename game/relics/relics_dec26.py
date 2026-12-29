@@ -484,7 +484,7 @@ def after_duel(run: Run, events, rng: Rng = random) -> None:
             continue
         card = int(event.get("card") or 0)
         if card in run.get("pool", []) and rng.random() < DISPOSE_CHANCE:
-            if _remove_card(run, card):
+            if _remove_card(run, card, deck_first=True):
                 removed.append(card)
     if removed:
         run["disposed_cards"] = removed
