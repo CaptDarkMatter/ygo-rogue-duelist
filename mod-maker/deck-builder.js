@@ -462,7 +462,6 @@ function deckChooser(files, rerender) {
       level:
         result.unknown.length ||
         result.missing.length ||
-        result.refused.length ||
         result.got.failed.length
           ? "warning"
           : "ok",
