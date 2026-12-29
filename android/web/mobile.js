@@ -310,6 +310,7 @@ import {
   showMusicWindow,
 } from "./src/audio/music-picker.js";
 import { installGamepad } from "./src/platform/gamepad.js";
+import { battlePhaseStart } from "./src/platform/pad-battle.js";
 
 import { installHandHover } from "./src/duel/hand-hover.js";
 
@@ -3682,7 +3683,7 @@ async function offerGoldenCards() {
   }
 
   // Set It Up, Lucky Loot (relics_dec9b, 2026-12-09) and Deck Master (relics_dec26): pick 1 card, like the Golden Card Sleeve.
-  const cardChoice = pendingCardChoice(run);
+  const cardChoice = pendingCardChoice(run, card);
   if (cardChoice && cardChoiceKey(cardChoice) !== refusedCardChoice) {
     if (modal.open) {
       await new Promise((resolve) =>
@@ -4550,7 +4551,7 @@ function go(name) {
     ((state.run?.artifacts.includes("dna_rewrite") &&
       !state.run.monster_type) ||
       pendingRelicChoice(state.run) ||
-      pendingCardChoice(state.run)) &&
+      pendingCardChoice(state.run, card)) &&
     !modal.open
   )
     void offerGoldenCards();
@@ -10197,7 +10198,7 @@ async function startSandbox(setup) {
         ? "Coin toss: tails - opponent starts."
         : "Coin toss: heads - you start.",
     );
-    render();
+    renderOpening();
     await card.close();
     if (snapshot.finished) {
       busy = false;
@@ -10572,8 +10573,10 @@ async function startDuel(resume = false, opponent = null) {
     screen = "duel";
     duelEnding = false;
     preview = state.run.pool[0];
-    if (resume) engine.visuals = [];
-    render();
+    if (resume) {
+      engine.visuals = [];
+      render();
+    } else renderOpening();
     await card.close();
     // The session's first finisher banner finds its styles and letters drawn (perf pass, 2026-12-26).
     juice.prewarmFinisher();
@@ -10590,6 +10593,7 @@ async function startDuel(resume = false, opponent = null) {
       return;
     }
     await playDuelCues();
+    if (!resume && screen === "duel") renderDuel();
     scheduleAI();
   } catch (e) {
     // Discord 2026-11-12 (boblogin80, iPhone): "Duel could not start: undefined" kept coming back. The thrown value was not
@@ -12093,6 +12097,21 @@ function fieldSelectionControls(pending) {
 }
 
 let partnerHidden = false;
+// A duel's first drawing: both hands start empty, and the queued draws and relics fill them as they play (patchHand).
+// The whole opening hand, relics' cards included, used to show before the coin toss that drew them (Discord, 2026-12-29).
+// The caller draws the board again after playDuelCues.
+function renderOpening() {
+  const opened = snapshot;
+  snapshot = {
+    ...opened,
+    players: opened.players.map((player) => ({ ...player, hand: [] })),
+  };
+  try {
+    render();
+  } finally {
+    snapshot = opened;
+  }
+}
 // The snapshot the board was last drawn from. When it is already the one the cues lead to (a duel's opening, a Tag/Draft
 // update drawn before its cues, a redraw during them), the hand rows already show the result and patchHand leaves them
 // alone (Discord Dec 11: blank cards at the end of the hand at the start of a duel, the opponent's hand count off).
@@ -15700,6 +15719,13 @@ function confirmTargets() {
       return toast("Choose materials with a valid total.");
     return respond({ type: R.SELECT_SUM, indicies: indices });
   }
+  // A relic's optional pick (Machine Duplication, 2026-12-29): ✓ uses it, so with nothing picked it takes the only card or
+  // asks for one. ✕ is what skips it.
+  if (!indices.length && relicSkipAsks(pending, M)) {
+    if (pending.selects.length > 1)
+      return toast("Choose a card, or press ✕ to skip this relic.");
+    indices.push(0);
+  }
   const total = indices.reduce(
     (sum, i) =>
       sum +
@@ -18663,7 +18689,7 @@ async function action(a, el = { dataset: {} }, silent = false) {
       if (tagUI) await tagUI.session.request("relic-card", value);
       else reprinted = await command("relic-card", value);
     } catch (error) {
-      refusedCardChoice = cardChoiceKey(pendingCardChoice(state.run));
+      refusedCardChoice = cardChoiceKey(pendingCardChoice(state.run, card));
       toast(error?.message || String(error));
     } finally {
       delete modal.dataset.goldenRequired;
@@ -23970,6 +23996,12 @@ const padControl = installGamepad({
       list = [...app.querySelectorAll(".duel .prompt [data-response]")]
         .filter(padUsable)
         .slice(0, 1);
+    // The Battle Phase starts on your leftmost monster that can attack, not on the phase buttons (TacoDom on itch.io,
+    // 2026-12-29); once per Battle Phase, so the selection stays free after it.
+    if (!list.length && !inWindow) {
+      const el = battlePhaseStart(app, engine, M);
+      if (el) return { key: `battle|${snapshot?.turn}`, el };
+    }
     if (!list.length) return null;
     const forced = list.find((el) => el.dataset.reactionForced !== undefined),
       box = (
