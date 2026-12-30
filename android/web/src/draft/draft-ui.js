@@ -1573,8 +1573,11 @@ export class DraftUI extends CollectorUI {
         this.queued(async () => {
           if (this.room?.phase === "waiting")
             await this.api("leave", { close: true });
-          ready = null;
+          // The search goes on with the same ticket, so its next match needs the registered duelist (found 2026-12-30:
+          // "Cannot read properties of null (reading 'id')" once a player had left).
+          const registered = this.duelist;
           this.resetSelection();
+          this.duelist = ready = registered;
         }),
     });
     this.quick.start();

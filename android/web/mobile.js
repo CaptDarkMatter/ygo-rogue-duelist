@@ -13748,7 +13748,8 @@ async function playBoardCue(
       );
   }
   if (cue.kind === "move" || cue.kind === "draw") {
-    // A card dropped on the field by hand-drag.js lands where it was dropped: no flight from the hand (user, 2026-11-23).
+    // A card dropped on the field by hand-drag.js appears on its zone: no flight, wherever it was let go (user, 2026-11-23
+    // and 2026-12-30).
     // Dec 12 hand audit: a card leaving a hand flew from the middle of the row and stayed in it until it landed, so it showed
     // twice. On a board drawn before this step it now flies from its own slot, which is hidden while it flies (patchHand
     // removes it when it lands).
@@ -20934,6 +20935,11 @@ async function showTagDuel(board, cues, owner = tagUI) {
 async function drawTagDuel(board, cues, owner, card) {
   const resumedPresentation =
     !engine?.tagFacade && (board.tag.responseNumber || 0) > 0 && !cues.length;
+  // The cues play over the board the player was looking at, as in a solo duel; only a duel's first step is drawn before
+  // them. Drawn first, a played card had already left the hand: a dragged one flew back there, and every flight started
+  // from the middle of the hand (user, 2026-12-30).
+  const drawFirst =
+    !!card || !engine?.tagFacade || !document.querySelector(".duel");
   snapshot = board;
   screen = "duel";
   duelEnding = false;
@@ -20991,15 +20997,11 @@ async function drawTagDuel(board, cues, owner, card) {
   });
   if (board.tag.pvp && !engine.aiModifiers)
     engine.aiModifiers = pvpStatModifiers(owner.view);
-  if (
-    !document.querySelector(".duel") ||
-    !cues.some((cue) => cue.kind === "coin" || cue.kind === "dice")
-  )
-    renderDuel();
+  if (drawFirst) renderDuel();
   await card?.close();
 
   if (resumedPresentation) await updateCoinMilestones(true);
-  await playDuelCues(board.player === 0);
+  await playDuelCues(board.player === 0, !drawFirst);
   if (tagUI !== owner || owner.view?.phase !== "duel") return;
   renderDuel();
   if (board.finished && !engine.polishFinished && !owner.spectating) {
