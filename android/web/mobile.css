@@ -34649,6 +34649,14 @@ button.start-run.start-run-unlock:disabled {
   background: rgba(58, 11, 11, 0.9411764706);
 }
 
+/* Crush Card Virus and Deck Devastation Virus: the card's picture instead of the hourglass (lasting-traps.js). */
+.lpbar .lasting-trap img {
+  width: 14px;
+  height: 20px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
 .lpbar .final-countdown i {
   font-style: normal;
   font-size: 11px;

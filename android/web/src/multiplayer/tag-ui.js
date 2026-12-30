@@ -356,8 +356,12 @@ export class TagUI {
     randomCards = null,
     onRunMark = () => {},
     onSpectate = () => {},
+    // The deck picked per duelist, shared with the New Run screen: Tag used to open on every duelist's first deck, whatever
+    // was picked there (No Yesman, Discord 2026-12-30).
+    variants = {},
   }) {
     Object.assign(this, {
+      variants,
       askCopycat,
       spinOff,
       sound,
@@ -1264,7 +1268,7 @@ export class TagUI {
     const room = savedRoom();
     if (!room || this.session) return;
     this.character = room.character;
-    (this.variants ??= {})[room.character] = room.variant || 0;
+    this.variants[room.character] = room.variant || 0;
     this.level = room.level;
     this.easy = !!room.easy;
     this.mode = room.mode || "";
@@ -1370,7 +1374,7 @@ export class TagUI {
   // The loadout the player picked, or 0 when it is locked or not valid for that character.
   chosenVariant() {
     const base = this.content.characters[this.character],
-      variant = this.variants?.[this.character] || 0;
+      variant = this.variants[this.character] || 0;
     return variant === 1 && base?.alternate?.randomized
       ? 0
       : loadoutUnlocked(this.profile, this.character, variant, base)
@@ -2341,7 +2345,7 @@ export class TagUI {
     }
     if (action === "variant") {
       if (this.session) return;
-      (this.variants ??= {})[this.character] = id;
+      this.variants[this.character] = id;
       this.render();
       return;
     }

@@ -46504,5 +46504,35 @@
   "en": "Removes the animations added in version 0.2.72.",
   "kind": "exact",
   "ctx": "line under the switch Legacy Animations"
+ },
+ {
+  "group": "ui",
+  "en": "Reload",
+  "kind": "exact",
+  "ctx": "Shadow Betting errors / Virus turn counter (2026-12-30)"
+ },
+ {
+  "group": "ui",
+  "en": "The game was updated. Reload to play.",
+  "kind": "exact",
+  "ctx": "Shadow Betting errors / Virus turn counter (2026-12-30)"
+ },
+ {
+  "group": "ui",
+  "en": "The duel engine could not load. An ad blocker or browser extension may be blocking it.",
+  "kind": "exact",
+  "ctx": "Shadow Betting errors / Virus turn counter (2026-12-30)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} (yours): {1} turns left",
+  "kind": "pattern",
+  "ctx": "Shadow Betting errors / Virus turn counter (2026-12-30)"
+ },
+ {
+  "group": "ui",
+  "en": "{0} (opponent): {1} turns left",
+  "kind": "pattern",
+  "ctx": "Shadow Betting errors / Virus turn counter (2026-12-30)"
  }
 ]

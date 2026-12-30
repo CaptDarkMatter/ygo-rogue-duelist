@@ -8168,5 +8168,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "選擇發光的卡片，或按✕發動這張卡。",
  "✓ to confirm, ✕ to go back.": "✓確認，✕返回。",
  "Legacy Animations": "經典動畫",
- "Removes the animations added in version 0.2.72.": "移除0.2.72版本新增的動畫。"
+ "Removes the animations added in version 0.2.72.": "移除0.2.72版本新增的動畫。",
+ "Reload": "重新載入",
+ "The game was updated. Reload to play.": "遊戲已更新。請重新載入後繼續。",
+ "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "無法載入決鬥引擎。可能被廣告攔截器或瀏覽器擴充功能封鎖。",
+ "{0} (yours): {1} turns left": "{0}（自己）：還剩{1}回合",
+ "{0} (opponent): {1} turns left": "{0}（對方）：還剩{1}回合"
 }

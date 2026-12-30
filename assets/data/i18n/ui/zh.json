@@ -8148,5 +8148,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "选择发光的卡片，或按✕发动这张卡。",
  "✓ to confirm, ✕ to go back.": "✓确认，✕返回。",
  "Legacy Animations": "经典动画",
- "Removes the animations added in version 0.2.72.": "移除0.2.72版本新增的动画。"
+ "Removes the animations added in version 0.2.72.": "移除0.2.72版本新增的动画。",
+ "Reload": "重新加载",
+ "The game was updated. Reload to play.": "游戏已更新。请重新加载后继续。",
+ "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "无法加载决斗引擎。可能被广告拦截器或浏览器扩展程序阻止。",
+ "{0} (yours): {1} turns left": "{0}（自己）：还剩{1}回合",
+ "{0} (opponent): {1} turns left": "{0}（对方）：还剩{1}回合"
 }

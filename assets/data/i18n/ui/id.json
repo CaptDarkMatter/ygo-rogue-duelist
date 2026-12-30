@@ -8071,5 +8071,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "Pilih kartu yang menyala, atau ✕ untuk mengaktifkan yang ini.",
  "✓ to confirm, ✕ to go back.": "✓ untuk konfirmasi, ✕ untuk kembali.",
  "Legacy Animations": "Animasi Klasik",
- "Removes the animations added in version 0.2.72.": "Menghapus animasi yang ditambahkan di versi 0.2.72."
+ "Removes the animations added in version 0.2.72.": "Menghapus animasi yang ditambahkan di versi 0.2.72.",
+ "Reload": "Muat ulang",
+ "The game was updated. Reload to play.": "Game sudah diperbarui. Muat ulang untuk bermain.",
+ "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "Mesin duel tidak dapat dimuat. Mungkin diblokir oleh pemblokir iklan atau ekstensi browser.",
+ "{0} (yours): {1} turns left": "{0} (milikmu): sisa {1} giliran",
+ "{0} (opponent): {1} turns left": "{0} (lawan): sisa {1} giliran"
 }

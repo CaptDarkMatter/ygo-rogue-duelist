@@ -3,6 +3,7 @@
 import { rankedDecision } from "../ai/cpu-ranking.js";
 import { tributeSelection } from "../ai/cpu-card-plans.js";
 import { trackEffectTargets } from "../duel/selection-feedback.js";
+import { trapResolved, turnEnded } from "../duel/lasting-traps.js";
 import { forcedSourceCode, battleLockState } from "./prompt-sources.js";
 import { attackLine, battleCause } from "./log-lines.js";
 import { relicGrants } from "../duel/effect-chooser.js";
@@ -432,6 +433,8 @@ export class MobileDuel extends DuelEngine {
     this.solvingMoves = null;
     this.ritualScarSummons = 0;
     this.finalCountdowns = [];
+    this.lastingTraps = [];
+    this.turnOwner = null;
     this.halfOrNothingTurn = null; // review Dec 23 (744c9bfe)
     this.normalSummonTurn = null;
     this.ordealKnown = [[], []];
@@ -1878,6 +1881,13 @@ export class MobileDuel extends DuelEngine {
           player: link.player,
           turn: this.turn,
         });
+      if (link && !link.inactive)
+        this.lastingTraps = trapResolved(this.lastingTraps || [], link);
+    }
+    if (m.type === M.NEW_TURN) {
+      if (this.turnOwner != null)
+        this.lastingTraps = turnEnded(this.lastingTraps || [], this.turnOwner);
+      this.turnOwner = m.player;
     }
     // Time Limit (curse, 2026-12-08): the opponent's Final Countdown applies without a chain, so its script sends the cursed
     // player hint 900000200 + the turns already passed (approved_relic_effects.time_limit; 5 when amplified).

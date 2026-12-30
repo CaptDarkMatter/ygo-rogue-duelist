@@ -167,6 +167,7 @@ import {
   changesStats,
   mergeStatSources,
 } from "./src/cards/active-effects.js";
+import { lastingTrapChips } from "./src/duel/lasting-traps.js";
 import { openDuelCard } from "./src/campaign/duel-loading.js";
 import { relicEyeIcon } from "./src/relics/relic-eye-icon.js";
 import { installRelicSiteBridge } from "./src/relics/relic-site-bridge.js";
@@ -8989,10 +8990,15 @@ function duelSettingsMarkup() {
 // Discord Dec 9 (Nori): the chips sit in their own row below the turn pill (mobile.css .final-countdowns), not inside it.
 function finalCountdownChips() {
   const list = engine?.finalCountdowns || [],
-    turn = engine?.turn || 0;
-  return list.length
-    ? `<div class="final-countdowns">${finalCountdownChipList(list, turn)}</div>`
-    : "";
+    turn = engine?.turn || 0,
+    chips =
+      finalCountdownChipList(list, turn) +
+      lastingTrapChips(engine?.lastingTraps || [], {
+        image,
+        name: (code) => card(code)?.name || "",
+        esc,
+      });
+  return chips ? `<div class="final-countdowns">${chips}</div>` : "";
 }
 // Chips for effects counting down to a final turn (20 turns after they started).
 function finalCountdownChipList(list, turn) {
@@ -16177,9 +16183,9 @@ document.addEventListener(
   true,
 );
 
-// Mouse hover over a card previews it (touch does not).
+// Hovering a card with the mouse or a stylus previews it (touch does not; jTiKey, Discord 2026-12-30: the stylus did not).
 document.addEventListener("pointerover", (e) => {
-  if (e.pointerType && e.pointerType !== "mouse") return;
+  if (e.pointerType === "touch") return;
   const x = e.target.closest("[data-preview]");
   if (x && screen === "duel") setPreview(x.dataset.preview, x);
 });
@@ -20698,6 +20704,7 @@ async function openTag() {
   }
 
   tagUI = new TagUI({
+    variants: selectedVariants,
     askCopycat: (run) => askCopycat(run),
     onSpectate: (spec) => openSpectator(spec),
     spinOff,

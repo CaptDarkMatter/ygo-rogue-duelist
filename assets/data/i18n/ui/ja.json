@@ -8152,5 +8152,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "光っているカードを選択、✕でこのカードを発動。",
  "✓ to confirm, ✕ to go back.": "✓で決定、✕で戻る。",
  "Legacy Animations": "従来のアニメーション",
- "Removes the animations added in version 0.2.72.": "バージョン0.2.72で追加されたアニメーションを使いません。"
+ "Removes the animations added in version 0.2.72.": "バージョン0.2.72で追加されたアニメーションを使いません。",
+ "Reload": "再読み込み",
+ "The game was updated. Reload to play.": "ゲームがアップデートされました。再読み込みしてください。",
+ "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "デュエルエンジンを読み込めませんでした。広告ブロッカーやブラウザの拡張機能がブロックしている可能性があります。",
+ "{0} (yours): {1} turns left": "{0}（自分）：残り{1}ターン",
+ "{0} (opponent): {1} turns left": "{0}（相手）：残り{1}ターン"
 }

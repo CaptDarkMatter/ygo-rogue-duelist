@@ -8067,5 +8067,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "Parlayan bir kart seç veya bunu etkinleştirmek için ✕.",
  "✓ to confirm, ✕ to go back.": "Onaylamak için ✓, geri dönmek için ✕.",
  "Legacy Animations": "Klasik Animasyonlar",
- "Removes the animations added in version 0.2.72.": "0.2.72 sürümünde eklenen animasyonları kaldırır."
+ "Removes the animations added in version 0.2.72.": "0.2.72 sürümünde eklenen animasyonları kaldırır.",
+ "Reload": "Yenile",
+ "The game was updated. Reload to play.": "Oyun güncellendi. Oynamak için yenile.",
+ "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "Düello motoru yüklenemedi. Bir reklam engelleyici veya tarayıcı eklentisi engelliyor olabilir.",
+ "{0} (yours): {1} turns left": "{0} (seninki): {1} tur kaldı",
+ "{0} (opponent): {1} turns left": "{0} (rakip): {1} tur kaldı"
 }

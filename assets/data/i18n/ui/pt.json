@@ -8091,5 +8091,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "Escolha um card brilhante, ou ✕ para ativar este.",
  "✓ to confirm, ✕ to go back.": "✓ para confirmar, ✕ para voltar.",
  "Legacy Animations": "Animações Clássicas",
- "Removes the animations added in version 0.2.72.": "Remove as animações adicionadas na versão 0.2.72."
+ "Removes the animations added in version 0.2.72.": "Remove as animações adicionadas na versão 0.2.72.",
+ "Reload": "Recarregar",
+ "The game was updated. Reload to play.": "O jogo foi atualizado. Recarregue para jogar.",
+ "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "Não foi possível carregar o motor de duelos. Um bloqueador de anúncios ou uma extensão do navegador pode estar bloqueando-o.",
+ "{0} (yours): {1} turns left": "{0} (seu): faltam {1} turnos",
+ "{0} (opponent): {1} turns left": "{0} (oponente): faltam {1} turnos"
 }
