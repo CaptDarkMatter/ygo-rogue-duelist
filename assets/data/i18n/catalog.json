@@ -27739,7 +27739,7 @@
  },
  {
   "group": "card-override",
-  "en": "During your Standby Phase: Tribute this card; Special Summon 1 \"Moth LV2\" from your hand or Deck. You cannot activate this effect the turn this card is Summoned.",
+  "en": "While this card is face-up on the field, it is also treated as \"Petit Moth\". During your Standby Phase: You can Tribute this card; Special Summon 1 \"Moth LV2\" from your hand or Deck. You cannot activate this effect the turn this card is Summoned.",
   "kind": "exact",
   "ctx": "custom card text: Moth LV1 [190000052]"
  },

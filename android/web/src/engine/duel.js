@@ -101,6 +101,8 @@ const RELIC_HINT_END = 1870000000;
 const RELIC_HINT_BAND = 10000000;
 // HINT hint_type of Lua's HINT_CARD: the card that is applying an effect now, outside a chain.
 const HINT_SHOWS_CARD = 10;
+// Let's Go Gambling's "toss again?" question (id in game/relics/artifact_effects.py, retry_toss).
+const RETRY_TOSS_PROMPT = 0x7f34a1;
 // smart.attackScore at or below this: never make that attack.
 const ATTACK_VETO = -99999;
 // What the ATK of a Defense Position target counts less than an Attack Position one's: beating it deals no damage.
@@ -2104,6 +2106,8 @@ export class MobileDuel extends DuelEngine {
       this.lastDice.open = false;
     // Time Wizard's toss is shown as its roulette wheel (time-wizard-wheel.js); the result is the same coin.
     // The last coin toss and coin call, for Second Coin Toss's redo choice (smart.coinRedo).
+    if (m.type === M.TOSS_COIN || m.type === M.TOSS_DICE)
+      this.lastToss = m.type === M.TOSS_COIN ? "coin" : "dice";
     if (m.type === M.TOSS_COIN)
       this.lastCoin = {
         player: m.player,
@@ -6538,6 +6542,21 @@ export class MobileDuel extends DuelEngine {
       this.name(Number(BigInt(m.description) >> 20n)) === "Dice Re-Roll"
     ) {
       const yes = smart.diceRedo(this.lastDice);
+      if (yes !== null) return { type: R.SELECT_YESNO, yes };
+    }
+    // Discord Dec 30: Let's Go Gambling asks after each toss of ours; the default yes tossed a winning coin again.
+    if (
+      m.type === M.SELECT_YESNO &&
+      Number(m.description) === RETRY_TOSS_PROMPT &&
+      this.lastToss
+    ) {
+      const yes =
+        this.lastToss === "coin"
+          ? smart.coinRedo(
+              this.lastCoin,
+              this.coinCall?.player === p ? this.coinCall : null,
+            )
+          : smart.diceRedo(this.lastDice);
       if (yes !== null) return { type: R.SELECT_YESNO, yes };
     }
     if (m.type === M.SELECT_EFFECTYN) {

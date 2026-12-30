@@ -19006,6 +19006,7 @@ export function smartContext(e, p, L, prompt = null) {
   // its Giant Soldier of Stone fell from 1800 to 1500 ATK and its forced attack (Barbarian's Rage) then lost. True when c is a
   // stat Field Spell and the swap leaves our face-up monsters (their current position's stat) worse off against theirs.
   function fieldSwapLoses(c) {
+    if (ownFieldEffectLost(c)) return true;
     if (!STAT_FIELDS.has(name(c))) return false;
     const replaced = [...back, ...theirBack].filter(
       (x) =>
@@ -19018,22 +19019,42 @@ export function smartContext(e, p, L, prompt = null) {
       notes.keepsOwnField() &&
       replaced.some((x) => x.controller === p) &&
       name(c) !== "A Legendary Ocean";
-    const side = (list, fields) =>
-        list
-          .filter(face)
-          .reduce(
-            (sum, x) =>
-              sum +
-              fieldSpellBonus(
-                x,
-                x.position & POS_FACEUP_ATTACK ? "attack" : "defense",
-                fields,
-              ),
-            0,
-          ),
-      swing = (fields) => side(own, fields) - side(enemy, fields);
-    const gain = swing([{ ...c, controller: p }]) - swing(replaced);
+    const gain = fieldSwing([{ ...c, controller: p }]) - fieldSwing(replaced);
     return oursGoes ? gain <= 0 : gain < 0;
+  }
+  // Discord Dec 30 (OmegaOptimusSuprem): with two Field Spells in hand the CPU played one over the other when either has an
+  // effect of its own (Necrovalley, The Sanctuary in the Sky), which fieldSwapLoses cannot price. Ours stays when it is such
+  // a card, was only played this turn, or still helps our monsters more than theirs.
+  function ownFieldEffectLost(c) {
+    if (!notes.keepsOwnField() || name(c) === "A Legendary Ocean") return false;
+    const ours = back.find(
+      (x) =>
+        face(x) && !x.is_disabled && data(x).type & TYPE_FIELD && !same(x, c),
+    );
+    if (!ours) return false;
+    if (!STAT_FIELDS.has(name(ours))) return true;
+    if (STAT_FIELDS.has(name(c))) return false; // fieldSwapLoses compares the two
+    return (
+      e.activationCounts?.has(`${e.turn}:${p}:${ours.code}`) ||
+      fieldSwing([ours]) > 0
+    );
+  }
+  // What these Field Spells add to our face-up monsters (the stat of their position) minus what they add to theirs.
+  function fieldSwing(fields) {
+    const side = (list) =>
+      list
+        .filter(face)
+        .reduce(
+          (sum, x) =>
+            sum +
+            fieldSpellBonus(
+              x,
+              x.position & POS_FACEUP_ATTACK ? "attack" : "defense",
+              fields,
+            ),
+          0,
+        );
+    return side(own) - side(enemy);
   }
   // fields: the Field Spells to count (default: the face-up ones); a list of one prices a single Field Spell (flag Dec 11).
   // Field Spell boosts as the card scripts apply them: +200/-200 per Type, +500 ATK / -400 DEF per Attribute, plus a few special cases. Relic amplification and the Almighty relic are applied at the end.
