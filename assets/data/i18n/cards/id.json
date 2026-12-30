@@ -28337,7 +28337,7 @@
  ],
  "47355498": [
   "Necrovalley",
-  "Semua monster \"Gravekeeper's\" mendapat 500 ATK dan DEF. Kartu di GY tidak dapat di-banish. Jika efek kartu akan memindahkan kartu selain kartu itu sendiri dari GY ke tempat lain, negasikan efek itu.",
+  "Semua monster \"Gravekeeper's\" mendapat 500 ATK dan DEF. Kartu di GY tidak dapat di-banish. Negasikan efek kartu apa pun yang akan memindahkan kartu di GY ke tempat lain. Negasikan efek kartu apa pun yang mengubah Type atau Attribute di GY.",
   [
    "",
    "",

@@ -76,6 +76,20 @@ const TARGETING_SPELLS = new Set([
   "Tribute to the Doomed",
 ]);
 
+// Cards that may bring themselves back from the Graveyard, most of them for a cost. Necrovalley negates all of them.
+const GRAVE_RETURNS = new Set([
+  "Sinister Serpent",
+  "Twin-Headed Behemoth",
+  "Manticore of Darkness",
+  "Return Zombie",
+  "Vampire's Curse",
+  "Axe of Despair",
+  "Horn of Light",
+  "Malevolent Nuzzler",
+  "Orb of Yasaka",
+  "Archfiend of Gilfer",
+]);
+
 // Is this rule on for the player in seat `p`?
 export function deckNoteOn(e, p, rule) {
   const value = e?.cpuReviewRules?.[rule];
@@ -181,6 +195,11 @@ export function deckNotes(board) {
       !activatedThisTurn(e, c.controller ?? 1 - p, c.code)
     );
   }
+  // A face-up Necrovalley negates every effect that moves a card out of the Graveyard.
+  const graveLocked = () =>
+    [...back, ...theirBack].some(
+      (x) => face(x) && !x.is_disabled && name(x) === "Necrovalley",
+    );
   const wastedRemoval = (effectName, target) =>
     BANISHING_REMOVAL.has(effectName) && rexReturns(target);
 
@@ -396,6 +415,13 @@ export function deckNotes(board) {
   // Score for activating `c`, or undefined when the notes say nothing about it now.
   function activation(c, chain) {
     const cardName = name(c);
+    if (
+      c.location === L.GRAVE &&
+      GRAVE_RETURNS.has(cardName) &&
+      on("graveLocked") &&
+      graveLocked()
+    )
+      return NO;
     if (
       chain &&
       BACK_ROW_REMOVAL.includes(cardName) &&

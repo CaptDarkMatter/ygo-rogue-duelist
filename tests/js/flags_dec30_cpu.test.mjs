@@ -25,6 +25,26 @@ for (const seat of [0, 1])
       expect(hole(false)).toBeGreaterThan(0);
     });
 
+    it("pays nothing for a card that Necrovalley keeps in the Graveyard", () => {
+      const comeBack = (cardName, locked) => {
+        const b = board(seat);
+        if (locked)
+          b.put("Necrovalley", b.foe, L.SZONE, { position: FACE_UP_SPELL });
+        b.put("Silver Fang", b.me, L.HAND);
+        b.put("Kuriboh", b.me, L.MZONE);
+        const card = b.put(cardName, b.me, L.GRAVE);
+        return b.ctx(chainPrompt(seat, [card])).activation(card, true);
+      };
+      expect(comeBack("Vampire's Curse", false)).toBeGreaterThan(0);
+      for (const cardName of [
+        "Vampire's Curse",
+        "Axe of Despair",
+        "Manticore of Darkness",
+        "Sinister Serpent",
+      ])
+        expect(comeBack(cardName, true), cardName).toBeLessThan(0);
+    });
+
     it("does not swap back what Creature Swap just brought", () => {
       const swap = (swapped) => {
         const b = board(seat);

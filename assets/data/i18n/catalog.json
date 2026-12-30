@@ -19789,12 +19789,6 @@
  },
  {
   "group": "card-override",
-  "en": "All \"Gravekeeper's\" monsters gain 500 ATK/DEF. Cards in the Graveyard cannot be banished. Negate any card effect that would move a card in the Graveyard, other than itself, to a different place.",
-  "kind": "exact",
-  "ctx": "pre-errata card text: Necrovalley [47355498]"
- },
- {
-  "group": "card-override",
   "en": "Once per turn, you can either: Target 1 \"X-Head Cannon\" you control; equip this card to that target, OR: Unequip this card and Special Summon it in face-up Attack Position. While equipped by this effect, the equipped monster gains 400 ATK/DEF. (A monster can only be equipped with 1 Union monster at a time. If the equipped monster would be destroyed by battle, destroy this card instead.)",
   "kind": "exact",
   "ctx": "pre-errata card text: Y-Dragon Head [65622692]"
@@ -23300,6 +23294,12 @@
  {
   "group": "relic",
   "en": "Once per turn, during your End Phase: Target 1 Machine monster you control; Special Summon 1 \"Clone Token\" in Attack Position with half that monster's ATK and DEF (rounded down).",
+  "kind": "exact",
+  "ctx": "text added 2026-11-12"
+ },
+ {
+  "group": "relic",
+  "en": "Once per turn, at the start of your End Phase: Target 1 Machine monster you control; Special Summon 1 \"Clone Token\" in Attack Position with half that monster's ATK and DEF (rounded down).",
   "kind": "exact",
   "ctx": "text added 2026-11-12"
  },
@@ -38569,6 +38569,12 @@
  },
  {
   "group": "relic",
+  "en": "Once per Duel, during either player's Standby Phase, if you have \"Metalmorph\" in your Deck: Add it to your hand. Machine monsters you control gain 600 ATK. Once per turn, at the start of your End Phase: Target 1 face-up Machine monster you control; Special Summon 1 \"Clone Token\" with the same original ATK/DEF as that monster. Each time a Machine monster you control destroys an opponent's monster by battle: Special Summon 1 monster that mentions \"Metalmorph\" from your hand or Deck, ignoring its Summoning conditions.",
+  "kind": "exact",
+  "ctx": "relic effect (machine_kings_coating)"
+ },
+ {
+  "group": "relic",
   "en": "When you acquire this relic: Add 1 \"Necrovalley\" to your card pool. Once per Duel, during either player's Standby Phase, if you have \"Necrovalley\" in your Deck: Add it to your hand. Your \"Gravekeeper's\" monsters gain 800 ATK/DEF. Your Field Spell cannot be destroyed.",
   "kind": "exact",
   "ctx": "relic effect (necrovalley_throne)"
@@ -42187,13 +42193,31 @@
  },
  {
   "group": "relic",
+  "en": "At the end of each player's End Phase: That player sends 1 card they control to the GY. If they cannot, they lose the Duel.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
   "en": "During your opponent's End Phase they must send 1 card they control to the GY, or they lose.",
   "kind": "exact",
   "ctx": "relic (relics_dec26)"
  },
  {
   "group": "relic",
+  "en": "At the end of your opponent's End Phase, they must send 1 card they control to the GY, or they lose.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
   "en": "During your End Phase you must send 1 card you control to the GY, or you lose.",
+  "kind": "exact",
+  "ctx": "relic (relics_dec26)"
+ },
+ {
+  "group": "relic",
+  "en": "At the end of your End Phase, you must send 1 card you control to the GY, or you lose.",
   "kind": "exact",
   "ctx": "relic (relics_dec26)"
  },

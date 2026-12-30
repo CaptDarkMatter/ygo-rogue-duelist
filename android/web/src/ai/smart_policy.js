@@ -1207,7 +1207,7 @@ export function smartContext(e, p, L, prompt = null) {
       grave.some((x) => data(x).type & TYPE_FLIP)
     )
       return 2200;
-    if (cardName === "Sinister Serpent") return 1400;
+    if (cardName === "Sinister Serpent" && !graveLocked) return 1400;
     if (
       cardName === "Skull-Mark Ladybug" &&
       healingAllowed(p) &&
