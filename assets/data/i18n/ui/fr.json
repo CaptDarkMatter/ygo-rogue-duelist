@@ -8107,5 +8107,10 @@
  "Only in rooms with starter relics.": "Seulement dans les salons avec reliques de départ.",
  "Further duels don’t change your rating.": "Les duels suivants ne changent pas ton classement.",
  "Early OCG cards": "Premières cartes OCG",
- "OCG frames by Deds": "Cadres OCG par Deds"
+ "OCG frames by Deds": "Cadres OCG par Deds",
+ "Request from teammate": "Demander au coéquipier",
+ "Request one copy fewer": "Demander un exemplaire de moins",
+ "{0} of {1} copies requested": "{0} exemplaires demandés sur {1}",
+ "Partner’s Card": "Carte du coéquipier",
+ "Card Requested": "Carte demandée"
 }

@@ -8095,5 +8095,10 @@
  "Only in rooms with starter relics.": "فقط في الغرف ذات آثار البداية.",
  "Further duels don’t change your rating.": "المبارزات الإضافية لا تغيّر تصنيفك.",
  "Early OCG cards": "بطاقات OCG القديمة",
- "OCG frames by Deds": "إطارات OCG من تصميم Deds"
+ "OCG frames by Deds": "إطارات OCG من تصميم Deds",
+ "Request from teammate": "اطلبها من زميلك",
+ "Request one copy fewer": "اطلب نسخة أقل",
+ "{0} of {1} copies requested": "النسخ المطلوبة: {0} من {1}",
+ "Partner’s Card": "بطاقة زميلك",
+ "Card Requested": "البطاقة مطلوبة"
 }

@@ -8165,5 +8165,10 @@
  "Only in rooms with starter relics.": "初期レリックありのルームのみ。",
  "Further duels don’t change your rating.": "以降のデュエルでレートは変わりません。",
  "Early OCG cards": "初期OCGカード",
- "OCG frames by Deds": "OCGフレーム：Deds"
+ "OCG frames by Deds": "OCGフレーム：Deds",
+ "Request from teammate": "チームメイトにリクエスト",
+ "Request one copy fewer": "リクエストを1枚減らす",
+ "{0} of {1} copies requested": "{1}枚中{0}枚をリクエスト中",
+ "Partner’s Card": "チームメイトのカード",
+ "Card Requested": "リクエスト済み"
 }

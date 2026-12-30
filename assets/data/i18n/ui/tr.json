@@ -8080,5 +8080,10 @@
  "Only in rooms with starter relics.": "Yalnızca başlangıç yadigârlı odalarda.",
  "Further duels don’t change your rating.": "Sonraki düellolar puanını değiştirmez.",
  "Early OCG cards": "İlk dönem OCG kartları",
- "OCG frames by Deds": "OCG çerçeveleri: Deds"
+ "OCG frames by Deds": "OCG çerçeveleri: Deds",
+ "Request from teammate": "Takım arkadaşından iste",
+ "Request one copy fewer": "Bir kopya eksik iste",
+ "{0} of {1} copies requested": "{0} / {1} kopya istendi",
+ "Partner’s Card": "Ortağın kartı",
+ "Card Requested": "Kart istendi"
 }

@@ -8161,5 +8161,10 @@
  "Only in rooms with starter relics.": "仅限开启初始遗物的房间。",
  "Further duels don’t change your rating.": "之后的决斗不会改变你的积分。",
  "Early OCG cards": "早期OCG卡片",
- "OCG frames by Deds": "OCG卡框：Deds"
+ "OCG frames by Deds": "OCG卡框：Deds",
+ "Request from teammate": "向队友请求",
+ "Request one copy fewer": "少请求一张",
+ "{0} of {1} copies requested": "已请求{1}张中的{0}张",
+ "Partner’s Card": "队友的卡片",
+ "Card Requested": "已请求卡片"
 }

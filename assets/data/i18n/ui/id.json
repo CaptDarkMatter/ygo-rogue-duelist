@@ -8084,5 +8084,10 @@
  "Only in rooms with starter relics.": "Hanya di ruang dengan relik awal.",
  "Further duels don’t change your rating.": "Duel berikutnya tidak mengubah peringkatmu.",
  "Early OCG cards": "Kartu OCG lawas",
- "OCG frames by Deds": "Bingkai OCG oleh Deds"
+ "OCG frames by Deds": "Bingkai OCG oleh Deds",
+ "Request from teammate": "Minta dari rekan tim",
+ "Request one copy fewer": "Minta satu salinan lebih sedikit",
+ "{0} of {1} copies requested": "{0} dari {1} salinan diminta",
+ "Partner’s Card": "Kartu Rekan Tim",
+ "Card Requested": "Kartu Diminta"
 }

@@ -8161,5 +8161,10 @@
  "Only in rooms with starter relics.": "시작 유물이 있는 방에서만 적용됩니다.",
  "Further duels don’t change your rating.": "이후의 듀얼은 레이팅에 영향을 주지 않습니다.",
  "Early OCG cards": "초기 OCG 카드",
- "OCG frames by Deds": "OCG 프레임: Deds"
+ "OCG frames by Deds": "OCG 프레임: Deds",
+ "Request from teammate": "팀원에게 요청",
+ "Request one copy fewer": "요청을 1장 줄이기",
+ "{0} of {1} copies requested": "{1}장 중 {0}장 요청함",
+ "Partner’s Card": "팀원의 카드",
+ "Card Requested": "카드 요청됨"
 }
