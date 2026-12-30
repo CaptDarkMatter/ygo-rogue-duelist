@@ -3341,11 +3341,11 @@ export class MobileDuel extends DuelEngine {
       decision = relicPlay(this, m, decision, () =>
         smartContext(this, m.player, L, m),
       );
-      // Sacrifices Must Be Made: never end the turn with an empty field while a card can still go there.
-      decision = keepSacrifice(this, m, decision);
-      decision = pickSacrifice(this, m, decision, (card) =>
-        smartContext(this, m.player, L, m).expendable(card),
-      );
+      // Sacrifices Must Be Made: give up the least useful card, and Set a spare one for it before the turn ends.
+      const upkeepLoss = (card) =>
+        smartContext(this, m.player, L, m).upkeepLoss(card);
+      decision = keepSacrifice(this, m, decision, upkeepLoss);
+      decision = pickSacrifice(this, m, decision, upkeepLoss);
       return decision;
     } finally {
       this.decisionQueries = previous;

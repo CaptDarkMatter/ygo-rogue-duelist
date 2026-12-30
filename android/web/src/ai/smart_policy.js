@@ -468,6 +468,13 @@ const GUARDIAN_EQUIPS = {
   46037213: 21900719,
 };
 // cpu-decks forum review Dec 24 (g8): numbers and names the rules for that group's cards use.
+// Sacrifices Must Be Made: how the cost of giving up a card differs from its cost as a discard (upkeepLoss).
+const UPKEEP_STAPLE = 1500; // Pot of Greed, Heavy Storm...
+const UPKEEP_TRAP = 400; // a Trap still works on their turn once Set, a Set Spell mostly does not
+const UPKEEP_COPY = 300;
+const UPKEEP_IDLE_SPELL = 600;
+const UPKEEP_TOKEN = 100;
+const UPKEEP_FLOATER = 500;
 const MASS_DRIVER_DAMAGE = 400; // Mass Driver burns this much per Tribute
 const MASS_DRIVER_KEEP_ATK = 2000; // a Warrior with this much ATK or more is never Mass Driver's Tribute (creator's note)
 const MASS_DRIVER_MIN_BOARD = 3; // Mass Driver Tributes an EARTH Warrior only while two other monsters stay
@@ -4533,6 +4540,31 @@ export function smartContext(e, p, L, prompt = null) {
     const live = own.find((x) => same(x, c)) || c,
       reflip = bounce && data(live).type & TYPE_FLIP ? 3000 : 0;
     return HARD_VETO + reflip - targetValue(live);
+  }
+  // What we lose when Sacrifices Must Be Made (upkeep-guard.js) sends this card of our field or hand to the GY: higher =
+  // keep (user, 2026-12-31: "always sacrifices his most useless card", a spare Spell before anything that still helps).
+  function upkeepLoss(c) {
+    const type = data(c).type || 0;
+    if (type & TYPE_SPELL_OR_TRAP) {
+      if (c.location === L.SZONE && face(c)) return backValue(c);
+      const copies = [...hand, ...back].filter((x) => name(x) === name(c)),
+        playable = (prompt?.activates || []).some((x) => same(x, c));
+      return (
+        handLoss(c) +
+        (MONK_KEEP.has(name(c)) ? UPKEEP_STAPLE : 0) +
+        (type & TYPE_TRAP ? UPKEEP_TRAP : 0) -
+        (copies.length > 1 ? UPKEEP_COPY : 0) -
+        // A Spell with nothing to do this turn is the spare one.
+        (type & TYPE_SPELL && !playable ? UPKEEP_IDLE_SPELL : 0)
+      );
+    }
+    if (type & TYPE_TOKEN) return UPKEEP_TOKEN;
+    if (c.location !== L.MZONE) return handLoss(c);
+    // A monster that pays for its own trip to the GY (Sangan, Dandylion) costs less than its body.
+    const paid = expendable(c);
+    return paid <= UPKEEP_FLOATER && paid !== Math.max(0, atk(c))
+      ? paid
+      : Math.max(paid, targetValue(c));
   }
   // flag Dec 7 (30e268f94c): their face-up monster one of our ready attackers destroys in battle this turn is the last pick
   // for removal: Old Vindictive Magician destroyed a 0 DEF Goblin Attack Force in Defense Position (its own 450 ATK beat it)
@@ -28518,6 +28550,7 @@ export function smartContext(e, p, L, prompt = null) {
     projectedAttributes: (c) => [...fieldAttributes(c, p)],
     activation,
     expendable,
+    upkeepLoss,
     ritualReady,
     fusionReady,
     threat,

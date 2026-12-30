@@ -315,6 +315,7 @@ describe("Dec 26 wish shadow relics in the core", () => {
   it("Sacrifices Must Be Made: the CPU Sets a card instead of ending with an empty field", () => {
     const stub = {
       aiModifiers: { activeRelics: [[], [SACRIFICE_RELIC]] },
+      data: {},
       query: () => [],
     };
     const idle = {
