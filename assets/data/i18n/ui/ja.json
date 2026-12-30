@@ -7749,7 +7749,6 @@
  "During a singleplayer duel, open Options, then Send a Flag. Choose Bug, CPU misplay or Other and describe what happened. The game attaches the replay up to that moment. Send unsent flags when you are back online.": "シングルプレイのデュエル中に「オプション」から「報告を送る」を開きます。「バグ」「CPUのプレイミス」「その他」から選び、何が起きたかを書いてください。その時点までのリプレイが自動で添付されます。未送信の報告は、オンラインに戻ったら送信してください。",
  "Save and quit": "セーブして終了",
  "Duel saved. Resume it with Continue.": "デュエルをセーブしました。「続ける」で再開できます。",
- "Hold to surrender": "長押しで降参",
  "Opponent relic": "相手のレリック",
  "Choose 1 card": "カードを1枚選んでください",
  "Choose {0} cards": "カードを{0}枚選んでください",

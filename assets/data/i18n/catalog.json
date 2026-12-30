@@ -211,12 +211,6 @@
  },
  {
   "group": "ui",
-  "en": "Hold to surrender",
-  "kind": "exact",
-  "ctx": "Dec 26, UI idea 46.3: button that works only when held for a second, gives up the duel"
- },
- {
-  "group": "ui",
   "en": "Opponent relic",
   "kind": "exact",
   "ctx": "Dec 26, UI idea 43: small line on the card of a relic the opponent holds, opened from its icon beside the board"
