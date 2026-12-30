@@ -47037,7 +47037,7 @@ button.main-action small {
   transition: scale 0.15s;
 }
 
-.opponent > .primary:hover .start-swords {
+html:not(.legacy-animations) .opponent > .primary:hover .start-swords {
   scale: 1.12;
 }
 

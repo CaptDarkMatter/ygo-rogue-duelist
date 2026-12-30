@@ -46492,5 +46492,17 @@
   "en": "✓ to confirm, ✕ to go back.",
   "kind": "exact",
   "ctx": "reaction-prompt.js"
+ },
+ {
+  "group": "ui",
+  "en": "Legacy Animations",
+  "kind": "exact",
+  "ctx": "Settings > Effects switch (Dec 30): the animations as they were before 0.2.72"
+ },
+ {
+  "group": "ui",
+  "en": "Removes the animations added in version 0.2.72.",
+  "kind": "exact",
+  "ctx": "line under the switch Legacy Animations"
  }
 ]

@@ -1,7 +1,7 @@
 // The hexagons that close over the screen when a new run starts and open again on the character screen (user, 2026-12-30).
 // They are the flat cells of the main menu's background and move like them, only faster: every cell grows in and shrinks
 // away on its own, in a wave across the screen. Used by mobile.js. All cells are drawn on one canvas.
-import { motionPreferences } from "../duel/duel-motion.js";
+import { newEffectsOn } from "../duel/duel-motion.js";
 import { pageHeight, pageWidth } from "./ui-zoom.js";
 // The background's own sizes, colours and smallest scale (tools/background-export/renderer.js, scene "hex").
 const RADIUS_SHARE = 0.08; // of the screen's height
@@ -115,10 +115,9 @@ function screenChanged(app, dialog) {
   return { changed, stop };
 }
 // Covers the screen, runs change() and uncovers the new screen. Resolves with change()'s result. Performance and
-// Compatibility mode, reduced motion and a second press while it plays change the screen without it.
+// Compatibility mode, reduced motion, Legacy Animations and a second press while it plays change the screen without it.
 export async function withHexagonCurtain({ app, dialog, change }) {
-  const { reduced, lite } = motionPreferences();
-  if (playing || reduced || lite || document.hidden) return change();
+  if (playing || !newEffectsOn() || document.hidden) return change();
   playing = true;
   const curtain = makeCanvas();
   await playWave(curtain, "closing");

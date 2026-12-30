@@ -8069,5 +8069,7 @@
  "Must activate": "Harus diaktifkan",
  "Pick a glowing card, or ✕ to pass.": "Pilih kartu yang menyala, atau ✕ untuk melewati.",
  "Pick a glowing card, or ✕ to activate this one.": "Pilih kartu yang menyala, atau ✕ untuk mengaktifkan yang ini.",
- "✓ to confirm, ✕ to go back.": "✓ untuk konfirmasi, ✕ untuk kembali."
+ "✓ to confirm, ✕ to go back.": "✓ untuk konfirmasi, ✕ untuk kembali.",
+ "Legacy Animations": "Animasi Klasik",
+ "Removes the animations added in version 0.2.72.": "Menghapus animasi yang ditambahkan di versi 0.2.72."
 }

@@ -8065,5 +8065,7 @@
  "Must activate": "Etkinleşmeli",
  "Pick a glowing card, or ✕ to pass.": "Parlayan bir kart seç veya pas geçmek için ✕.",
  "Pick a glowing card, or ✕ to activate this one.": "Parlayan bir kart seç veya bunu etkinleştirmek için ✕.",
- "✓ to confirm, ✕ to go back.": "Onaylamak için ✓, geri dönmek için ✕."
+ "✓ to confirm, ✕ to go back.": "Onaylamak için ✓, geri dönmek için ✕.",
+ "Legacy Animations": "Klasik Animasyonlar",
+ "Removes the animations added in version 0.2.72.": "0.2.72 sürümünde eklenen animasyonları kaldırır."
 }

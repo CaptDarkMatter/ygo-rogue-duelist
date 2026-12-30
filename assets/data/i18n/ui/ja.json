@@ -8150,5 +8150,7 @@
  "Must activate": "必ず発動",
  "Pick a glowing card, or ✕ to pass.": "光っているカードを選択、✕で発動しない。",
  "Pick a glowing card, or ✕ to activate this one.": "光っているカードを選択、✕でこのカードを発動。",
- "✓ to confirm, ✕ to go back.": "✓で決定、✕で戻る。"
+ "✓ to confirm, ✕ to go back.": "✓で決定、✕で戻る。",
+ "Legacy Animations": "従来のアニメーション",
+ "Removes the animations added in version 0.2.72.": "バージョン0.2.72で追加されたアニメーションを使いません。"
 }

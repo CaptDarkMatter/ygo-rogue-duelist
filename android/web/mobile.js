@@ -841,6 +841,7 @@ import {
 
 import {
   motionPreferences,
+  newEffectsOn,
   wallMs,
   attributeColor,
   activationColor,
@@ -8018,6 +8019,13 @@ document.addEventListener("change", async (e) => {
   applyDisplayOptions(state.settings);
   await command("settings", state.settings);
 });
+// Legacy Animations checkbox.
+document.addEventListener("change", async (e) => {
+  if (!e.target.matches("[data-legacy-animations]")) return;
+  state.settings.legacyAnimations = e.target.checked;
+  applyDisplayOptions(state.settings);
+  await command("settings", state.settings);
+});
 // Notch Space checkbox.
 document.addEventListener("change", async (e) => {
   if (!e.target.matches("[data-notch-space]")) return;
@@ -8445,6 +8453,12 @@ const effectPresets = () =>
 // The Effects switches of Settings and of the duel's settings window (effect-options.js).
 const effectSettings = () =>
   effectPresets() +
+  settingToggle(
+    "Legacy Animations",
+    "Removes the animations added in version 0.2.72.",
+    "data-legacy-animations",
+    !!state.settings.legacyAnimations,
+  ) +
   offeredEffects()
     .map(([key, title, desc]) =>
       settingToggle(
@@ -13068,7 +13082,6 @@ function legendaryCutIn(code, field, owner, reduced) {
       screen === "duel" &&
       !(document.hidden && !tagUI && state.settings.pauseWhenHidden === false),
     reduced,
-    lite: motionPreferences().lite,
   });
 }
 // Waits for the turn and phase banners (they fade on their own clock, about a second) so the card is not hidden behind
@@ -13760,8 +13773,7 @@ async function playBoardCue(
       cue.codes?.[0] &&
       source &&
       target &&
-      !reduced &&
-      !motion.lite
+      newEffectsOn()
     ) {
       drawn = drawFlip(source, target, {
         faces: cue.codes.filter(Boolean).map((code) => image(code)),
@@ -13860,7 +13872,7 @@ async function playBoardCue(
         owner,
         attackStrike(source, target, { duration: strike, ...motion }),
       );
-      if (!reduced && !motion.lite) {
+      if (newEffectsOn()) {
         trackMotion(
           owner,
           attackSlash(target, field, {

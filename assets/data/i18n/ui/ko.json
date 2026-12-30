@@ -8146,5 +8146,7 @@
  "Must activate": "반드시 발동",
  "Pick a glowing card, or ✕ to pass.": "빛나는 카드를 선택하거나 ✕로 넘깁니다.",
  "Pick a glowing card, or ✕ to activate this one.": "빛나는 카드를 선택하거나 ✕로 이 카드를 발동합니다.",
- "✓ to confirm, ✕ to go back.": "✓ 확인, ✕ 뒤로."
+ "✓ to confirm, ✕ to go back.": "✓ 확인, ✕ 뒤로.",
+ "Legacy Animations": "기존 애니메이션",
+ "Removes the animations added in version 0.2.72.": "버전 0.2.72에서 추가된 애니메이션을 제거합니다."
 }

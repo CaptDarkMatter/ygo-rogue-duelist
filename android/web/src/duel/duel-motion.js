@@ -23,6 +23,14 @@ export const motionPreferences = () => {
     compat,
   };
 };
+// Settings › Effects › Legacy Animations (display-options.js): none of the effects added in 0.2.72.
+export const legacyAnimations = () =>
+  document.documentElement.classList.contains("legacy-animations");
+// True when the effects added in 0.2.72 may play; each of them asks here.
+export const newEffectsOn = () => {
+  const { reduced, lite } = motionPreferences();
+  return !reduced && !lite && !legacyAnimations();
+};
 // animation-speed.js slows every animation; wallMs keeps an effect inside a fixed duel window.
 export const wallMs = (ms) => ms / (globalThis.presentationScale || 1);
 // Keyed by EDOPro Attribute bit: EARTH 1, WATER 2, FIRE 4, WIND 8, LIGHT 16, DARK 32, DIVINE 64.

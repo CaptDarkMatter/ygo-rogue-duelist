@@ -8080,5 +8080,7 @@
  "Must activate": "يجب تفعيلها",
  "Pick a glowing card, or ✕ to pass.": "اختر بطاقة متوهجة، أو ✕ للتخطي.",
  "Pick a glowing card, or ✕ to activate this one.": "اختر بطاقة متوهجة، أو ✕ لتفعيل هذه البطاقة.",
- "✓ to confirm, ✕ to go back.": "✓ للتأكيد، ✕ للرجوع."
+ "✓ to confirm, ✕ to go back.": "✓ للتأكيد، ✕ للرجوع.",
+ "Legacy Animations": "الرسوم المتحركة الكلاسيكية",
+ "Removes the animations added in version 0.2.72.": "يزيل الرسوم المتحركة المضافة في الإصدار 0.2.72."
 }

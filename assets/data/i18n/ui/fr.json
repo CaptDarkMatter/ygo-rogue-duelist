@@ -8092,5 +8092,7 @@
  "Must activate": "Doit s'activer",
  "Pick a glowing card, or ✕ to pass.": "Choisissez une carte lumineuse, ou ✕ pour passer.",
  "Pick a glowing card, or ✕ to activate this one.": "Choisissez une carte lumineuse, ou ✕ pour activer celle-ci.",
- "✓ to confirm, ✕ to go back.": "✓ pour confirmer, ✕ pour revenir."
+ "✓ to confirm, ✕ to go back.": "✓ pour confirmer, ✕ pour revenir.",
+ "Legacy Animations": "Animations classiques",
+ "Removes the animations added in version 0.2.72.": "Retire les animations ajoutées dans la version 0.2.72."
 }
