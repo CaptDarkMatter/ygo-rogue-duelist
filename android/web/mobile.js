@@ -1015,6 +1015,7 @@ import {
 import {
   relicImage,
   relicArtwork,
+  relicIconArt,
   activeTagCharacters,
 } from "./src/cosmetics/ui-art.js";
 import {
@@ -3478,7 +3479,7 @@ function showRelicChoice(run) {
   if (run.relic_offer?.options?.length)
     choiceDialog(
       run.relic_offer.title || "Relic Picker",
-      ownedRelicStrip(content, run, { relicImage, relicArtwork }) +
+      ownedRelicStrip(content, run, { relicIconArt }) +
         relicOfferMarkup(content, run.relic_offer, {
           relicImage,
           relicArtwork,
@@ -11245,9 +11246,7 @@ const procedureLabel = (x, all) => {
 // The small picture of the relic with this key, for a button; empty when no relic gives the choice.
 const relicIcon = (key) => {
   const art = key && content.artifactInfo?.[key]?.art;
-  return art
-    ? relicArtwork(relicImage(art), 'data-relic-icon loading="lazy"')
-    : "";
+  return art ? relicIconArt(art, 'data-relic-icon loading="lazy"') : "";
 };
 // Opens the effect chooser popup for a card with more than one possible effect or procedure.
 function openEffectChooser(acts, code, where) {
@@ -21891,7 +21890,7 @@ function relicIndicatorMarkup() {
   return `<div class="active-relic-strip" aria-label="Run relics">${ownedRelics()
     .map((id) => {
       const live = usable.has(id) && !relicNegated(id) && !relicUsed(id);
-      return `<button data-do="relic-detail" data-relic="${id}" class="${relicNegated(id) ? "negated" : ""}${relicUsed(id) ? " used" : ""}${live ? " usable" : ""}"${live ? ' title="Can be activated now"' : ""} aria-label="${esc(content.artifacts[id]?.[0])}: ${relicNegated(id) ? "Negated this duel. " : ""}${relicUsed(id) ? "Used this duel. " : ""}${live ? `${esc(tr("Can be activated now"))}. ` : ""}${esc(content.artifacts[id]?.[2])}">${relicArtwork(relicImage(content.artifactInfo[id].art))}${relicCountBadge(id)}${live ? '<span class="relic-usable-badge" aria-hidden="true"></span>' : ""}</button>`;
+      return `<button data-do="relic-detail" data-relic="${id}" class="${relicNegated(id) ? "negated" : ""}${relicUsed(id) ? " used" : ""}${live ? " usable" : ""}"${live ? ' title="Can be activated now"' : ""} aria-label="${esc(content.artifacts[id]?.[0])}: ${relicNegated(id) ? "Negated this duel. " : ""}${relicUsed(id) ? "Used this duel. " : ""}${live ? `${esc(tr("Can be activated now"))}. ` : ""}${esc(content.artifacts[id]?.[2])}">${relicIconArt(content.artifactInfo[id].art)}${relicCountBadge(id)}${live ? '<span class="relic-usable-badge" aria-hidden="true"></span>' : ""}</button>`;
     })
     .join("")}</div>`;
 }
