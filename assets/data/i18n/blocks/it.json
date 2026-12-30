@@ -360,6 +360,7 @@
     "give control of all {all_cards} {place} to the other player": "[dare|dai] all'altro giocatore il controllo di tutt<i|e> <i|le> {all_cards} {place}",
     "look at your opponent's hand and place {cards} from it on top of the Deck": "[guardare|guarda] la mano del tuo avversario e [mettere|metti] {cards} da essa in cima al Deck",
     "look at your opponent's hand and place {cards} from it on the bottom of the Deck": "[guardare|guarda] la mano del tuo avversario e [mettere|metti] {cards} da essa in fondo al Deck",
+    "look at your opponent's hand and discard {cards} from it": "[guardare|guarda] la mano del tuo avversario e [scartare|scarta] {cards} da essa",
     "look at your opponent's hand and banish {cards} from it face-down": "[guardare|guarda] la mano del tuo avversario e [bandire|bandisci] a faccia in giù {cards} da essa"
   }
 }

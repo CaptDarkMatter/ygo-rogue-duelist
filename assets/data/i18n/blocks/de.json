@@ -361,6 +361,7 @@
     "give control of all {all_cards} {place} to the other player": "[|übergib ]dem anderen Spieler die Kontrolle über alle {all_cards} {place}[ übergeben|]",
     "look at your opponent's hand and place {cards} from it on top of the Deck": "[dir |sieh dir ]die Hand deines Gegners [ansehen|an] und [|lege ]{cards} davon oben auf das Deck[ legen|]",
     "look at your opponent's hand and place {cards} from it on the bottom of the Deck": "[dir |sieh dir ]die Hand deines Gegners [ansehen|an] und [|lege ]{cards} davon unter das Deck[ legen|]",
+    "look at your opponent's hand and discard {cards} from it": "[dir |sieh dir ]die Hand deines Gegners [ansehen|an] und [|wirf ]{cards} davon [abwerfen|ab]",
     "look at your opponent's hand and banish {cards} from it face-down": "[dir |sieh dir ]die Hand deines Gegners [ansehen|an] und [|verbanne ]{cards} davon verdeckt[ verbannen|]"
   }
 }

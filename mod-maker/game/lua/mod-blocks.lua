@@ -286,6 +286,20 @@ local function put_rest(tp,g,where)
 	Duel.SortDeckbottom(tp,tp,#g)
 end
 local function has_deck(n) return function(e,tp,eg,ep,ev,re,r,rp,p) return Duel.GetFieldGroupCount(tp,LOCATION_DECK,0)>=(n and n(p) or 1) end end
+--You look at the opponent's whole hand and choose what they discard (Confiscation, but discarded by the effect).
+R.Act.discard_from_opp_hand={cat=CATEGORY_HANDES,
+	check=function(e,tp,eg,ep,ev,re,r,rp,p) return Duel.GetFieldGroupCount(tp,0,LOCATION_HAND)>0 end,
+	prep=function(e,tp,eg,ep,ev,re,r,rp,p) Duel.SetOperationInfo(0,CATEGORY_HANDES,nil,0,1-tp,p.n) end,
+	op=function(e,tp,eg,ep,ev,re,r,rp,p)
+		local hand=Duel.GetFieldGroup(tp,0,LOCATION_HAND)
+		if #hand==0 then return 0 end
+		Duel.ConfirmCards(tp,hand)
+		local fits=names(p,function(c) return c:IsDiscardable(REASON_EFFECT) end)
+		local g=choose(tp,fits,0,LOCATION_HAND,p,HINTMSG_DISCARD)
+		local done=#g>0 and Duel.SendtoGrave(g,REASON_EFFECT|REASON_DISCARD) or 0
+		Duel.ShuffleHand(1-tp)
+		return done
+	end}
 R.Act.excavate_cards={cat=CATEGORY_TOHAND+CATEGORY_SPECIAL_SUMMON,check=has_deck(function(p) return p.dig end),
 	op=function(e,tp,eg,ep,ev,re,r,rp,p)
 		local dug=math.min(p.dig,Duel.GetFieldGroupCount(tp,LOCATION_DECK,0))

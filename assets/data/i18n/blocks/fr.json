@@ -352,6 +352,7 @@
     "give control of all {all_cards} {place} to the other player": "[donner|donnez] à l'autre joueur le contrôle de <tous|toutes> les {all_cards} {place}",
     "look at your opponent's hand and place {cards} from it on top of the Deck": "[regarder|regardez] la main de votre adversaire et placez au-dessus du Deck {cards} de celle-ci",
     "look at your opponent's hand and place {cards} from it on the bottom of the Deck": "[regarder|regardez] la main de votre adversaire et placez au-dessous du Deck {cards} de celle-ci",
+    "look at your opponent's hand and discard {cards} from it": "[regarder|regardez] la main de votre adversaire et [défausser|défaussez] {cards} de celle-ci",
     "look at your opponent's hand and banish {cards} from it face-down": "[regarder|regardez] la main de votre adversaire et bannissez face verso {cards} de celle-ci"
   }
 }

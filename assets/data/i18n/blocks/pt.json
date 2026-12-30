@@ -359,6 +359,7 @@
     "give control of all {all_cards} {place} to the other player": "[dar|dê] ao outro duelista o controle de tod<o|a>s <o|a>s {all_cards} {place}",
     "look at your opponent's hand and place {cards} from it on top of the Deck": "[olhar|olhe] a mão do seu oponente e [colocar|coloque] {cards} dela no topo do Deck",
     "look at your opponent's hand and place {cards} from it on the bottom of the Deck": "[olhar|olhe] a mão do seu oponente e [colocar|coloque] {cards} dela no fundo do Deck",
+    "look at your opponent's hand and discard {cards} from it": "[olhar|olhe] a mão do seu oponente e [descartar|descarte] {cards} dela",
     "look at your opponent's hand and banish {cards} from it face-down": "[olhar|olhe] a mão do seu oponente e [banir|bana] com a face para baixo {cards} dela"
   }
 }

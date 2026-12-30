@@ -352,6 +352,7 @@
     "give control of all {all_cards} {place} to the other player": "[إعطاء|أعطِ] السيطرة على كل ما {place} من {all_cards} للاعب الآخر",
     "look at your opponent's hand and place {cards} from it on top of the Deck": "[النظر إلى يد خصمك ووضع|انظر إلى يد خصمك وضع] {cards} منها أعلى المجموعة",
     "look at your opponent's hand and place {cards} from it on the bottom of the Deck": "[النظر إلى يد خصمك ووضع|انظر إلى يد خصمك وضع] {cards} منها أسفل المجموعة",
+    "look at your opponent's hand and discard {cards} from it": "[النظر إلى يد خصمك والتخلص|انظر إلى يد خصمك وتخلص] من {cards} منها",
     "look at your opponent's hand and banish {cards} from it face-down": "[النظر إلى يد خصمك وإبعاد|انظر إلى يد خصمك وأبعد] {cards} منها بشكل مقلوب"
   }
 }

@@ -351,6 +351,7 @@
     "give control of all {all_cards} {place} to the other player": "{place}ki her {all_cards:object} diğer oyuncunun kontrolüne [verebilirsiniz|verin]",
     "look at your opponent's hand and place {cards} from it on top of the Deck": "rakibinizin eline bakıp oradan {cards:object} Destenin üstüne [yerleştirebilirsiniz|yerleştirin]",
     "look at your opponent's hand and place {cards} from it on the bottom of the Deck": "rakibinizin eline bakıp oradan {cards:object} Destenin altına [yerleştirebilirsiniz|yerleştirin]",
+    "look at your opponent's hand and discard {cards} from it": "rakibinizin eline bakıp oradan {cards:object} [atabilirsiniz|atın]",
     "look at your opponent's hand and banish {cards} from it face-down": "rakibinizin eline bakıp oradan {cards:object} kapalı olarak oyundan [çıkarabilirsiniz|çıkarın]"
   }
 }

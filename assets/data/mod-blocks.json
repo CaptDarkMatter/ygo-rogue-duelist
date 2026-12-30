@@ -771,6 +771,16 @@
           "this_turn": {"type": "flag", "label": "can be activated this turn", "default": false}
         }
       },
+      "discard_from_opp_hand": {
+        "label": "Discard a card you choose from your opponent's hand",
+        "text": "look at your opponent's hand and discard {cards} from it",
+        "sel": "card",
+        "relic": true,
+        "params": {
+          "n": { "type": "number", "label": "how many", "default": 1, "min": 1, "max": 20 },
+          "up_to": { "type": "flag", "label": "up to", "default": false }
+        }
+      },
       "place_faceup": {
         "label": "Place a Continuous Spell/Trap or Field Spell",
         "text": "place 1 [[stype/names/setcode: {noun}]][[!stype/names/setcode: Continuous Spell/Trap or Field Spell]] {from_zone} face-up on your field",

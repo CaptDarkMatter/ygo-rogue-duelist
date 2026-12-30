@@ -5,6 +5,7 @@ import { M, R } from "./block_duel.mjs";
 const BLUE_EYES = 89631139; // Level 8 LIGHT Dragon, 3000/2500
 const CELTIC = 91152256; // Level 4 EARTH Warrior, 1400/1200
 const KURIBOH = 40640057; // Level 1 DARK Fiend
+const MOTHER_GRIZZLY = 57839750; // Level 4 WATER Beast
 const POT = 55144522; // Normal Spell: draw 2
 const START = 8000;
 
@@ -586,6 +587,29 @@ const CARD_BLOCKS = [
     "c:excavate_cards",
     { k: "c:excavate_cards", dig: 3 },
     { expect: ({ after }) => after.you.hand.length === 2 },
+  ),
+  // The relic Brogrammist could not build (Discord, Dec 30): Tribute a WATER monster, see the hand, choose what goes.
+  once(
+    "c:discard_from_opp_hand for a WATER Tribute",
+    { k: "c:discard_from_opp_hand" },
+    {
+      if: [YOU_MAY, { k: "c:tribute_sel", n: 1, attr: "WATER" }],
+      you: { monsters: [MOTHER_GRIZZLY, CELTIC] },
+      opponent: { hand: [KURIBOH, BLUE_EYES, POT] },
+      answer: (e, prompt) => {
+        const index = (prompt.selects || []).findIndex(
+          (card) => card.code === BLUE_EYES,
+        );
+        return prompt.type === M.SELECT_CARD && index >= 0
+          ? { type: R.SELECT_CARD, indicies: [index] }
+          : null;
+      },
+      expect: ({ after }) =>
+        has(after.you.gy, MOTHER_GRIZZLY) &&
+        has(after.you.monsters, CELTIC) &&
+        has(after.opp.gy, BLUE_EYES) &&
+        count(after.opp.hand, KURIBOH) + count(after.opp.hand, POT) === 2,
+    },
   ),
   {
     name: "c:activations_per_turn",

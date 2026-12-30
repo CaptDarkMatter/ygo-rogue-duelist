@@ -375,6 +375,7 @@
     "give control of all {all_cards} {place} to the other player": "{place}の{all_cards}全てのコントロールをもう一方のプレイヤーに移す[事ができる|]",
     "look at your opponent's hand and place {cards} from it on top of the Deck": "相手の手札を確認し、その中から{cards}をデッキの一番上に置く[事ができる|]",
     "look at your opponent's hand and place {cards} from it on the bottom of the Deck": "相手の手札を確認し、その中から{cards}をデッキの一番下に置く[事ができる|]",
+    "look at your opponent's hand and discard {cards} from it": "相手の手札を確認し、その中から{cards}を捨て[る事ができる|る]",
     "look at your opponent's hand and banish {cards} from it face-down": "相手の手札を確認し、その中から{cards}を裏側表示で除外[できる|する]"
   }
 }

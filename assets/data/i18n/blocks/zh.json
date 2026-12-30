@@ -373,6 +373,7 @@
     "give control of all {all_cards} {place} to the other player": "[可以|]把{place}的全部{all_cards}的控制权交给另一方玩家",
     "look at your opponent's hand and place {cards} from it on top of the Deck": "[可以|]确认对方手卡，从那之中把{cards}放到卡组最上面",
     "look at your opponent's hand and place {cards} from it on the bottom of the Deck": "[可以|]确认对方手卡，从那之中把{cards}放到卡组最下面",
+    "look at your opponent's hand and discard {cards} from it": "[可以|]确认对方手卡，从那之中把{cards}丢弃",
     "look at your opponent's hand and banish {cards} from it face-down": "[可以|]确认对方手卡，从那之中把{cards}里侧表示除外"
   }
 }

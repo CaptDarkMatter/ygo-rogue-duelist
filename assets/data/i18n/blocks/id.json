@@ -350,6 +350,7 @@
     "give control of all {all_cards} {place} to the other player": "[memberikan|berikan] kendali atas semua {all_cards} {place} ke pemain lain",
     "look at your opponent's hand and place {cards} from it on top of the Deck": "[melihat|lihat] tangan lawanmu dan [menaruh|taruh] {cards} dari sana di atas Deck",
     "look at your opponent's hand and place {cards} from it on the bottom of the Deck": "[melihat|lihat] tangan lawanmu dan [menaruh|taruh] {cards} dari sana di bawah Deck",
+    "look at your opponent's hand and discard {cards} from it": "[melihat|lihat] tangan lawanmu dan [membuang|buang] {cards} dari sana",
     "look at your opponent's hand and banish {cards} from it face-down": "[melihat|lihat] tangan lawanmu dan [me-banish|banish] {cards} dari sana secara tertutup"
   }
 }

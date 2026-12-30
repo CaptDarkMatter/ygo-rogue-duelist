@@ -345,6 +345,15 @@ const mine = (r) => find(r.after.you.monsters, CELTIC);
 const onMine = { side: "you", race: "Warrior" };
 const ACTIONS = [
   {
+    name: "discard_from_opp_hand",
+    ...act({ k: "discard_from_opp_hand", kind: "monster" }),
+    you: { hand: HAND },
+    opponent: { hand: [POT, CELTIC] },
+    expect: ({ after }) =>
+      codes(after.opp.gy).includes(CELTIC) &&
+      codes(after.opp.hand).includes(POT),
+  },
+  {
     name: "excavate_cards",
     ...act({ k: "excavate_cards", dig: 3, kind: "monster" }),
     you: { hand: HAND },

@@ -374,6 +374,7 @@
     "give control of all {all_cards} {place} to the other player": "{place}의 모든 {all_cards}의 컨트롤을 다른 플레이어에게 [넘길 수 있다|넘긴다]",
     "look at your opponent's hand and place {cards} from it on top of the Deck": "상대의 패를 확인하고, 그 중에서 {cards}을 덱의 맨 위에 [놓을 수 있다|놓는다]",
     "look at your opponent's hand and place {cards} from it on the bottom of the Deck": "상대의 패를 확인하고, 그 중에서 {cards}을 덱의 맨 아래에 [놓을 수 있다|놓는다]",
+    "look at your opponent's hand and discard {cards} from it": "상대의 패를 확인하고, 그 중에서 {cards}을 [버릴 수 있다|버린다]",
     "look at your opponent's hand and banish {cards} from it face-down": "상대의 패를 확인하고, 그 중에서 {cards}을 뒷면 표시로 제외[할 수 있다|한다]"
   }
 }
