@@ -1537,6 +1537,8 @@ export class DraftUI extends CollectorUI {
             size: 2,
             noRelics: false,
             starterRelics: false,
+            // The queue pairs close ratings first (queue.mjs).
+            elo: draftRating(),
             version: roomVersion(replayVersion),
           };
         }),

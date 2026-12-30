@@ -272,7 +272,7 @@ const WATCH_FIELDS = [
   "name",
 ];
 // The Draft rating a client joins with (draft-rating.js): a whole number, or 1000 for older clients.
-const eloOf = (value) =>
+export const eloOf = (value) =>
   Number.isInteger(value) ? Math.max(100, Math.min(4000, value)) : 1000;
 // One instance keeps all players and rooms in memory (this.data = {players, rooms}); the requests are queued through this.tail.
 export class CollectorRegistry {
