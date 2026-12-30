@@ -7417,6 +7417,8 @@ export function smartContext(e, p, L, prompt = null) {
   // next turn (Brain Control on Armed Dragon LV3 for Levia-Dragon - Daedalus against Horus LV6). Seven cards stayed in hand turn
   // after turn. Its 800 LP are then worth paying (costSaves).
   function stealForTribute(c) {
+    // An Ojama Token cannot be Tributed for the Tribute Summon this steal is meant for (flag of Dec 30).
+    if (notes.tokenStaysUntaken() && noTributeSummon(c)) return false;
     if (!(
       e.player === p &&
       e.phase === 4 &&
@@ -18602,6 +18604,8 @@ export function smartContext(e, p, L, prompt = null) {
   // What a monster printed with ? ATK/DEF would have once it lands, or null for any other monster.
   // ATK a monster printed with "?" will have once it lands (it depends on the board), or null for any other monster.
   function questionStat(c) {
+    // A randomized card can carry one of these names with an ATK of its own (flag of Dec 30: a "Ra" shown at LP - 100).
+    if ((data(c).attack ?? 0) > 0) return null;
     const cardName = name(c),
       ownEffects = effectsEnabled(p);
     if (cardName === "Megarock Dragon")
@@ -24541,6 +24545,8 @@ export function smartContext(e, p, L, prompt = null) {
   function attackScore(attacker, target, ctx) {
     const hint = theirHint(target)?.attack_it;
     if (hint === "never") return HARD_VETO;
+    if (!trapNegated && notes.halvedAttackLoses(attacker, target))
+      return HARD_VETO;
     const score = printedAttackScore(attacker, target, ctx);
     return hint === "first" && score > VETO_LINE ? score + 3000 : score;
   }

@@ -419,7 +419,7 @@ export class MobileDuel extends DuelEngine {
         if (firstCode) memory.set(secondKey, firstCode);
         if (secondCode) memory.set(firstKey, secondCode);
       }
-      if (m.type === M.SHUFFLE_SET_CARD)
+      if (m.type === M.SHUFFLE_SET_CARD && m.cards?.length > 1)
         for (const shuffled of m.cards || []) {
           memory.delete(key(shuffled.from));
           memory.delete(key(shuffled.to));
