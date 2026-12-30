@@ -33,7 +33,7 @@ import { acceptedReplayRules } from "./replay-rules.js";
 import { deckPolicy, GADGETS } from "./deck_policy.js";
 import { fusionGain } from "./fusion-gain.js";
 import { cpuHints, hasCpuHints } from "./cpu-hints.js";
-import { activatedThisDuel, deckNotes } from "./deck-notes.js";
+import { activatedThisDuel, deckNoteOn, deckNotes } from "./deck-notes.js";
 import { STAT_CAP } from "../engine/stat-cap.js";
 import {
   humanRule,
@@ -3177,7 +3177,7 @@ export function smartContext(e, p, L, prompt = null) {
     const spellTrapSafe =
       destroy &&
       (effectKind === "spell" || effectKind === "trap") &&
-      /cannot be destroyed by (?:battle or )?(non-targeting )?(spell\/trap|spell|trap) effects/i.exec(
+      /cannot be destroyed by (?:battle or )?(non-targeting )?(spell\/trap|spell|trap) effects?/i.exec(
         text,
       );
     if (
@@ -3745,6 +3745,19 @@ export function smartContext(e, p, L, prompt = null) {
       )
     );
   }
+  // A monster our Snatch Steal holds stays with us: paying it for a Set wall is a real loss (flag 4733013d: Mobius the Frost
+  // Monarch was Tributed to Set Morinphen).
+  function keptForGood(x) {
+    return (
+      deckNoteOn(e, p, "snatchedKept") &&
+      back.some(
+        (card) =>
+          enabled(card) &&
+          name(card) === "Snatch Steal" &&
+          same(card.equipCard || card.equip_card, x),
+      )
+    );
+  }
   function tributeWorth(c, setting = false) {
     // review Dec 22 (4b0a951b replay): a hand card from the prompt carries no Level; the hand's own copy has the current one, so
     // Cost Down's -2 counts (Van'Dalgyon at Level 6 stayed in hand after Cost Down, its single Tribute on the field).
@@ -3870,10 +3883,20 @@ export function smartContext(e, p, L, prompt = null) {
         paid.some(
           (x) =>
             !freed(x) &&
-            !borrowedMonster(x) &&
+            (!borrowedMonster(x) || (setting && keptForGood(x))) &&
             (setting
               ? newDef < Math.max(atk(x), x.defense ?? 0)
               : newAtk < atk(x)),
+        )
+      )
+        return false;
+      // Flag bf56e510: Strike Ninja under Ninjitsu Art of Decoy went for a Roc from the Valley of Haze their monster destroys.
+      if (
+        deckNoteOn(e, p, "guardedNotTributed") &&
+        paid.some((x) => face(x) && !freed(x) && guardedByLinkedCard(x)) &&
+        enemy.some(
+          (x) =>
+            face(x) && atk(x) > Math.max(newAtk, setting ? newDef : newAtk),
         )
       )
         return false;
@@ -20221,12 +20244,25 @@ export function smartContext(e, p, L, prompt = null) {
       )
     );
   }
+  // Waboku in hand or Set keeps a small monster safe on their next turn, so it is Summoned face-up when our other attackers
+  // clear the way for its direct attack (flag cfda77b8: Gradius was Set beside Mechanicalchaser).
+  function openLaneSummon(c) {
+    return (
+      deckNoteOn(e, p, "openLaneSummon") &&
+      c.location === L.HAND &&
+      tributeNeed(c) === 0 &&
+      !(data(c).type & TYPE_FLIP) &&
+      [...hand, ...back].some((x) => name(x) === "Waboku") &&
+      clearedLane(c)
+    );
+  }
   // True when monster `c` should be Set face-down instead of Summoned face-up. The chain of checks goes from special cases (the
   // listed cards, flip monsters, summon-for-attack, safer position) to general rules (defence beats attack, Flip effects).
   function preferSet(c) {
     const cardName = name(c);
     if (wanghuDestroys(c)) return true;
     if (notes.preferSet(c)) return true;
+    if (openLaneSummon(c)) return false;
     // review Dec 25b (flags 893e9d86, e7d32db3): under Barbarian's Rage a Normal Summoned 2200 had to attack a 4350 monster.
     if (forcedLoserFromHand(c)) return true;
     if (riryokuSummon(c)) return false;
@@ -24139,6 +24175,10 @@ export function smartContext(e, p, L, prompt = null) {
   function drawbackOff(c) {
     if (!effectsEnabled(c.controller ?? p)) return true;
     if (c.location === L.MZONE) return negated(c);
+    return skillDrainUp();
+  }
+  // True while a face-up Skill Drain negates the effects of face-up monsters on the field.
+  function skillDrainUp() {
     return [...back, ...theirBack].some(
       (x) => face(x) && !negated(x) && name(x) === "Skill Drain",
     );
@@ -24790,10 +24830,13 @@ export function smartContext(e, p, L, prompt = null) {
     }
     if (dmg <= 0 && target && gaiaPlateHolds(attacker, target))
       return HARD_VETO;
+    // Flag 6d00b0a8 (Dec 30): the attack flips a Set monster, and a face-up Skill Drain then negates it. The CPU let a known
+    // Set Marshmallon stand under its own Skill Drain until it decked out.
     const protectedByEffect =
       known &&
       (grantedBattleProof(target) ||
         (!target.is_disabled &&
+          !(!face(target) && skillDrainUp()) &&
           effectsEnabled(target.controller ?? 1 - p) &&
           battleProof(known, attacker)));
     if (

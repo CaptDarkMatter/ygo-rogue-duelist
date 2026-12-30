@@ -108,6 +108,9 @@ const RETRY_TOSS_PROMPT = 0x7f34a1;
 const ATTACK_VETO = -99999;
 // What the ATK of a Defense Position target counts less than an Attack Position one's: beating it deals no damage.
 const DEFENSE_KILL_DISCOUNT = 500;
+// Battle damage divided by this decides between targets that are otherwise equal (flag ec77f7b6: the attack went to a Sheep
+// Token in Defense Position beside the one Enemy Controller had just turned to Attack Position).
+const DAMAGE_TIE_BREAK = 1000;
 // Added to an attack or target score that wins the duel, so it outranks every other score.
 const LETHAL_BONUS = 100000000;
 // Kuriboh is summoned as a Crush Card Virus Tribute only above this LP (cpu-decks forum review Dec 24, g2).
@@ -5878,6 +5881,7 @@ export class MobileDuel extends DuelEngine {
           candidate.score =
             base +
             adjustment +
+            damage / DAMAGE_TIE_BREAK +
             Math.min(9999, Math.max(0, smart.targetValue(field))) / 10000;
           /* flag Dec 13 (8b33ef8d): an equal kill takes the more valuable monster: Dark Blade hit a Sheep Token beside a Thousand-Eyes Restrict that Book of Moon had turned into a 0/0 Set card */ continue;
         }
