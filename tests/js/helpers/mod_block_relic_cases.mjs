@@ -611,6 +611,114 @@ const CARD_BLOCKS = [
         count(after.opp.hand, KURIBOH) + count(after.opp.hand, POT) === 2,
     },
   ),
+  // the blocks of Dec 31, 2026 in relics
+  ...moment(
+    "c:lp_moves",
+    { k: "c:lp_moves", who: "opp", what: "effect", n: 500 },
+    "Duel.Damage(1,500,REASON_EFFECT)",
+    "Duel.Damage(1,400,REASON_EFFECT)",
+  ),
+  ...moment(
+    "c:cards_drawn",
+    { k: "c:cards_drawn", who: "opp" },
+    "Duel.Draw(1,1,REASON_EFFECT)",
+    "Duel.Draw(0,1,REASON_EFFECT)",
+  ),
+  ...["NEGATED", "DISABLED"].flatMap((event) =>
+    moment(
+      `c:activation_negated ${event}`,
+      { k: "c:activation_negated", kind: "spell" },
+      `Duel.RaiseEvent(e:GetHandler(),EVENT_CHAIN_${event},e,0,0,0,1)`,
+      `Duel.RaiseEvent(e:GetHandler(),EVENT_CHAIN_${event},e,0,1,1,1)`,
+    ),
+  ),
+  ...moment(
+    "c:yours_destroys",
+    { k: "c:yours_destroys", by: "effect", kind: "spell" },
+    destroy(1, CELTIC),
+    destroy(0, KURIBOH),
+    { you: { monsters: [KURIBOH] }, opponent: { monsters: [CELTIC] } },
+  ),
+  ...[
+    ["attack", 9000],
+    ["facedown", START],
+  ].map(([on, amount]) => ({
+    name: `c:attack_declared_on ${on}`,
+    relic: [
+      { when: { k: "c:attack_declared_on", side: "you", on }, do: [GAIN] },
+    ],
+    you: { monsters: [BLUE_EYES] },
+    opponent: { monsters: [CELTIC] },
+    moves: [() => ({ type: R.SELECT_IDLECMD, action: 6, index: 0 })],
+    answer: (e, prompt) =>
+      prompt.type === M.SELECT_BATTLECMD &&
+      prompt.player === 0 &&
+      prompt.attacks.length
+        ? { type: R.SELECT_BATTLECMD, action: 1, index: 0 }
+        : null,
+    until: (e) => e.lp[1] < START || e.turn > 3,
+    expect: lp(amount),
+  })),
+  once("c:lp_becomes", [{ k: "c:lp_becomes", who: "opp", n: 1234 }], {
+    expect: ({ after }) => after.opp.lp === 1234,
+  }),
+  once("c:banish_deck_top", [{ k: "c:banish_deck_top", n: 3 }], {
+    expect: ({ after }) => after.opp.banished.length === 3,
+  }),
+  once(
+    "c:summon_ignoring",
+    [{ k: "c:summon_ignoring", zone: "hand", race: "Dragon" }],
+    {
+      you: { hand: [BLUE_EYES] },
+      expect: ({ after }) => has(after.you.monsters, BLUE_EYES),
+    },
+  ),
+  {
+    name: "c:gy_to_banish",
+    relic: [
+      {
+        when: null,
+        do: [{ k: "c:gy_to_banish", who: "you", kind: "monster" }],
+      },
+    ],
+    you: { monsters: [CELTIC] },
+    event: destroy(0, CELTIC),
+    expect: ({ after }) => has(after.you.banished, CELTIC),
+  },
+  {
+    name: "c:cards_protected",
+    relic: [{ when: null, do: [{ k: "c:cards_protected", race: "Warrior" }] }],
+    you: { monsters: [CELTIC] },
+    event: destroy(0, CELTIC),
+    expect: ({ after }) => has(after.you.monsters, CELTIC),
+  },
+  {
+    name: "c:no_activations_of",
+    relic: [
+      {
+        when: null,
+        do: [{ k: "c:no_activations_of", who: "you", kind: "spell" }],
+      },
+    ],
+    you: { hand: [POT] },
+    moves: [POT],
+    expect: ({ after }) => has(after.you.hand, POT),
+  },
+  {
+    name: "c:normal_summon_free",
+    relic: [
+      { when: null, do: [{ k: "c:normal_summon_free", race: "Dragon" }] },
+    ],
+    you: { hand: [BLUE_EYES] },
+    moves: [
+      (e, prompt) => ({
+        type: R.SELECT_IDLECMD,
+        action: 0,
+        index: prompt.summons.findIndex((card) => card.code === BLUE_EYES),
+      }),
+    ],
+    expect: ({ after }) => has(after.you.monsters, BLUE_EYES),
+  },
   {
     name: "c:activations_per_turn",
     relic: [

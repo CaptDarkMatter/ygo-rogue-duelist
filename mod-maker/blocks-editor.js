@@ -56,6 +56,7 @@ import {
   holderDefs,
   holderInputs,
   holders,
+  addSettingRows,
   modBlockDef,
   readCardSetting,
   readFilterField,
@@ -328,6 +329,30 @@ const DESTINATION_WORDS = {
   attack: "Attack Position",
   toggle: "change position",
 };
+// An older block's settings and their values, named as on the newer blocks (mod-blocks.json).
+const SETTING_WORDS = {
+  n: "number",
+  side: "whose",
+  zone: "where",
+  setcode: "archetype",
+  attr: "Attribute",
+  race: "Type",
+  frame: "kind of monster",
+  filter: "cards in words",
+  duration: "how long",
+};
+const VALUE_WORDS = {
+  you: "yours",
+  opp: "your opponent's",
+  both: "both players'",
+  st: "Spell/Trap",
+  spell: "Spell",
+  trap: "Trap",
+  normal: "Normal",
+  effect: "Effect",
+  fusion: "Fusion",
+  ritual: "Ritual",
+};
 function fieldFor(key, b) {
   const info = paramInfo[key],
     name = "P_" + key;
@@ -388,11 +413,13 @@ function fieldFor(key, b) {
         ...[...info.values]
           .filter(Boolean)
           .sort()
-          .map((value) => [value, value]),
+          .map((value) => [VALUE_WORDS[value] || value, value]),
       ],
     };
   return { type: "field_input", name, text: "" };
 }
+const settingLabel = (param) =>
+  SETTING_WORDS[param] || param.replace(/_/g, " ");
 // Coin tosses and die rolls (user 2026-12-08: "blocks for dice rolls and coin tosses that then trigger a new effect
 // block"): the game's wrap pieces (mod_hooks.WRAPS) as blocks that hold more actions. The effect's own actions are what
 // Heads or a right call does; the coin's "Tails" slot holds what Tails or a wrong call does (tails_acts); a die holds
@@ -542,15 +569,13 @@ function defineCardBlocks() {
         args.push({ type: "field_input", name: "CARDS", text: "" });
         message += ` · cards %${args.length}`;
       }
-      for (const param of params)
-        if (!placed.has(param)) {
-          args.push(fieldFor(param, block));
-          message += ` · ${param === "setcode" ? "archetype" : param.replace(/_/g, " ")} %${args.length}`;
-        }
-      for (const { label, field } of gainedFields(block, params)) {
-        args.push(field);
-        message += ` · ${label} %${args.length}`;
-      }
+      const settings = params
+        .filter((param) => !placed.has(param))
+        .map((param) => ({
+          label: settingLabel(param),
+          field: fieldFor(param, block),
+        }));
+      settings.push(...gainedFields(block, params));
       const extras = extrasOf(block);
       let tooltip = `${block.label ? block.label + " (" + block.key + ")" : block.key}: ${block.text || ""}`;
       if (params.includes("setcode"))
@@ -561,13 +586,15 @@ function defineCardBlocks() {
         tooltip += `\n\nCards: ${oneCard(block) ? "the card's name or ID" : "card names or IDs, separated by commas"} (the game's cards or this mod's).`;
       }
       if (Object.keys(extras).length) {
-        args.push({ type: "field_input", name: "MORE", text: "" });
-        message += ` · extra settings %${args.length}`;
+        settings.push({
+          label: "extra settings",
+          field: { type: "field_input", name: "MORE", text: "" },
+        });
         tooltip += `
 
 Extra settings (optional) are JSON, for example ${JSON.stringify(extras)}. Leave the box empty for the usual behaviour.`;
       }
-      defs.push({
+      const def = {
         type: blockType(cat, block.key),
         message0: message,
         args0: args,
@@ -575,7 +602,8 @@ Extra settings (optional) are JSON, for example ${JSON.stringify(extras)}. Leave
         nextStatement: "ygo_" + cat,
         colour,
         tooltip: tooltip,
-      });
+      };
+      defs.push(addSettingRows(def, settings));
     }
   defs.push(...WRAP_DEFS(), ...holderDefs());
   defs.push({
@@ -800,18 +828,15 @@ function defineRelicBlocks() {
           return `%${args.length}`;
         });
       if (isRule(block)) message = "Summon rule: " + message;
-      for (const { label, field } of gainedRelicFields(
+      const settings = gainedRelicFields(
         part,
         block,
         game.relicBlocks.settings,
-      )) {
-        args.push(field);
-        message += ` · ${label} %${args.length}`;
-      }
+      );
       const tip = isRule(block)
         ? `${block.text.replace(/\{(\w+)\}/g, "…")}\n\nA rule the relic gives the card: while you own the relic, you may Special Summon it this way, like Blue-Eyes Radiance. Costs ("send … to the GY", "pay … LP") go in "if"; "it" blocks in "do" act on the summoned monster.`
         : block.text.replace(/\{(\w+)\}/g, "…");
-      defs.push({
+      const def = {
         type: `ygo_relic_${part}__${block.key}`,
         message0: message,
         args0: args,
@@ -819,7 +844,8 @@ function defineRelicBlocks() {
         nextStatement: part === "when" ? null : RELIC_LINK[part],
         colour,
         tooltip: tip,
-      });
+      };
+      defs.push(addSettingRows(def, settings));
     }
   // A summon rule is its own block, not a moment in "when" (user, Dec 12: "why are the summon rules put in when"). It is
   // saved as before, {"when": {"k": "summon_procedure" or "summon_procedure_ignoring", "card", "from"}, "if": costs and

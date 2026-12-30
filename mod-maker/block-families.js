@@ -182,6 +182,16 @@ export function addFamilyMenus(blockly, entryFor) {
     };
   }
 }
+// The menu names the block already: its own first line loses the name, and goes when nothing else is on it.
+function dropRepeatedName(block, name) {
+  const [line] = block.inputList,
+    [label] = line.fieldRow,
+    text = label?.getText() || "";
+  if (!text.startsWith(name)) return;
+  const rest = text.slice(name.length).replace(/^[\s·]+/, "");
+  if (rest || line.fieldRow.length > 1) label.setValue(rest);
+  else line.setVisible(false);
+}
 function addMenus(blockly, block, { category, key, family, group }, entryFor) {
   const keysOf = (name) =>
     family.menus[name].filter(
@@ -201,6 +211,7 @@ function addMenus(blockly, block, { category, key, family, group }, entryFor) {
       setTimeout(() => replaceBlock(blockly, block, picked, entryFor));
     return null;
   };
+  if (isModBlock(key)) dropRepeatedName(block, choiceText(category, key));
   const row = block
     .appendDummyInput(MENU_INPUT)
     .appendField(`${family.label}:`);
