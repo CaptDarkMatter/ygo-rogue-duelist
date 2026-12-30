@@ -8096,5 +8096,10 @@
  "The game was updated. Reload to play.": "O jogo foi atualizado. Recarregue para jogar.",
  "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "Não foi possível carregar o motor de duelos. Um bloqueador de anúncios ou uma extensão do navegador pode estar bloqueando-o.",
  "{0} (yours): {1} turns left": "{0} (seu): faltam {1} turnos",
- "{0} (opponent): {1} turns left": "{0} (oponente): faltam {1} turnos"
+ "{0} (opponent): {1} turns left": "{0} (oponente): faltam {1} turnos",
+ "Randomized Cards": "Cartas aleatórias",
+ "Single player: Random Packs and relics that give randomized cards can appear.": "Um jogador: podem aparecer pacotes aleatórios e relíquias que dão cartas aleatórias.",
+ "Nickname": "Apelido",
+ "Drawn when the draft starts.": "Sorteada quando o draft começa.",
+ "Only in rooms with starter relics.": "Só em salas com relíquias iniciais."
 }

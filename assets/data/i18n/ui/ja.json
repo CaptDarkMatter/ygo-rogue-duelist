@@ -8157,5 +8157,10 @@
  "The game was updated. Reload to play.": "ゲームがアップデートされました。再読み込みしてください。",
  "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "デュエルエンジンを読み込めませんでした。広告ブロッカーやブラウザの拡張機能がブロックしている可能性があります。",
  "{0} (yours): {1} turns left": "{0}（自分）：残り{1}ターン",
- "{0} (opponent): {1} turns left": "{0}（相手）：残り{1}ターン"
+ "{0} (opponent): {1} turns left": "{0}（相手）：残り{1}ターン",
+ "Randomized Cards": "ランダムカード",
+ "Single player: Random Packs and relics that give randomized cards can appear.": "シングルプレイ：ランダムパックと、ランダムカードを与えるレリックが出現します。",
+ "Nickname": "ニックネーム",
+ "Drawn when the draft starts.": "ドラフト開始時に決まります。",
+ "Only in rooms with starter relics.": "初期レリックありのルームのみ。"
 }

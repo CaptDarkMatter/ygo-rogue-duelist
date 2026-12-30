@@ -8072,5 +8072,10 @@
  "The game was updated. Reload to play.": "Oyun güncellendi. Oynamak için yenile.",
  "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "Düello motoru yüklenemedi. Bir reklam engelleyici veya tarayıcı eklentisi engelliyor olabilir.",
  "{0} (yours): {1} turns left": "{0} (seninki): {1} tur kaldı",
- "{0} (opponent): {1} turns left": "{0} (rakip): {1} tur kaldı"
+ "{0} (opponent): {1} turns left": "{0} (rakip): {1} tur kaldı",
+ "Randomized Cards": "Rastgele Kartlar",
+ "Single player: Random Packs and relics that give randomized cards can appear.": "Tek oyuncu: Rastgele Paketler ve rastgele kart veren yadigârlar çıkabilir.",
+ "Nickname": "Takma ad",
+ "Drawn when the draft starts.": "Draft başladığında çekilir.",
+ "Only in rooms with starter relics.": "Yalnızca başlangıç yadigârlı odalarda."
 }

@@ -71,6 +71,7 @@ import {
   ROOM_AWAY_HIDE,
 } from "./registry.mjs";
 import { DROP_GRACE, QUICK_ALLOWANCE, roomAllowance } from "./hub.mjs";
+import { hasSlur } from "../../android/web/src/multiplayer/chat-filter.js";
 // Ultimate Collector requests refused between seasons (collector-roster.js COLLECTOR_SEASON_OPEN).
 const SEASON_CLOSED_OPS = new Set(["register", "host", "join"]);
 const DRAFT_RELIC_KEYS = new Set(DRAFT_RELICS);
@@ -982,6 +983,7 @@ export class CollectorRegistry {
             typeof q.name !== "string" ||
             !q.name.trim() ||
             q.name.length > 32 ||
+            hasSlur(q.name) ||
             typeof v.token !== "string" ||
             v.token.length < 40
           )

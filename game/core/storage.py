@@ -410,6 +410,7 @@ def settings(saved=None):
         ),
         reduceMotion=bool(saved.get("reduceMotion", False)),
         legacyAnimations=bool(saved.get("legacyAnimations", False)),
+        randomizedCards=bool(saved.get("randomizedCards", True)),
         japaneseNames=bool(saved.get("japaneseNames", False)),
         duelMusic=(
             lambda v: (

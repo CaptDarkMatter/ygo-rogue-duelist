@@ -46534,5 +46534,35 @@
   "en": "{0} (opponent): {1} turns left",
   "kind": "pattern",
   "ctx": "Shadow Betting errors / Virus turn counter (2026-12-30)"
+ },
+ {
+  "group": "ui",
+  "en": "Randomized Cards",
+  "kind": "exact",
+  "ctx": "randomized cards setting / Draft character select (2026-12-30)"
+ },
+ {
+  "group": "ui",
+  "en": "Single player: Random Packs and relics that give randomized cards can appear.",
+  "kind": "exact",
+  "ctx": "randomized cards setting / Draft character select (2026-12-30)"
+ },
+ {
+  "group": "ui",
+  "en": "Nickname",
+  "kind": "exact",
+  "ctx": "randomized cards setting / Draft character select (2026-12-30)"
+ },
+ {
+  "group": "ui",
+  "en": "Drawn when the draft starts.",
+  "kind": "exact",
+  "ctx": "randomized cards setting / Draft character select (2026-12-30)"
+ },
+ {
+  "group": "ui",
+  "en": "Only in rooms with starter relics.",
+  "kind": "exact",
+  "ctx": "randomized cards setting / Draft character select (2026-12-30)"
  }
 ]

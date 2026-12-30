@@ -8097,5 +8097,10 @@
  "The game was updated. Reload to play.": "Il gioco è stato aggiornato. Ricarica per giocare.",
  "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "Impossibile caricare il motore dei duelli. Forse lo blocca un ad blocker o un'estensione del browser.",
  "{0} (yours): {1} turns left": "{0} (tuo): mancano {1} turni",
- "{0} (opponent): {1} turns left": "{0} (avversario): mancano {1} turni"
+ "{0} (opponent): {1} turns left": "{0} (avversario): mancano {1} turni",
+ "Randomized Cards": "Carte casuali",
+ "Single player: Random Packs and relics that give randomized cards can appear.": "Giocatore singolo: possono apparire buste casuali e reliquie che danno carte casuali.",
+ "Nickname": "Soprannome",
+ "Drawn when the draft starts.": "Estratta all'inizio del draft.",
+ "Only in rooms with starter relics.": "Solo nelle stanze con reliquie iniziali."
 }

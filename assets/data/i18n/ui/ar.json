@@ -8087,5 +8087,10 @@
  "The game was updated. Reload to play.": "تم تحديث اللعبة. أعد التحميل للعب.",
  "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "تعذر تحميل محرك المبارزة. قد يكون مانع إعلانات أو إضافة في المتصفح يحظره.",
  "{0} (yours): {1} turns left": "{0} (لك): بقي {1} دور",
- "{0} (opponent): {1} turns left": "{0} (للخصم): بقي {1} دور"
+ "{0} (opponent): {1} turns left": "{0} (للخصم): بقي {1} دور",
+ "Randomized Cards": "البطاقات العشوائية",
+ "Single player: Random Packs and relics that give randomized cards can appear.": "اللعب الفردي: يمكن أن تظهر الحزم العشوائية والآثار التي تمنح بطاقات عشوائية.",
+ "Nickname": "الاسم المستعار",
+ "Drawn when the draft starts.": "يُسحب عند بدء الدرافت.",
+ "Only in rooms with starter relics.": "فقط في الغرف ذات آثار البداية."
 }

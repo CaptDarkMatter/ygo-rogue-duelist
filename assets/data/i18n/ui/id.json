@@ -8076,5 +8076,10 @@
  "The game was updated. Reload to play.": "Game sudah diperbarui. Muat ulang untuk bermain.",
  "The duel engine could not load. An ad blocker or browser extension may be blocking it.": "Mesin duel tidak dapat dimuat. Mungkin diblokir oleh pemblokir iklan atau ekstensi browser.",
  "{0} (yours): {1} turns left": "{0} (milikmu): sisa {1} giliran",
- "{0} (opponent): {1} turns left": "{0} (lawan): sisa {1} giliran"
+ "{0} (opponent): {1} turns left": "{0} (lawan): sisa {1} giliran",
+ "Randomized Cards": "Kartu Acak",
+ "Single player: Random Packs and relics that give randomized cards can appear.": "Pemain tunggal: Pack Acak dan relik yang memberi kartu acak bisa muncul.",
+ "Nickname": "Nama panggilan",
+ "Drawn when the draft starts.": "Diundi saat draft dimulai.",
+ "Only in rooms with starter relics.": "Hanya di ruang dengan relik awal."
 }

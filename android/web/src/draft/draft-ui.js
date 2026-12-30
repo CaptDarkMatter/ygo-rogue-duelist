@@ -75,6 +75,7 @@ import {
   STARTER_RANDOM_POOL,
 } from "./draft-starters.js";
 import { QuickMatch } from "../multiplayer/quick-match.js";
+import { draftName, playerLabel } from "./draft-nickname.js";
 import { playRelicFusion } from "../relics/relic-fusion-fx.js";
 import { playUISound } from "../audio/ui-sounds.js";
 // The deck editor works like solo and Tag (Discord 2026-11-13): same sorts, Deck status, split view and ATK/DEF.
@@ -1396,6 +1397,10 @@ export class DraftUI extends CollectorUI {
         {
           variant: this.variantFor(this.selectedCharacter),
           unlocked: alternateUnlocked(this.profile, this.selectedCharacter),
+          starter: this.starterKey(
+            this.selectedCharacter,
+            this.variantFor(this.selectedCharacter),
+          ),
         },
       );
       return;
@@ -1500,7 +1505,7 @@ export class DraftUI extends CollectorUI {
               token: crypto.randomUUID() + crypto.randomUUID(),
               character,
               variant: this.variantFor(character),
-              name: this.content.characters[character].name,
+              name: draftName(this.content.characters[character]),
               pool: [],
               deck: { main: [], side: [], extra: [] },
             };
@@ -1520,8 +1525,7 @@ export class DraftUI extends CollectorUI {
             version: roomVersion(replayVersion),
           };
         }),
-      nameOf: (player) =>
-        this.content.characters[player.character]?.name || player.name || "",
+      nameOf: (player) => playerLabel(player, this.content),
       portrait: (player) => {
         const characterInfo = this.content.characters[player.character];
         return characterInfo
@@ -1979,7 +1983,7 @@ export class DraftUI extends CollectorUI {
         token: crypto.randomUUID() + crypto.randomUUID(),
         character,
         variant: this.variantFor(character),
-        name: this.content.characters[character].name,
+        name: draftName(this.content.characters[character]),
         pool: [],
         deck: { main: [], side: [], extra: [] },
       };
