@@ -1366,7 +1366,7 @@ const card = (id) => replayRandom?.randomCard(id) || cardsById.get(Number(id));
 const cardSource = (id) =>
   cardImages.get(Number(id)) || `assets/cards/${id}.jpg`;
 const standardImage = (id) => localizedImage(Number(id)) || cardSource(id);
-// Anime style and RUSH Duel cards (Cosmetics) come before the standard picture once card-styles.js has drawn them.
+// The styled cards (Cosmetics › Card Style) come before the standard picture once card-styles.js has drawn them.
 const image = (id) =>
   replayRandom?.randomPicture(id) ||
   styledImage(Number(id)) ||
@@ -8518,20 +8518,21 @@ function duelLookChoice([id, name]) {
 // The "Duel Look" picker row (previews from display-options.js).
 const duelThemeSetting = () =>
   `<div class="set-row set-looks"><span class="set-text"><b>Duel Look</b></span><div class="duel-looks" role="radiogroup" aria-label="Duel Look">${DUEL_THEMES.map(duelLookChoice).join("")}</div></div>`;
-// Card Style: Standard cards, Anime style cards (user, 2026-12-25; frames by MOMMOS on Discord) or RUSH Duel cards (user,
-// 2026-12-29; template by 9558able on DeviantArt), drawn by card-styles.js. Each choice shows the preview card in its own
-// style; those two are drawn when Cosmetics opens.
+// Card Style: Standard cards, Anime style cards (user, 2026-12-25; frames by MOMMOS on Discord), RUSH Duel cards (user,
+// 2026-12-29; template by 9558able on DeviantArt) or early OCG cards (user, 2026-12-30; frames by Deds on Discord), drawn
+// by card-styles.js. Each choice shows the preview card in its own style; the drawn ones appear when Cosmetics opens.
 const CARD_STYLE_PREVIEW = 46986414; // Dark Magician
 const CARD_STYLES = [
   ["standard", "Standard cards"],
   ["anime", "Anime style cards"],
   ["rush", "RUSH Duel cards"],
+  ["ocg", "Early OCG cards"],
 ];
 const cardStyleSetting = () =>
-  `<div class="set-row set-looks set-card-style"><span class="set-text"><b>Card Style</b><small class="card-style-credit">Anime frames by MOMMOS</small><small class="card-style-credit">RUSH Duel template by 9558able</small></span><div class="duel-looks card-styles" role="radiogroup" aria-label="Card Style">${CARD_STYLES.map(([id, name]) => `<label class="duel-look card-style"><input type="radio" name="card-style" value="${id}" ${id === (state.settings.cardStyle || "standard") ? "checked" : ""}><img src="${standardImage(CARD_STYLE_PREVIEW)}" alt="" data-card-style-preview="${id}"><span>${esc(name)}</span></label>`).join("")}</div></div>`;
+  `<div class="set-row set-looks set-card-style"><span class="set-text"><b>Card Style</b><small class="card-style-credit">Anime frames by MOMMOS</small><small class="card-style-credit">RUSH Duel template by 9558able</small><small class="card-style-credit">OCG frames by Deds</small></span><div class="duel-looks card-styles" role="radiogroup" aria-label="Card Style">${CARD_STYLES.map(([id, name]) => `<label class="duel-look card-style"><input type="radio" name="card-style" value="${id}" ${id === (state.settings.cardStyle || "standard") ? "checked" : ""}><img src="${standardImage(CARD_STYLE_PREVIEW)}" alt="" data-card-style-preview="${id}"><span>${esc(name)}</span></label>`).join("")}</div></div>`;
 // Puts the drawn previews into the Card Style row.
 async function fillCardStylePreviews() {
-  for (const style of ["anime", "rush"]) {
+  for (const [style] of CARD_STYLES.slice(1)) {
     const url = await cardStylePreview(CARD_STYLE_PREVIEW, style).catch(
       () => null,
     );

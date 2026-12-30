@@ -82,5 +82,33 @@
   "tr": "Sonraki düellolar puanını değiştirmez.",
   "zh": "之后的决斗不会改变你的积分。",
   "zh-tw": "之後的決鬥不會改變你的積分。"
+ },
+ "Early OCG cards": {
+  "ar": "بطاقات OCG القديمة",
+  "de": "Frühe OCG-Karten",
+  "es": "Cartas OCG antiguas",
+  "fr": "Premières cartes OCG",
+  "id": "Kartu OCG lawas",
+  "it": "Prime carte OCG",
+  "ja": "初期OCGカード",
+  "ko": "초기 OCG 카드",
+  "pt": "Cartas OCG antigas",
+  "tr": "İlk dönem OCG kartları",
+  "zh": "早期OCG卡片",
+  "zh-tw": "早期OCG卡片"
+ },
+ "OCG frames by Deds": {
+  "ar": "إطارات OCG من تصميم Deds",
+  "de": "OCG-Rahmen von Deds",
+  "es": "Marcos OCG de Deds",
+  "fr": "Cadres OCG par Deds",
+  "id": "Bingkai OCG oleh Deds",
+  "it": "Cornici OCG di Deds",
+  "ja": "OCGフレーム：Deds",
+  "ko": "OCG 프레임: Deds",
+  "pt": "Molduras OCG por Deds",
+  "tr": "OCG çerçeveleri: Deds",
+  "zh": "OCG卡框：Deds",
+  "zh-tw": "OCG卡框：Deds"
  }
 }
