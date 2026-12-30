@@ -8162,5 +8162,6 @@
  "Single player: Random Packs and relics that give randomized cards can appear.": "シングルプレイ：ランダムパックと、ランダムカードを与えるレリックが出現します。",
  "Nickname": "ニックネーム",
  "Drawn when the draft starts.": "ドラフト開始時に決まります。",
- "Only in rooms with starter relics.": "初期レリックありのルームのみ。"
+ "Only in rooms with starter relics.": "初期レリックありのルームのみ。",
+ "Further duels don’t change your rating.": "以降のデュエルでレートは変わりません。"
 }

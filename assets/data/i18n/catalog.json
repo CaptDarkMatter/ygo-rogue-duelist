@@ -46564,5 +46564,11 @@
   "en": "Only in rooms with starter relics.",
   "kind": "exact",
   "ctx": "randomized cards setting / Draft character select (2026-12-30)"
+ },
+ {
+  "group": "ui",
+  "en": "Further duels don’t change your rating.",
+  "kind": "exact",
+  "ctx": "randomized cards setting / Draft character select (2026-12-30)"
  }
 ]

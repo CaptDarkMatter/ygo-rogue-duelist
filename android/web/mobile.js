@@ -529,6 +529,7 @@ import {
   setOnlineResultSink,
   onlineRecordMarkup,
 } from "./src/multiplayer/online-record.js";
+import { setDraftRatingSource } from "./src/draft/draft-rating.js";
 
 import {
   openEmotePicker,
@@ -8642,6 +8643,13 @@ setOnlineResultSink((entries) =>
     if (record && state?.profile) state.profile.online_record = record;
   }),
 );
+setDraftRatingSource({
+  read: () => state?.profile?.draft_rating,
+  send: async (report) => {
+    const record = await command("draft-rating", report);
+    if (record && state?.profile) state.profile.draft_rating = record;
+  },
+});
 // Card sleeve radio buttons: saves the chosen sleeve.
 document.addEventListener("change", async (e) => {
   if (e.target.name !== "card-sleeve") return;

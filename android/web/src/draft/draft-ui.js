@@ -76,6 +76,12 @@ import {
 } from "./draft-starters.js";
 import { QuickMatch } from "../multiplayer/quick-match.js";
 import { draftName, playerLabel } from "./draft-nickname.js";
+import {
+  draftRating,
+  noteDraftSet,
+  ratingBadge,
+  ratingChange,
+} from "./draft-rating.js";
 import { playRelicFusion } from "../relics/relic-fusion-fx.js";
 import { playUISound } from "../audio/ui-sounds.js";
 // The deck editor works like solo and Tag (Discord 2026-11-13): same sorts, Deck status, split view and ATK/DEF.
@@ -878,6 +884,14 @@ export class DraftUI extends CollectorUI {
         : [...(room.relics?.[1 - this.seat] || [])]
       : [];
   }
+  // Also counts the set for the Elo rating; its result screen is drawn again once the new rating is saved.
+  hydrate(result) {
+    super.hydrate(result);
+    noteDraftSet(result, () => {
+      if (this.alive && ["decided", "result"].includes(this.mode))
+        this.render();
+    });
+  }
   // Handles every Worker answer { room, seat, record, now }: stores the room, links the hub, and shows the screen that fits room.phase.
   // result.now is the Worker clock, used (serverOffset) to judge who is connected.
   async accept(result) {
@@ -1377,7 +1391,7 @@ export class DraftUI extends CollectorUI {
         .filter((i) => i !== this.seat && votes[i] !== true).length;
       return `<section class="collector-result draft-decided ${won ? "triumph" : ""}"><h2>${won ? "Match won!" : "Match lost"}</h2>${this.standing()}<p>${won ? "Your team" : "The other team"} reached ${room.target} wins first.</p><p>Keep playing? If all four agree, the goal becomes ${room.target + GOAL_STEP} wins and the drafts go on.</p><p role="status">${voted ? (waiting ? `You want to continue. Waiting for ${waiting} more…` : "") : votes.some((vote) => vote === true) ? "Someone wants to continue!" : ""}</p>${button(voted ? "Waiting…" : `Continue to ${room.target + GOAL_STEP} wins`, "continue-match", `class="start-run" ${voted || !this.paired() ? "disabled" : ""}`)}${button("End match", "end-match")}</section>`;
     }
-    return `<section class="collector-result draft-decided ${won ? "triumph" : ""}"><h2>${won ? "Match won!" : "Match lost"}</h2>${this.standing()}<p>${won ? "You" : "Your opponent"} reached ${room.target} wins first.</p><p>Keep playing? If you both agree, the goal becomes ${room.target + GOAL_STEP} wins and the drafts go on.</p><p role="status">${voted ? "You want to continue. Waiting for your opponent…" : votes[1 - this.seat] ? "Your opponent wants to continue!" : ""}</p>${button(voted ? "Waiting…" : `Continue to ${room.target + GOAL_STEP} wins`, "continue-match", `class="start-run" ${voted || !this.paired() ? "disabled" : ""}`)}${button("End match", "end-match")}</section>`;
+    return `<section class="collector-result draft-decided ${won ? "triumph" : ""}"><h2>${won ? "Match won!" : "Match lost"}</h2>${this.standing()}${ratingChange(this)}<p>${won ? "You" : "Your opponent"} reached ${room.target} wins first.</p><p>Keep playing? If you both agree, the goal becomes ${room.target + GOAL_STEP} wins and the drafts go on.</p>${room.quick ? "<p>Further duels don’t change your rating.</p>" : ""}<p role="status">${voted ? "You want to continue. Waiting for your opponent…" : votes[1 - this.seat] ? "Your opponent wants to continue!" : ""}</p>${button(voted ? "Waiting…" : `Continue to ${room.target + GOAL_STEP} wins`, "continue-match", `class="start-run" ${voted || !this.paired() ? "disabled" : ""}`)}${button("End match", "end-match")}</section>`;
   }
   // Draws the screen for this.mode. Modes not handled here (characters aside) fall through to CollectorUI.render().
   render() {
@@ -1442,7 +1456,7 @@ export class DraftUI extends CollectorUI {
                     characterInfo = player
                       ? this.content.characters[player.character]
                       : null;
-                  return `<div class="tag-player-portrait ${player ? "" : "tag-empty"}">${characterInfo ? `<img src="assets/${esc(characterInfo.sprite)}" alt="${esc(characterInfo.name)}">` : ""}<strong>${player ? esc(player.name) : "Waiting for opponent"}</strong>${player ? this.seatState(room, i, drafting) : "<small></small>"}${this.starterSet(room, i)}</div>`;
+                  return `<div class="tag-player-portrait ${player ? "" : "tag-empty"}">${characterInfo ? `<img src="assets/${esc(characterInfo.sprite)}" alt="${esc(characterInfo.name)}">` : ""}<strong>${player ? esc(player.name) : "Waiting for opponent"}</strong>${player ? this.seatState(room, i, drafting) + (room.quick ? ratingBadge(player.elo) : "") : "<small></small>"}${this.starterSet(room, i)}</div>`;
                 })
                 .join("")}</div>`
         }${room.noRelics ? '<p class="draft-no-relics-note"><strong>No relics</strong> · Every duel in this room is played without relics.</p>' : ""}${room.starterRelics ? '<p class="draft-no-relics-note"><strong>Starter relics</strong> · Each player also plays their duelist’s starter relic.</p>' : this.starterMissing === room.code ? '<p class="draft-no-relics-note">Starter relics are not available yet. This room plays without them.</p>' : ""}${hasTournamentRules(room) ? `<p class="draft-no-relics-note"><strong>Tournament rules</strong> · ${esc(this.rulesLine(room))}</p>` : this.rulesMissing === room.code ? '<p class="draft-no-relics-note">Tournament rules are not available yet. This room plays without them.</p>' : ""}${hasAdvancedRules(room) ? `<p class="draft-no-relics-note"><strong>Advanced settings</strong> · ${esc(this.advancedLine(room))}</p>` : this.advancedMissing === room.code ? '<p class="draft-no-relics-note">Advanced settings are not available yet. This room plays without them.</p>' : ""}<p>${drafting ? `Open your boosters and build your deck (at least ${this.minDeck()} cards).` : size === 4 ? "All four players must be ready to open boosters." : "Both players must be ready to open boosters."}</p><div class="draft-room-actions">${drafting ? button("Open boosters", "packs", ready ? "disabled" : "") + button("Edit deck", "edit", ready ? "disabled" : "") : ""}${(ready || !drafting) && this.hasDeck() ? button("View cards", "view-deck") : ""}${button(ready ? "Ready — waiting…" : drafting ? "Ready for Duel" : "Ready", drafting ? "ready-draft" : "open-ready", ready || !this.paired() ? "disabled" : "")}${button(room.loop && room.game > 0 ? "Leave match" : this.seat === 0 ? "Cancel room" : "Leave room", "leave")}</div></section>`,
@@ -1454,7 +1468,7 @@ export class DraftUI extends CollectorUI {
         loop = room.loop,
         won = room.winner === this.myTeam(room);
       this.page(
-        `<section class="collector-result ${won ? "triumph" : ""}"><h2>${room.winner == null ? "Match ended" : won ? "Match won!" : "Match lost"}</h2><p>${room.score.join(" – ")}${loop ? ` · First to ${room.target} wins` : ""}</p><p>${esc(loop && room.ended && room.ended !== "Match ended" ? room.ended : room.reason)}</p>${button("New draft", "new-draft")}${button("Return to menu", "exit-now")}</section>`,
+        `<section class="collector-result ${won ? "triumph" : ""}"><h2>${room.winner == null ? "Match ended" : won ? "Match won!" : "Match lost"}</h2><p>${room.score.join(" – ")}${loop ? ` · First to ${room.target} wins` : ""}</p>${ratingChange(this)}<p>${esc(loop && room.ended && room.ended !== "Match ended" ? room.ended : room.reason)}</p>${button("New draft", "new-draft")}${button("Return to menu", "exit-now")}</section>`,
       );
       return;
     }
@@ -1506,6 +1520,7 @@ export class DraftUI extends CollectorUI {
               character,
               variant: this.variantFor(character),
               name: draftName(this.content.characters[character]),
+              elo: draftRating(),
               pool: [],
               deck: { main: [], side: [], extra: [] },
             };
@@ -1984,6 +1999,7 @@ export class DraftUI extends CollectorUI {
         character,
         variant: this.variantFor(character),
         name: draftName(this.content.characters[character]),
+        elo: draftRating(),
         pool: [],
         deck: { main: [], side: [], extra: [] },
       };

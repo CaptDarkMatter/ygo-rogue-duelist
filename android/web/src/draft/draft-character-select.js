@@ -5,6 +5,7 @@ import { randomCharacterButton } from "../multiplayer/random-character.js";
 import { officialBuild } from "../generated/official-build.js";
 import { relicArtwork, relicImage } from "../cosmetics/ui-art.js";
 import { nicknameField } from "./draft-nickname.js";
+import { draftRating, ratingBadge } from "./draft-rating.js";
 import { STARTER_RANDOM } from "./draft-starters.js";
 // HTML-escape text before it goes into the markup strings below.
 const STARTING_PACKS = 4; // a loadout without its own pack list opens with this many of its pack
@@ -87,7 +88,7 @@ export function draftCharacterSelect(
     })
     .join(
       "",
-    )}</div><div class="duelist-selection"><aside class="char-details"><div class="duelist-hero" style="background-image:url('assets/${esc(loadout.background || `character-backgrounds/${selected}.jpg`)}')"><img src="assets/${esc(loadout.sprite)}" alt="${esc(loadout.name)}"><h2>${esc(loadout.name)}</h2></div>${base.alternate ? `<div class="variant-selector"><button data-collector="choose-variant" data-variant="0" class="${variant ? "" : "active"}" ${draftBlocked(base, 0) ? "disabled" : ""}>${esc(base.loadout_name || "Standard")}</button><button data-collector="choose-variant" data-variant="1" class="${variant ? "active" : ""}" ${unlocked && !draftBlocked(base, 1) ? "" : "disabled"}>${esc(base.alternate.name)}</button>${unlocked || draftBlocked(base, 1) ? "" : "<small>Beat Challenge LVL 2 or LVL -1</small>"}</div>` : ""}<div class="duelist-loadout"><div class="draft-pack-fan">${packArt}</div><div class="signature-cards${loadout.cards.length > 4 ? " two-rows" : ""}" style="--sig-cols:${Math.ceil(loadout.cards.length / 2)}">${loadout.cards
+    )}</div><div class="duelist-selection"><aside class="char-details"><div class="duelist-hero" style="background-image:url('assets/${esc(loadout.background || `character-backgrounds/${selected}.jpg`)}')"><img src="assets/${esc(loadout.sprite)}" alt="${esc(loadout.name)}"><h2>${esc(loadout.name)}</h2>${ratingBadge(draftRating())}</div>${base.alternate ? `<div class="variant-selector"><button data-collector="choose-variant" data-variant="0" class="${variant ? "" : "active"}" ${draftBlocked(base, 0) ? "disabled" : ""}>${esc(base.loadout_name || "Standard")}</button><button data-collector="choose-variant" data-variant="1" class="${variant ? "active" : ""}" ${unlocked && !draftBlocked(base, 1) ? "" : "disabled"}>${esc(base.alternate.name)}</button>${unlocked || draftBlocked(base, 1) ? "" : "<small>Beat Challenge LVL 2 or LVL -1</small>"}</div>` : ""}<div class="duelist-loadout"><div class="draft-pack-fan">${packArt}</div><div class="signature-cards${loadout.cards.length > 4 ? " two-rows" : ""}" style="--sig-cols:${Math.ceil(loadout.cards.length / 2)}">${loadout.cards
     .map((name) => {
       const id = content.cards.find((card) => card.name === name)?.id;
       return `<button data-collector="inspect" data-id="${id}" aria-label="Inspect ${esc(name)}"><img src="${image(id)}" alt="${esc(name)}"></button>`;

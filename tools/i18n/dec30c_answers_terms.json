@@ -68,5 +68,19 @@
   "tr": "Yalnızca başlangıç yadigârlı odalarda.",
   "zh": "仅限开启初始遗物的房间。",
   "zh-tw": "僅限開啟初始遺物的房間。"
+ },
+ "Further duels don’t change your rating.": {
+  "ar": "المبارزات الإضافية لا تغيّر تصنيفك.",
+  "de": "Weitere Duelle ändern deine Wertung nicht.",
+  "es": "Los duelos siguientes no cambian tu puntuación.",
+  "fr": "Les duels suivants ne changent pas ton classement.",
+  "id": "Duel berikutnya tidak mengubah peringkatmu.",
+  "it": "I duelli successivi non cambiano il tuo punteggio.",
+  "ja": "以降のデュエルでレートは変わりません。",
+  "ko": "이후의 듀얼은 레이팅에 영향을 주지 않습니다.",
+  "pt": "Os próximos duelos não mudam sua pontuação.",
+  "tr": "Sonraki düellolar puanını değiştirmez.",
+  "zh": "之后的决斗不会改变你的积分。",
+  "zh-tw": "之後的決鬥不會改變你的積分。"
  }
 }

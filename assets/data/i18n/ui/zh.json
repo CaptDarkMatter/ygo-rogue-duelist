@@ -8158,5 +8158,6 @@
  "Single player: Random Packs and relics that give randomized cards can appear.": "单人模式：可能出现随机补充包以及给予随机生成卡的遗物。",
  "Nickname": "昵称",
  "Drawn when the draft starts.": "轮抽开始时抽取。",
- "Only in rooms with starter relics.": "仅限开启初始遗物的房间。"
+ "Only in rooms with starter relics.": "仅限开启初始遗物的房间。",
+ "Further duels don’t change your rating.": "之后的决斗不会改变你的积分。"
 }

@@ -1029,6 +1029,12 @@ def merge_room_profile(incoming, current=None):
     ]
     if seen:
         merged["online_seen"] = seen[-ONLINE_SEEN_MAX:]
+    if incoming.get("draft_rating") or current.get("draft_rating"):
+        import draft_rating
+
+        merged["draft_rating"] = draft_rating.merge(
+            incoming.get("draft_rating"), current.get("draft_rating")
+        )
     rows = incoming.get("run_history")
     old = current.get("run_history")
     if isinstance(rows, list) and isinstance(old, list):
