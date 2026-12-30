@@ -1,4 +1,5 @@
 // Block editors (Blockly, vendor/blockly, Apache 2.0): drag-and-drop views of the same JSON the forms edit.
+import { sectionSearch } from "./block-search.js";
 import { toast } from "./ui.js";
 //   Card effects: the randomizer's effect blocks (game-data.json "blocks"), saved as card.effects.
 //   Relic effects: the relic blocks (game-data.json "relicBlocks", mod_relic_blocks.py in the game), saved as relic.blocks.
@@ -8,9 +9,8 @@ import { el } from "./form.js";
 import { partsFlyout } from "./block-flyout.js";
 import {
   addFamilyMenus,
-  familyOf,
   familyEntries,
-  familyWords,
+  settingInWords,
   offerBlocks,
   setFamilies,
 } from "./block-families.js";
@@ -209,8 +209,17 @@ const NUMBER =
 // Module state: block types registered once; `game` = game-data.json; `paramInfo` = what values each parameter takes (collectParams).
 // A setting whose values the catalogue lists (24 at most) becomes a dropdown; more stays a text box.
 const MAX_DROPDOWN_VALUES = 24;
-// A block's effect text is cut to 72 characters on the block (at a word end, with "…").
-const MAX_BLOCK_TEXT = 72;
+// A block's effect text goes on a new line after 72 characters, and is cut at 216 (at a word end, with "…").
+const BLOCK_LINE_LENGTH = 72;
+const LINE_LEEWAY = 12;
+const MAX_BLOCK_TEXT = 3 * BLOCK_LINE_LENGTH;
+// A few letters more stay on the line: no line of one short word.
+const inLines = (text) =>
+  text.length <= BLOCK_LINE_LENGTH + LINE_LEEWAY
+    ? text
+    : text
+        .replace(new RegExp(`(.{1,${BLOCK_LINE_LENGTH}})(?: |$)`, "g"), "$1\n")
+        .trim();
 // Spacing of the loaded effects on the workspace: 20 px from the corner, each card effect 260 px below the last (a
 // relic effect 220 px).
 const WORKSPACE_MARGIN = 20;
@@ -330,21 +339,39 @@ const DESTINATION_WORDS = {
   toggle: "change position",
 };
 // An older block's settings and their values, named as on the newer blocks (mod-blocks.json).
+const NUMBER_SETTINGS = ["n", "l", "d"];
 const SETTING_WORDS = {
-  n: "number",
   side: "whose",
   zone: "where",
   setcode: "archetype",
   attr: "Attribute",
   race: "Type",
   frame: "kind of monster",
-  filter: "cards in words",
+  filter: "words in the card text",
   duration: "how long",
+  nth: "which one (1, 2, 3...)",
+  mode: "how",
+  who: "who",
+  faceup: "face-up only",
+  facedown: "face-down only",
+  mandatory: "must be used",
+  exclude_self: "not this card",
+  up_to: "or fewer",
+  atk_max: "highest ATK allowed",
+  atk_min: "lowest ATK allowed",
+  level_max: "highest Level allowed",
+  sign: "gain or lose",
+  normal: "Normal Monsters only",
+  dice: "winning die results",
+  pos: "battle position",
 };
 const VALUE_WORDS = {
   you: "yours",
   opp: "your opponent's",
   both: "both players'",
+  plus: "gain",
+  minus: "lose",
+  sub: "lose",
   st: "Spell/Trap",
   spell: "Spell",
   trap: "Trap",
@@ -418,8 +445,22 @@ function fieldFor(key, b) {
     };
   return { type: "field_input", name, text: "" };
 }
-const settingLabel = (param) =>
-  SETTING_WORDS[param] || param.replace(/_/g, " ");
+// What an older block's number is, from its text: "pay {n} LP" -> "LP", "Level {l} or lower" -> "Level".
+function numberLabel(param, text) {
+  const before = new RegExp(`(Level|ATK|DEF) \\{${param}\\}`).exec(text),
+    after = new RegExp(
+      `\\{${param}\\} (or (?:more|less) )?(LP|damage|ATK|DEF|turns?)\\b`,
+    ).exec(text);
+  if (before || after) return before?.[1] || after[2];
+  return new RegExp(`\\{${param}\\} [\\w{(]`).test(text) &&
+    !new RegExp(`by \\{${param}\\}`).test(text)
+    ? "how many"
+    : "number";
+}
+const settingLabel = (param, row) =>
+  NUMBER_SETTINGS.includes(param)
+    ? numberLabel(param, `${row.tclause || ""} ${row.text || ""}`)
+    : SETTING_WORDS[param] || param.replace(/_/g, " ");
 // Coin tosses and die rolls (user 2026-12-08: "blocks for dice rolls and coin tosses that then trigger a new effect
 // block"): the game's wrap pieces (mod_hooks.WRAPS) as blocks that hold more actions. The effect's own actions are what
 // Heads or a right call does; the coin's "Tails" slot holds what Tails or a wrong call does (tails_acts); a die holds
@@ -562,8 +603,9 @@ function defineCardBlocks() {
             args.push({ type: "field_input", name: "CARDS", text: "" });
             return `%${args.length}`;
           }
-          return key === "s" ? "" : `[${key.replace(/_/g, " ")}]`;
+          return settingInWords(key);
         });
+      message = inLines(message);
       // A text cut short above can lose the placeholder: the box still comes.
       if (namesCards(block) && !placed.has("CARDS")) {
         args.push({ type: "field_input", name: "CARDS", text: "" });
@@ -572,7 +614,7 @@ function defineCardBlocks() {
       const settings = params
         .filter((param) => !placed.has(param))
         .map((param) => ({
-          label: settingLabel(param),
+          label: settingLabel(param, block),
           field: fieldFor(param, block),
         }));
       settings.push(...gainedFields(block, params));
@@ -1688,17 +1730,6 @@ export function openBlockEditor(kind, owner, onSave) {
   );
   document.body.append(overlay);
   const slot = kind === "card" ? SLOTS_BY_TYPE(owner) : null;
-  // Every word of the search must be in the block's key, label or text ("lp gain" finds "gain {n} LP"); "_" counts as a space.
-  const words = (query) =>
-    query.replace(/_/g, " ").split(/\s+/).filter(Boolean);
-  const match = (block, query, category) => {
-    if (!query) return true;
-    const hay =
-      `${block.key} ${block.label || ""} ${block.text || ""} ${familyWords(category, block.key)}`
-        .toLowerCase()
-        .replace(/_/g, " ");
-    return words(query).every((word) => hay.includes(word));
-  };
   const found = {
     kind: "category",
     name: "Found",
@@ -1813,20 +1844,39 @@ export function openBlockEditor(kind, owner, onSave) {
         parts.flatMap(cardRelicBlocks).map((block) => block.key),
       );
   }
-  // The toolbox entries of a category's blocks that match the search: one per family, a few more when searching.
-  const entriesOf = (category, blocks, most) => {
-    const query = search.value.trim().toLowerCase();
-    // A family found only by its name shows its first blocks; else just the blocks whose own text matches.
-    const direct = blocks.filter((block) => match(block, query)),
-      found = new Set(direct.map((block) => familyOf(category, block.key)));
-    const byName = blocks.filter(
-      (block) =>
-        !found.has(familyOf(category, block.key)) &&
-        match(block, query, category),
-    );
+  // Every list of the editor: its blocks, and the search over all of them.
+  const sections =
+    kind === "card"
+      ? CATS.map(([category, label]) => ({
+          id: category,
+          category,
+          label,
+          blocks: fitting(category),
+        }))
+      : [
+          ...RELIC_PARTS.map(([part, label]) => ({
+            id: "relic_" + part,
+            category: "relic_" + part,
+            label,
+            blocks: relicBlocksOf(part).filter((block) => !isRule(block)),
+          })),
+          ...Object.entries(RELIC_CARD_LISTS).map(([part, [label]]) => ({
+            id: "card_" + part,
+            category: RELIC_CARD_KEYS[part][0],
+            label,
+            blocks: cardRelicBlocks(part),
+          })),
+        ];
+  const searched = sectionSearch(sections);
+  // The toolbox entries of a list: one per family, or the best matches of the search.
+  const entriesOf = (id, most) => {
+    const query = search.value.trim(),
+      { category, blocks } = query
+        ? searched(query).find((section) => section.id === id)
+        : sections.find((section) => section.id === id);
     return familyEntries(
       category,
-      [...direct, ...byName],
+      blocks,
       (block) => blockEntry(category, block),
       Boolean(query),
     ).slice(0, most);
@@ -1834,7 +1884,7 @@ export function openBlockEditor(kind, owner, onSave) {
   // Category contents follow the search box; card blocks show only those that fit the card (at most 80 at a time).
   for (const [cat] of CATS)
     workspace.registerToolboxCategoryCallback("YGO_" + cat, () => {
-      const blocks = entriesOf(cat, fitting(cat), MAX_CATEGORY_BLOCKS);
+      const blocks = entriesOf(cat, MAX_CATEGORY_BLOCKS);
       if (
         cat === "others" &&
         blocks.some((block) => block.type === blockType(cat, "dice_branch"))
@@ -1850,10 +1900,7 @@ export function openBlockEditor(kind, owner, onSave) {
     });
   for (const [part] of RELIC_PARTS)
     workspace.registerToolboxCategoryCallback("RELIC_" + part, () =>
-      entriesOf(
-        "relic_" + part,
-        relicBlocksOf(part).filter((block) => !isRule(block)),
-      ),
+      entriesOf("relic_" + part),
     );
   workspace.registerToolboxCategoryCallback("RELIC_rules", () => [
     {
@@ -1866,11 +1913,7 @@ export function openBlockEditor(kind, owner, onSave) {
   workspace.registerToolboxCategoryCallback("YGO_COMBINE", combineBlocks);
   for (const part of Object.keys(RELIC_CARD_LISTS))
     workspace.registerToolboxCategoryCallback("RELIC_card" + part, () => {
-      const list = entriesOf(
-        RELIC_CARD_KEYS[part][0],
-        cardRelicBlocks(part),
-        MAX_CATEGORY_BLOCKS,
-      );
+      const list = entriesOf("card_" + part, MAX_CATEGORY_BLOCKS);
       return list.length
         ? [
             {
@@ -1884,48 +1927,27 @@ export function openBlockEditor(kind, owner, onSave) {
   // "Found": the blocks of every category that match the search, with a label per category (user 2026-12-07: the
   // search bar did nothing until a category was open).
   workspace.registerToolboxCategoryCallback("YGO_FOUND", () => {
-    const query = search.value.trim().toLowerCase();
+    const query = search.value.trim();
     if (!query)
       return [
         { kind: "label", text: "Type in the search box to find blocks." },
       ];
     const out = [];
-    if (kind === "card")
-      for (const [cat, label] of CATS) {
-        const list = entriesOf(cat, fitting(cat), MAX_FOUND_BLOCKS);
-        if (list.length) out.push({ kind: "label", text: label }, ...list);
-      }
-    else {
-      if (
-        "summon rule special summon".includes(query) ||
-        /summon|rule/.test(query)
-      )
-        out.push(
-          { kind: "label", text: "Summon rules" },
-          { kind: "block", type: "ygo_relic_rule" },
-        );
-      for (const [part, label] of RELIC_PARTS) {
-        const list = entriesOf(
-          "relic_" + part,
-          relicBlocksOf(part).filter((block) => !isRule(block)),
-        );
-        if (list.length) out.push({ kind: "label", text: label }, ...list);
-      }
-      for (const part of Object.keys(RELIC_CARD_LISTS)) {
-        const list = entriesOf(
-          RELIC_CARD_KEYS[part][0],
-          cardRelicBlocks(part),
-          MAX_FOUND_BLOCKS,
-        );
-        if (list.length)
-          out.push(
-            {
-              kind: "label",
-              text: RELIC_CARD_LISTS[part][0],
-            },
-            ...list,
-          );
-      }
+    if (kind !== "card" && /summon|rule/i.test(query))
+      out.push(
+        { kind: "label", text: "Summon rules" },
+        { kind: "block", type: "ygo_relic_rule" },
+      );
+    const found = searched(query);
+    if (found.partial)
+      out.push({
+        kind: "label",
+        text: "No block has all of these words. The closest ones:",
+      });
+    // The list with the best match comes first.
+    for (const { id, label } of [...found].sort((a, b) => b.best - a.best)) {
+      const list = entriesOf(id, MAX_FOUND_BLOCKS);
+      if (list.length) out.push({ kind: "label", text: label }, ...list);
     }
     return out.length
       ? out

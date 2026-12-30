@@ -11,6 +11,15 @@ const CHOICE_MENU = "FAMILY_CHOICE";
 const MENU_INPUT = "FAMILY";
 // A choice longer than this is cut at a word end, with "…".
 const MAX_CHOICE_TEXT = 90;
+// A menu's box cuts a choice longer than this (Blockly's own limit).
+const MAX_BOX_TEXT = 50;
+// What an empty box of an older block asks for.
+const EMPTY_HINTS = {
+  P_filter: "which cards",
+  P_payoff: "gain LP, draw or deal damage",
+  P_setcode: "any",
+  CARDS: "card name",
+};
 // A search shows this many blocks of one family; the family's menu has the others.
 const FOUND_PER_FAMILY = 3;
 const SECTIONS = {
@@ -37,7 +46,7 @@ const SETTING_WORDS = {
   duration: "",
   duration_text: "",
   position: "",
-  verb: "move",
+  verb: "destroy, banish or return",
   stat: "ATK/DEF",
   stats: "ATK/DEF",
   effect: "it gains or loses ATK/DEF",
@@ -60,7 +69,7 @@ const SETTING_WORDS = {
   kind: "Spell, Trap or monster",
   card_type_name: "Spell or Trap",
   type_activated: "A card or effect is activated",
-  dup_name: "chosen kind",
+  dup_name: "Spell, Trap or monster",
   deck_owner: "a player's",
   deck_dest: "to the Deck",
   how: "Normal, Flip or Special",
@@ -76,7 +85,12 @@ const SETTING_WORDS = {
   indes: "battle or card effects",
   dest: "",
   move: "move",
+  extreme: "highest or lowest",
+  names_two: "named cards",
 };
+
+export const settingInWords = (setting) =>
+  SETTING_WORDS[setting] ?? setting.replace(/_/g, " ");
 
 // "category key" -> {family, group}; and the blocks each open editor offers (workspace -> category -> keys).
 let places = new Map(),
@@ -111,11 +125,11 @@ export function choiceText(category, key) {
       ? row.label
       : [row.tclause, row.text || row.label].filter(Boolean).join("; ")
   )
-    .replace(
-      /\{(\w+)\}/g,
-      (all, setting) => SETTING_WORDS[setting] ?? setting.replace(/_/g, " "),
-    )
-    .replace(/\b(1|a) chosen cards\b/g, "$1 chosen card")
+    .replace(/\{(\w+)\}/g, (all, setting) => settingInWords(setting))
+    .replace(/\b(1|a|each|that) chosen cards\b/g, "$1 chosen card")
+    .replace(/\bchosen cards? (monsters?)\b/g, "chosen $1")
+    .replace(/^target chosen cards;(?=.*\bits?\b)/, "target a chosen card;")
+    .replace(/^(?:it|they) (?=cannot|must|can)/, "the target ")
     .replace(/\s+/g, " ")
     .trim();
   if (text.length > MAX_CHOICE_TEXT)
@@ -127,9 +141,7 @@ export function choiceText(category, key) {
 // Everything a search can find a merged block by.
 export function familyWords(category, key) {
   const place = places.get(placeId(category, key));
-  return place
-    ? `${place.family.label} ${place.group} ${place.family.names?.[key] || ""}`
-    : "";
+  return place ? `${place.family.label} ${place.group}` : "";
 }
 
 // The blocks an open editor offers, by category: its menus list only these. (A Spell Card has no monster's blocks.)
@@ -144,8 +156,9 @@ function isOffered(block, category, key) {
 }
 
 // The list of a category: one entry per family, under section titles. rows: the blocks that fit (and match the search);
-// entryOf(row): a block's toolbox entry.
+// entryOf(row): a block's toolbox entry. searching: rows come best match first, and stay in that order.
 export function familyEntries(category, rows, entryOf, searching = false) {
+  if (searching) return foundEntries(category, rows).map(entryOf);
   const byKey = new Map(rows.map((row) => [row.key, row])),
     out = [];
   let section = "";
@@ -154,18 +167,28 @@ export function familyEntries(category, rows, entryOf, searching = false) {
       .flat()
       .filter((key) => byKey.has(key));
     if (!keys.length) continue;
-    if (family.section && family.section !== section && !searching)
+    if (family.section && family.section !== section)
       out.push({ kind: "label", text: SECTIONS[family.section] });
     section = family.section;
     // Without its usual first block (a relic cannot use it), the family shows one with settings to change.
     const start = keys.includes(family.start)
-        ? family.start
-        : keys.find((key) => byKey.get(key).text?.includes("{")) || keys[0],
-      shown = searching ? keys.slice(0, FOUND_PER_FAMILY) : [start];
-    out.push(...shown.map((key) => entryOf(byKey.get(key))));
+      ? family.start
+      : keys.find((key) => byKey.get(key).text?.includes("{")) || keys[0];
+    out.push(entryOf(byKey.get(start)));
   }
   const single = rows.filter((row) => !familyOf(category, row.key));
   return [...out, ...single.map(entryOf)];
+}
+
+// The best few blocks of each family.
+function foundEntries(category, rows) {
+  const shown = new Map();
+  return rows.filter((row) => {
+    const family = familyOf(category, row.key);
+    if (!family) return true;
+    shown.set(family, (shown.get(family) || 0) + 1);
+    return shown.get(family) <= FOUND_PER_FAMILY;
+  });
 }
 
 // Adds the menus to every block of a family, once the block types are registered. entryFor(category, key): the block's
@@ -192,6 +215,27 @@ function dropRepeatedName(block, name) {
   if (rest || line.fieldRow.length > 1) label.setValue(rest);
   else line.setVisible(false);
 }
+// The same for an older block whose text has nothing to set.
+function dropRepeatedText(block, name) {
+  const fixed = [];
+  for (const input of block.inputList) {
+    if (input.fieldRow.some((field) => field.name)) break;
+    fixed.push(input);
+  }
+  const text = fixed
+    .flatMap((input) => input.fieldRow.map((field) => field.getText()))
+    .join(" ");
+  if (text && name.includes(text))
+    for (const input of fixed) input.setVisible(false);
+}
+function addEmptyHints(block) {
+  for (const [name, hint] of Object.entries(EMPTY_HINTS)) {
+    const field = block.getField(name);
+    if (!field) continue;
+    const usual = field.getText_.bind(field);
+    field.getText_ = () => usual() ?? (field.getValue() || hint);
+  }
+}
 function addMenus(blockly, block, { category, key, family, group }, entryFor) {
   const keysOf = (name) =>
     family.menus[name].filter(
@@ -211,9 +255,14 @@ function addMenus(blockly, block, { category, key, family, group }, entryFor) {
       setTimeout(() => replaceBlock(blockly, block, picked, entryFor));
     return null;
   };
-  if (isModBlock(key)) dropRepeatedName(block, choiceText(category, key));
+  const chosen = choiceText(category, key);
+  if (chosen.length <= MAX_BOX_TEXT) {
+    if (isModBlock(key)) dropRepeatedName(block, chosen);
+    else dropRepeatedText(block, chosen);
+  }
+  addEmptyHints(block);
   const row = block
-    .appendDummyInput(MENU_INPUT)
+    .appendEndRowInput(MENU_INPUT)
     .appendField(`${family.label}:`);
   const menu = (options, value, name, keyOf) => {
     const field = new blockly.FieldDropdown(options);

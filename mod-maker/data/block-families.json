@@ -13,6 +13,7 @@
   "cards you target": ["reveal_destroy_spell", "destroy_draw_target", "reveal_destroy_set_mon", "destroy_def_below_target", "freed_destroy_stronger", "destroy_target_atk_up_to_sent", "destroy_any_mon", "destroy_mon", "destroy_target_opp", "destroy_any_st", "destroy_st", "destroy_two_own_one_opp", "destroy_banish_duplicates", "destroy_damage_both", "destroy_payoff_target", "destroy_target_mill_opp", "reveal_destroy_st", "destroy_up_to_two_st"],
   "this card": ["destroy_self", "destroy_self_battle", "destroy_self_after_damage_calc", "destroy_self_end_phase", "reflect_attacker_atk", "remove_counter_or_destroy_self"]}
 , "like": {"attack_guidance_destroy": "Attack Guidance Armor", "paladin_destroy_battle_target": "Paladin of White Dragon", "destroy_target_opp": "Dream Clown", "destroy_self_battle": "Reflect Bounder"}
+, "names": {"destroy_jars_turn_dragons_attack": "destroy all face-up copies of a named card, then change all face-up Dragons to Attack Position", "destroy_all_monsters": "destroy all monsters of a player, or both"}
 },
 {"id": "banish", "label": "Banish", "section": "use", "start": "banish_opp_gy", "menus": {
   "": ["dd_capsule", "banish_hand_temp", "banish_opp_gy_all", "banish_same_name_opp_hand_deck", "banish_all_monsters_deck_gy", "banish_copies", "banish_self_act", "banish_battle_participants", "banish_opp_gy", "banish_target_if_this_destroyed", "return_from_different_dimension", "banish_target_until_end_phase", "banish_target_return_end_phase", "banish_temp_target", "banish_target_each_side", "banish_opp_gy_monsters", "banish_opp_field_gy_monsters", "fusion_banish_materials_turn", "banish_deck_top"]}
@@ -44,6 +45,7 @@
   "from the hand or Deck": ["destroy_special_summoned", "dark_mimic_draw", "each_reveal_top_ss_rest_hand", "ultimate_insect_lv", "ss_filtered_proc", "tokens_ss_per_opp_monster", "token_ss", "ss_filtered", "ss_deck_level_le_destroyed", "ss_hand_same_level_as_target", "token_summon_attack", "evolve", "summon_dark_magician", "ninjitsu_transform_summon", "ss_level4_noattack", "ss_hand", "ss_skull_knight_copy", "summon_total_level", "ss_any_filtered", "ss_dark_scorpions_unique", "deal_with_dark_ruler_summon", "revive_battle_destroyed_same_side", "ss_up_to_n_filtered", "summon_wall_shadow", "ss_target", "ninjitsu_transform_leave_destroy", "ss_hand_up_to_destroyed", "ss_optional", "hero_emerges", "summon_to_opponent", "summon_ignoring"],
   "from the Extra Deck": ["ss_extra_sel", "ss_fusion_from_extra", "ss_fusion_same_level", "ss_hand_deck_or_extra_fusion", "illusionist_fusion", "tribute_fusion_attr"]}
 , "like": {"tokens_ss_per_opp_monster": "Tricky Spell 4"}
+, "names": {"token_summon_attack": "Special Summon 1 Token with its own Type, Attribute, Level, ATK and DEF in Attack Position"}
 },
 {"id": "ss_self", "label": "Special Summon this card", "section": "use", "start": "ss_self_gy", "menus": {
   "now": ["ss_self_banished_dino_boost", "trap_monster_normal", "manticore_revive", "ss_self_gy", "ss_self_gy_position", "ss_self_gy_gain_atk", "ss_self_gy_swap_base", "ss_self", "ss_self_from_hand", "ss_self_hand", "ss_self_hand_deck_proper", "ss_chaos_light_dark", "ss_tribute_named_hand_if", "ss_self_if_opp_more", "trap_monster_effect", "swift_gaia_lone_hand_summon", "ss_banish_attr_gy", "ss_banish_attr_gy_or_field", "trap_monster_custom"],
@@ -70,6 +72,7 @@
 },
 {"id": "position", "label": "Change battle position", "section": "use", "start": "self_change_defense", "menus": {
   "": ["position_all_noflip", "flip_all_facedown_def_no_flip", "change_battle_target_def", "set_defense_summoned", "self_change_defense", "self_set", "big_shield_change_attack", "self_change_position", "turn_event_opp_monsters_faceup_attack", "self_set_main_phase", "shuffle_facedown_monsters", "pos_toggle_target_lock", "pos_def", "set_target_faceup_opp", "otohime_change_position", "self_no_position_change_turn"]}
+, "names": {"position_all_noflip": "change the battle position of all chosen cards without activating their Flip effects"}
 },
 {"id": "control", "label": "Take or give control", "section": "use", "start": "take_control_target", "menus": {
   "": ["give_self", "owner_seal", "control_all_low_level_opp", "take_control_target", "take_control_direct_target", "swap_control_with_opp_mon", "mind_control", "arm_shield", "give_control_target"]}
@@ -102,6 +105,7 @@
 {"id": "attack", "label": "Attacks this turn", "section": "use", "start": "self_direct", "menus": {
   "": ["must_attack_all_turn", "named_cannot_attack_turn", "choose_attack_target", "token_cannot_attack", "target_cannot_attack_turn", "target_no_attack_no_tribute_turn", "target_must_attack_turn", "no_attack_facedown_turn", "taunt_force_attack_target", "opp_mon_cannot_attack_while_this_faceup", "dark_sleep_lock_target", "attacker_battles_target_sel", "dark_spirit_silent_redirect", "attack_guidance_redirect", "direct_attack_target", "target_attack_all_turn", "tokens_cannot_attack", "self_direct", "self_direct_attack_turn", "gray_wing_extra_attack", "chain_attack_self", "self_chain_attack", "self_pierce", "pierce_all_turn", "no_attack_opp", "direct_attack_turn", "no_attack_opp_next_turn", "others_cannot_attack_turn", "target_attacks", "target_cannot"]}
 , "like": {"self_direct_attack_turn": "Gear Golem the Moving Fortress", "chain_attack_self": "Black Luster Soldier - Envoy of the Beginning"}
+, "names": {"token_cannot_attack": "the Token cannot attack", "tokens_cannot_attack": "the Tokens cannot declare an attack"}
 },
 {"id": "lock", "label": "Stop players this turn", "section": "use", "start": "opp_cannot_activate_kind_turn", "menus": {
   "": ["lock_positions_turn", "no_spells_traps_activation_turn", "no_traps_activated_turn", "only_summon_these", "opp_cannot_activate_kind_turn", "no_spells_opp_until_next_end", "opp_cannot_activate_traps_turn", "opp_no_summon_next_turn", "opp_cannot_set_st_turn", "opp_cannot_summon_turn"]}
@@ -129,6 +133,7 @@
   "other monsters": ["aura_attr_atk", "aura_race_atk", "stat_mod_aura", "stat_mod_aura_both", "attr_atk_mod_all", "atk_per_race_count", "lightning_blade", "archfiend_standby_boost", "same_name_field_stat", "aura_opp_down", "level_down_aura", "persistent_target_stat", "dreadroot_half_other_monsters", "your_stat_mod_aura"],
   "this card": ["self_gain_battle_target_base_atk", "self_atk_damage_step_direct", "self_atk_damage_step_battling", "atk_bonus_attacking_wind", "self_atk_battle_phase", "opponent_attacker_base_atk_200", "opp_atk_down_if_ss_by_named", "stronghold_gadget_bonus", "suijin_attack_zero", "card_target_atk", "self_atk_def_per_selector", "self_atk_def_per_hand", "self_atk_per_gy_sel", "self_atk_per_named_gy", "self_atk_per_field_race", "self_atk_per_race_field_gy", "self_atk_per_opp_race_field_gy", "self_atk_per_race", "self_atk_if_attr", "self_atk_when_battling_attr", "self_atk_if_empty_hand_st", "self_atk_aura", "toon_dmg_gy_atk", "self_atk_per_gy_monsters", "self_stat_lp_difference", "self_lose_atk_def_per_hand", "self_atk_down_per_opp_monster", "self_stats_equal_card_target", "self_stats_per_banished", "self_atk_when_race_destroyed", "atk_down_if_opp_monster"]}
 , "like": {"stat_mod_aura_both": "Yellow Luster Shield"}
+, "names": {"persistent_target_stat": "the target of this card gains or loses ATK/DEF"}
 },
 {"id": "c_protect", "label": "Always on: protection", "section": "always", "start": "self_indes", "menus": {
   "from battle": ["self_indes_battle_level_max", "replace_destruction", "own_indes_once", "self_indes_once", "self_indes", "self_indes_battle_atk_min", "self_indes_battle_equal_atk", "battle_indestructible_nonlight_dark", "self_indes_while_card_target", "indes_battle_equal_attack"],
@@ -138,6 +143,7 @@
   "this card": ["self_def_after_attack", "toon_direct_summon_lock", "attack_all_opp_monsters", "self_direct_always", "alligator_sword_direct", "drillago_direct_attack", "self_extra_attack_one", "attack_only_sel", "cannot_direct_attack", "cannot_attack_special_summon_turn", "cannot_attack_summon_turn", "self_cannot_attack_unless_alone", "self_cannot_attack_unless_other_race", "self_lp_cost_to_attack", "tribute_monster_to_attack", "self_must_attack", "self_direct_while_umi"],
   "other monsters": ["battled_opponent_cannot_attack", "declared_race_no_attack", "array_revealing_light", "double_direct_battle_damage", "toll_attack_cost", "no_attack_level", "no_attack_summon_turn", "battled_monsters_cannot_attack_or_change_pos", "no_attack_atk_min", "opp_monsters_cannot_attack_summon_turn", "opp_monsters_cannot_attack", "one_attack_per_battle_phase", "freeze_others", "persistent_target_lock", "opp_attack_target_named", "no_bp_if_no_spells_gy", "choose_opp_attack_targets", "no_attack_race_opp", "attack_tax", "opp_attack_deck_cost"],
   "cannot be attacked": ["self_cannot_be_battle_target", "self_cannot_be_attacked_if_race", "self_ignore_battle_target", "protect_other_sel_from_attack", "protect_other_race_from_attack"]}
+, "names": {"persistent_target_lock": "the target of this card cannot attack or change its battle position"}
 },
 {"id": "c_damage", "label": "Always on: damage and LP", "section": "always", "start": "self_pierce_always", "menus": {
   "damage and LP each time or each turn": ["pay_lp_to", "archetype_no_standby_cost", "bad_reaction_simochi", "standby_damage", "dark_snake", "equip_send_field_recover", "equip_send_field_damage", "equip_return_top_pay", "zoma_burn", "recover_opp_discard", "recover_on_monster_return", "spell_absorption", "solemn_wishes", "burn_on_recover", "dark_room_bonus_damage", "spell_economics", "no_effect_damage", "eye_truth"],
@@ -363,7 +369,7 @@
 {"id": "q_cost", "label": "Costs you pay", "menus": {
   "": ["cost_lp", "cost_discard", "cost_tribute", "cost_send", "cost_send_monster", "cost_banish_gy"]}
 },
-{"id": "q_it", "label": "The monster of the moment (\"it\")", "menus": {
+{"id": "q_it", "label": "The monster that set the relic off (\"it\")", "menus": {
   "": ["it_is", "it_level_at_least", "it_level_at_most", "it_atk_at_least"]}
 }
 ],
@@ -397,7 +403,7 @@
   "your monsters": ["boost_atk", "boost_def", "lower_atk", "boost_atk_turn", "boost_atk_per"],
   "your opponent’s monsters": ["weaken_atk", "weaken_def", "opponent_boost_atk", "opponent_boost_def", "weaken_atk_turn", "weaken_atk_per"]}
 },
-{"id": "d_it", "label": "The monster of the moment (\"it\")", "menus": {
+{"id": "d_it", "label": "The monster that set the relic off (\"it\")", "menus": {
   "": ["it_gain_atk", "it_gain_def", "it_lose_atk", "it_move", "it_to_defense", "it_change_position", "it_negate", "it_cannot_attack", "it_pierce", "it_indestructible_battle", "it_unaffected", "it_damage", "it_gain_lp"]}
 , "names": {"it_move": "destroy, banish or return it"}
 },
