@@ -46408,5 +46408,59 @@
   "en": "RUSH Duel template by 9558able",
   "kind": "exact",
   "ctx": "Cosmetics, Card Style, 2026-12-29"
+ },
+ {
+  "group": "ui",
+  "en": "Explain Response Prompts",
+  "kind": "exact",
+  "ctx": "Settings > Gameplay"
+ },
+ {
+  "group": "ui",
+  "en": "A popup says what ✓ and ✕ do when you can chain or activate a card.",
+  "kind": "exact",
+  "ctx": "Settings > Gameplay"
+ },
+ {
+  "group": "ui",
+  "en": "Chain effect?",
+  "kind": "exact",
+  "ctx": "reaction-prompt.js, above the name of the card to chain"
+ },
+ {
+  "group": "ui",
+  "en": "Chain a card onto?",
+  "kind": "exact",
+  "ctx": "reaction-prompt.js, above the name of the last chain link"
+ },
+ {
+  "group": "ui",
+  "en": "Respond to attack?",
+  "kind": "exact",
+  "ctx": "reaction-prompt.js, above the name of the attacking monster"
+ },
+ {
+  "group": "ui",
+  "en": "Must activate",
+  "kind": "exact",
+  "ctx": "reaction-prompt.js, above the name of the card that has to activate"
+ },
+ {
+  "group": "ui",
+  "en": "Pick a glowing card, or ✕ to pass.",
+  "kind": "exact",
+  "ctx": "reaction-prompt.js"
+ },
+ {
+  "group": "ui",
+  "en": "Pick a glowing card, or ✕ to activate this one.",
+  "kind": "exact",
+  "ctx": "reaction-prompt.js"
+ },
+ {
+  "group": "ui",
+  "en": "✓ to confirm, ✕ to go back.",
+  "kind": "exact",
+  "ctx": "reaction-prompt.js"
  }
 ]

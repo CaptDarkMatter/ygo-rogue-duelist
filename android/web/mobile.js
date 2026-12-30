@@ -263,7 +263,11 @@ import {
 } from "./src/core/startup-choice.js";
 
 import { installEscapeInspection } from "./src/cards/escape-inspection.js";
-import { installDuelKeys, nextPhaseButton } from "./src/duel/duel-keys.js";
+import {
+  chooserCancel,
+  installDuelKeys,
+  nextPhaseButton,
+} from "./src/duel/duel-keys.js";
 import * as hotkeys from "./src/ui/hotkeys.js";
 import { hotkeysPane, hotkeyAction } from "./src/ui/hotkeys-ui.js";
 // Dec 23c: Reset to Default per Settings tab.
@@ -308,7 +312,7 @@ import {
   screenMusicView,
   showMusicWindow,
 } from "./src/audio/music-picker.js";
-import { installGamepad } from "./src/platform/gamepad.js";
+import { installGamepad, lastPadKind } from "./src/platform/gamepad.js";
 import { battlePhaseStart } from "./src/platform/pad-battle.js";
 
 import { installHandHover } from "./src/duel/hand-hover.js";
@@ -564,7 +568,11 @@ import { wakeActGlowBlink } from "./src/duel/act-glow-blink.js";
 import { duelLogMarkup } from "./src/duel/duel-log-ui.js";
 import { duelOptionsMarkup, surrenderMarkup } from "./src/duel/duel-options.js";
 import { lowerHandCard, raiseHandCard } from "./src/duel/hand-raise.js";
-import { placeReactionControls } from "./src/duel/reaction-controls.js";
+import {
+  lockReactionControls,
+  placeReactionControls,
+} from "./src/duel/reaction-controls.js";
+import { noteMarkup, reactionPrompt } from "./src/duel/reaction-prompt.js";
 import { pickHeadingMarkup, pickTitle } from "./src/duel/pick-heading.js";
 import {
   pickRevealedCard,
@@ -8080,6 +8088,12 @@ document.addEventListener("change", async (e) => {
   await command("settings", state.settings);
 });
 document.addEventListener("change", async (e) => {
+  if (!e.target.matches("[data-explain-prompts]")) return;
+  state.settings.explainPrompts = e.target.checked;
+  if (screen === "duel") renderDuel();
+  await command("settings", state.settings);
+});
+document.addEventListener("change", async (e) => {
   if (!e.target.matches("[data-double-play]")) return;
   state.settings.doubleClickPlay = e.target.checked;
   await command("settings", state.settings);
@@ -8825,6 +8839,12 @@ function gameplaySettings() {
       "Greyed-out Activate buttons tell you why.",
       "data-explain-actions",
       state.settings.explainActions !== false,
+    ) +
+    settingToggle(
+      "Explain Response Prompts",
+      "A popup says what ✓ and ✕ do when you can chain or activate a card.",
+      "data-explain-prompts",
+      !!state.settings.explainPrompts,
     ) +
     settingToggle(
       "Controller Input",
@@ -10776,6 +10796,7 @@ document.addEventListener("click", selectEquipMarker, true);
 // Closes the small action popup (Summon / Set / Activate ...) next to a card, if one is open.
 function removeActions() {
   document.querySelector(".action-pop")?.remove();
+  lockReactionControls(false);
   lowerHandCard();
 }
 
@@ -10790,23 +10811,18 @@ document.addEventListener(
   "pointerdown",
   (e) => {
     const pop = document.querySelector(".action-pop");
-    answerBlocked = false;
+
     if (!pop || e.composedPath().includes(pop)) return;
-    answerBlocked =
+    // A right-click presses the chooser's Cancel (contextmenu below): closing it here would give the same click a live ✕.
+    if (pop.classList.contains("effect-chooser") && e.button === 2) return;
+    // The effect chooser stays open over its greyed-out ✓ and ✕, and a right-click presses its Cancel (contextmenu below):
+    // closing it here would give the same click a live ✕.
+    if (
       pop.classList.contains("effect-chooser") &&
-      !!e.target.closest?.(".duel-confirm,.duel-cancel");
-    removeActions();
-  },
-  true,
-);
-document.addEventListener(
-  "click",
-  (e) => {
-    if (!answerBlocked || !e.target.closest?.(".duel-confirm,.duel-cancel"))
+      (e.button === 2 || e.target.closest?.(".reaction-buttons"))
+    )
       return;
-    answerBlocked = false;
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    removeActions();
   },
   true,
 );
@@ -11295,6 +11311,7 @@ function openEffectChooser(acts, code, where) {
   };
   pop.append(cancel);
   document.body.append(pop);
+  lockReactionControls(true);
   if (where?.controller === 0 && where.location === L.HAND)
     raiseHandCard(app.querySelector(`.hand > [data-hand="${where.sequence}"]`));
   pop.style.left = Math.max(3, (pageWidth() - pop.offsetWidth) / 2) + "px";
@@ -14167,10 +14184,18 @@ function stageChoice(response, label, code = 0, source = null) {
   renderDuel();
 }
 
+// Takes the staged choice back: the same offer, with nothing picked.
+function unstageChoice() {
+  stagedChoice = null;
+  reactionGroup = null;
+  renderDuel();
+}
+
 // Chain/activation decisions live on the board instead of covering it.
 
 let reactionGroup = null,
-  reactionPrompt = null;
+  reactionOffer = null,
+  choiceBackAt = -Infinity;
 
 // The "reaction" cards (chain, activate, summon on trigger) that the current prompt lets the player use.
 function reactionChoices(pending = engine?.pending, allowHidden = false) {
@@ -14257,6 +14282,8 @@ function chooseReaction(indices) {
       x.source,
     );
   }
+  // Choosing again starts over, so leaving the chooser or the picker never leaves an earlier pick waiting for ✓.
+  if (stagedChoice) unstageChoice();
   // Several effects of one card open the effect chooser, which explains each (2026-11-29); effects of different cards
   // (the ✦ orb) keep the picker.
   const anchorKey = (x) =>
@@ -14303,6 +14330,7 @@ function decorateReactions() {
     });
 
   placeReactionControls();
+  if (document.querySelector(".effect-chooser")) lockReactionControls(true);
 
   const entries = reactionChoices();
   if (!entries.length) return;
@@ -14362,10 +14390,40 @@ function reactionDecline(pending) {
   );
 }
 
+// The popup that says what the offer asks and what ✕ does (Settings > Gameplay > Explain Response Prompts): the panel of a
+// relic's prompt (relicTag), at the top of the field when a hand card can answer.
+function reactionPanel(pending, entries, chosen) {
+  if (!state.settings.explainPrompts || !entries.length) return "";
+  const codeOf = (entry) => entry?.choice.code || entry?.source?.code || 0,
+    forced =
+      pending.type === M.SELECT_CHAIN &&
+      pending.forced &&
+      forcedCancelResponse(pending),
+    attack = engine.attackCard,
+    attacker =
+      attack &&
+      snapshot.players?.[attack.controller]?.monsters?.[attack.sequence],
+    prompt = reactionPrompt({
+      picked: codeOf(chosen),
+      forced: forced && pending.selects[forced.index]?.code,
+      asking: pending.type === M.SELECT_EFFECTYN && codeOf(entries[0]),
+      link: engine.activeChain?.at(-1)?.code,
+      attacker: attacker?.code,
+      phase: promptContext(engine, pending),
+    }),
+    name = prompt.code
+      ? card(prompt.code)?.name || engine.name(prompt.code)
+      : prompt.name,
+    // "Activate · Attack Guidance Armor — Change the attack target": the effect's own name, when it has one.
+    effect = chosen?.choice.label.split(" — ").slice(1).join(" — "),
+    fromHand = entries.some((entry) => entry.source?.location === L.HAND);
+  return `<div class="field-selection field-hint reaction-prompt${fromHand ? " hand-pick" : ""}"><div class="field-selection-panel" role="status"><span class="prompt-relic">${prompt.code ? `<img src="${image(prompt.code)}" alt="">` : ""}<small>${esc(prompt.ask)}</small><b>${esc(name)}</b></span>${effect ? `<strong>${esc(effect)}</strong>` : ""}<span class="selection-status" data-no-i18n>${noteMarkup(esc(tr(prompt.note)), lastPadKind())}</span></div></div>`;
+}
+
 // Buttons and text shown under a prompt for its reactions; resets the staging when the prompt changes.
 function reactionMarkup(pending) {
-  if (reactionPrompt !== promptKey()) {
-    reactionPrompt = promptKey();
+  if (reactionOffer !== promptKey()) {
+    reactionOffer = promptKey();
     reactionGroup = null;
   }
 
@@ -14381,7 +14439,25 @@ function reactionMarkup(pending) {
 
   const context = reactionContext(engine, pending);
 
-  return `<div class="field-reaction" role="group" aria-label="${chain ? "Chain" : "Activate"} effect">${context ? `<div class="reaction-context">${esc(context)}</div>` : ""}<div class="reaction-buttons">${btn("✓", "choice-confirm", `aria-label="Confirm activation" title="Confirm" ${chosen ? "" : "disabled"}`, "reaction-confirm")}${btn("✕", "reaction-decline", `aria-label="${chain ? "Do not chain" : "Do not activate"}" title="${chain ? "Do not chain" : "Do not activate"}" ${decline ? "" : "disabled"}`, "reaction-decline")}</div></div><button class="reaction-orb reaction-available" aria-label="Choose an effect from another location" title="Available effects from other locations" hidden>✦</button>${choices.length ? `<div class="reaction-picker" role="group" aria-label="Choose effect">${choices.map((x) => btn(`<img src="${image(x.choice.code || x.source?.code)}" alt=""><span>${esc(x.choice.label)}</span>`, "reaction-pick", `data-reaction-index="${x.index}"`, reactionSelected(x) ? "reaction-picked" : "")).join("")}${btn("Close", "reaction-close")}</div>` : ""}`;
+  // While a card's effect or a card of the picker is being chosen, ✓ and ✕ wait; with one picked, ✕ goes back to choosing,
+  // as the chooser's Cancel does (CaptDarkMatter, Discord 2026-12-29).
+  const picking = choices.length > 0,
+    no = chain ? "Do not chain" : "Do not activate",
+    cancel = chosen
+      ? btn(
+          "✕",
+          "choice-back",
+          `aria-label="Back" title="Back" ${picking ? "disabled" : ""}`,
+          "reaction-decline",
+        )
+      : btn(
+          "✕",
+          "reaction-decline",
+          `aria-label="${no}" title="${no}" ${decline && !picking ? "" : "disabled"}`,
+          "reaction-decline",
+        );
+
+  return `<div class="field-reaction" role="group" aria-label="${chain ? "Chain" : "Activate"} effect">${context ? `<div class="reaction-context">${esc(context)}</div>` : ""}<div class="reaction-buttons">${btn("✓", "choice-confirm", `aria-label="Confirm activation" title="Confirm" ${chosen && !picking ? "" : "disabled"}`, "reaction-confirm")}${cancel}</div></div>${picking ? "" : reactionPanel(pending, entries, chosen)}<button class="reaction-orb reaction-available" aria-label="Choose an effect from another location" title="Available effects from other locations" hidden>✦</button>${choices.length ? `<div class="reaction-picker" role="group" aria-label="Choose effect">${choices.map((x) => btn(`<img src="${image(x.choice.code || x.source?.code)}" alt=""><span>${esc(x.choice.label)}</span>`, "reaction-pick", `data-reaction-index="${x.index}"`, reactionSelected(x) ? "reaction-picked" : "")).join("")}${btn("Close", "reaction-close", "", "reaction-close")}</div>` : ""}`;
 }
 
 let promptHidden = false,
@@ -19333,6 +19409,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
 
   // Declines the available reactions (passes the chain window).
   if (a === "reaction-decline") {
+    // The second click of a double-click on ✕ is not a pass: the first one only took the picked card back.
+    if (performance.now() - choiceBackAt < DOUBLE_TAP_MS) return;
     const pending = engine.pending;
     if (
       !reactionChoices(pending).length &&
@@ -19346,10 +19424,8 @@ async function action(a, el = { dataset: {} }, silent = false) {
 
   // Un-stages the staged choice.
   if (a === "choice-back") {
-    stagedChoice = null;
-    reactionGroup = null;
-    renderDuel();
-    return;
+    choiceBackAt = performance.now();
+    return unstageChoice();
   }
 
   // Sends the staged choice to the engine.
@@ -19975,6 +20051,13 @@ document.addEventListener("contextmenu", (e) => {
     )
   )
     return;
+
+  // The effect chooser is on top of everything: a right-click cancels it, never the offer behind it.
+  const chooser = chooserCancel(app);
+  if (chooser) {
+    chooser.click();
+    return;
+  }
 
   // A right-click on a card you can see opens its window (Tag Duels and watched CPU duels too), busy or not, like holding
   // it on a touch screen; a quick click only, since holding the right button is the "No chain" hold (user, Dec 15).

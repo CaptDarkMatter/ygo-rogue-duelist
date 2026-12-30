@@ -27,6 +27,7 @@ export const SETTINGS_RESET_KEYS = {
     "fasterAnimations",
     "skipPackAnimations",
     "explainActions",
+    "explainPrompts",
     "autoPlacement",
     "autoPlacementSet",
     "autoPickSingle",

@@ -8051,5 +8051,14 @@
  "Win a duel without destroying any of your opponent's Spell or Trap Cards.": "Rakibinin hiçbir Büyü veya Tuzak Kartını yok etmeden bir düello kazan.",
  "Own the fused relic Sacred Phoenix.": "Birleşik Yadigâr Kutsal Anka sende olsun.",
  "RUSH Duel cards": "RUSH Duel kartları",
- "RUSH Duel template by 9558able": "RUSH Duel şablonu: 9558able"
+ "RUSH Duel template by 9558able": "RUSH Duel şablonu: 9558able",
+ "Explain Response Prompts": "Yanıt İstemlerini Açıkla",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "Zincirleme yapabildiğinde veya kart etkinleştirebildiğinde bir pencere ✓ ve ✕ düğmelerinin ne yaptığını söyler.",
+ "Chain effect?": "Efekt zincirlensin mi?",
+ "Chain a card onto?": "Üzerine bir kart zincirlensin mi?",
+ "Respond to attack?": "Saldırıya yanıt verilsin mi?",
+ "Must activate": "Etkinleşmeli",
+ "Pick a glowing card, or ✕ to pass.": "Parlayan bir kart seç veya pas geçmek için ✕.",
+ "Pick a glowing card, or ✕ to activate this one.": "Parlayan bir kart seç veya bunu etkinleştirmek için ✕.",
+ "✓ to confirm, ✕ to go back.": "Onaylamak için ✓, geri dönmek için ✕."
 }

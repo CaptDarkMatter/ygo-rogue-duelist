@@ -8045,5 +8045,14 @@
  "Win a duel without destroying any of your opponent's Spell or Trap Cards.": "Gewinne ein Duell, ohne eine Zauber- oder Fallenkarte deines Gegners zu zerstören.",
  "Own the fused relic Sacred Phoenix.": "Besitze das Fusionsrelikt Heiliger Phönix.",
  "RUSH Duel cards": "RUSH-Duel-Karten",
- "RUSH Duel template by 9558able": "RUSH-Duel-Vorlage von 9558able"
+ "RUSH Duel template by 9558able": "RUSH-Duel-Vorlage von 9558able",
+ "Explain Response Prompts": "Reaktionsabfragen erklären",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "Ein Fenster zeigt, was ✓ und ✕ bewirken, wenn du anketten oder eine Karte aktivieren kannst.",
+ "Chain effect?": "Effekt anketten?",
+ "Chain a card onto?": "Eine Karte anketten an?",
+ "Respond to attack?": "Auf den Angriff reagieren?",
+ "Must activate": "Muss aktiviert werden",
+ "Pick a glowing card, or ✕ to pass.": "Wähle eine leuchtende Karte oder ✕ zum Passen.",
+ "Pick a glowing card, or ✕ to activate this one.": "Wähle eine leuchtende Karte oder ✕, um diese zu aktivieren.",
+ "✓ to confirm, ✕ to go back.": "✓ zum Bestätigen, ✕ für zurück."
 }

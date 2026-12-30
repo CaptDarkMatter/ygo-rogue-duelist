@@ -8132,5 +8132,14 @@
  "Win a duel without destroying any of your opponent's Spell or Trap Cards.": "상대의 마법 / 함정 카드를 1장도 파괴하지 않고 듀얼에서 승리한다.",
  "Own the fused relic Sacred Phoenix.": "융합 유물 \"성스러운 불사조\"를 소지한다.",
  "RUSH Duel cards": "러시 듀얼 카드",
- "RUSH Duel template by 9558able": "러시 듀얼 템플릿: 9558able"
+ "RUSH Duel template by 9558able": "러시 듀얼 템플릿: 9558able",
+ "Explain Response Prompts": "대응 확인 설명",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "체인하거나 카드를 발동할 수 있을 때 ✓와 ✕의 의미를 팝업으로 알려 줍니다.",
+ "Chain effect?": "효과를 체인하시겠습니까?",
+ "Chain a card onto?": "이 카드에 체인하시겠습니까?",
+ "Respond to attack?": "공격에 대응하시겠습니까?",
+ "Must activate": "반드시 발동",
+ "Pick a glowing card, or ✕ to pass.": "빛나는 카드를 선택하거나 ✕로 넘깁니다.",
+ "Pick a glowing card, or ✕ to activate this one.": "빛나는 카드를 선택하거나 ✕로 이 카드를 발동합니다.",
+ "✓ to confirm, ✕ to go back.": "✓ 확인, ✕ 뒤로."
 }

@@ -8132,5 +8132,14 @@
  "Win a duel without destroying any of your opponent's Spell or Trap Cards.": "不破坏对手的任何魔法·陷阱卡赢得决斗。",
  "Own the fused relic Sacred Phoenix.": "拥有融合遗物“圣凤凰”。",
  "RUSH Duel cards": "RUSH DUEL风格卡片",
- "RUSH Duel template by 9558able": "RUSH DUEL模板制作：9558able"
+ "RUSH Duel template by 9558able": "RUSH DUEL模板制作：9558able",
+ "Explain Response Prompts": "说明应对提示",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "可以连锁或发动卡片时，弹窗会说明✓和✕的作用。",
+ "Chain effect?": "是否连锁效果？",
+ "Chain a card onto?": "是否连锁到这张卡？",
+ "Respond to attack?": "是否应对攻击？",
+ "Must activate": "必须发动",
+ "Pick a glowing card, or ✕ to pass.": "选择发光的卡片，或按✕跳过。",
+ "Pick a glowing card, or ✕ to activate this one.": "选择发光的卡片，或按✕发动这张卡。",
+ "✓ to confirm, ✕ to go back.": "✓确认，✕返回。"
 }
