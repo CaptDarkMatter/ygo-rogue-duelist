@@ -29,18 +29,19 @@ function fly(src, from, to, { scale, duration, delay = 0, fade = 1 }) {
   return transient(
     card,
     [
-      { transform: "none", opacity: 1 },
+      { transform: "none", opacity: 1, easing: "ease-in" },
       {
         transform: `translate(${x * 0.45}px,${y * 0.45 - 40}px) scale(${(1 + scale) / 2 + 0.1}) rotate(-5deg)`,
         opacity: 1,
         offset: 0.45,
+        easing: "ease-out",
       },
       {
         transform: `translate(${x}px,${y}px) scale(${scale})`,
         opacity: fade,
       },
     ],
-    { duration, delay, easing: "ease-in-out", fill: "backwards" },
+    { duration, delay, fill: "backwards" },
   );
 }
 // Flies the pictures of the bought shop tiles into the deck button, which gives a small jump.

@@ -616,15 +616,12 @@ import {
 
 import { playLegendarySummon } from "./src/duel/legendary-summon.js";
 import { warmCutOuts } from "./src/duel/cut-in-art.js";
-import { ritualSummon } from "./src/duel/ritual-summon.js";
-import { enterChainCard, showsAsCard } from "./src/duel/chain-card.js";
 import { attackSlash } from "./src/duel/battle-slash.js";
 import { drawFlip } from "./src/duel/draw-flip.js";
-import { showTurnBand } from "./src/duel/turn-band.js";
 import { flyAcross, flyPurchases, tappedCard } from "./src/deck/card-flight.js";
 import { mountCardLoading } from "./src/cards/card-loading.js";
 import { mountNextDuelShine } from "./src/shop/next-duel-shine.js";
-import { warmScreenWipe, wipeScreen } from "./src/ui/screen-wipe.js";
+import { withHexagonCurtain } from "./src/ui/hexagon-curtain.js";
 
 import { DeviceSync } from "./src/platform/device-sync.js";
 import { linkDevicesMarkup } from "./src/platform/device-sync-ui.js";
@@ -9498,9 +9495,6 @@ function angryGrandpa(run) {
   const solomon = content.characters.find((x) => x.name === "Solomon Muto");
   return solomon ? { ...solomon, name: "Angry Grandpa" } : null;
 }
-// The opponent as shown: the shopkeeper's secret duel hides the real one behind Solomon.
-const duelOpponent = (run) =>
-  angryGrandpa(run) || content.characters[run.opponent];
 // Name of the Endless Mode loop challenger: Obelisk the Tormentor (opponent 75) from loop 2 on, else the 2004 World
 // Champion (endless.challenge picks the same opponent).
 function finalChallengeName(run) {
@@ -12270,7 +12264,7 @@ function renderDuel() {
       : "";
   const [own, opponent] = board.tag
     ? activeTagCharacters(content, tagUI.view, board.tag)
-    : [character(), duelOpponent(run)];
+    : [character(), angryGrandpa(run) || content.characters[run.opponent]];
   const rows = [];
   // The backdrop belongs to the first opponent shown, and stays for the whole duel even as Tag seats alternate.
   if (
@@ -13255,8 +13249,6 @@ async function playDuelCue(
     (await legendaryCutIn(cue.code, field, owner, reduced))
   ) {
     legendaryShown.add(cue.code);
-    if (cue.ritual && !reduced && !motion.lite)
-      trackMotion(owner, ritualSummon(cueZone(cue.card)));
     return true;
   }
   // Secret (time-wizard-growth.js): the shopkeeper's giggle, on the device of the player it happened to.
@@ -13450,18 +13442,10 @@ function retireChainPanel() {
     .finally(() => panel.el.remove());
 }
 
-// A Spell or Trap shows only its card (chain-card.js); its caption returns for a real chain and for a negation.
-function setChainPanelLook(el, cue, asCard) {
-  el.classList.toggle("card-only", asCard);
-  el.classList.toggle("captioned", cue.link > 1 || cue.stage === "negated");
-}
-
 // Chain link: a numbered marker on the activating card until the link resolves.
 async function playChainCue(cue, { field, owner, motion }) {
   const reduced = motion.reduced,
-    type = engine.data?.[Number(cue.code)]?.type,
-    color = activationColor(type),
-    asCard = showsAsCard(type) && !reduced && !motion.lite,
+    color = activationColor(engine.data?.[Number(cue.code)]?.type),
     anchor = cueAnchor(cue.card, { hand: false });
   duelSfx.cue(cue);
   // Link numbers only matter once something chains: link 1 stays unnumbered until link 2.
@@ -13503,9 +13487,6 @@ async function playChainCue(cue, { field, owner, motion }) {
     panel.el.querySelector("strong").textContent = cue.text;
     panel.el.querySelector("small").textContent = stage;
     panel.el.style.setProperty("--fx-color", color);
-    setChainPanelLook(panel.el, cue, asCard);
-    if (asCard && cue.stage === "activate")
-      trackMotion(owner, enterChainCard(panel.el, anchor, type));
   } else {
     retireChainPanel();
     const el = document.createElement("div");
@@ -13513,11 +13494,8 @@ async function playChainCue(cue, { field, owner, motion }) {
     el.setAttribute("role", "status");
     el.style.setProperty("--fx-color", color);
     el.innerHTML = `<img src="${image(cue.code)}" alt=""><div><b>⛓ Chain ${cue.link}</b><strong>${esc(cue.text)}</strong><small>${stage}</small></div>`;
-    setChainPanelLook(el, cue, asCard);
     field.append(el);
-    if (asCard && cue.stage === "activate")
-      trackMotion(owner, enterChainCard(el, anchor, type));
-    else if (!reduced)
+    if (!reduced)
       el.animate(
         [
           { opacity: 0, transform: "scale(.94)" },
@@ -13631,15 +13609,6 @@ function playLifeCue(cue, { field, owner, motion, lethal = false }) {
   );
 }
 
-// The portrait file of the duelist whose turn starts. A Free Duels Tag Duel shows none: its board has one face per side.
-function turnSprite(player) {
-  if (snapshot.freeTag) return null;
-  const duelists = snapshot.tag
-    ? activeTagCharacters(content, tagUI.view, snapshot.tag)
-    : [character(), duelOpponent(state.run)];
-  return duelists[player]?.sprite || null;
-}
-
 // Board cues: turns, phases, summons, sets, attacks, draws and moves. `share` shortens the group summons (summon-pace.js).
 async function playBoardCue(
   cue,
@@ -13684,19 +13653,7 @@ async function playBoardCue(
     if (lesson) await lessonPhase(cue);
   }
   // Banners fade on their own clock. Rapid CPU phase steps only light the phase strip.
-  if (cue.kind === "turn" && !reduced && !motion.lite)
-    trackMotion(
-      owner,
-      showTurnBand(field, {
-        label,
-        player: cue.player,
-        sprite: turnSprite(cue.player),
-      }),
-    );
-  else if (
-    label &&
-    (cue.kind !== "phase" || playerAction || cue.cpuBattleEntry)
-  ) {
+  if (label && (cue.kind !== "phase" || playerAction || cue.cpuBattleEntry)) {
     const el = document.createElement("div");
     el.className = "duel-cue" + (cue.kind === "turn" ? " turn-cue" : "");
     el.textContent = label;
@@ -13725,9 +13682,7 @@ async function playBoardCue(
           : /position/.test(cue.text || "")
             ? "position"
             : "set";
-    if (zone && cue.ritual && !reduced && !motion.lite)
-      trackMotion(owner, ritualSummon(zone));
-    else if (zone)
+    if (zone)
       trackMotion(
         owner,
         summonImpact(zone, {
@@ -13856,6 +13811,45 @@ async function playBoardCue(
         dx = b.x + b.width / 2 - x,
         dy = b.y + b.height / 2 - y,
         strike = Math.min(650, pace);
+      // The streak now spans the attack window instead of being cut at its brightest.
+      beam = document.createElement("div");
+      beam.className = "attack-beam";
+      Object.assign(beam.style, {
+        left: x + "px",
+        top: y + "px",
+        width: Math.hypot(dx, dy) + "px",
+        transform: `rotate(${Math.atan2(dy, dx)}rad)`,
+        animationDuration: strike + "ms",
+      });
+      document.body.append(beam);
+      cueAnimations.push(
+        source.animate(
+          compatibilityEnabled()
+            ? [
+                { boxShadow: "0 0 0 transparent" },
+                { boxShadow: "0 0 26px #ffd06b" },
+                { boxShadow: "0 0 0 transparent" },
+              ]
+            : [
+                { filter: "brightness(1)" },
+                { filter: "brightness(2.5)" },
+                { filter: "brightness(1)" },
+              ],
+          strike,
+        ),
+        target.animate(
+          [
+            { boxShadow: "0 0 0 transparent" },
+            { boxShadow: "0 0 35px #ff593b" },
+            { boxShadow: "0 0 0 transparent" },
+          ],
+          Math.min(750, pace),
+        ),
+      );
+      trackMotion(
+        owner,
+        attackStrike(source, target, { duration: strike, ...motion }),
+      );
       if (!reduced && !motion.lite) {
         trackMotion(
           owner,
@@ -13866,46 +13860,6 @@ async function playBoardCue(
             direct: cue.target?.location !== L.MZONE,
             strikeMs: strike,
           }),
-        );
-      } else {
-        // The streak now spans the attack window instead of being cut at its brightest.
-        beam = document.createElement("div");
-        beam.className = "attack-beam";
-        Object.assign(beam.style, {
-          left: x + "px",
-          top: y + "px",
-          width: Math.hypot(dx, dy) + "px",
-          transform: `rotate(${Math.atan2(dy, dx)}rad)`,
-          animationDuration: strike + "ms",
-        });
-        document.body.append(beam);
-        cueAnimations.push(
-          source.animate(
-            compatibilityEnabled()
-              ? [
-                  { boxShadow: "0 0 0 transparent" },
-                  { boxShadow: "0 0 26px #ffd06b" },
-                  { boxShadow: "0 0 0 transparent" },
-                ]
-              : [
-                  { filter: "brightness(1)" },
-                  { filter: "brightness(2.5)" },
-                  { filter: "brightness(1)" },
-                ],
-            strike,
-          ),
-          target.animate(
-            [
-              { boxShadow: "0 0 0 transparent" },
-              { boxShadow: "0 0 35px #ff593b" },
-              { boxShadow: "0 0 0 transparent" },
-            ],
-            Math.min(750, pace),
-          ),
-        );
-        trackMotion(
-          owner,
-          attackStrike(source, target, { duration: strike, ...motion }),
         );
       }
     }
@@ -16282,25 +16236,11 @@ document.addEventListener(
   true,
 );
 
-// Actions that lead to another main screen, shown with the hexagon wipe (screen-wipe.js, user 2026-12-29). The duel and
-// the online rooms keep their own entrances, and actions that open a window have none.
-const WIPED_ACTIONS = new Set([
-  "characters",
-  "cosmetics",
-  "draft",
-  "main-menu",
-  "online",
-  "routes",
-  "sandbox",
-  "settings",
-  "settings-back",
-  "shop",
-  "title",
-]);
-// Runs `change` (the action `name`), behind the wipe when it leads to another main screen.
+// Runs `change` (the action `name`). New Run goes behind the hexagons (hexagon-curtain.js); every other screen keeps its
+// quick fade (user, 2026-12-30).
 const changeScreen = (name, change) =>
-  WIPED_ACTIONS.has(name) && screen !== "duel" && screen !== "tag"
-    ? wipeScreen({ app, dialog: modal, change })
+  name === "characters" && screen !== "duel" && screen !== "tag"
+    ? withHexagonCurtain({ app, dialog: modal, change })
     : change();
 
 // The main click router: finds the button, data-do element or inspect target under the click and passes its data-do value to action().
@@ -20417,7 +20357,6 @@ let tagUI = null,
 // A screen entrance plays when this key changes; online screens count their phase, tab and view.
 mountCardLoading(app);
 mountNextDuelShine(app);
-warmScreenWipe();
 mountMenuFeel(app, (root) =>
   screen === "tag"
     ? [

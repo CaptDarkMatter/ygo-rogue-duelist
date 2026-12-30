@@ -874,6 +874,11 @@ export function installGamepad({
   // X is a long press: a touch held past every hold timer (500 ms), then released without a click.
   function longPress(el) {
     if (!el?.isConnected || holdTimer) return;
+    // A duel card has no hold of its own to wait for: it opens at once.
+    if (!layer() && el.matches(".duel [data-preview]")) {
+      inspect(el);
+      return;
+    }
     const opened = layer();
     fire(el, "pointerdown", {
       button: 0,
