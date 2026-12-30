@@ -6,6 +6,7 @@ import { loadMaker } from "./helpers/maker_blocks.mjs";
 import {
   familyEntries,
   familyOf,
+  offerBlocks,
   replaceBlock,
 } from "../../mod-maker/block-families.js";
 import { looseBlocks, wrapLooseBlocks } from "../../mod-maker/loose-blocks.js";
@@ -22,6 +23,11 @@ const SLOTS = {
   relic_if: ["relic", "ygo_relic_effect", "if"],
   relic_do: ["relic", "ygo_relic_effect", "do"],
 };
+// The card kinds of the randomizer's "fits" lists (blocks-editor.js SLOTS_BY_TYPE).
+const CARD_KINDS =
+  "s_normal s_quick s_cont s_equip s_field s_ritual t_normal t_cont t_counter m_main m_fusion m_ritual".split(
+    " ",
+  );
 const data = JSON.parse(
   readFileSync("mod-maker/data/block-families.json", "utf8"),
 );
@@ -128,6 +134,57 @@ describe("block families", () => {
         }
       }
       expect(wrong).toEqual([]);
+    },
+    TIMEOUT,
+  );
+
+  // Each kind of card offers its own blocks, so a family's first block and its menus differ from kind to kind.
+  it.each(CARD_KINDS)(
+    "offer a %s card every block that fits it, and no other",
+    (kind) => {
+      for (const category of ["conds", "costs", "acts", "limits"]) {
+        const rows = rowsOf(category).filter(
+            (row) => !row.fits?.length || row.fits.includes(kind),
+          ),
+          reached = [];
+        for (const { key } of familyEntries(category, rows, (row) => row)) {
+          if (!key) continue;
+          const family = familyOf(category, key);
+          if (!family) {
+            reached.push(key);
+            continue;
+          }
+          const workspace = new blockly.Workspace();
+          offerBlocks(
+            workspace,
+            category,
+            rows.map((row) => row.key),
+          );
+          const options = (block, menu) =>
+            block
+              .getField(menu)
+              .getOptions(false)
+              .map(([, value]) => value);
+          const first = open(workspace, category, plainEntry(category, key)),
+            groups = first.getField("FAMILY_GROUP")
+              ? options(first, "FAMILY_GROUP")
+              : Object.keys(family.menus);
+          for (const group of groups) {
+            const start = family.menus[group].find((each) =>
+              rows.some((row) => row.key === each),
+            );
+            const block = blockly.serialization.blocks.append(
+              plainEntry(category, start),
+              workspace,
+            );
+            reached.push(...options(block, "FAMILY_CHOICE"));
+          }
+          workspace.dispose();
+        }
+        expect(reached.toSorted()).toEqual(
+          rows.map((row) => row.key).toSorted(),
+        );
+      }
     },
     TIMEOUT,
   );
