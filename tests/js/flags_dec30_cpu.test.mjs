@@ -43,13 +43,10 @@ for (const seat of [0, 1])
     it("takes no Ojama Token for a Tribute Summon", () => {
       const steal = (target) => {
         const b = board(seat, { turn: 2 });
-        const cards = [b.put(target, b.foe, L.MZONE)];
+        b.put(target, b.foe, L.MZONE);
         b.put("Dark Magician Girl", b.me, L.HAND);
         const spell = b.put("Brain Control", b.me, L.HAND);
-        return [
-          b.ctx(idle(seat, { activates: [spell] })).activation(spell),
-          cards,
-        ][0];
+        return b.ctx(idle(seat, { activates: [spell] })).activation(spell);
       };
       expect(steal("Ojama Token")).toBeLessThan(0);
       expect(steal("Mystical Elf")).toBeGreaterThan(0);
