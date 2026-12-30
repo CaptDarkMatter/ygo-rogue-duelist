@@ -961,6 +961,7 @@ import {
 import {
   effectChoices,
   procedureChoices,
+  relicSummonWays,
   optionChoices,
 } from "./src/duel/effect-chooser.js";
 import { systemStrings } from "./src/generated/system-strings.js";
@@ -11196,14 +11197,10 @@ let summonProcedure = null;
 // Summon procedures a monster offers (its own condition, or granted by another card) for the chooser.
 function procedureOptions(pending) {
   const procedure = summonProcedure;
-  if (
-    !procedure ||
-    !pending ||
-    pending.type !== M.SELECT_OPTION ||
-    pending.player !== 0 ||
-    procedure.turn !== engine?.turn
-  )
-    return null;
+  if (pending?.type !== M.SELECT_OPTION || pending.player !== 0) return null;
+  // Forgotten with a reload: two Fusion Summon relics were only "Effect 1" and "Effect 2" (SimonAAU, Discord Dec 30).
+  if (!procedure) return relicSummonWays(pending.options, chooserContext(0));
+  if (procedure.turn !== engine?.turn) return null;
   // In Tag Duel every redraw brings a new prompt object, so the prompt is known by its key. The menu can list the card
   // more often than there are ways (one the core drops on asking), so the numbers are not compared (flag Dec 29, 1b982224).
   procedure.prompt ??= promptKey();
