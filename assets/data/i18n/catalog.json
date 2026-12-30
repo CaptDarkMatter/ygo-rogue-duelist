@@ -46408,5 +46408,17 @@
   "en": "RUSH Duel template by 9558able",
   "kind": "exact",
   "ctx": "Cosmetics, Card Style, 2026-12-29"
+ },
+ {
+  "group": "relic",
+  "en": "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone, and if you do, Special Summon 1 \"Skull Servant\" from outside the Deck, as if by its effect.",
+  "kind": "exact",
+  "ctx": "relic effect (review of Dec 30)"
+ },
+ {
+  "group": "relic",
+  "en": "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.",
+  "kind": "exact",
+  "ctx": "relic effect (review of Dec 30)"
  }
 ]

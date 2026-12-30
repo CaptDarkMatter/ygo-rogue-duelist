@@ -119,8 +119,8 @@ CURSED_PARTS = {
         "Each card you activate or Summon has a 50% chance to leave your card pool after the Duel.",
     ),
     "cursed_bonz_voyage": (
-        'During each of your Standby Phases, Special Summon 1 "Skull Servant".',
-        'Each time a "Call of the Haunted" you control leaves the field, take damage equal to the original ATK of the monster it Special Summoned.',
+        'During each of your Standby Phases: Place 1 "Call of the Haunted" from outside the Deck face-up in your Spell & Trap Zone, and if you do, Special Summon 1 "Skull Servant" from outside the Deck, as if by its effect.',
+        'Banish that "Call of the Haunted" when it leaves the field. Each time a "Call of the Haunted" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.',
     ),
     "cursed_reversed_duel": (
         "Battle damage you would take, except from direct attacks, goes to your opponent.",
