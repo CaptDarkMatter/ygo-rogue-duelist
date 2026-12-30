@@ -8138,5 +8138,14 @@
  "RUSH Duel cards": "러시 듀얼 카드",
  "RUSH Duel template by 9558able": "러시 듀얼 템플릿: 9558able",
  "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone, and if you do, Special Summon 1 \"Skull Servant\" from outside the Deck, as if by its effect.": "자신 스탠바이 페이즈마다: 덱 밖에서 \"리빙 데드가 부르는 소리\" 1장을 자신의 마법 & 함정 존에 앞면 표시로 놓고, 그 효과로 특수 소환한 것으로 취급하여 덱 밖에서 \"저주받은 하인\" 1장을 특수 소환한다.",
- "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "그 \"리빙 데드가 부르는 소리\"는 필드에서 벗어났을 경우 제외된다. 자신 필드의 \"리빙 데드가 부르는 소리\"가 필드에서 벗어날 때마다, 그 카드가 특수 소환한 몬스터의 원래 공격력만큼의 데미지를 자신은 받는다."
+ "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "그 \"리빙 데드가 부르는 소리\"는 필드에서 벗어났을 경우 제외된다. 자신 필드의 \"리빙 데드가 부르는 소리\"가 필드에서 벗어날 때마다, 그 카드가 특수 소환한 몬스터의 원래 공격력만큼의 데미지를 자신은 받는다.",
+ "Explain Response Prompts": "대응 확인 설명",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "체인하거나 카드를 발동할 수 있을 때 ✓와 ✕의 의미를 팝업으로 알려 줍니다.",
+ "Chain effect?": "효과를 체인하시겠습니까?",
+ "Chain a card onto?": "이 카드에 체인하시겠습니까?",
+ "Respond to attack?": "공격에 대응하시겠습니까?",
+ "Must activate": "반드시 발동",
+ "Pick a glowing card, or ✕ to pass.": "빛나는 카드를 선택하거나 ✕로 넘깁니다.",
+ "Pick a glowing card, or ✕ to activate this one.": "빛나는 카드를 선택하거나 ✕로 이 카드를 발동합니다.",
+ "✓ to confirm, ✕ to go back.": "✓ 확인, ✕ 뒤로."
 }

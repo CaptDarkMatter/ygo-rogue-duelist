@@ -8057,5 +8057,14 @@
  "RUSH Duel cards": "RUSH Duel kartları",
  "RUSH Duel template by 9558able": "RUSH Duel şablonu: 9558able",
  "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone, and if you do, Special Summon 1 \"Skull Servant\" from outside the Deck, as if by its effect.": "Her Bekleme Aşamanda: Deste dışından 1 \"Lanetlilerin Çağırması\"nı Büyü ve Tuzak Bölgene yüzü açık yerleştir ve bunu yaparsan, Deste dışından 1 \"Kafatası Hizmetkarı\"nı onun etkisiyle Çağrılmış gibi Özel Çağır.",
- "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "O \"Lanetlilerin Çağırması\" sahadan çıktığında onu sürgün et. Kontrol ettiğin bir \"Lanetlilerin Çağırması\" sahadan her çıktığında: Özel Çağırdığı canavarın orijinal SLD'si kadar hasar al."
+ "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "O \"Lanetlilerin Çağırması\" sahadan çıktığında onu sürgün et. Kontrol ettiğin bir \"Lanetlilerin Çağırması\" sahadan her çıktığında: Özel Çağırdığı canavarın orijinal SLD'si kadar hasar al.",
+ "Explain Response Prompts": "Yanıt İstemlerini Açıkla",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "Zincirleme yapabildiğinde veya kart etkinleştirebildiğinde bir pencere ✓ ve ✕ düğmelerinin ne yaptığını söyler.",
+ "Chain effect?": "Efekt zincirlensin mi?",
+ "Chain a card onto?": "Üzerine bir kart zincirlensin mi?",
+ "Respond to attack?": "Saldırıya yanıt verilsin mi?",
+ "Must activate": "Etkinleşmeli",
+ "Pick a glowing card, or ✕ to pass.": "Parlayan bir kart seç veya pas geçmek için ✕.",
+ "Pick a glowing card, or ✕ to activate this one.": "Parlayan bir kart seç veya bunu etkinleştirmek için ✕.",
+ "✓ to confirm, ✕ to go back.": "Onaylamak için ✓, geri dönmek için ✕."
 }

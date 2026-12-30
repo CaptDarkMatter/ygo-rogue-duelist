@@ -8061,5 +8061,14 @@
  "RUSH Duel cards": "Kartu RUSH Duel",
  "RUSH Duel template by 9558able": "Templat RUSH Duel oleh 9558able",
  "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone, and if you do, Special Summon 1 \"Skull Servant\" from outside the Deck, as if by its effect.": "Selama setiap Standby Phase-mu: Letakkan 1 \"Call of the Haunted\" dari luar Deck dengan terbuka di Zona Spell & Trap-mu, dan jika kamu melakukannya, Special Summon 1 \"Skull Servant\" dari luar Deck, seolah-olah oleh efek kartu itu.",
- "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "Banish \"Call of the Haunted\" itu saat meninggalkan lapangan. Setiap kali \"Call of the Haunted\" yang kamu kontrol meninggalkan lapangan: Terima damage sebesar ATK asli monster yang di-Special Summon olehnya."
+ "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "Banish \"Call of the Haunted\" itu saat meninggalkan lapangan. Setiap kali \"Call of the Haunted\" yang kamu kontrol meninggalkan lapangan: Terima damage sebesar ATK asli monster yang di-Special Summon olehnya.",
+ "Explain Response Prompts": "Jelaskan Permintaan Respons",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "Popup menjelaskan fungsi ✓ dan ✕ saat kamu bisa melakukan Chain atau mengaktifkan kartu.",
+ "Chain effect?": "Chain efek?",
+ "Chain a card onto?": "Chain kartu ke?",
+ "Respond to attack?": "Respons serangan?",
+ "Must activate": "Harus diaktifkan",
+ "Pick a glowing card, or ✕ to pass.": "Pilih kartu yang menyala, atau ✕ untuk melewati.",
+ "Pick a glowing card, or ✕ to activate this one.": "Pilih kartu yang menyala, atau ✕ untuk mengaktifkan yang ini.",
+ "✓ to confirm, ✕ to go back.": "✓ untuk konfirmasi, ✕ untuk kembali."
 }

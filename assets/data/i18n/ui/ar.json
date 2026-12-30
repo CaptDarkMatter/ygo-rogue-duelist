@@ -8072,5 +8072,14 @@
  "RUSH Duel cards": "بطاقات بأسلوب RUSH Duel",
  "RUSH Duel template by 9558able": "قالب RUSH Duel من تصميم 9558able",
  "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone, and if you do, Special Summon 1 \"Skull Servant\" from outside the Deck, as if by its effect.": "خلال كل مرحلة استعداد في دورك: ضع \"نداء الأطياف\" واحدًا من خارج المجموعة مكشوفًا في منطقة السحر والفخ لديك، وإذا فعلت، فاستدعِ \"خادم الجمجمة\" واحدًا من خارج المجموعة استدعاءً خاصًا، كما لو كان بتأثيره.",
- "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "انفِ \"نداء الأطياف\" هذا عندما يغادر الملعب. كلما غادر \"نداء الأطياف\" تتحكم به الملعب: تلقَّ ضررًا يساوي الهجوم الأصلي للوحش الذي استدعاه استدعاءً خاصًا."
+ "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "انفِ \"نداء الأطياف\" هذا عندما يغادر الملعب. كلما غادر \"نداء الأطياف\" تتحكم به الملعب: تلقَّ ضررًا يساوي الهجوم الأصلي للوحش الذي استدعاه استدعاءً خاصًا.",
+ "Explain Response Prompts": "شرح طلبات الرد",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "توضح نافذة صغيرة وظيفة ✓ و✕ عندما يمكنك الرد بسلسلة أو تفعيل بطاقة.",
+ "Chain effect?": "الرد بسلسلة بهذا التأثير؟",
+ "Chain a card onto?": "الرد بسلسلة على هذه البطاقة؟",
+ "Respond to attack?": "الرد على الهجوم؟",
+ "Must activate": "يجب تفعيلها",
+ "Pick a glowing card, or ✕ to pass.": "اختر بطاقة متوهجة، أو ✕ للتخطي.",
+ "Pick a glowing card, or ✕ to activate this one.": "اختر بطاقة متوهجة، أو ✕ لتفعيل هذه البطاقة.",
+ "✓ to confirm, ✕ to go back.": "✓ للتأكيد، ✕ للرجوع."
 }

@@ -8081,5 +8081,14 @@
  "RUSH Duel cards": "Cards de RUSH Duel",
  "RUSH Duel template by 9558able": "Modelo de RUSH Duel de 9558able",
  "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone, and if you do, Special Summon 1 \"Skull Servant\" from outside the Deck, as if by its effect.": "Durante cada uma das suas Fases de Apoio: coloque com a face para cima na sua Zona de Magias e Armadilhas 1 \"Chamado dos Assombrados\" de fora do Deck e, se fizer isso, Invoque por Invocação-Especial 1 \"Servo Caveira\" de fora do Deck, como se fosse pelo efeito dele.",
- "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "Bana esse \"Chamado dos Assombrados\" quando ele deixar o campo. Cada vez que um \"Chamado dos Assombrados\" que você controla deixar o campo: sofra dano igual ao ATK original do monstro que ele Invocou por Invocação-Especial."
+ "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "Bana esse \"Chamado dos Assombrados\" quando ele deixar o campo. Cada vez que um \"Chamado dos Assombrados\" que você controla deixar o campo: sofra dano igual ao ATK original do monstro que ele Invocou por Invocação-Especial.",
+ "Explain Response Prompts": "Explicar avisos de resposta",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "Um aviso diz o que ✓ e ✕ fazem quando você pode encadear ou ativar um card.",
+ "Chain effect?": "Encadear efeito?",
+ "Chain a card onto?": "Encadear um card em?",
+ "Respond to attack?": "Responder ao ataque?",
+ "Must activate": "Deve ser ativado",
+ "Pick a glowing card, or ✕ to pass.": "Escolha um card brilhante, ou ✕ para passar.",
+ "Pick a glowing card, or ✕ to activate this one.": "Escolha um card brilhante, ou ✕ para ativar este.",
+ "✓ to confirm, ✕ to go back.": "✓ para confirmar, ✕ para voltar."
 }

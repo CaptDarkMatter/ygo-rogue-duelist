@@ -8082,5 +8082,14 @@
  "RUSH Duel cards": "Carte RUSH Duel",
  "RUSH Duel template by 9558able": "Modello RUSH Duel di 9558able",
  "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone, and if you do, Special Summon 1 \"Skull Servant\" from outside the Deck, as if by its effect.": "Durante ognuna delle tue Standby Phase: metti scoperta nella tua Zona Magie e Trappole 1 \"Richiamo del Posseduto\" da fuori dal Deck e, se lo fai, Evoca Specialmente 1 \"Servitore del Teschio\" da fuori dal Deck, come se fosse per il suo effetto.",
- "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "Bandisci quel \"Richiamo del Posseduto\" quando lascia il Terreno. Ogni volta che un \"Richiamo del Posseduto\" che controlli lascia il Terreno: subisci danno pari all'ATK originale del mostro che ha Evocato Specialmente."
+ "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "Bandisci quel \"Richiamo del Posseduto\" quando lascia il Terreno. Ogni volta che un \"Richiamo del Posseduto\" che controlli lascia il Terreno: subisci danno pari all'ATK originale del mostro che ha Evocato Specialmente.",
+ "Explain Response Prompts": "Spiega le richieste di risposta",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "Un riquadro dice cosa fanno ✓ e ✕ quando puoi concatenare o attivare una carta.",
+ "Chain effect?": "Concatenare l'effetto?",
+ "Chain a card onto?": "Concatenare una carta a?",
+ "Respond to attack?": "Rispondere all'attacco?",
+ "Must activate": "Deve attivarsi",
+ "Pick a glowing card, or ✕ to pass.": "Scegli una carta luminosa, o ✕ per passare.",
+ "Pick a glowing card, or ✕ to activate this one.": "Scegli una carta luminosa, o ✕ per attivare questa.",
+ "✓ to confirm, ✕ to go back.": "✓ per confermare, ✕ per tornare indietro."
 }

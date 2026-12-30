@@ -8142,5 +8142,14 @@
  "RUSH Duel cards": "ラッシュデュエル風のカード",
  "RUSH Duel template by 9558able": "ラッシュデュエル風テンプレート制作：9558able",
  "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone, and if you do, Special Summon 1 \"Skull Servant\" from outside the Deck, as if by its effect.": "自分のスタンバイフェイズ毎に：デッキ外から「リビングデッドの呼び声」１枚を自分の魔法＆罠ゾーンに表側表示で置き、その効果による特殊召喚と同じ扱いで、デッキ外から「ワイト」１体を特殊召喚する。",
- "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "その「リビングデッドの呼び声」はフィールドから離れた場合に除外される。自分フィールドの「リビングデッドの呼び声」がフィールドから離れる度に、そのカードが特殊召喚したモンスターの元々の攻撃力分のダメージを自分は受ける。"
+ "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "その「リビングデッドの呼び声」はフィールドから離れた場合に除外される。自分フィールドの「リビングデッドの呼び声」がフィールドから離れる度に、そのカードが特殊召喚したモンスターの元々の攻撃力分のダメージを自分は受ける。",
+ "Explain Response Prompts": "発動確認の説明",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "チェーンやカードの発動ができるとき、✓と✕の意味をポップアップで表示します。",
+ "Chain effect?": "効果をチェーンしますか？",
+ "Chain a card onto?": "このカードにチェーンしますか？",
+ "Respond to attack?": "攻撃に対して発動しますか？",
+ "Must activate": "必ず発動",
+ "Pick a glowing card, or ✕ to pass.": "光っているカードを選択、✕で発動しない。",
+ "Pick a glowing card, or ✕ to activate this one.": "光っているカードを選択、✕でこのカードを発動。",
+ "✓ to confirm, ✕ to go back.": "✓で決定、✕で戻る。"
 }

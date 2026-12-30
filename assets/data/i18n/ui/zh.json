@@ -8138,5 +8138,14 @@
  "RUSH Duel cards": "RUSH DUEL风格卡片",
  "RUSH Duel template by 9558able": "RUSH DUEL模板制作：9558able",
  "During each of your Standby Phases: Place 1 \"Call of the Haunted\" from outside the Deck face-up in your Spell & Trap Zone, and if you do, Special Summon 1 \"Skull Servant\" from outside the Deck, as if by its effect.": "自己的每个准备阶段：从卡组外把1张「活死人的呼声」表侧表示放置到自己的魔法与陷阱区域，那之后，当作用那张卡的效果特殊召唤，从卡组外把1只「白骨」特殊召唤。",
- "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "那张「活死人的呼声」从场上离开的场合除外。每次自己场上的「活死人的呼声」从场上离开，自己受到那张卡特殊召唤的怪兽的原本攻击力数值的伤害。"
+ "Banish that \"Call of the Haunted\" when it leaves the field. Each time a \"Call of the Haunted\" you control leaves the field: Take damage equal to the original ATK of the monster it Special Summoned.": "那张「活死人的呼声」从场上离开的场合除外。每次自己场上的「活死人的呼声」从场上离开，自己受到那张卡特殊召唤的怪兽的原本攻击力数值的伤害。",
+ "Explain Response Prompts": "说明应对提示",
+ "A popup says what ✓ and ✕ do when you can chain or activate a card.": "可以连锁或发动卡片时，弹窗会说明✓和✕的作用。",
+ "Chain effect?": "是否连锁效果？",
+ "Chain a card onto?": "是否连锁到这张卡？",
+ "Respond to attack?": "是否应对攻击？",
+ "Must activate": "必须发动",
+ "Pick a glowing card, or ✕ to pass.": "选择发光的卡片，或按✕跳过。",
+ "Pick a glowing card, or ✕ to activate this one.": "选择发光的卡片，或按✕发动这张卡。",
+ "✓ to confirm, ✕ to go back.": "✓确认，✕返回。"
 }

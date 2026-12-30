@@ -22,6 +22,7 @@ const SAVED_CONTROLS = {
   "[data-faster-animations]": "fasterAnimations",
   "[data-skip-packs]": "skipPackAnimations",
   "[data-explain-actions]": "explainActions",
+  "[data-explain-prompts]": "explainPrompts",
   "[data-auto-placement]": "autoPlacement",
   "[data-auto-pick-single]": "autoPickSingle",
   "[data-online-chat-setting]": "onlineChat",
