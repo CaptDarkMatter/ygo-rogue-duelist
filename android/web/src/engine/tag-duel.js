@@ -509,11 +509,18 @@ export class TagDuel extends MobileDuel {
       }; // 50K survey, Dec 10: no attacker cue for spectators
     return state;
   }
-  // A spectator's cues: like the opponent's in PvP, a card's identity shows only when it is public.
-  spectatorCues(cues) {
+  // A spectator's cues: like the opponent's in PvP, a card's identity shows only when it is public. A draw keeps its card
+  // codes only where the spectator sees that hand anyway (Tag); the draw animation showed them in Draft Duels (Discord
+  // 2026-12-30).
+  spectatorCues(cues, { hands = false } = {}) {
+    const showDraws = hands && !this.team;
     return cues
       .filter((cue) => cue.kind !== "reveal" || cue.public === true)
-      .map((cue) => (cue.kind === "move" ? { ...cue, code: 0 } : cue));
+      .map((cue) => {
+        if (cue.kind === "move") return { ...cue, code: 0 };
+        // The copy drops the draw's non-enumerable `codes` (duel.js).
+        return cue.kind === "draw" && !showDraws ? { ...cue } : cue;
+      });
   }
   // Animation cues for a seat: in PvP and 2v2 a moving card's identity is stripped and private reveals go only to their
   // audience.
