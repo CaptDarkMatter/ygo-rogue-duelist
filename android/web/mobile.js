@@ -14634,7 +14634,7 @@ function promptMarkup(pending) {
       sortPrompt = pending;
       sortOrder = pending.cards.map((_, i) => i);
     }
-    body = `<p>Top card first. Use the arrows to change the order, then press ✓.</p><div class="sort-cards">${sortOrder.map((i, pos) => `<div><button data-inspect="${pending.cards[i].code}"><img src="${image(pending.cards[i].code)}" alt="${esc(engine.name(pending.cards[i].code))}"></button><span>${pos + 1}. ${esc(engine.name(pending.cards[i].code))}</span>${btn("↑", "sort-up", `data-index="${pos}" ${pos ? "" : "disabled"} aria-label="Move up"`)}${btn("↓", "sort-down", `data-index="${pos}" ${pos < sortOrder.length - 1 ? "" : "disabled"} aria-label="Move down"`)}</div>`).join("")}</div>`;
+    body = `<p>Top card first. Use the arrows to change the order, then press ✓.</p><div class="sort-cards">${sortOrder.map((i, pos) => `<div><button data-inspect="${pending.cards[i].code}"><img src="${image(pending.cards[i].code)}" alt="${esc(engine.name(pending.cards[i].code))}"></button><span>${pos + 1}. <bdi>${esc(engine.name(pending.cards[i].code))}</bdi></span>${btn("↑", "sort-up", `data-index="${pos}" ${pos ? "" : "disabled"} aria-label="Move up"`)}${btn("↓", "sort-down", `data-index="${pos}" ${pos < sortOrder.length - 1 ? "" : "disabled"} aria-label="Move down"`)}</div>`).join("")}</div>`;
     controls = duelConfirm("Confirm order", "sort-confirm");
   } else if (
     [M.ANNOUNCE_RACE, M.ANNOUNCE_ATTRIB, M.SELECT_COUNTER].includes(
