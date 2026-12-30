@@ -8067,5 +8067,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "Parlayan bir kart seç veya bunu etkinleştirmek için ✕.",
  "✓ to confirm, ✕ to go back.": "Onaylamak için ✓, geri dönmek için ✕.",
  "Legacy Animations": "Klasik Animasyonlar",
- "Removes the animations added in version 0.2.72.": "0.2.72 sürümünde eklenen animasyonları kaldırır."
+ "Removes the animations added in version 0.2.72.": "0.2.72 sürümünde eklenen animasyonları kaldırır.",
+ "Request from teammate": "Takım arkadaşından iste",
+ "Request one copy fewer": "Bir kopya eksik iste",
+ "{0} of {1} copies requested": "{0} / {1} kopya istendi",
+ "Partner’s Card": "Ortağın kartı",
+ "Card Requested": "Kart istendi"
 }

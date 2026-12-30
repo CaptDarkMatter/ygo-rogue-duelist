@@ -8148,5 +8148,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "选择发光的卡片，或按✕发动这张卡。",
  "✓ to confirm, ✕ to go back.": "✓确认，✕返回。",
  "Legacy Animations": "经典动画",
- "Removes the animations added in version 0.2.72.": "移除0.2.72版本新增的动画。"
+ "Removes the animations added in version 0.2.72.": "移除0.2.72版本新增的动画。",
+ "Request from teammate": "向队友请求",
+ "Request one copy fewer": "少请求一张",
+ "{0} of {1} copies requested": "已请求{1}张中的{0}张",
+ "Partner’s Card": "队友的卡片",
+ "Card Requested": "已请求卡片"
 }

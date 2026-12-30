@@ -8148,5 +8148,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "빛나는 카드를 선택하거나 ✕로 이 카드를 발동합니다.",
  "✓ to confirm, ✕ to go back.": "✓ 확인, ✕ 뒤로.",
  "Legacy Animations": "기존 애니메이션",
- "Removes the animations added in version 0.2.72.": "버전 0.2.72에서 추가된 애니메이션을 제거합니다."
+ "Removes the animations added in version 0.2.72.": "버전 0.2.72에서 추가된 애니메이션을 제거합니다.",
+ "Request from teammate": "팀원에게 요청",
+ "Request one copy fewer": "요청을 1장 줄이기",
+ "{0} of {1} copies requested": "{1}장 중 {0}장 요청함",
+ "Partner’s Card": "팀원의 카드",
+ "Card Requested": "카드 요청됨"
 }

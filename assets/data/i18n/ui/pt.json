@@ -8091,5 +8091,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "Escolha um card brilhante, ou ✕ para ativar este.",
  "✓ to confirm, ✕ to go back.": "✓ para confirmar, ✕ para voltar.",
  "Legacy Animations": "Animações Clássicas",
- "Removes the animations added in version 0.2.72.": "Remove as animações adicionadas na versão 0.2.72."
+ "Removes the animations added in version 0.2.72.": "Remove as animações adicionadas na versão 0.2.72.",
+ "Request from teammate": "Pedir ao parceiro",
+ "Request one copy fewer": "Pedir uma cópia a menos",
+ "{0} of {1} copies requested": "{0} de {1} cópias pedidas",
+ "Partner’s Card": "Card do Parceiro",
+ "Card Requested": "Card Pedido"
 }

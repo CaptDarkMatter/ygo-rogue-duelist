@@ -8152,5 +8152,10 @@
  "Pick a glowing card, or ✕ to activate this one.": "光っているカードを選択、✕でこのカードを発動。",
  "✓ to confirm, ✕ to go back.": "✓で決定、✕で戻る。",
  "Legacy Animations": "従来のアニメーション",
- "Removes the animations added in version 0.2.72.": "バージョン0.2.72で追加されたアニメーションを使いません。"
+ "Removes the animations added in version 0.2.72.": "バージョン0.2.72で追加されたアニメーションを使いません。",
+ "Request from teammate": "チームメイトにリクエスト",
+ "Request one copy fewer": "リクエストを1枚減らす",
+ "{0} of {1} copies requested": "{1}枚中{0}枚をリクエスト中",
+ "Partner’s Card": "チームメイトのカード",
+ "Card Requested": "リクエスト済み"
 }
