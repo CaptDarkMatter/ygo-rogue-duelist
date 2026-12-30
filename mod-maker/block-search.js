@@ -4,6 +4,7 @@
 // comes first. Used by blocks-editor.js.
 
 import { choiceText, familyOf, familyWords } from "./block-families.js";
+import { editorSpec } from "./mod-block-text.js";
 
 // Said in several words, or with a sign: rewritten before the search splits into words.
 const PHRASES = [
@@ -108,7 +109,7 @@ const SKIPPED = new Set(
     " ",
   ),
 );
-const SCORES = { name: 4, family: 3, text: 2, key: 1 };
+const SCORES = { name: 4, family: 3, text: 2, key: 1, choices: 1 };
 const FAMILY_BONUS = 0.5;
 // The block its family starts with is the plainest one.
 const START_BONUS = 0.75;
@@ -160,13 +161,14 @@ export function searchWords(query) {
   }));
 }
 
-// What a search can find a block by. name: what its menu calls it; family: its family's words.
-export function searchEntry({ name, family, text, key, ...marks }) {
+// What a search can find a block by. name: what its menu calls it; family: its family's words; choices: its own menus.
+export function searchEntry({ name, family, text, key, choices, ...marks }) {
   const fields = {
     name: wordsOf(name),
     family: wordsOf(family),
     text: wordsOf(text),
     key: wordsOf(key),
+    choices: wordsOf(choices),
   };
   return {
     fields,
@@ -260,6 +262,12 @@ export function blockSearch(query, entries) {
   };
 }
 
+// What a block's own menus offer ("either field"), as one text.
+const menuWords = (key) =>
+  Object.values(editorSpec(key)?.params || {})
+    .flatMap(({ options }) => (Array.isArray(options) ? options : []))
+    .map((option) => (Array.isArray(option) ? option[1] : option))
+    .join(" ");
 // What a block of game-data.json can be found by.
 export const blockSearchEntry = (category, row) => {
   const family = familyOf(category, row.key);
@@ -268,6 +276,7 @@ export const blockSearchEntry = (category, row) => {
     family: familyWords(category, row.key),
     text: `${row.tclause || ""} ${row.text || ""} ${row.label || ""}`,
     key: row.key,
+    choices: menuWords(row.key),
     oneCard: family?.id === "one_card" || family?.id === "c_one_card",
     start: family?.start === row.key,
     moment: MOMENT_LISTS.includes(category),

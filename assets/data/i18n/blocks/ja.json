@@ -157,6 +157,8 @@
       "using monsters from your hand or field as Fusion Material": "自分の手札・フィールドのモンスターを融合素材とし、",
       "using monsters from your hand as Fusion Material": "自分の手札のモンスターを融合素材とし、",
       "using monsters on your field as Fusion Material": "自分フィールドのモンスターを融合素材とし、",
+      "using monsters on either field as Fusion Material": "自分・相手フィールドのモンスターを融合素材とし、",
+      "using monsters from your hand or either field as Fusion Material": "自分の手札及び自分・相手フィールドのモンスターを融合素材とし、",
       "using monsters from your hand, Deck, or field as Fusion Material": "自分の手札・デッキ・フィールドのモンスターを融合素材とし、",
       "by banishing Fusion Materials mentioned on it from your GY": "融合モンスターカードによって決められた融合素材モンスターを自分の墓地から除外し、",
       "by banishing Fusion Materials mentioned on it from your hand, field, and/or GY": "融合モンスターカードによって決められた融合素材モンスターを自分の手札・フィールド・墓地から除外し、",

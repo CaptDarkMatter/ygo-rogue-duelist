@@ -49,6 +49,8 @@ describe("The block search", () => {
     ["alternate win", "win"],
     ["remove from play", "banish_self_act"],
     ["Fusion Gate", "fusion_gate"],
+    ["fusion either field", "fusion_summon_from"],
+    ["fusion opponent monsters", "fusion_summon_from"],
   ])("finds %s", (query, key) => {
     expect(best(findCard, query)).toContain(key);
   });

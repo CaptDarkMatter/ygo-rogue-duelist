@@ -1857,6 +1857,8 @@
               ],
               ["hand", "your hand", "using monsters from your hand as Fusion Material"],
               ["field", "your field", "using monsters on your field as Fusion Material"],
+              ["either_field", "either field (yours and your opponent's)", "using monsters on either field as Fusion Material"],
+              ["hand_either_field", "your hand or either field (yours and your opponent's)", "using monsters from your hand or either field as Fusion Material"],
               [
                 "deck",
                 "your hand, field or Deck",
@@ -4512,6 +4514,8 @@
               ],
               ["hand", "your hand", "using monsters from your hand as Fusion Material"],
               ["field", "your field", "using monsters on your field as Fusion Material"],
+              ["either_field", "either field (yours and your opponent's)", "using monsters on either field as Fusion Material"],
+              ["hand_either_field", "your hand or either field (yours and your opponent's)", "using monsters from your hand or either field as Fusion Material"],
               [
                 "deck",
                 "your hand, field or Deck",

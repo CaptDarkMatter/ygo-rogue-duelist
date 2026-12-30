@@ -1247,10 +1247,16 @@ end}
 local function gy_or_deck(loc,can)
 	return function(e,tp) return Duel.GetMatchingGroup(aux.NecroValleyFilter(Fusion.IsMonsterFilter(can)),tp,loc,0,nil) end
 end
+--The opponent's face-up monsters, as for "Super Polymerization".
+local function their_field(e,tp)
+	return Duel.GetMatchingGroup(Fusion.IsMonsterFilter(Card.IsFaceup,Card.IsAbleToGrave),tp,0,LOCATION_MZONE,nil)
+end
 local FUSION_MATERIALS={
 	hand_field={},
 	hand={Card.IsLocation,LOCATION_HAND},
 	field={Card.IsLocation,LOCATION_MZONE},
+	either_field={Card.IsLocation,LOCATION_MZONE,extra=their_field},
+	hand_either_field={extra=their_field},
 	deck={extra=gy_or_deck(LOCATION_DECK,Card.IsAbleToGrave)},
 	banish_gy={none=true,extra=gy_or_deck(LOCATION_GRAVE,Card.IsAbleToRemove),move=Fusion.BanishMaterial},
 	banish_all={Card.IsAbleToRemove,extra=gy_or_deck(LOCATION_GRAVE,Card.IsAbleToRemove),move=Fusion.BanishMaterial},
