@@ -58,6 +58,7 @@ rewritten the reset flags or the cost. Kept as they were so nothing changes in p
 | `official/c84397023.lua`    | Level Conversion Lab                                                                                                                                                                              |
 | `official/c13599884.lua`    | Steel Scorpion: its End Phase check first drops attackers that already left the field (upstream kept a stale group, so it triggered at every End Phase for the rest of the duel; Discord Dec 15). |
 | `pre-errata/c511000228.lua` | Catapult Turtle (pre-errata): Tributing a 0 ATK monster is not allowed.                                                                                                                           |
+| `pre-errata/c511002998.lua` | Necrovalley (pre-errata): Sinister Serpent's own effect is negated too, as the current ruling says; other cards that move themselves keep the first print's exemption (flag 64, user 2026-12-30). |
 
 ### Engine support (changed and added)
 
